@@ -36,3 +36,4 @@ Work top to bottom, one stage at a time. From stage 1 onward, each stage follows
 ## Changelog
 
 - **2026-12-02.** Planning in claude.ai. Company renamed from Trilho to Bash (Trilho does not work phonetically in English). Deliverable: English institutional site plus platform with a guided demo, hosted inside antoniobento.me. Claude Design dropped: everything is built in Claude Code with the Matt Pocock workflow. The design system gets its own grill stage. The 3D Studio is required but comes after the landing page and the platform.
+- **2026-12-02.** Repo setup. Ran `setup-matt-pocock-skills` (local markdown tickets, default triage labels, single-context glossary and ADRs). Initialized git and created the public GitHub repo `antoniobentopereira/bash-events` (HTTPS). What did not work: the GitHub CLI was not installed at first, so repo creation waited until Antonio installed and logged in to it.
