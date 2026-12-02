@@ -5,14 +5,14 @@
 
 ## Now
 
-Stage 1 grill finished. Terms are in `GLOSSARY.md`; the decisions below feed the spec. Next step: run `to-spec` for stage 1 from the "Stage 1 decisions" section, then `to-tickets`.
+Stage 1 grill and spec done. Spec: `.scratch/stage-1-product-and-demo/spec.md` (ready-for-agent). Next step: `to-tickets` on that spec, or move to stage 2 (design system grill) first.
 
 ## Funnel
 
 Work top to bottom, one stage at a time. From stage 1 onward, each stage follows grill (when useful) → spec → tickets → implement.
 
 - [x] **0. Setup.** Project folder, founding document in `docs/`, `CLAUDE.md`, `docs/status.md`, `docs/bash-summary.md`, `setup-matt-pocock-skills`.
-- [ ] **1. Product and demo grill.** `grill-with-docs` on what the site and the platform show, the list of platform screens, and the Tour. Output: glossary, ADRs, spec. Grill and glossary done; spec next.
+- [ ] **1. Product and demo grill.** `grill-with-docs` on what the site and the platform show, the list of platform screens, and the Tour. Output: glossary, ADRs, spec. Grill, glossary and spec done; tickets next.
 - [ ] **2. Design system grill.** Separate session; Antonio brings reference sites and screenshots. Output: `DESIGN.md` (principles, typography, colour, components, references). No code tokens at this stage.
 - [ ] **3. Technical skeleton.** Choose the stack, create the project with the main pages and navigation, and confirm the build works under a subpath (`antoniobento.me/<slug>/`) before building content.
 - [ ] **4. Landing page.** The institutional Site of Bash in 2035. Grill the page contents here.
