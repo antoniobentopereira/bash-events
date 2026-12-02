@@ -4,8 +4,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 
 ## Conventions
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
+- One feature per directory: `.scratch/<feature-slug>/`. The Demo is one feature: `.scratch/bash-demo/`
+- Exception: the Demo's spec is the product spec and lives at `docs/spec.md`; publishing or updating a spec means editing that file, not creating `.scratch/<feature-slug>/spec.md`
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading

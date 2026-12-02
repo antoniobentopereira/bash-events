@@ -122,20 +122,20 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 75. As Antonio, I want the Demo to be static files with relative paths and hash routes, so that it works under antoniobento.me/<slug>/.
 76. As Antonio, I want no server and nothing that could bill me, so that the Demo costs nothing to host.
 77. As Antonio, I want no secrets in the public repo, so that publishing it is safe.
-78. As Antonio, I want the 3D Studio to be addable later without reworking the Platform, so that stage 6 is not blocked by earlier choices.
+78. As Antonio, I want the 3D Studio to be addable later without reworking the Platform, so that stage 5 is not blocked by earlier choices.
 
 ## Implementation Decisions
 
-- **Two parts, one product.** The Site and the Platform are one static build. The Site's "Open Bash" leads to the sign-in screen, which opens the organiser view of the Platform. Client-side routes are hash routes so the build works under a subpath. The stack is not chosen yet (stage 3, recorded in an ADR).
-- **Event state module (the one deep module).** One frontend module owns all of Ana's fake data and its rules: Event features (category, chosen supplier, Feature status, Payment status, payment rule, whether a sinal and a contract are required, "Included with venue"), the venue alternatives, the visitor's choices (venue, sound system, payment mode), the Platform's "today" date and whether the event is ready. Screens read from it; screens and the Tour change it only through its actions.
+- **Two parts, one product.** The Site and the Platform are one static build. The Site's "Open Bash" leads to the sign-in screen, which opens the organiser view of the Platform. Client-side routes are hash routes so the build works under a subpath. The stack is Vite + React + TypeScript (ADR 0001).
+- **Event state module (the one deep module).** One frontend module (ADR 0002) owns all of Ana's fake data and its rules: Event features (category, chosen supplier, Feature status, Payment status, payment rule, whether a sinal and a contract are required, "Included with venue"), the venue alternatives, the visitor's choices (venue, sound system, payment mode), the Platform's "today" date and whether the event is ready. Screens read from it; screens and the Tour change it only through its actions.
 - **Event state actions.** Choose supplier for a feature; request feature (signs the Standard contract); supplier confirms; pay sinal; apply Guardian tip; choose payment mode; advance time to a date; settle payments due; finalise event. Derived values: event ready (every feature Ready), features Ready count, countdown, payments due.
 - **Feature status machine.** Not booked → Awaiting confirmation (on request) → Ready (on confirmation, if no sinal) or Sinal needed (on confirmation, if sinal required) → Ready (on paying the sinal). "Included with venue" features start Ready. There are no timed holds. Payment status (Payment due, Up to date, Paid in full) is separate and follows each supplier's payment rule and the chosen payment mode.
 - **Tour as a script of event state actions.** The Tour is a fixed list of steps. Each step names the Platform screen to show, the caption text, the event state actions it applies, and whether it is a Choice point. The route never branches; Choice points record the visitor's choice in the event state, and later steps read it. Exiting the Tour keeps the event state; "Continue tour" resumes from the current step.
 - **Tour route (13 steps).** Intro clip; Workspace home with the Agent's draft banner; Event overview; Choice point: venue (forced, one of 3); Choice point: Guardian's tip (Apply, pick a smaller sound system); View in Studio (coming soon); request all features; days pass and suppliers confirm; pay sinais; Choice point: payment mode; time jump to the party night; party night (run sheet, QR check-in, live alert handled by the ops centre); finalise (final payments, ratings, Financials) and "Explore Bash yourself".
-- **Ana's event data.** Sofia's festa de 15 anos; 250 guests; Barra da Tijuca; budget R$130k; Saturday 21 April 2035, 20:00 to 03:00; the Tour opens on Wednesday 7 March 2035. Guardian: Juliana Costa, Dedicated tier, with the ops centre on the party night. Event features: Venue (3 options), Buffet, Bar, DJ 1, DJ 2, Sound (the one the Guardian flags), Lighting, Decoration, Cake and sweets, Photographer, Security (3 people), Ceremonialist, Generator and Cleaning (both Included with venue). Past events: "Ana's 40th birthday (2031)", "Pedro's baptism (2033)". Supplier names, prices, photos and which suppliers require a sinal or a contract are made during stage 5.
-- **Platform screens.** Every module has a place: Workspace home, Event overview, venue and supplier marketplace, 3D Studio (coming soon), contracts, Wallet, Guests and run sheet, Financials, Ticketing (not used for this event), Agents (mandate), Guardian chat. Layout and navigation are decided in stage 5.
-- **3D Studio entry.** The Studio preview on the Event overview is the main way into the 3D Studio. Until stage 6 it opens a "coming soon" state; the 3D Studio must read the same event state (chosen venue, features) when it is built.
-- **Intro clip.** A pop-up at the start of the Tour with a replay button. How it is made (coded animation, video or illustrated frames) is decided in stage 5.
+- **Ana's event data.** Sofia's festa de 15 anos; 250 guests; Barra da Tijuca; budget R$130k; Saturday 21 April 2035, 20:00 to 03:00; the Tour opens on Wednesday 7 March 2035. Guardian: Juliana Costa, Dedicated tier, with the ops centre on the party night. Event features: Venue (3 options), Buffet, Bar, DJ 1, DJ 2, Sound (the one the Guardian flags), Lighting, Decoration, Cake and sweets, Photographer, Security (3 people), Ceremonialist, Generator and Cleaning (both Included with venue). Past events: "Ana's 40th birthday (2031)", "Pedro's baptism (2033)". Supplier names, prices, photos and which suppliers require a sinal or a contract are made during stage 4.
+- **Platform screens.** Every module has a place: Workspace home, Event overview, venue and supplier marketplace, 3D Studio (coming soon), contracts, Wallet, Guests and run sheet, Financials, Ticketing (not used for this event), Agents (mandate), Guardian chat. Layout and navigation are decided in stage 4.
+- **3D Studio entry.** The Studio preview on the Event overview is the main way into the 3D Studio. Until stage 5 it opens a "coming soon" state; the 3D Studio must read the same event state (chosen venue, features) when it is built.
+- **Intro clip.** A pop-up at the start of the Tour with a replay button. How it is made (coded animation, video or illustrated frames) is decided in stage 4.
 - **Language.** English UI and Site, with Brazilian reality kept: R$, Pix, sinal, festa de 15 anos, notas fiscais, Brazilian supplier names.
 - **Hosting.** Static files only, entry file `index.html`, relative paths, hash routes, no server, no secrets, a small link back to `../`.
 
@@ -145,14 +145,14 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 - **What a good test looks like.** It describes behaviour in the glossary's words, for example: "after requesting every feature and the suppliers confirming, features that require a sinal show Sinal needed and the others show Ready"; "the event is ready only when every feature is Ready"; "paying a sinal makes that feature Ready"; "Included with venue features start Ready"; "choosing Automatic marks due payments as paid when time advances past their due date".
 - **Tour tests at the same seam.** Running the Tour script's actions up to a given step leaves the event state as expected, for example: "after step 10, the chosen venue and sound system are in every feature's contract and the chosen payment mode is set"; "every step from start to finish runs without error whatever the Choice point answers".
 - **Not covered by automated tests.** Screen layout, animations, the intro clip and the Site's content are checked by looking at them, to keep testing small before the deadline.
-- **Prior art.** None yet; the repo has no code. The test runner is chosen with the stack in stage 3.
+- **Prior art.** None yet; the repo has no code. Tests run on Vitest (ADR 0001).
 
 ## Out of Scope
 
 - The Supplier view (Marcos) and its sign-in option: a future idea, only if time allows.
-- The 3D Studio itself (stage 6). Only its "coming soon" entry is in scope here.
-- The design system (stage 2) and the detailed content of each Site page (stage 4).
-- Platform layout and navigation details (stage 5).
+- The 3D Studio itself (stage 5). Only its "coming soon" entry is in scope here.
+- The design system (stage 3) and the detailed content of each Site page (stage 6).
+- Platform layout and navigation details (stage 4).
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
 - Ticketing beyond a "not used for this event" state.

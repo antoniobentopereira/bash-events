@@ -11,7 +11,7 @@ This repo builds the case study for the Norte Ventures Compass program: an insti
 ## Read at the start of every session
 
 1. This file (loaded automatically).
-2. `docs/status.md`: where the project is, what comes next, recent changes.
+2. `docs/status.md`: where the project is, the funnel of stages, decisions so far, and what comes next.
 3. `docs/bash-summary.md`: the product, personas and use cases in brief.
 
 Read only when needed: `docs/founding-document.html`, the full founding document (thesis, market, product modules, money flows, roadmap, personas, risks). It is large, so search it or read the relevant part instead of loading it whole. Most of its detail (personas, use cases, modules, lifecycle, wallet states, revenue, risks, roadmap) lives as data arrays in the `<script>` at the bottom, not in the visible HTML. It may be edited when a decision changes the product; keep it consistent with `bash-summary.md`.
@@ -28,13 +28,13 @@ Antonio (Bento) is a generalist, not a developer, and is learning while building
 
 ## Workflow
 
-Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's skills: `grill-with-docs` → `to-spec` → `to-tickets` → `implement`.
+Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's skills. Every stage opens with `grill-with-docs`; then `to-spec` updates the spec when the stage changes it, `to-tickets` makes tickets for the current stage only, and `implement` builds them. The product spec for the whole Demo is `docs/spec.md`: `to-spec` updates it there (not in `.scratch/`), and every stage's tickets go in `.scratch/bash-demo/issues/`, numbered across stages, each with a `Stage:` line and a pointer to the spec.
 
 At the end of every session, update `docs/status.md`: current state and next step. A separate claude.ai planning chat reads this file, so keep it accurate.
 
 ## Hosting constraints
 
-The finished site will live at `antoniobento.me/<slug>/`. Its build output is copied into Antonio's personal site repo (`mysite`, public, hosted on Cloudflare) under `public/<slug>/`.
+The Demo lives at `antoniobento.me/bash/`. Its build output is copied by hand into Antonio's personal site repo (`mysite`, public, hosted on Cloudflare) under `public/bash/`; the method is in `docs/release-to-mysite.md`.
 
 - Static files only. The entry file is `index.html` at the root of the build output.
 - Relative paths only, never a leading slash (with Vite: `base: './'`). Check the built `index.html`.
@@ -46,10 +46,13 @@ The finished site will live at `antoniobento.me/<slug>/`. Its build output is co
 
 ## Product rules
 
-- The institutional site and the platform are one product: the site presents Bash in 2035 and leads into the platform.
-- The platform has all its screens. Anything not built yet shows a "coming soon" state or a placeholder, never a dead end.
-- The demo is a guided, interactive tour of the platform: the visitor presses play and the tour navigates the real screens, fills them in and uses them, pausing at moments where the visitor makes their own choices. It is a predefined route through the platform, not a separate set of screens.
-- The 3D Event Studio is required, but it is built after the landing page and the platform. Its tool and where it lives in the platform are decided when we get there. Avoid choices now that would make adding it later hard.
+Terms follow `GLOSSARY.md`.
+
+- The Site and the Platform are one product: the Site presents Bash in 2035 and leads into the Platform.
+- The Platform has all its screens. Anything not built yet shows a "coming soon" state or a placeholder, never a dead end.
+- The Tour is a predefined route through the real Platform screens, driven by the event state (ADR 0002), pausing at Choice points.
+- The 3D Studio is required, entered from the Studio preview, and reads the event state.
+- Desktop-first: the Site is responsive; the Platform, Tour and 3D Studio are designed for desktop and only need to be usable on mobile.
 - No backend: data is fake and lives in the frontend.
 
 ## Agent skills
