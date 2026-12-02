@@ -12,9 +12,9 @@ This repo builds the case study for the Norte Ventures Compass program: an insti
 
 1. This file (loaded automatically).
 2. `docs/status.md`: where the project is, what comes next, recent changes.
-3. `docs/bash-summary.md`: the product in two pages.
+3. `docs/bash-summary.md`: the product, personas and use cases in brief.
 
-Read only when needed: `docs/founding-document.html`, the full founding document (thesis, market, product modules, money flows, roadmap, personas, risks). It is large, so search it or read the relevant part instead of loading it whole. It may be edited when a decision changes the product; keep it consistent with `bash-summary.md`.
+Read only when needed: `docs/founding-document.html`, the full founding document (thesis, market, product modules, money flows, roadmap, personas, risks). It is large, so search it or read the relevant part instead of loading it whole. Most of its detail (personas, use cases, modules, lifecycle, wallet states, revenue, risks, roadmap) lives as data arrays in the `<script>` at the bottom, not in the visible HTML. It may be edited when a decision changes the product; keep it consistent with `bash-summary.md`.
 
 ## The person you are working with
 
@@ -24,17 +24,13 @@ Antonio (Bento) is a generalist, not a developer, and is learning while building
 - Prefer the simplest option that works; ask before adding complexity.
 - He writes in Portuguese or English; reply in the language he uses.
 - Everything written in the repo (code, docs, ADRs, tickets) is in English.
-- Never use em dashes in written content.
+- Use commas, colons or parentheses where an em dash might go; written content has no em dashes.
 
 ## Workflow
 
-Matt Pocock's skills: `grill-with-docs` → `to-spec` → `to-tickets` → `implement`, one stage of the funnel at a time (the funnel is in `docs/status.md`).
+Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's skills: `grill-with-docs` → `to-spec` → `to-tickets` → `implement`.
 
-- Decisions are recorded as ADRs, and terms in the glossary, by `grill-with-docs` (locations set by `setup-matt-pocock-skills`).
-- Tickets are local markdown files.
-- One ticket per session when possible, starting from a fresh context.
-- At the end of every session, update `docs/status.md`: current state, next step, and one changelog line. Include what did not work: the changelog feeds the final process video.
-- High-level planning also happens in a separate claude.ai chat that reads `docs/status.md`, so keep it accurate.
+At the end of every session, update `docs/status.md`: current state and next step. A separate claude.ai planning chat reads this file, so keep it accurate.
 
 ## Hosting constraints
 
@@ -55,10 +51,6 @@ The finished site will live at `antoniobento.me/<slug>/`. Its build output is co
 - The demo is a guided, interactive tour of the platform: the visitor presses play and the tour navigates the real screens, fills them in and uses them, pausing at moments where the visitor makes their own choices. It is a predefined route through the platform, not a separate set of screens.
 - The 3D Event Studio is required, but it is built after the landing page and the platform. Its tool and where it lives in the platform are decided when we get there. Avoid choices now that would make adding it later hard.
 - No backend: data is fake and lives in the frontend.
-
-## Stack
-
-Not decided yet. Chosen in the technical skeleton stage and recorded in an ADR.
 
 ## Agent skills
 

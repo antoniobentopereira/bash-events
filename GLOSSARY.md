@@ -1,0 +1,63 @@
+# Bash case study
+
+The vocabulary of the Norte Compass deliverable: an institutional site for Bash in 2035 that leads into a navigable platform with a guided tour.
+
+## The deliverable
+
+**Demo**:
+The whole deliverable: the institutional site plus the platform.
+_Avoid_: Prototype, mock-up
+
+**Site**:
+The institutional website of Bash in 2035, with several pages reached from a navigation bar.
+_Avoid_: Landing (except for the site's home page)
+
+**Platform**:
+The organiser app of Bash, with all its screens, reached from the site. The only role view built; other roles appear as "coming soon".
+_Avoid_: App, dashboard, product demo
+
+**Tour**:
+The predefined, play-button route through the real Platform screens, which fills them in and uses them as it goes.
+_Avoid_: Tutorial, walkthrough, guided demo
+
+**Choice point**:
+A moment where the Tour pauses for the visitor to make their own decision before it continues.
+_Avoid_: Interaction, step, checkpoint
+
+## The product
+
+**Event overview**:
+The main page of one event: everything about it at a glance, including every venue and supplier, the 3D preview and the Guardian card.
+_Avoid_: Event dashboard, event home, plan page
+
+**Studio preview**:
+The 3D preview on the Event overview that is the way into the 3D Studio ("View in Studio").
+_Avoid_: Thumbnail, 3D button
+
+**Guardian**:
+The named person or team accountable for an event; in the Platform, a card that shows their tips (e.g. "the sound system is bigger than this party needs") and opens a chat or a call during business hours.
+_Avoid_: Account manager, support agent, concierge, warden
+
+**Event feature**:
+One component the organiser hires to make up the event: the venue, a supplier (catering, bar, energy, security) or an attraction. Shown as "Features" in the Platform.
+_Avoid_: Party feature, item, booking, service, component
+
+**Feature status**:
+Where an Event feature stands on booking: **Not booked** → **Awaiting confirmation** (the supplier must confirm on the Platform) → **Sinal needed** (only for suppliers that require a sinal) → **Ready**. An event is ready when every feature is Ready.
+_Avoid_: Uncontracted, on hold, booked
+
+**Standard contract**:
+Bash's contract template for one supplier type, signed by the organiser when requesting an Event feature and countersigned by the supplier's confirmation.
+_Avoid_: Agreement, terms
+
+**Payment status**:
+Where an Event feature stands on money, tracked apart from its booking status: **Payment due** (something must be paid now), **Up to date** (nothing due yet) or **Paid in full**.
+_Avoid_: Billing status
+
+**Sinal**:
+The deposit that reserves an Event feature, required by some suppliers after they confirm; it counts toward the price, and paying it makes the feature Ready.
+_Avoid_: Signal, hold fee, deposit, advance (an advance is money paid early to a supplier)
+
+**Agent**:
+An AI from outside Bash acting for a person or company, reaching Bash through its API (e.g. Ana's agent). Bash's own intelligence is just "Bash".
+_Avoid_: Bot, assistant (for an outside AI); "Bash agent" (for Bash's own AI)
