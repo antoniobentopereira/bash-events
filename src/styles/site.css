@@ -211,7 +211,7 @@
 .hero-world {
   position: absolute;
   z-index: -1;
-  right: -8vw;
+  right: -16vw;
   bottom: -14vw;
   width: 64vw;
 }
@@ -259,9 +259,10 @@
   font-size: clamp(2.5rem, 5.6vw, 5.75rem);
 }
 
-/* Two tones: "AI plans." in mist, "Bash makes it real." in white. */
+/* Two tones: the first line in mist, the second in white. */
 .hero-headline > span {
   display: block;
+  text-wrap: balance;
 }
 
 .hero-headline > span + span {

@@ -109,9 +109,9 @@ export function SiteHome() {
       </div>
       <div className="hero-copy">
         <h1 className="site-display hero-headline">
-          <span>AI plans.</span> <span>Bash makes it real.</span>
+          <span>Think of the event.</span> <span>Bash takes it from there.</span>
         </h1>
-        <p className="hero-lead">Everything your event needs, coordinated by AI and backed by people.</p>
+        <p className="hero-lead">Every venue, every supplier, everything connected. Powered by AI, backed by people.</p>
       </div>
     </section>
   );

@@ -29,15 +29,16 @@
     drop-shadow(0 0 0.3em var(--neon-coral-deep));
 }
 
-/* On the Site: a slow, wide breath, from a low dim glow up to the full glow. */
+/* On the Site: a slow, gentle breath between a softer glow and the full glow. */
 .site .wordmark-on-dark .wordmark-fill {
   animation: neon-breathe 3.6s ease-in-out infinite;
 }
 
 @keyframes neon-breathe {
   50% {
-    -webkit-text-stroke-color: #ffb3c2;
-    filter: drop-shadow(0 0 0.01em var(--neon-coral)) drop-shadow(0 0 0.02em var(--neon-coral-deep));
+    -webkit-text-stroke-color: #ffc4cf;
+    filter: drop-shadow(0 0 0.015em var(--neon-coral)) drop-shadow(0 0 0.06em var(--neon-coral))
+      drop-shadow(0 0 0.17em var(--neon-coral-deep));
   }
 }
 
