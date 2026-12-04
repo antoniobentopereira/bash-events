@@ -50,6 +50,10 @@ _Avoid_: Account manager, support agent, concierge, warden
 One component the organiser hires to make up the event: the venue, a supplier (catering, bar, energy, security) or an attraction. Shown as "Features" in the Platform.
 _Avoid_: Party feature, item, booking, service, component
 
+**Feature marketplace**:
+The page listing the suppliers the organiser can choose for one Event feature (e.g. the venue marketplace), opened from the Event overview; choosing one replaces the previous choice everywhere in the Platform.
+_Avoid_: Marketplace (alone), catalogue, store, supplier search
+
 **Feature status**:
 Where an Event feature stands on booking: **Not booked** → **Awaiting confirmation** (the supplier must confirm on the Platform) → **Sinal needed** (only for suppliers that require a sinal) → **Ready**. An event is ready when every feature is Ready.
 _Avoid_: Uncontracted, on hold, booked

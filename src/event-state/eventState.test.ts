@@ -15,7 +15,7 @@ import {
   planTotal,
   readyCount,
   requestFeature,
-  savings,
+  budgetGap,
   type EventState,
 } from "./eventState";
 
@@ -132,17 +132,17 @@ describe("choosing a supplier", () => {
   });
 });
 
-describe("the plan total and savings", () => {
+describe("the plan total and the budget gap", () => {
   it("adds up to R$128k in the Agent's draft, R$2k under the R$130k budget", () => {
     const state = agentsDraft();
     expect(planTotal(state)).toBe(128_000);
-    expect(savings(state)).toBe(2_000);
+    expect(budgetGap(state)).toBe(2_000);
   });
 
   it("follows the chosen venue", () => {
     const state = chooseSupplier(agentsDraft(), "venue", "venue-b");
     expect(planTotal(state)).toBe(134_000);
-    expect(savings(state)).toBe(-4_000);
+    expect(budgetGap(state)).toBe(-4_000);
   });
 });
 
@@ -165,7 +165,7 @@ describe("the Guardian's tip", () => {
 
     expect(getFeature(state, "sound").supplier.name).toBe("Sound: Small");
     expect(planTotal(state)).toBe(124_000); // R$10k Large → R$6k Small
-    expect(savings(state)).toBe(6_000);
+    expect(budgetGap(state)).toBe(6_000);
     expect(guardianTipStatus(state)).toBe("Done");
 
     const others = (s: EventState) => getFeatures(s).filter((f) => f.id !== "sound");

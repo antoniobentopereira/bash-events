@@ -5,7 +5,7 @@ import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 
 /** The marketplace for one feature category (venue, sound, ...): its options and a Choose button each. */
-export default function Marketplace() {
+export default function FeatureMarketplace() {
   const { featureId = "" } = useParams();
   const state = useEventState();
   const navigate = useNavigate();
@@ -17,8 +17,8 @@ export default function Marketplace() {
         <p>
           <Link to="/platform/event">← Event overview</Link>
         </p>
-        <h1>Marketplace</h1>
-        <p>There is no marketplace for this feature.</p>
+        <h1>Feature marketplace</h1>
+        <p>There is no such Event feature.</p>
       </>
     );
   }

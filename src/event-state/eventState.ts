@@ -148,7 +148,7 @@ export function planTotal(state: EventState): number {
 }
 
 /** The budget minus the plan total: positive is money saved, negative is over budget. */
-export function savings(state: EventState): number {
+export function budgetGap(state: EventState): number {
   return ACTIVE_EVENT.budget - planTotal(state);
 }
 

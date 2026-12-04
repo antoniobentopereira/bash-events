@@ -14,7 +14,7 @@ import {
   planTotal,
   readyCount,
   requestFeature,
-  savings,
+  budgetGap,
   type Feature,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -41,7 +41,7 @@ export default function EventOverview() {
         {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
       </p>
       <p>
-        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={savings(state)} />
+        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={budgetGap(state)} />
       </p>
 
       <section className="studio-preview">
@@ -141,7 +141,7 @@ function GuardianTip() {
       {status === "Done" && (
         <p>
           Applied: the smaller sound system saves {formatMoney(guardianTipSaving())}. The plan is now{" "}
-          <BudgetGap amount={savings(state)} />.
+          <BudgetGap amount={budgetGap(state)} />.
         </p>
       )}
     </div>
