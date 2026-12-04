@@ -1,9 +1,13 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 06 done: Tour steps 7 to 13)
+**Last updated:** 2026-12-04 (ticket 07 done: release 2; stage 2 done)
 ## Now
 
-Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
+Stage 2 is done on Claude's side. Ticket 07: tests pass (77), the build uses only relative paths, the build served under `/bash/` loads every asset with hash routing and the `../` link, and `npm run sync` copied it into `mysite/public/bash/` (not committed there). To close stage 2, Antonio: (1) clicks through the whole path in a browser (best from mysite's own dev server, which serves the synced copy at `/bash/`: Site Home, Open Bash, sign-in, the full Tour with each Payment mode, Play, Exit and Continue tour, Back, the `../` link); (2) commits and deploys mysite and checks `antoniobento.me/bash/`.
+
+Next step: stage 3 (Design), opening with `grill-with-docs`. Remind Antonio he plans to use other skills to get cool components.
+
+History of stage 2: Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
 
 Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash routes (`#/`, four "coming soon" Site pages, `#/sign-in`, `#/platform`), `npm run sync` and a README release section. The build was checked in a browser under a `/bash/` subpath and synced into `mysite/public/bash/` (not committed there). Vitest runs with `pool: "vmThreads"` (Node 26 on Windows) and tests only `*.test.ts`, since ADR 0002 makes the event state the only automated test seam. Ticket 02 is done. Placeholder data (facts only) is in `src/data.ts`: 14 features, Venue A / B / C, Sound: Large / Small, plan total R$128k with the draft's choices, each supplier's sinal and Payment rule. The event state is `src/event-state/eventState.ts`: pure actions (`requestFeature`, `confirmFeature`, `paySinal`) that return a new state and skip anything already done, plus reads (`getFeatures`, `getFeature`, `getToday`, `daysToParty`, `readyCount`, `isEventReady`). `src/event-state/store.ts` holds the one live state in memory; screens call `act(action, ...args)` and `useEventState()`. Screens: Workspace home (`#/platform`), Event overview (`#/platform/event`, with a "Supplier confirms" stand-in button) and 3D Studio coming soon (`#/platform/studio`). Payment status is only a placeholder for now (Payment due while a sinal is needed, else Up to date); ticket 04 adds the real rules.
 
@@ -21,15 +25,13 @@ Ticket 06 is done. All 13 Tour steps run on the event state: (7) request every f
 
 Review notes left for later (judgement calls, not bugs): `TourChoices` could become a typed object instead of string keys; Play approves payments even if the "6 weeks later" message is still open; `awaitsApproval` relies on `approvePayments` returning the same state when it pays nothing (commented).
 
-Next step: `implement` ticket 07 (release 2).
-
 ## Funnel
 
 Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough end-to-end path first, then depth and design in rounds, Platform and Tour before the Site pages, so there is always something complete to submit. Every stage opens with a grill; tickets are made only for the current stage.
 
 - [x] **0. Setup.** Project folder, founding document, `CLAUDE.md`, `docs/status.md`, `docs/bash-summary.md`, `setup-matt-pocock-skills`.
 - [x] **1. Product grill and planning.** Product and Tour decisions, glossary, spec, build order, stack, ADRs. No tickets.
-- [ ] **2. Tracer bullet.** Create the Vite + React + TypeScript project (ADR 0001); set up the release to mysite (`docs/release-to-mysite.md`) and go live at `antoniobento.me/bash/` from day one; build a rough end-to-end path: Home → Open Bash → sign-in → Workspace home → Event overview → all 13 Tour steps running on the event state (ADR 0002), with tests.
+- [x] **2. Tracer bullet.** Create the Vite + React + TypeScript project (ADR 0001); set up the release to mysite (`docs/release-to-mysite.md`) and go live at `antoniobento.me/bash/` from day one; build a rough end-to-end path: Home → Open Bash → sign-in → Workspace home → Event overview → all 13 Tour steps running on the event state (ADR 0002), with tests.
 - [ ] **3. Design.** Short design grill (Antonio's reference sites, colours, type, feel), then a styling pass over what exists. **Reminder: Antonio will use other skills to get cool components; bring this up when the stage starts.**
 - [ ] **4. Platform depth.** Every screen real or "coming soon"; marketplace, contracts, Wallet, run sheet, Financials; intro clip and time jump animation.
 - [ ] **5. 3D Studio (minimum).** The chosen venue in 3D with stage, bar, tables and dance floor, day / night, orbit camera, reading the event state; opened from the Studio preview.
