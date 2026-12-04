@@ -2,6 +2,8 @@
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
 @import "./styles/wordmark.css";
+@import "./styles/components.css";
+@import "./styles/platform.css";
 
 *,
 *::before,
@@ -34,6 +36,12 @@ h3 {
 
 a {
   color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+::selection {
+  background: var(--mist);
+  color: var(--ink);
 }
 
 button,
@@ -46,8 +54,7 @@ textarea {
 
 /* Numbers in tables and the Wallet balance: Switzer, equal-width digits. */
 .numbers,
-td.number,
-th.number {
+td.number {
   font-family: var(--font-numbers);
   font-variant-numeric: tabular-nums;
 }
@@ -81,8 +88,7 @@ main {
   padding: 1rem 2rem;
 }
 
-.site-nav,
-.platform-top-bar {
+.site-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -114,41 +120,11 @@ main {
   color: var(--text-muted);
 }
 
-.platform-top-bar .today {
-  margin-left: auto;
-}
-
-.event-card,
-.studio-preview,
-.guardian-card,
+/* Feature marketplace listings keep their stage 2 frame until ticket 10. */
 .listing {
   border: 1px solid var(--border);
   padding: 0.5rem 1rem;
   margin-bottom: 1rem;
-}
-
-.event-card.active {
-  border-color: var(--ink);
-}
-
-.event-card.past {
-  color: var(--text-muted);
-}
-
-.event-card .banner {
-  font-style: italic;
-}
-
-.platform-modules {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 0.5rem 2rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.platform-modules a.active {
-  font-weight: var(--weight-semibold);
 }
 
 /* Tour: caption box fixed at the bottom, intro clip pop-up in the middle. */
@@ -195,18 +171,4 @@ main {
 
 .intro-phone {
   font-weight: var(--weight-semibold);
-}
-
-.features,
-.data-table {
-  border-collapse: collapse;
-}
-
-.features th,
-.features td,
-.data-table th,
-.data-table td {
-  text-align: left;
-  padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid var(--divider);
 }

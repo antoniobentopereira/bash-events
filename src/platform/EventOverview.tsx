@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
@@ -21,6 +22,8 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { DemoButton } from "../ui/DemoButton";
+import { StatusBadge } from "../ui/StatusBadge";
 
 export default function EventOverview() {
   const state = useEventState();
@@ -30,53 +33,74 @@ export default function EventOverview() {
   return (
     <>
       <p>
-        <Link to="/platform">← Workspace home</Link>
+        <Link to="/platform" className="back-link">
+          <ArrowLeft size={16} aria-hidden="true" />
+          Workspace home
+        </Link>
       </p>
-      <h1>{ACTIVE_EVENT.name}</h1>
-      <p>
-        {ACTIVE_EVENT.guests} guests · {ACTIVE_EVENT.place} · Budget {formatMoney(ACTIVE_EVENT.budget)}
-      </p>
-      <p className="countdown">
-        <strong>{days} days to go</strong> until {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}
-      </p>
-      <p>
-        {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
-      </p>
-      <p>
-        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={budgetGap(state)} /> · Payment mode:{" "}
-        {getPaymentMode(state) ?? "not chosen yet"}
-      </p>
+      <header className="event-header">
+        <h1>{ACTIVE_EVENT.name}</h1>
+        <p className="event-meta">
+          {ACTIVE_EVENT.guests} guests · {ACTIVE_EVENT.place} · Budget{" "}
+          <span className="numbers">{formatMoney(ACTIVE_EVENT.budget)}</span>
+        </p>
+        <p className="countdown">
+          <strong>
+            <span className="numbers">{days}</span> days to go
+          </strong>{" "}
+          until {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}
+        </p>
+        <p>
+          {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
+        </p>
+        <p>
+          Plan total <span className="numbers">{formatMoney(planTotal(state))}</span> ·{" "}
+          <BudgetGap amount={budgetGap(state)} /> · Payment mode: {getPaymentMode(state) ?? "not chosen yet"}
+        </p>
+      </header>
 
-      <section className="studio-preview">
-        <h2>Studio preview</h2>
+      <section className="card studio-preview">
+        <h2>
+          <Box size={18} aria-hidden="true" />
+          Studio preview
+        </h2>
         <p>A 3D view of the event before it exists.</p>
-        <Link to="/platform/studio">View in Studio</Link>
+        <Link to="/platform/studio" className="btn">
+          View in Studio
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
-      <section className="guardian-card">
+      <section className="card guardian-card">
         <h2>Your Guardian</h2>
         <p>
           <strong>{GUARDIAN.name}</strong>, {GUARDIAN.tier} tier
         </p>
         <GuardianTip />
-        <button type="button" disabled>
-          Chat (coming soon)
-        </button>{" "}
-        <button type="button" disabled>
-          Call (coming soon)
-        </button>
+        <div className="button-row">
+          <button type="button" disabled>
+            <MessageCircle size={16} aria-hidden="true" />
+            Chat (coming soon)
+          </button>
+          <button type="button" disabled>
+            <Phone size={16} aria-hidden="true" />
+            Call (coming soon)
+          </button>
+        </div>
       </section>
 
-      <h2>Features</h2>
-      <table className="features">
+      <h2 className="section-heading">Features</h2>
+      <table className="data-table features">
         <thead>
           <tr>
             <th>Feature</th>
             <th>Supplier</th>
-            <th>Price</th>
+            <th className="number">Price</th>
             <th>Feature status</th>
             <th>Payment status</th>
-            <th></th>
+            <th>
+              <span className="visually-hidden">Next step</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -86,9 +110,15 @@ export default function EventOverview() {
               <td>
                 <Link to={`/platform/marketplace/${feature.id}`}>{feature.supplier.name}</Link>
               </td>
-              <td>{feature.includedWithVenue ? "Included with venue" : formatMoney(feature.price)}</td>
-              <td>{feature.status}</td>
-              <td>{feature.paymentStatus}</td>
+              <td className="number">
+                {feature.includedWithVenue ? <span className="included">Included with venue</span> : formatMoney(feature.price)}
+              </td>
+              <td>
+                <StatusBadge status={feature.status} />
+              </td>
+              <td>
+                <StatusBadge status={feature.paymentStatus} />
+              </td>
               <td>
                 <NextStep feature={feature} />
               </td>
@@ -101,8 +131,19 @@ export default function EventOverview() {
 }
 
 function BudgetGap({ amount }: { amount: number }) {
-  if (amount >= 0) return <>{formatMoney(amount)} under the budget</>;
-  return <>{formatMoney(-amount)} over the budget</>;
+  if (amount >= 0) {
+    return (
+      <>
+        <span className="numbers">{formatMoney(amount)}</span> under the budget
+      </>
+    );
+  }
+  return (
+    <span className="over-budget">
+      <TriangleExclamationPoint size={16} aria-hidden="true" />
+      <span className="numbers">{formatMoney(-amount)}</span> over the budget
+    </span>
+  );
 }
 
 /** The Guardian's tip: Apply leads to the Sound marketplace to pick the smaller system. */
@@ -113,12 +154,19 @@ function GuardianTip() {
   const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
   const tooLate = status !== "Done" && !canChooseSupplier(state, GUARDIAN_TIP.featureId);
 
+  const tip = (
+    <p className="guardian-tip-text">
+      <Sparkles size={16} aria-hidden="true" />
+      <span>
+        <strong>Tip:</strong> {GUARDIAN_TIP.text}
+      </span>
+    </p>
+  );
+
   if (tooLate) {
     return (
       <div className="guardian-tip">
-        <p>
-          <strong>Tip:</strong> {GUARDIAN_TIP.text}
-        </p>
+        {tip}
         <p>Sound is already requested, so this tip can no longer be applied.</p>
       </div>
     );
@@ -126,12 +174,11 @@ function GuardianTip() {
 
   return (
     <div className="guardian-tip">
-      <p>
-        <strong>Tip:</strong> {GUARDIAN_TIP.text}
-      </p>
+      {tip}
       {status === "Open" && (
         <button
           type="button"
+          className="btn-primary"
           onClick={() => {
             act(applyGuardianTip);
             navigate(marketplace);
@@ -140,11 +187,16 @@ function GuardianTip() {
           Apply
         </button>
       )}
-      {status === "Applied" && <Link to={marketplace}>Pick the smaller sound system</Link>}
+      {status === "Applied" && (
+        <Link to={marketplace} className="btn btn-primary">
+          Pick the smaller sound system
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      )}
       {status === "Done" && (
         <p>
-          Applied: the smaller sound system saves {formatMoney(guardianTipSaving())}. The plan is now{" "}
-          <BudgetGap amount={budgetGap(state)} />.
+          Applied: the smaller sound system saves <span className="numbers">{formatMoney(guardianTipSaving())}</span>.
+          The plan is now <BudgetGap amount={budgetGap(state)} />.
         </p>
       )}
     </div>
@@ -157,24 +209,24 @@ function NextStep({ feature }: { feature: Feature }) {
   switch (feature.status) {
     case "Not booked":
       return (
-        <button type="button" onClick={() => act(requestFeature, feature.id)}>
+        <button type="button" className="btn-small" onClick={() => act(requestFeature, feature.id)}>
           Request and sign Standard contract
         </button>
       );
     case "Awaiting confirmation":
       // A stand-in for the supplier confirming on their side of the Platform.
-      return (
-        <button type="button" onClick={() => act(confirmFeature, feature.id)}>
-          Supplier confirms
-        </button>
-      );
+      return <DemoButton onClick={() => act(confirmFeature, feature.id)}>Supplier confirms</DemoButton>;
     case "Sinal needed":
       if (!canPaySinal(state, feature.id)) {
-        return <Link to="/platform/wallet">Fund the Wallet to pay the sinal ({formatMoney(feature.sinal)})</Link>;
+        return (
+          <Link to="/platform/wallet">
+            Fund the Wallet to pay the sinal (<span className="numbers">{formatMoney(feature.sinal)}</span>)
+          </Link>
+        );
       }
       return (
-        <button type="button" onClick={() => act(paySinal, feature.id)}>
-          Pay sinal from the Wallet ({formatMoney(feature.sinal)})
+        <button type="button" className="btn-small" onClick={() => act(paySinal, feature.id)}>
+          Pay sinal from the Wallet (<span className="numbers">{formatMoney(feature.sinal)}</span>)
         </button>
       );
     case "Ready":

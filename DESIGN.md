@@ -266,25 +266,28 @@ The name as a sticker. "bash" lowercase in Bagel Fat One, letter-spacing -0.06em
 ### Favicon (built)
 A bubble "b" (a rounded stem and a round bowl with a night blue counter) in the wordmark gradient, on a night blue rounded square. An inline SVG data URI in `index.html`.
 
-### Buttons (specified; built in tickets 09 to 11)
-- **Shape:** pills (999px).
-- **Primary:** Bash red fill, white label, 13px/500. One per screen.
+### Buttons (built in ticket 09; `src/styles/components.css`, `src/ui/DemoButton.tsx`)
+- **Shape:** pills (999px). Every `button` is a ghost pill by default; `.btn` gives a link the same look.
+- **Primary:** `.btn-primary`, Bash red fill, white label, 13px/500. One per screen (Sign-in: "Sign in as Ana"; Event overview: the Guardian tip's Apply, then "Pick the smaller sound system"). Hover `--action-hover` (#C4102F). Table row actions stay ghost (`.btn-small`) so a list never fills with red.
+- **On night blue (top bar):** `.btn-on-dark`, white label, `--border-on-dark` (#5A6A95) outline, `--wash-on-dark` (#2B3B6B) hover.
+- **Disabled:** grey-300 outline, grey-600 label.
 - **Ghost:** transparent with a grey-200 outline and night blue label; hover a grey-50 wash. Sits beside the primary.
 - **Demo stand-in:** dashed grey-300 outline with a small "demo" tag, for buttons that drive the demo rather than the product ("Supplier confirms", "move today to"). Never the filled action.
 - **On night blue (Tour):** Next is the red filled pill; Back, Play / Pause and Exit are ghost pills with white labels.
 
-### Status badges (specified; built in ticket 09)
+### Status badges (built in ticket 09; `src/ui/StatusBadge.tsx`)
 Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: grey outline, no fill. Awaiting confirmation: tint-yellow. Sinal needed and Payment due: tint-red. Ready and Paid in full: tint-teal. Up to date: tint-mist.
 
-### Cards / Containers (specified; built in ticket 09)
+### Cards / Containers (built in ticket 09; `.card`, `.card-party`)
 - **Corner Style:** 16px.
 - **Background:** white on paper; night blue with white text for the active event card and other party moments.
+- **Past variant:** past events on the Workspace home drop the white fill and keep a 1px grey-200 outline with muted text, so they read as past.
 - **Shadow Strategy:** none (see Elevation & Depth).
 - **Border:** none on white cards; 1px grey-200 only where a card sits on white.
 - **Internal Padding:** 24px.
 
-### Tables (specified)
-Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned.
+### Tables (built in ticket 09; `.data-table`)
+Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned (`td.number`; a `th.number` header is right-aligned but stays in Clash Grotesk).
 
 ### Inputs / Fields (specified, not built until stage 4)
 - **Search input:** white, 1px grey-200 border, 8px corners, 32px tall, a Lucide search icon in grey-500, placeholder in grey-600.
@@ -292,8 +295,8 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Filter pills:** tint-mist pills with a night blue label and a trailing X (Lucide) to remove the filter; the X has its own focus ring and an accessible label ("Remove filter: ...").
 
 ### Navigation
-- **Platform top bar** (specified; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
-- **Module bar** (specified; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
+- **Platform top bar** (built; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
+- **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
 - **Site nav** (specified; ticket 12): a floating pill nav: sticker wordmark left, a white pill with the page links centred, a red "Open Bash" pill right.
 
 ### Tour caption (specified; ticket 11)

@@ -1,0 +1,322 @@
+/*
+ * Platform shell and screens (ticket 09): top bar, module bar, sign-in, Workspace home, Event overview.
+ * Layout and content are stage 2's; stage 4 redesigns them.
+ */
+
+.platform {
+  min-height: 100vh;
+}
+
+/* Top bar: night blue, the sticker wordmark, today's date, the Tour button. */
+.platform-top-bar {
+  --wordmark-size: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-5);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.top-bar-user,
+.today {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-sm);
+}
+
+.today {
+  margin-left: auto;
+}
+
+.today time {
+  color: var(--text-on-dark);
+  font-weight: var(--weight-medium);
+}
+
+.top-bar-link {
+  color: var(--text-on-dark);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: var(--radius-input);
+}
+
+.top-bar-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Module bar: icon and 13px/500 label, mist wash on hover and on the active module. */
+.platform-modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-5);
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.platform-modules a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.platform-modules a svg {
+  color: var(--grey-500);
+}
+
+.platform-modules a:hover {
+  background: var(--tint-mist);
+  color: var(--ink);
+}
+
+.platform-modules a.active {
+  background: var(--tint-mist);
+  color: var(--ink);
+}
+
+.platform-modules a.active svg,
+.platform-modules a:hover svg {
+  color: var(--deep-blue);
+}
+
+/* Page frame. */
+.platform-main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+}
+
+.platform-main h1 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--p-text-xl);
+  text-wrap: balance;
+}
+
+.platform-main .card h2,
+.platform-main .card-party h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--p-text-md);
+}
+
+.platform-main .card p {
+  margin: 0 0 var(--space-3);
+}
+
+.section-heading {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--p-text-lg);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  border-radius: var(--radius-input);
+}
+
+.back-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Sign-in: one white card in the middle of the paper. */
+.sign-in {
+  --wordmark-size: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 100vh;
+  padding: var(--space-5);
+}
+
+.sign-in-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: min(24rem, 100%);
+  padding: var(--space-7) var(--space-6);
+  text-align: center;
+}
+
+.sign-in-card h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--p-text-xl);
+}
+
+/* Workspace home: the active event is the night blue party surface; past events recede. */
+.event-card-active {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.draft-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.platform-main .event-card-active h2 {
+  margin: 0;
+  font-size: var(--p-text-xl);
+}
+
+.event-card-active h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+  border-radius: var(--radius-input);
+}
+
+.event-card-active h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+.event-card-state {
+  margin: 0;
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-sm);
+}
+
+.past-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.event-card-past {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--grey-700);
+}
+
+.platform-main .event-card-past h2 {
+  font-weight: var(--weight-medium);
+}
+
+.platform-main .event-card-past p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+/* Event overview. */
+.event-header {
+  margin-bottom: var(--space-6);
+}
+
+.event-header h1 {
+  margin-bottom: var(--space-2);
+}
+
+.event-header p {
+  margin: 0 0 var(--space-1);
+}
+
+.event-meta {
+  color: var(--grey-700);
+}
+
+.platform-main .event-header .countdown {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.countdown strong {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.over-budget {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.over-budget svg {
+  color: var(--bash-red);
+}
+
+.studio-preview,
+.guardian-card {
+  margin-bottom: var(--space-4);
+}
+
+.guardian-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+
+.platform-main .guardian-tip p {
+  margin: 0;
+}
+
+.guardian-tip-text {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 65ch;
+}
+
+.guardian-tip-text svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--deep-blue);
+}
+
+.features .included {
+  font-family: var(--font-text);
+  color: var(--text-muted);
+}

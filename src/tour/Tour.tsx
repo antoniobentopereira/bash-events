@@ -1,3 +1,4 @@
+import { Compass } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
@@ -14,16 +15,11 @@ const PLAY_INTERVAL_MS = 6000;
 export function TourButton() {
   const tour = useTour();
   if (tour.mode === "on") return null;
-  if (tour.mode === "exited") {
-    return (
-      <button type="button" onClick={continueTour}>
-        Continue tour
-      </button>
-    );
-  }
+  const exited = tour.mode === "exited";
   return (
-    <button type="button" onClick={startTour}>
-      Take the tour
+    <button type="button" className="btn-on-dark" onClick={exited ? continueTour : startTour}>
+      <Compass size={16} aria-hidden="true" />
+      {exited ? "Continue tour" : "Take the tour"}
     </button>
   );
 }
