@@ -1,5 +1,5 @@
-import { ArrowRight, type LucideIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { type LucideIcon } from "lucide-react";
+import { BackLink } from "../ui/BackLink";
 
 /**
  * A screen that is not built, or not used for this event: a short state with a way back, never a dead end.
@@ -18,6 +18,7 @@ export default function ModuleComingSoon({
 }) {
   return (
     <>
+      <BackLink />
       <section className="card coming-soon">
         <span className="coming-soon-icon">
           <Icon size={28} aria-hidden="true" />
@@ -25,10 +26,6 @@ export default function ModuleComingSoon({
         <span className="badge badge-outline">{label}</span>
         <h1>{title}</h1>
         <p>{text}</p>
-        <Link to="/platform/event" className="btn">
-          Back to the Event overview
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
       </section>
     </>
   );

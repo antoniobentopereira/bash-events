@@ -5,6 +5,7 @@ colors:
   night-blue: "#0E1632"
   deep-blue: "#255191"
   world-blue: "#4C97DE"
+  focus-blue: "#3A7FD0"
   mist: "#C3D3EC"
   bash-red: "#E0193F"
   magenta: "#9E1D59"
@@ -27,6 +28,9 @@ colors:
   tint-yellow: "#FCF4CA"
   tint-red: "#FBD9DF"
   tint-mist: "#E7EEF8"
+  neon-coral: "#FF5A78"
+  neon-coral-deep: "#FF2E5B"
+  neon-core: "#FFD0D9"
 typography:
   display:
     fontFamily: "Clash Grotesk, system-ui, sans-serif"
@@ -199,7 +203,9 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 
 ### Secondary
 - **Deep Blue** (deep-blue): links and secondary emphasis on light surfaces.
-- **World Blue** (world-blue): the focus ring, and diagrams on the Site.
+- **World Blue** (world-blue): diagrams and the Hero world on the Site.
+- **Focus Blue** (focus-blue, `--focus`): the focus ring. World blue one step darker (ticket 13 audit: world blue was 2.91:1 on paper); at least 3:1 on paper, white, tint-mist and night blue.
+- **Neon coral, neon coral deep, neon core** (`--neon-*`): the wordmark only, never any other element.
 - **Mist** (mist): headline text on night blue (Site hero), and the source of the mist tint for "Up to date" and active navigation.
 
 ### Tertiary
@@ -232,7 +238,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside them); no outside font requests.
 
 ### Hierarchy
-- **Display** (Clash Grotesk 500, clamp(3.5rem, 9vw, 7.5rem), line-height 1.04, letter-spacing -0.02em, sentence case): Site headlines; the Home hero headline is smaller (clamp(2.25rem, 3.6vw, 3.75rem) on desktop). Never in the Platform.
+- **Display** (Clash Grotesk 500, clamp(3.5rem, 9vw, 7.5rem), line-height 1.04, letter-spacing -0.02em, sentence case): Site headlines. Two deliberate steps below it: the Home hero headline (clamp(2.25rem, 3.6vw, 3.75rem) on desktop, 2.5rem on phones, small to leave room for the Hero world) and the menu sheet links (clamp(2.25rem, 9vw, 3.25rem)). Never in the Platform.
 - **Headline** (Clash Grotesk 600, 24px Platform / 40px Site, 1.2): page headings.
 - **Title** (Clash Grotesk 600, 16px, 1.2): card titles and section headings in the Platform (20px for larger sections).
 - **Body** (Clash Grotesk 400, 14px Platform / 18px Site): Platform text is compact like Linear (line-height 1.45); Site text is roomy (1.5), lead paragraphs 22px.
@@ -257,19 +263,19 @@ Flat by design. There are no shadows, blur or glass. Depth comes from tone: whit
 
 ## Shapes
 
-Three corners, each with a role: pills (999px) for navigation, buttons, badges and filter pills; 16px for cards, the Tour caption and the intro clip; 8px for inputs and table frames. Borders are 1px grey-200 on light. The focus ring is a 2px world blue outline with a 2px gap, following the element's corners, on every focusable element on light and dark surfaces.
+Three corners, each with a role: pills (999px) for navigation, buttons, badges and filter pills; 16px for cards, the Tour caption and the intro clip; 8px for inputs and table frames. Borders are 1px grey-200 on light. The focus ring is a 2px focus blue (#3A7FD0) outline with a 2px gap, following the element's corners, on every focusable element on light and dark surfaces.
 
 ## Components
 
 ### Wordmark (built)
-The name as a neon sign (chosen 2026-12-04). "bash" lowercase in M PLUS Rounded 1c ExtraBold (letter-spacing 0.01em), hollow: only the outline is drawn (`-webkit-text-stroke`, max(1.5px, 0.05em)). On dark surfaces (`onDark`) the tube glows: a light core (#FFD0D9) with three coral drop-shadow halos (#FF5A78 at 0.02em and 0.1em, #FF2E5B at 0.3em). On the Site it breathes gently over 3.6s between that full glow and a softer low (halos at 0.015em, 0.06em and 0.17em); in the Platform top bar it holds the full glow, so the only looping Platform motions stay Bash's Choice and the Choice point ring. Reduced motion stops the breath at the full glow. On light surfaces (sign-in) it is a plain #FF2E5B outline with no glow. Made in code (`src/brand/Wordmark.tsx`, `src/styles/wordmark.css`), sized with `--wordmark-size` (default 1.75rem). Used in the Site nav, the menu sheet, the Platform top bar and sign-in.
+The name as a neon sign (chosen 2026-12-04). "bash" lowercase in M PLUS Rounded 1c ExtraBold (letter-spacing 0.01em), hollow: only the outline is drawn (`-webkit-text-stroke`, max(1.5px, 0.05em)). On dark surfaces (`onDark`) the tube glows: a light core (#FFD0D9) with three coral drop-shadow halos (#FF5A78 at 0.02em and 0.1em, #FF2E5B at 0.3em). On the Site it breathes gently over 3.6s between that full glow and a softer low (halos at 0.015em, 0.06em and 0.17em); in the Platform top bar it holds the full glow, so the only looping Platform motions stay Bash's Choice and the Choice point ring. Reduced motion stops the breath at the full glow. With the `small` prop (for sizes under about 32px: the Platform top bar at 1.75rem) the core thickens to max(2px, 0.075em) and only two tighter halos remain (0.02em and 0.08em), so the glow does not fill the counters. Every surface that shows the wordmark is night blue (sign-in too, since ticket 13); the light variant, a plain #FF2E5B outline with no glow, stays in code for a future light surface but is not used. Made in code (`src/brand/Wordmark.tsx`, `src/styles/wordmark.css`, colours in `--neon-*` tokens), sized with `--wordmark-size` (default 1.75rem). Used in the Site nav, the menu sheet, the Platform top bar and sign-in.
 
 ### Favicon (built)
 A neon-tube "b" (a straight stem and a round bowl as one monoline tube: a light core over a translucent coral halo) on a deep navy rounded square. An inline SVG data URI in `index.html`.
 
 ### Buttons (built in ticket 09; `src/styles/components.css`, `src/ui/DemoButton.tsx`)
 - **Shape:** pills (999px). Every `button` is a ghost pill by default; `.btn` gives a link the same look.
-- **Primary:** `.btn-primary`, Bash red fill, white label, 13px/500. One per screen (Sign-in: "Sign in as Ana"; Event overview: the Guardian tip's Apply, then "Pick the smaller sound system"). Hover `--action-hover` (#C4102F). Table row actions stay ghost (`.btn-small`) so a list never fills with red.
+- **Primary:** `.btn-primary`, Bash red fill, white label, 13px/500. One per screen (Site Home: "Take the tour"; Sign-in: "Sign in as Ana"; Event overview: the Guardian tip's Apply, then "Pick the smaller sound system"). Hover `--action-hover` (#C4102F). Table row actions stay ghost (`.btn-small`) so a list never fills with red.
 - **On night blue (top bar):** `.btn-on-dark`, white label, `--border-on-dark` (#5A6A95) outline, `--wash-on-dark` (#2B3B6B) hover.
 - **Disabled:** grey-300 outline, grey-600 label.
 - **Ghost:** transparent with a grey-200 outline and night blue label; hover a grey-50 wash. Sits beside the primary.
@@ -288,7 +294,7 @@ Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: gr
 - **Internal Padding:** 24px.
 
 ### Tables (built in ticket 09; `.data-table`)
-Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned (`td.number`; a `th.number` header is right-aligned but stays in Clash Grotesk).
+Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned (`td.number`; a `th.number` header is right-aligned but stays in Clash Grotesk). Every table sits in a `.table-scroll` wrapper, so on a phone it scrolls sideways inside its frame instead of widening the page.
 
 ### Screen patterns (built in ticket 10; `src/styles/screens.css`)
 - **Stat cards** (`src/ui/Stat.tsx`): white cards in a grid, a 13px grey-600 label and the amount in Switzer (20px; 32px for the one figure a screen is about, the Wallet balance). Over the budget adds a red warning icon to the label.
@@ -300,17 +306,20 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Row status** (Wallet payments: Paid, Due now, Scheduled): plain icon and grey-700 text, never a tinted pill, so it does not read as a Payment status.
 - **Party night** (Guests and run sheet): the Live section is a night blue party card with the check-in count in Switzer and a teal progress bar; the live alert is a white panel with a solid red "Alert" pill (Siren icon, white label) and the resolution below.
 - **Ratings:** small white cards, five Lucide stars (filled night blue, empty grey-500 outline) with an accessible "n of 5 stars" label.
-- **Coming soon / not used:** one white card with an icon in a mist tile, an outline pill label ("Coming soon" or "Not used for this event"), the text and a ghost "Back to the Event overview" button, never a dead end.
+- **Coming soon / not used:** the shared back link to the Event overview above one white card with an icon in a mist tile, an outline pill label ("Coming soon" or "Not used for this event") and the text; never a dead end.
+- **Current module:** the module bar marks Event overview as current on the marketplaces and the 3D Studio, which open from it.
+- **Announcements:** one visually hidden `role="status"` region in the Platform shell (`src/ui/Announcer.tsx`); every action that changes the event state (request, confirm, pay sinal, choose, apply, fund, approve, finalise, withdraw, move today) says one short sentence there. The Tour caption text is `aria-live="polite"`, so a new step is read out.
+- **Sign-in:** the door into the Platform, on night blue like the Site: the glowing wordmark (3rem), a white heading, the red "Sign in as Ana" pill and a mist back link.
 
 ### Inputs / Fields (specified, not built until stage 4)
 - **Search input:** white, 1px grey-200 border, 8px corners, 32px tall, a Lucide search icon in grey-500, placeholder in grey-600.
-- **Focus:** the 2px world blue ring with a gap; the border stays.
+- **Focus:** the 2px focus blue ring with a gap; the border stays.
 - **Filter pills:** tint-mist pills with a night blue label and a trailing X (Lucide) to remove the filter; the X has its own focus ring and an accessible label ("Remove filter: ...").
 
 ### Navigation
 - **Platform top bar** (built; ticket 09): night blue, the neon wordmark (steady glow) on the left, today's date, Take the tour and Sign out.
 - **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
-- **Site nav** (built; ticket 12, Editorial direction 2026-12-04; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the links stay truly centred. Wordmark left (2.25rem); plain mist page links centred (15px/500, no pill behind them; hover and the current page sit on a `--wash-on-dark` pill in white); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the links give way to an outlined "Menu" pill (Lucide Menu icon, `--border-on-dark`) beside Open Bash.
+- **Site nav** (built; ticket 12, Editorial direction 2026-12-04; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the links stay truly centred. Wordmark left (2.25rem); plain mist page links centred (15px/500, no pill behind them; hover and the current page sit on a `--wash-on-dark` pill in white); the "Open Bash" pill right: red on every Site page except Home, where it is a ghost `.btn-on-dark` pill so the hero's "Take the tour" stays the one red action. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the links give way to an outlined "Menu" pill (Lucide Menu icon, `--border-on-dark`) beside Open Bash.
 - **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Clash Grotesk 500 (36 to 52px), mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
 
 ### Site hero (built; ticket 12, Editorial direction chosen 2026-12-04; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
@@ -318,6 +327,7 @@ Antonio rejected the first version (Tanker poster headline, red "REAL" sticker, 
 - **Surface:** full viewport (100svh), night blue (deep navy), the copy anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
 - **Headline:** `.site-display` (Clash Grotesk 500, sentence case, letter-spacing -0.02em, word-spacing 0.04em, line-height 1.04) compact on purpose to leave room for the Hero world: clamp(2.25rem, 3.6vw, 3.75rem) on desktop (copy at most 36rem wide, bottom-left), 2.5rem on phones; two lines in two tones: "Think of the event." in mist, "Bash takes it from there." in white. No red key word. Placeholder copy until stage 6.
 - **Lead:** one 22px mist line under the headline, at most 34rem wide: "Every venue, every supplier, everything connected. Powered by AI, backed by people." (Antonio's copy, 2026-12-04).
+- **Action:** under the lead, the red "Take the tour" pill (Lucide Compass; it starts the Tour at step 1 and opens the Platform) with a 15px mist line beside it, "Follow Ana as Bash plans her daughter's festa de 15 anos." (ticket 13, from the critique: the Tour is how a reviewer understands Bash, and the Site had no way into it).
 - **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG drawn as a blueprint: mist edges at 55% and an 8 by 8 tile grid at 22%, 1px non-scaling lines, no fills. On desktop it fills the right two-thirds (66vw wide, 10vw past the right edge, 8vw below the bottom), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and sits above the headline so its lines never cross the text. `.hero-world` is the slot for the Hero world in stage 4, which keeps the blueprint look (the swarm builds in wireframe; a scene turns solid only when its build is complete).
 - **Coming-soon pages:** the same night blue surface: page title in `.site-display` bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 

@@ -35,6 +35,7 @@ import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { Stat } from "../ui/Stat";
 import { StatusBadge } from "../ui/StatusBadge";
+import { announce } from "../ui/Announcer";
 
 /** The Wallet: balance, the Payment mode picker and every payment with its due date and status. */
 export default function Wallet() {
@@ -65,6 +66,7 @@ export default function Wallet() {
 
   function pickMode(option: PaymentMode) {
     act(choosePaymentMode, option);
+    announce(`Payment mode: ${option}.`);
     tourChosePaymentMode(option);
   }
 
@@ -81,7 +83,10 @@ export default function Wallet() {
 
       {unfunded > 0 && (
         <p className="action-line">
-          <button type="button" className={primaryClass("fund")} onClick={() => act(fundWallet)}>
+          <button type="button" className={primaryClass("fund")} onClick={() => {
+              act(fundWallet);
+              announce(`Wallet funded with ${formatMoney(unfunded)}.`);
+            }}>
             <span>
               Fund the Wallet with <span className="numbers">{formatMoney(unfunded)}</span> (Pix)
             </span>
@@ -112,7 +117,10 @@ export default function Wallet() {
           <span>
             <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now.
           </span>
-          <button type="button" className={primaryClass("approve")} onClick={approvePaymentsNow}>
+          <button type="button" className={primaryClass("approve")} onClick={() => {
+              approvePaymentsNow();
+              announce("Payments approved.");
+            }}>
             Approve payments
           </button>
         </p>
@@ -159,7 +167,10 @@ export default function Wallet() {
       <p className="action-line">
         <span>Move "today" to:</span>
         {[PAYMENT_DATES.beforeParty, PAYMENT_DATES.partyDay].map((date) => (
-          <DemoButton key={date} disabled={date <= today} onClick={() => act(advanceTo, date)}>
+          <DemoButton key={date} disabled={date <= today} onClick={() => {
+              act(advanceTo, date);
+              announce(`Today is now ${formatLongDate(date)}.`);
+            }}>
             {formatLongDate(date)}
           </DemoButton>
         ))}
@@ -168,7 +179,10 @@ export default function Wallet() {
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
         <p className="action-line">
-          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() => act(finalise)}>
+          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() => {
+              act(finalise);
+              announce("Event finalised: every final payment is paid.");
+            }}>
             Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
           </button>
           {!isEventReady(state) && <span className="muted-text">Available once every feature is Ready.</span>}
@@ -178,7 +192,10 @@ export default function Wallet() {
         <p className="action-line">
           <span>The event is finalised.</span>
           {balance > 0 ? (
-            <button type="button" className={primaryClass("withdraw")} onClick={() => act(withdraw)}>
+            <button type="button" className={primaryClass("withdraw")} onClick={() => {
+                act(withdraw);
+                announce(`${formatMoney(balance)} withdrawn.`);
+              }}>
               <span>
                 Withdraw <span className="numbers">{formatMoney(balance)}</span>
               </span>

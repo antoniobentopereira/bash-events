@@ -5,9 +5,6 @@
  * (sign-in) it is a plain coral outline with no glow. Size it with --wordmark-size.
  */
 .wordmark {
-  --neon-coral: #ff5a78;
-  --neon-coral-deep: #ff2e5b;
-  --neon-core: #ffd0d9; /* the white-hot centre of the tube */
   display: inline-block;
   font-family: var(--font-wordmark);
   font-weight: 800;
@@ -27,6 +24,12 @@
   -webkit-text-stroke-color: var(--neon-core);
   filter: drop-shadow(0 0 0.02em var(--neon-coral)) drop-shadow(0 0 0.1em var(--neon-coral))
     drop-shadow(0 0 0.3em var(--neon-coral-deep));
+}
+
+/* Small sizes (the Platform top bar): a thicker core and tighter halos, so the glow does not fill the letters. */
+.wordmark-small.wordmark-on-dark .wordmark-fill {
+  -webkit-text-stroke-width: max(2px, 0.075em);
+  filter: drop-shadow(0 0 0.02em var(--neon-coral)) drop-shadow(0 0 0.08em var(--neon-coral-deep));
 }
 
 /* On the Site: a slow, gentle breath between a softer glow and the full glow. */

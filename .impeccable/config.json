@@ -2,7 +2,17 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": []
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs/founding-document.html"
+        ],
+        "createdAt": "2026-12-04T13:05:03.371Z",
+        "reason": "Claude: the founding document is a standalone reference doc with its own pre-existing styling, outside the Demo's design system; only its brand text was edited"
+      }
+    ]
   },
   "hook": {
     "enabled": true,

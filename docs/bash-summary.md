@@ -136,6 +136,8 @@ Moats: verified supply, 3D twin library, money flow, outcome data, agent default
 
 Off-platform deals, cold start, AI assistants as gatekeepers, payment regulation, supply quality and no-shows, Guardian costs that do not scale, liability, early 3D cost, big-event execution, seasonality, a slower AI timeline, fraud.
 
-## Brand today
+## Brand
 
-Name: Bash. The founding document uses cobalt, coral (money and risk) and teal (supply), with Archivo and Inter. The real design system is defined in stage 2 and may replace this.
+Name: Bash. Wordmark: "bash" in lowercase, a hollow coral-pink neon outline in M PLUS Rounded 1c ExtraBold, glowing on deep navy (it breathes slowly on the Site, holds a steady glow in the Platform; every surface that shows it, sign-in included, is deep navy). Favicon: a neon-tube "b" on deep navy.
+
+Palette: deep navy (night blue) #0E1632 as ink and party surface, deep blue #255191, world blue #4C97DE, mist #C3D3EC, paper #F6F8FC; Bash red #E0193F for the brand and the one filled action per screen; magenta and violet as accents; teal, yellow, pink and peach for status tints. Type: Clash Grotesk for all text (Site and Platform), Switzer for numbers. Flat (no shadows or gradients), pills and 16px cards; the Site is editorial and elegant, the Platform trust first. The full system is in `DESIGN.md`. The founding document keeps its own document styling (cobalt, Archivo, Inter), which is not the Bash brand.

@@ -7,8 +7,8 @@ export default function SignIn() {
   const navigate = useNavigate();
   return (
     <main className="sign-in">
-      <div className="card sign-in-card">
-        <Wordmark />
+      <div className="sign-in-card">
+        <Wordmark onDark />
         <h1>Sign in to Bash</h1>
         <button type="button" className="btn-primary" onClick={() => navigate("/platform")}>
           Sign in as {ORGANISER_LABEL}

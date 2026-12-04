@@ -148,7 +148,7 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 102. As a keyboard user, I want a visible focus ring on everything I can click, on light and dark surfaces, so that I can use the Demo without a mouse.
 103. As an evaluator, I want text to meet WCAG 2.2 AA contrast everywhere, so that everything is readable.
 104. As an evaluator, I want the Bash wordmark in the Site navigation, the Platform top bar and the browser tab, so that the brand is always present.
-105. As an evaluator, I want a floating pill navigation on the Site with a red "Open Bash" button, so that the way into the Platform is always obvious.
+105. As an evaluator, I want a floating pill navigation on the Site with an "Open Bash" button (red, except on Home, where the hero's "Take the tour" is the one red action and Open Bash is a ghost pill), so that the way into the Platform is always obvious.
 106. As an evaluator on a phone, I want the Site navigation to collapse into a menu, so that the Site still works on mobile.
 107. As an evaluator, I want the Site Home to open on a bold hero ("AI PLANS. BASH MAKES IT REAL.") over an isometric stage, so that the first screen says what Bash is.
 108. As Antonio, I want fonts and icons bundled with the build, so that nothing is requested from outside and nothing breaks under the subpath.

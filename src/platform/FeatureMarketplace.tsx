@@ -7,6 +7,7 @@ import { formatMoney } from "../format";
 import { answersChoice } from "../tour/tourScript";
 import { tourChoseSupplier, useRingedFeature, useTour, waitingChoice } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
+import { announce } from "../ui/Announcer";
 
 /** The marketplace for one feature category (venue, sound, ...): its options and a Choose button each. */
 export default function FeatureMarketplace() {
@@ -45,6 +46,8 @@ export default function FeatureMarketplace() {
 
   function choose(supplierId: string) {
     act(chooseSupplier, data!.id, supplierId);
+    const supplier = data!.options.find((option) => option.id === supplierId);
+    announce(`${data!.name}: ${supplier?.name} chosen.`);
     // A pick that answers the Tour's Choice point moves the Tour on, which shows the next screen.
     if (!tourChoseSupplier(data!.id, supplierId)) navigate("/platform/event");
   }

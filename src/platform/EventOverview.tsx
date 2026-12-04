@@ -26,6 +26,7 @@ import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { StatusBadge } from "../ui/StatusBadge";
+import { announce } from "../ui/Announcer";
 
 export default function EventOverview() {
   const state = useEventState();
@@ -90,47 +91,49 @@ export default function EventOverview() {
       </section>
 
       <h2 className="section-heading">Features</h2>
-      <table className="data-table features">
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th>Supplier</th>
-            <th className="number">Price</th>
-            <th>Feature status</th>
-            <th>Payment status</th>
-            <th>
-              <span className="visually-hidden">Next step</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {getFeatures(state).map((feature) => (
-            <tr key={feature.id}>
-              <td>{feature.name}</td>
-              <td>
-                <Link
-                  to={`/platform/marketplace/${feature.id}`}
-                  className={ringsSupplier(feature.id) ? "choice-target" : undefined}
-                >
-                  {feature.supplier.name}
-                </Link>
-              </td>
-              <td className="number">
-                {feature.includedWithVenue ? <span className="included">Included with venue</span> : formatMoney(feature.price)}
-              </td>
-              <td>
-                <StatusBadge status={feature.status} />
-              </td>
-              <td>
-                <StatusBadge status={feature.paymentStatus} />
-              </td>
-              <td>
-                <NextStep feature={feature} />
-              </td>
+      <div className="table-scroll">
+        <table className="data-table features">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Supplier</th>
+              <th className="number">Price</th>
+              <th>Feature status</th>
+              <th>Payment status</th>
+              <th>
+                <span className="visually-hidden">Next step</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {getFeatures(state).map((feature) => (
+              <tr key={feature.id}>
+                <td>{feature.name}</td>
+                <td>
+                  <Link
+                    to={`/platform/marketplace/${feature.id}`}
+                    className={ringsSupplier(feature.id) ? "choice-target" : undefined}
+                  >
+                    {feature.supplier.name}
+                  </Link>
+                </td>
+                <td className="number">
+                  {feature.includedWithVenue ? <span className="included">Included with venue</span> : formatMoney(feature.price)}
+                </td>
+                <td>
+                  <StatusBadge status={feature.status} />
+                </td>
+                <td>
+                  <StatusBadge status={feature.paymentStatus} />
+                </td>
+                <td>
+                  <NextStep feature={feature} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
@@ -187,6 +190,7 @@ function GuardianTip() {
           className={`btn-primary${ring}`}
           onClick={() => {
             act(applyGuardianTip);
+            announce("Tip applied. Pick the smaller sound system.");
             navigate(marketplace);
           }}
         >
@@ -215,13 +219,19 @@ function NextStep({ feature }: { feature: Feature }) {
   switch (feature.status) {
     case "Not booked":
       return (
-        <button type="button" className="btn-small" onClick={() => act(requestFeature, feature.id)}>
+        <button type="button" className="btn-small" onClick={() => {
+            act(requestFeature, feature.id);
+            announce(`${feature.name}: contract signed, awaiting confirmation.`);
+          }}>
           Request and sign Standard contract
         </button>
       );
     case "Awaiting confirmation":
       // A stand-in for the supplier confirming on their side of the Platform.
-      return <DemoButton onClick={() => act(confirmFeature, feature.id)}>Supplier confirms</DemoButton>;
+      return <DemoButton onClick={() => {
+            act(confirmFeature, feature.id);
+            announce(`${feature.name}: the supplier confirmed.`);
+          }}>Supplier confirms</DemoButton>;
     case "Sinal needed":
       if (!canPaySinal(state, feature.id)) {
         return (
@@ -231,7 +241,10 @@ function NextStep({ feature }: { feature: Feature }) {
         );
       }
       return (
-        <button type="button" className="btn-small" onClick={() => act(paySinal, feature.id)}>
+        <button type="button" className="btn-small" onClick={() => {
+            act(paySinal, feature.id);
+            announce(`${feature.name}: sinal paid, the feature is Ready.`);
+          }}>
           <span>
             Pay sinal from the Wallet (<span className="numbers">{formatMoney(feature.sinal)}</span>)
           </span>

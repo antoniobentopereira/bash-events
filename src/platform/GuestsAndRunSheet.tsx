@@ -73,29 +73,31 @@ export default function GuestsAndRunSheet() {
       )}
 
       <h2 className="section-heading">Run sheet</h2>
-      <table className="data-table run-sheet">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>What happens</th>
-            <th>Who</th>
-          </tr>
-        </thead>
-        <tbody>
-          {RUN_SHEET.map((line) => {
-            const feature = getFeature(state, line.featureId);
-            return (
-              <tr key={line.time}>
-                <td className="numbers run-time">{line.time}</td>
-                <td className="strong">{line.text}</td>
-                <td>
-                  {feature.name}: {feature.supplier.name}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll">
+        <table className="data-table run-sheet">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>What happens</th>
+              <th>Who</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RUN_SHEET.map((line) => {
+              const feature = getFeature(state, line.featureId);
+              return (
+                <tr key={line.time}>
+                  <td className="numbers run-time">{line.time}</td>
+                  <td className="strong">{line.text}</td>
+                  <td>
+                    {feature.name}: {feature.supplier.name}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

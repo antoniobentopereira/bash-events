@@ -88,7 +88,8 @@ export function TourController() {
       {step.intro && <IntroClip />}
       {step.timeJump && <TimeJump key={tour.visit} />}
       <aside className="tour-caption" aria-label="Tour">
-        <div className="tour-text">
+        {/* Read out when the step changes or the Tour starts waiting on a choice. */}
+        <div className="tour-text" aria-live="polite">
           <p className="tour-progress">
             <span>
               Tour · step <span className="numbers">{tour.step}</span> of <span className="numbers">{TOUR_STEPS.length}</span>

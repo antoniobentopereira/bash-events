@@ -15,6 +15,11 @@
   --violet: #8b3aa1; /* wordmark and accents, never status */
   --ember: #420103;
 
+  /* Neon wordmark only (src/styles/wordmark.css): the coral tube, its deeper halo and its white-hot core */
+  --neon-coral: #ff5a78;
+  --neon-coral-deep: #ff2e5b;
+  --neon-core: #ffd0d9;
+
   /* Characters and status (teal and yellow never as text on light: tinted fills with dark text only) */
   --teal: #2ec4b6;
   --yellow: #f2d94e;
@@ -48,7 +53,7 @@
   --link: var(--deep-blue);
   --border-on-dark: color-mix(in srgb, var(--mist) 38%, var(--night-blue)); /* outlines on night blue */
   --wash-on-dark: color-mix(in srgb, var(--mist) 10%, var(--night-blue)); /* hover wash on night blue */
-  --focus: var(--world-blue);
+  --focus: #3a7fd0; /* world blue one step darker: at least 3:1 on paper, white, the mist tint and night blue */
 
   /* Status tints (pill badges: tinted fill, dark text, icon and label) */
   --tint-teal: #d5f3f0;
@@ -103,7 +108,7 @@
   --radius-card: 16px; /* cards */
   --radius-input: 8px; /* inputs and table frames */
 
-  /* Focus ring: 2px world blue with a small gap */
+  /* Focus ring: 2px focus blue with a small gap */
   --focus-width: 2px;
   --focus-gap: 2px;
 

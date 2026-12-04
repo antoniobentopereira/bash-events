@@ -173,6 +173,7 @@
   padding: 0;
   list-style: none;
   color: var(--grey-700);
+  text-wrap: pretty;
 }
 
 .listing button {
