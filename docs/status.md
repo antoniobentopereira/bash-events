@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 04 done: money)
+**Last updated:** 2026-12-04 (ticket 05 done: Tour engine and steps 1 to 6)
 ## Now
 
 Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
@@ -13,7 +13,11 @@ Ticket 04 is done. The event state now holds the money: `fundWallet` (one deposi
 
 Flags for ticket 06: (1) its test "after step 13, every feature is Paid in full" clashes with Included with venue features staying Up to date; reword it to "every feature with a price" or decide otherwise. (2) "Today" is a date only; step 11's "21 April 20:00" needs the time shown as text, not stored. (3) Actions that cannot run do nothing silently, so Tour tests should assert outcomes (e.g. finalised), not only "no error".
 
-Next step: `implement` ticket 05 (Tour engine and steps 1 to 6).
+Ticket 05 is done. The Tour script is `src/tour/tourScript.ts`: `TOUR_STEPS` (screen, caption, actions, optional `choice` and `intro`), `runStep` (Next and Continue tour apply a step's actions to the state as it is), `replayTo` (Back and Take the tour rebuild from the Agent's draft, reusing the choices), `answersChoice` and `canLeaveStep` (a Choice point holds the Tour until the visitor picks, unless the feature was already requested by hand, so it never gets stuck). `src/tour/tourStore.ts` holds where the visitor is (mode off / on / exited, step, choices, playing) and the controls; the choices live there, keyed by feature id, and only the chosen supplier goes into the event state. `src/tour/Tour.tsx` has the top bar button (Take the tour ↔ Continue tour), the caption box fixed at the bottom (Back, Next, Play / Pause, Exit; "Explore Bash yourself" on the last step ends the Tour) and the intro clip stand-in (lines appear one by one, with Replay). The Feature marketplace reports picks with `tourChoseSupplier`; at a Choice point it offers every accepted supplier, including the one already chosen (so Venue A can be picked). `store.ts` gained `getEventState` / `setEventState` for the Tour only.
+
+Flags for ticket 06: (4) the payment mode Choice point is answered in the Wallet, not a marketplace: `TourChoice` is supplier-shaped (`featureId`, `accepts`), so it needs a second kind of choice. (5) Steps 1 to 6 were not clicked through in a browser by Claude; Antonio should try the Tour once (`npm run dev`, Platform, Take the tour).
+
+Next step: `implement` ticket 06 (Tour steps 7 to 13).
 
 ## Funnel
 

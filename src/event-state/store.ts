@@ -16,6 +16,16 @@ export function act<Args extends unknown[]>(
   listeners.forEach((listener) => listener());
 }
 
+/** The live state outside React (the Tour reads it before moving on). */
+export function getEventState(): EventState {
+  return current;
+}
+
+/** Replace the whole state: only the Tour does this, to reset to or replay from the Agent's draft. */
+export function setEventState(state: EventState): void {
+  act(() => state);
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

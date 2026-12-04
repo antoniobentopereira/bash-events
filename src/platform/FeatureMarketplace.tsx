@@ -3,12 +3,15 @@ import { FEATURES } from "../data";
 import { canChooseSupplier, chooseSupplier, getFeature } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { answersChoice } from "../tour/tourScript";
+import { tourChoseSupplier, useTour, waitingChoice } from "../tour/tourStore";
 
 /** The marketplace for one feature category (venue, sound, ...): its options and a Choose button each. */
 export default function FeatureMarketplace() {
   const { featureId = "" } = useParams();
   const state = useEventState();
   const navigate = useNavigate();
+  const tour = useTour();
   const data = FEATURES.find((f) => f.id === featureId);
 
   if (!data) {
@@ -25,10 +28,15 @@ export default function FeatureMarketplace() {
 
   const feature = getFeature(state, data.id);
   const canChange = canChooseSupplier(state, data.id);
+  // At a Tour Choice point on this feature, even the supplier already chosen can be picked.
+  const atChoicePoint = waitingChoice(tour)?.featureId === data.id;
+  const canPick = (supplierId: string) =>
+    canChange && (atChoicePoint ? answersChoice(tour.step, data.id, supplierId) : supplierId !== feature.supplier.id);
 
   function choose(supplierId: string) {
     act(chooseSupplier, data!.id, supplierId);
-    navigate("/platform/event");
+    // A pick that answers the Tour's Choice point moves the Tour on, which shows the next screen.
+    if (!tourChoseSupplier(data!.id, supplierId)) navigate("/platform/event");
   }
 
   return (
@@ -56,7 +64,7 @@ export default function FeatureMarketplace() {
                 {supplier.requiresSinal ? "Sinal required" : "No sinal"} · Payment rule: {supplier.paymentRule}
               </p>
             )}
-            {canChange && !chosen && (
+            {canPick(supplier.id) && (
               <button type="button" onClick={() => choose(supplier.id)}>
                 Choose {supplier.name}
               </button>

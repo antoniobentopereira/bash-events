@@ -1,4 +1,4 @@
-# 05: Tour engine and steps 1 to 6
+﻿# 05: Tour engine and steps 1 to 6
 
 **Stage:** 2 (tracer bullet)
 
@@ -8,12 +8,12 @@
 
 **Blocked by:** 03 (Marketplace and the Guardian's tip)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tour script as data: screen, caption, actions, Choice point flag per step
-- [ ] Caption box with Back / Next / Play / Exit; Take the tour ↔ Continue tour in the top bar
-- [ ] Take the tour resets to the Agent's draft
-- [ ] Choice points answered only by clicking in the real Platform screens; that click records the choice and moves the Tour on
-- [ ] Back replays from the Agent's draft; Play every 6 seconds, waiting at Choice points
-- [ ] Steps 1 to 6 as described, with the intro text pop-up and Replay
-- [ ] Tests: "replaying the script to step n gives the same state as running it forward to step n"; "after step 5, the chosen venue and the smaller sound system are in the event state"; "running the script after manual changes (venue changed by hand) never errors"
+- [x] Tour script as data: screen, caption, actions, Choice point flag per step
+- [x] Caption box with Back / Next / Play / Exit; Take the tour â†” Continue tour in the top bar
+- [x] Take the tour resets to the Agent's draft
+- [x] Choice points answered only by clicking in the real Platform screens; that click records the choice and moves the Tour on
+- [x] Back replays from the Agent's draft; Play every 6 seconds, waiting at Choice points
+- [x] Steps 1 to 6 as described, with the intro text pop-up and Replay
+- [x] Tests: "replaying the script to step n gives the same state as running it forward to step n"; "after step 5, the chosen venue and the smaller sound system are in the event state"; "running the script after manual changes (venue changed by hand) never errors"

@@ -79,6 +79,52 @@ main {
   font-weight: bold;
 }
 
+/* Tour: caption box fixed at the bottom, intro clip pop-up in the middle. */
+.platform:has(.tour-caption) main {
+  padding-bottom: 12rem;
+}
+
+.tour-caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 2rem;
+  background: #fff;
+  border-top: 2px solid #333;
+}
+
+.tour-caption p {
+  margin: 0 0 0.5rem;
+}
+
+.tour-progress,
+.tour-waiting {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.tour-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.intro-clip {
+  position: fixed;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(28rem, 90vw);
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border: 2px solid #333;
+}
+
+.intro-phone {
+  font-weight: bold;
+}
+
 .features,
 .data-table {
   border-collapse: collapse;

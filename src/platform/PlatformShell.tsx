@@ -3,6 +3,7 @@ import { ORGANISER_LABEL } from "../data";
 import { formatLongDate } from "../dates";
 import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+import { TourButton, TourController } from "../tour/Tour";
 
 /** The event's modules; layout and navigation are designed in stage 4. */
 const MODULES = [
@@ -26,6 +27,7 @@ export default function PlatformShell() {
         <span className="today">
           Today: <time dateTime={today}>{formatLongDate(today)}</time>
         </span>
+        <TourButton />
         <Link to="/">Sign out</Link>
       </header>
       <nav className="platform-modules">
@@ -38,6 +40,7 @@ export default function PlatformShell() {
       <main>
         <Outlet />
       </main>
+      <TourController />
     </div>
   );
 }
