@@ -13,7 +13,7 @@ A static Demo with two connected parts:
 - **Site**: the institutional website of Bash in 2035, with a navigation bar (Home, How it works, Pricing, Our story, For agents) and an "Open Bash" button.
 - **Platform**: the organiser view of Bash, reached through a minimal fake sign-in ("Sign in as Ana / Organiser"). It is event-centric: Ana's Workspace home lists her events and highlights the active one, Sofia's festa de 15 anos. Every module of the product has a place; anything not built yet shows a "coming soon" state.
 
-Inside the Platform, a **Take the tour** button starts the **Tour**: a predefined route through the real Platform screens that tells Ana's story from her Agent's draft to the party night and its finalisation. The Tour pauses at three **Choice points** (venue, the Guardian's tip, payment mode), and the visitor's choices carry through to every later screen. The visitor can leave the Tour at any time, explore freely, and continue the Tour later.
+Inside the Platform, a **Take the tour** button starts the **Tour**: a predefined route through the real Platform screens that tells Ana's story from her Agent's draft to the party night and its finalisation. The visitor moves it on with Next; it waits at three **Choice points** (venue, the Guardian's tip, payment mode), where the visitor decides, and at **Action points** (sign, fund, pay sinais, approve payments), where the visitor does the step themselves. The visitor's choices carry through to every later screen. The visitor can leave the Tour at any time, explore freely, and continue the Tour later.
 
 All data is fake and lives in the frontend. Ana's event, its Event features and their statuses live in one **event state** module that both the screens and the Tour change only through its actions.
 
@@ -54,24 +54,24 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 22. As Ana, I want a countdown to the party on the Event overview, so that I feel how much time is left.
 23. As Ana, I want to see how close the event is to ready (how many features are Ready), so that I know what remains to do.
 24. As Ana, I want a large Studio preview with "View in Studio", so that I can see the event before it exists.
-25. As Ana, I want a Guardian card naming the person accountable for my event (Juliana Costa, Dedicated tier), so that I know who answers for it.
+25. As Ana, I want a Guardian card naming the person accountable for my event (Juliana Costa, my named Guardian), so that I know who answers for it.
 26. As Ana, I want the Guardian card to show tips, so that I benefit from an expert's eye without asking.
 27. As Ana, I want to open a chat with my Guardian from the card, so that I can ask questions in writing.
 28. As Ana, I want a call button on the Guardian card for business hours, so that I can talk to a person when it matters.
 
 ### Event features and marketplace
 
-29. As Ana, I want to click the venue and open a venue marketplace with alternatives, so that I can compare options with live dates.
+29. As Ana, I want to click the venue and open the Marketplace on the venues that fit my event, so that I can compare options with live dates.
 30. As Ana, I want each venue option to show its photo, capacity, price and what it includes, so that I choose with confidence.
 31. As Ana, I want my chosen venue to replace the previous one everywhere in the Platform, so that the plan stays consistent.
-32. As Ana, I want to change other Event features through the same marketplace pattern, so that every choice works the same way.
+32. As Ana, I want to change other Event features through the same Marketplace, so that every choice works the same way.
 33. As Ana, I want to request an Event feature and sign Bash's Standard contract for that supplier type in the same step, so that booking is fast and the terms are clear.
 34. As Ana, I want a requested feature to show "Awaiting confirmation", so that I know the supplier has to confirm.
 35. As Ana, I want a feature whose supplier confirmed and needs no sinal to become Ready, so that I know it will show up.
 36. As Ana, I want a feature whose supplier requires a sinal to show "Sinal needed" after confirmation, so that I know what I must do to reserve it.
 37. As Ana, I want to pay the sinal and see the feature become Ready, so that my reservation is clear.
 38. As Ana, I want to see each feature's contract, including its cancellation rule, so that I know what happens if I cancel.
-39. As Ana, I want each feature's Payment status (Payment due, Up to date, Paid in full) shown separately from its Feature status, so that booking and money never get confused.
+39. As Ana, I want each feature's Payment status (Payment due, Up to date, Paid in full, Included) shown separately from its Feature status, so that booking and money never get confused.
 40. As Ana, I want to see each supplier's payment rule (before, at the start, after, or split), so that I know when money is due.
 41. As Ana, I want the event to be marked ready only when every Event feature is Ready, so that "ready" means something.
 
@@ -91,8 +91,8 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 50. As an evaluator, I want a Take the tour button in the Platform, so that I can see Bash in action without knowing where to click.
 51. As an evaluator, I want a caption box that explains each Tour step, so that I understand what is happening and why it matters.
 52. As an evaluator, I want Back and Next buttons, so that I move through the Tour at my own pace.
-53. As an evaluator, I want a Play mode that advances on its own, so that I can sit back and watch.
-54. As an evaluator, I want Play to pause at each Choice point until I decide, so that I never miss my turn.
+53. As an evaluator, I want to move the Tour on with Next or the arrow keys, so that I go at my own pace. (Stage 4 removed Play.)
+54. As an evaluator, I want the Tour to wait at each Choice point and Action point until I act, so that I never miss my turn.
 55. As an evaluator, I want to exit the Tour at any time and keep exploring the Platform as the Tour left it, so that I can look around freely.
 56. As an evaluator, I want a "Continue tour" button after I exit early, so that I can pick up where I left off.
 57. As an evaluator, I want the Tour to end with "Explore Bash yourself", so that I keep using the Platform afterwards.
@@ -107,9 +107,9 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 63. As an evaluator, I want the Guardian card to show the tip "the sound system is too big; reducing it won't hurt the experience and frees budget for decoration", with an Apply button, so that I see the human layer improving the event.
 64. As an evaluator, I want Apply to let me pick a smaller sound system, so that the Guardian's advice turns into a real change.
 65. As an evaluator, I want the Tour to stop at "View in Studio", so that I see that the event can be seen before it exists.
-66. As an evaluator, I want the Tour to request all features and sign their contracts, so that I see booking happen in one place.
+66. As an evaluator, I want to request all features and sign their contracts myself with one "Review and sign all", so that I see booking happen in one place.
 67. As an evaluator, I want days to pass and suppliers to confirm, with some features becoming Ready and others Sinal needed, so that I see the real booking rules.
-68. As an evaluator, I want to see the sinais paid and every feature become Ready, so that I see the event get fully organised.
+68. As an evaluator, I want to fund the Wallet and pay the sinais myself and see every feature become Ready, so that I see the event get fully organised.
 69. As an evaluator, I want to choose the payment mode at the third Choice point, so that I decide how money leaves the Wallet.
 70. As an evaluator, I want a time jump animation (days passing, sun rising and setting, the countdown reaching zero) once the event is ready, so that I feel the weeks go by.
 71. As an evaluator, I want to see the party night with the run sheet, QR check-in and a live alert handled by the ops centre, so that I see Bash and the Guardian at work when it matters.
@@ -153,7 +153,7 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 107. As an evaluator, I want the Site Home to open on a bold hero ("AI PLANS. BASH MAKES IT REAL.") over an isometric stage, so that the first screen says what Bash is.
 108. As Antonio, I want fonts and icons bundled with the build, so that nothing is requested from outside and nothing breaks under the subpath.
 
-### Site landing (vision for stages 4 and 6)
+### Site landing (vision for stages 6 and 7)
 
 109. As an evaluator, I want the Site Home hero to show a Hero world, an isometric world drawn as a blueprint (fine wireframe lines on deep navy) that cycles through the events Bash runs (backyard birthday, wedding, mid-sized corporate event, business convention, brand launch, sports tournament, ticketed concert, huge music festival), so that I see the range of Bash at a glance.
 110. As an evaluator, I want each change of scene to be built by cursors (Agent cursors drop a brief, the Bash swarm builds the venue piece by piece in blueprint wireframe, and only when the whole build is done does it turn into the complete, solid scene, as a Guardian cursor gives the final tick), so that I understand "AI plans, Bash makes it real, and a human answers for it" without reading.
@@ -161,6 +161,101 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 112. As an evaluator, I want the rest of the landing to continue with smooth scroll animations and view changes, so that the story keeps flowing below the hero.
 113. As an evaluator, I want the Site to show real Platform screens in clean cards, so that what the Site promises is exactly what the Platform does.
 114. As an evaluator, I want How it works, Pricing, Our story and For agents to keep the same fun feel while staying clean and informative, so that I can actually learn from them.
+
+### Platform depth (added in the stage 4 grill)
+
+Navigation and orientation
+
+115. As Ana, I want a sidebar that groups the modules by Event phase (Plan, Book, Pay, Run, Wrap up), so that the Platform follows the life of my event.
+116. As Ana, I want each Event phase in the sidebar marked done, now or later, so that I see where I am in the journey at a glance.
+117. As Ana, I want the event name and the countdown at the top of the sidebar, and "All events" above them, so that I always know which event I am in and can go back to my Workspace home.
+118. As Ana, I want Agents, Ticketing and my Guardian's avatar at the bottom of the sidebar, so that the tools around my event are always one click away.
+119. As Ana on a phone, I want a menu button that opens the same sidebar as a sheet, so that I can still move around.
+120. As Ana, I want moving between screens to feel continuous (a card growing into its page, content easing in), so that the Platform feels calm and connected.
+121. As an evaluator who prefers reduced motion, I want screen changes to be instant, so that nothing moves that I did not ask for.
+
+Event overview and Next step
+
+122. As Ana, I want a vitals strip at the top of the Event overview (countdown, readiness, plan versus budget, Payment mode), so that the numbers that matter come first.
+123. As Ana, I want a Next step card with the one action to do now, so that I always know my next move.
+124. As Ana, I want the Next step to follow my event (review the draft, sign, wait for suppliers, fund, pay sinais, choose a Payment mode, approve payments, run the party, finalise, withdraw, done), so that it is always right for where I am.
+125. As Ana, I want a "Looks good" button on my Agent's draft banner, so that I can tell Bash I have reviewed the draft.
+126. As Ana, I want the Features list above the fold, so that I see my suppliers without scrolling.
+127. As Ana, I want small info popovers on sinal, Payment rule, Payment mode and my named Guardian wherever they appear, so that I understand Bash's terms without the Tour.
+
+Marketplace and Packages
+
+128. As Ana, I want a Marketplace module that opens on category tiles ("Bar, 6 suppliers"), so that I feel Bash connects me to every kind of supplier.
+129. As Ana, I want each category filtered to what fits my event (date, guests, area) with a line saying so ("Showing 5 of 14 venues that fit 250 guests on 21 April in the West Zone"), so that I only see options that work.
+130. As Ana, I want "Show all" in each category, so that I can see the whole catalogue when I am curious.
+131. As Ana, I want a category I already have to show "In your event: <supplier, Package>" at the top, so that I know what I chose.
+132. As Ana, I want each supplier to offer 2 or 3 Packages side by side with what each includes, so that I choose the right size of service, not only the right supplier.
+133. As Ana, I want Bash's Choice in every category to recommend one supplier and Package for my event, with a match score and a reason, so that I can trust a good default.
+134. As Ana, I want my Agent's draft to use Bash's Choice everywhere except where it played safe on size, so that the draft is sensible and the Guardian still has something to catch.
+135. As Ana, I want large photo cards, a venue page with a gallery, "what's included" as icon chips and capacity as a small figure, so that I choose by seeing, not by reading tables.
+136. As Ana, I want technical suppliers (sound, lighting, generator, security) shown as line drawings of what I actually get at my event's scale, so that I understand what I am paying for.
+137. As Ana, I want to add a supplier from the Marketplace to my event ("Add to event"), so that I can include something my Agent did not think of, such as a photo booth.
+138. As Ana, I want to remove a feature I added while it is still Not booked, so that I can change my mind before signing.
+139. As an evaluator, I want 12 to 15 venues and 4 to 6 suppliers in every category, so that the Marketplace feels like a real catalogue.
+140. As an evaluator, I want suppliers and venues to feel like real Rio businesses (types, neighbourhoods, prices, how they sell), so that the fiction holds for someone who knows the market.
+
+Contracts
+
+141. As Ana, I want "Review and sign all" to show one summary of every contract (supplier and Package, price, sinal, Payment rule, cancellation) and take one signature, so that I do not sign twelve times.
+142. As Ana, I want that summary headed "Prepared by Ana's agent, signed by Ana", so that I see my Agent did the work and I gave the approval.
+143. As Ana, I want to sign a single contract from its row too, so that I can book one supplier on its own.
+144. As Ana, I want each contract to open in a drawer with the parties, supplier and Package, price, sinal, Payment rule, cancellation, change and force majeure clauses and the signatures with dates, so that I can read exactly what I agreed to.
+
+Wallet and money
+
+145. As Ana, I want unbooked features to show no Payment status ("no payments yet"), so that nothing looks paid before I have booked it.
+146. As Ana, I want features included with the venue to show "Included", so that I see they cost me nothing extra.
+147. As Ana, I want "Up to date" to look neutral (a clock, not a check), so that a check always means money has moved.
+148. As Ana, I want Wallet rows grouped by feature, one line each and expandable, with one status column, so that the payment schedule is easy to read.
+149. As Ana, I want funding the Wallet to show a summary and a Pix QR that turns to "Paid", so that moving a large sum feels deliberate and safe.
+150. As Ana, I want to pay all the sinais with one button, so that reserving every supplier is one step.
+151. As Ana, I want Financials to say I paid no fee and how much the suppliers paid Bash in commission, so that I understand how Bash earns and that it is on my side.
+152. As Ana, I want Financials to show budget versus actual by category as simple bars and committed versus paid, so that I see where my money went.
+153. As Ana, I want a nota fiscal listed for every payment made, so that my paperwork is in order.
+154. As Ana, I want "Export for your accountant" to download a spreadsheet file, so that I can hand my numbers to someone else.
+
+Guests and run sheet
+
+155. As Ana, I want a guest list of my 250 guests with RSVP status and table number, so that I know who is coming.
+156. As Ana, I want to search the guest list and filter it with pills (Confirmed, Pending, Declined), so that I find anyone quickly.
+157. As Ana on the party night, I want check-in progress, the run sheet with a "now" marker and the live alert as a timeline (reported, ops centre acts, solved, Ana told), so that I see the night is under control without having to act.
+
+Agents, Guardian, Ticketing, Workspace home
+
+158. As Ana, I want an Agents screen showing my Agent, its Mandate (spending limit, what it may sign, what always needs me) and a timeline of what it did to draft my event, so that I trust what it does for me.
+159. As Ana, I want a Guardian panel that slides in from the right on any screen with a short thread with Juliana, so that I can ask her something without leaving my work.
+160. As Ana, I want Call to show Juliana's hours and that the ops centre covers the night, so that I know who answers when.
+161. As Ana, I want Ticketing to explain in two lines why it is not used for this private event, with a small preview, so that I understand it exists without hitting a dead end.
+162. As Ana, I want my active event card to show the chosen venue's photo, the countdown and the current Event phase, so that my home tells me where things stand.
+163. As Ana, I want past events with a cover photo, date, guests and total, and a "Plan it again" that says it is coming soon, so that Bash feels like a product I have used for years.
+
+Demo stand-ins
+
+164. As an evaluator, I want one small "Demo" control in the top bar holding "Jump to date" and "Supplier confirms" (inside the menu on phones), so that demo helpers are easy to find and never mistaken for the product.
+
+Tour as a guide
+
+165. As an evaluator, I want the Tour to scroll smoothly to the thing it is talking about, dim everything else and ring it, so that my eye goes straight to it.
+166. As an evaluator, I want the caption to sit next to its target as a callout and glide to the next one, so that I follow one line through the screen.
+167. As an evaluator on a phone, I want the caption at the bottom of the screen, so that it never covers what I need to tap.
+168. As an evaluator, I want Action points (sign, fund, pay sinais, approve payments) to say "Your turn" and wait for me to do the step, so that I do what Ana does.
+169. As an evaluator, I want a short confirmation after I act ("Venue chosen: ...") and the Tour to move on by itself, so that I am never left wondering whether it worked.
+170. As an evaluator, I want to move with the arrow keys as well as Next and Back, so that the Tour is quick to drive from the keyboard.
+171. As an evaluator, I want the Tour's step 3 to point at the Next step card and the sidebar's phases, so that I learn how to find my way after the Tour.
+172. As an evaluator, I want a time jump overlay (the date running from 14 March to 21 April, a sun and moon arc, the countdown dropping to zero), so that I feel the weeks go by.
+173. As an evaluator who chose Ask me first, I want the time jump to pause for me to approve payments, so that I see my choice matter.
+174. As an evaluator, I want to skip the time jump, and to see it instantly with reduced motion, so that it never holds me up.
+
+Content and visuals
+
+175. As an evaluator, I want every photo to be sharp, unstretched, unwatermarked and in one warm colour grade, so that the Platform looks like a finished product.
+176. As Antonio, I want every picture bundled with the build, compressed and small, so that nothing loads from outside and the Demo stays fast.
+177. As Antonio, I want the design work done with Impeccable throughout (shape, build, critique, audit, polish), so that every new screen meets the same design bar as stage 3.
 
 ### Hosting and quality
 
@@ -179,16 +274,16 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 - **Wallet.** Ana funds the Wallet with one deposit of the plan total (Tour step 9, before paying the sinais). Every payment draws from the balance; whatever is left after finalising can be withdrawn.
 - **Payment modes.** Automatic pays each payment when time reaches its due date. Ask me first keeps due payments as Payment due until Ana approves them; in the Tour there is one "Approve payments" moment during the time jump. Pay everything now settles every remaining payment as soon as it is chosen.
 - **Guardian's tip.** Applying it and picking the smaller sound system only lowers the plan total; the savings show against the budget. No other Event feature changes.
-- **Feature status machine.** Not booked → Awaiting confirmation (on request) → Ready (on confirmation, if no sinal) or Sinal needed (on confirmation, if sinal required) → Ready (on paying the sinal). "Included with venue" features start Ready. There are no timed holds. Payment status (Payment due, Up to date, Paid in full) is separate and follows each supplier's payment rule and the chosen payment mode.
+- **Feature status machine.** Not booked → Awaiting confirmation (on request) → Ready (on confirmation, if no sinal) or Sinal needed (on confirmation, if sinal required) → Ready (on paying the sinal). "Included with venue" features start Ready. There are no timed holds. Payment status (Payment due, Up to date, Paid in full, Included) is separate, applies from the request on, and follows each supplier's payment rule and the chosen payment mode.
 - **Tour as a script of event state actions.** The Tour is a fixed list of steps. Each step names the Platform screen to show, the caption text, the event state actions it applies, and whether it is a Choice point. The route never branches; Choice points record the visitor's choice in the event state, and later steps read it. Exiting the Tour keeps the event state; "Continue tour" resumes from the current step.
-- **Tour controls.** Take the tour always resets the event state to the Agent's draft and starts at step 1; the button lives in the Platform's top bar and becomes Continue tour after an early exit. Back rebuilds the state by replaying the script from the Agent's draft up to the previous step, reusing the choices already made (changes made outside the Tour are lost). Play advances on a timer and waits at Choice points. At a Choice point, Next is disabled and the visitor decides by clicking in the real Platform screen (venue marketplace, the Guardian card's Apply, the Wallet's Payment mode picker); that click records the choice and moves the Tour on. Tour actions skip anything already done (a feature already requested is not requested again), so the script never fails after manual changes.
+- **Tour controls.** Take the tour always resets the event state to the Agent's draft and starts at step 1; the button lives in the Platform's top bar and becomes Continue tour after an early exit. Back rebuilds the state by replaying the script from the Agent's draft up to the previous step, reusing the choices already made (changes made outside the Tour are lost). There is no Play (removed in stage 4): the visitor moves on with Next or the right arrow key, and back with Back or the left arrow key. At a Choice point or Action point, Next is disabled and the visitor acts in the real Platform screen (the Marketplace, the Guardian card's Apply, the Wallet's Payment mode picker; Review and sign all, Fund, Pay sinais, Approve payments); that action records itself, a short confirmation shows (about 0.6 s) and the Tour moves on. Tour actions skip anything already done (a feature already requested is not requested again), so the script never fails after manual changes.
 - **Tour dates.** The Tour opens on Wednesday 7 March 2035; suppliers confirm on Wednesday 14 March; the time jump reaches the party, Saturday 21 April 20:00; finalise is Sunday 22 April.
 - **Routing.** React Router in hash mode, so every screen has a `#/...` address that works under a subpath.
-- **Tour route (13 steps).** Intro clip; Workspace home with the Agent's draft banner; Event overview; Choice point: venue (forced, one of 3); Choice point: Guardian's tip (Apply, pick a smaller sound system); View in Studio (coming soon); request all features; days pass and suppliers confirm; pay sinais; Choice point: payment mode; time jump to the party night; party night (run sheet, QR check-in, live alert handled by the ops centre); finalise (final payments, ratings, Financials) and "Explore Bash yourself".
-- **Ana's event data.** Sofia's festa de 15 anos; 250 guests; Barra da Tijuca; budget R$130k; Saturday 21 April 2035, 20:00 to 03:00; the Tour opens on Wednesday 7 March 2035. Guardian: Juliana Costa, Dedicated tier, with the ops centre on the party night. Event features: Venue (3 options), Buffet, Bar, DJ 1, DJ 2, Sound (the one the Guardian flags), Lighting, Decoration, Cake and sweets, Photographer, Security (3 people), Ceremonialist, Generator and Cleaning (both Included with venue). Past events: "Ana's 40th birthday (2031)", "Pedro's baptism (2033)". Supplier names, prices, photos and which suppliers require a sinal or a contract are made during stage 4.
-- **Platform screens.** Every module has a place: Workspace home, Event overview, venue and supplier marketplace, 3D Studio (coming soon), contracts, Wallet, Guests and run sheet, Financials, Ticketing (not used for this event), Agents (mandate), Guardian chat. Layout and navigation are decided in stage 4.
+- **Tour route (14 steps since stage 4).** (1) Intro clip; (2) Workspace home with the Agent's draft banner (narration); (3) Event overview, pointing at the Next step card and the sidebar's Event phases; (4) Choice point: venue (forced, from the venues that fit; it also ends "Review your Agent's draft"); (5) Choice point: Guardian's tip (Apply, pick the sound supplier's smaller Package); (6) View in Studio (coming soon); (7) Action point: Review and sign all; (8) days pass and suppliers confirm; (9) Action point: fund the Wallet (Pix summary); (10) Action point: pay sinais (one button); (11) Choice point: payment mode; (12) time jump to the party night, with an Approve payments Action point inside it under Ask me first; (13) party night (run sheet, QR check-in, live alert handled by the ops centre); (14) finalise (final payments, ratings, Financials) and "Explore Bash yourself".
+- **Ana's event data.** Sofia's festa de 15 anos; 250 guests; Barra da Tijuca; budget R$130k; Saturday 21 April 2035, 20:00 to 03:00; the Tour opens on Wednesday 7 March 2035. Organiser: Ana Ribeiro. Guardian: Juliana Costa, Ana's named Guardian (Personal plan, event above about R$50k), with the ops centre on the party night. Event features: Venue (chosen from the venues that fit), Buffet, Bar, DJ 1, DJ 2, Sound (the one the Guardian flags), Lighting, Decoration, Cake and sweets, Photographer, Security (3 people), Ceremonialist, Generator and Cleaning (both Included with venue). Past events: "Ana's 40th birthday (2031)", "Pedro's baptism (2033)". Supplier names, Packages, prices and photos come from the stage 4 research (see "Platform depth (stage 4)").
+- **Platform screens.** Every module has a place: Workspace home, Event overview, venue and supplier marketplace, 3D Studio (coming soon), contracts, Wallet, Guests and run sheet, Financials, Ticketing (not used for this event), Agents (Mandate), Guardian panel. Layout and navigation are decided in stage 4 (a sidebar grouped by Event phase).
 - **3D Studio entry.** The Studio preview on the Event overview is the main way into the 3D Studio. Until stage 5 it opens a "coming soon" state; the 3D Studio must read the same event state (chosen venue, features) when it is built.
-- **Intro clip.** A pop-up at the start of the Tour with a replay button. How it is made (coded animation, video or illustrated frames) is decided in stage 4.
+- **Intro clip.** A pop-up at the start of the Tour with a replay button. How it is made is decided in a separate session during stage 4.
 - **Language.** English UI and Site, with Brazilian reality kept: R$, Pix, sinal, festa de 15 anos, notas fiscais, Brazilian supplier names.
 - **Hosting.** Static files only, entry file `index.html`, relative paths, hash routes, no server, no secrets, a small link back to `../`. Released by hand to `antoniobento.me/bash/` with a sync script (`docs/release-to-mysite.md`); Antonio commits and deploys the personal site himself.
 
@@ -207,26 +302,62 @@ The binding design brief is "Stage 3 decisions" in `docs/status.md`; product con
 - **Wordmark and favicon.** "bash" in lowercase Bagel Fat One, tight negative tracking so the letters touch, filled left to right with red → magenta → violet; a white sticker outline on dark surfaces, none on light. Favicon: a bubble "b" with the same gradient on night blue. Both made in code, no image files.
 - **Platform components.** Patterns from Cycle, in Bash's palette and fonts: one filled action per screen with ghost buttons beside it; module bar items with a leading icon, 13px medium text and a mist wash on hover and when active (restyled in place; a sidebar is a stage 4 decision); tinted pill badges; white cards on paper. Tables follow Linear and Stripe: compact, numbers right-aligned. The search input and filter pills (with a trailing X) are specified in DESIGN.md and built in stage 4 when a screen needs them.
 - **Demo stand-ins.** Buttons that drive the demo rather than the product ("Supplier confirms", "move today to") use a dashed outline with a "demo" tag and are never the filled action.
-- **Tour.** Caption box and intro clip on night blue with white text; Next is the red filled pill; Back, Play / Pause and Exit are ghost buttons. At a Choice point, the element to click gets a red pill ring with a gentle pulse (off with reduced motion).
+- **Tour.** Caption box and intro clip on night blue with white text; Next is the red filled pill; Back, Play / Pause and Exit are ghost buttons (Play removed in stage 4). At a Choice point, the element to click gets a red pill ring with a gentle pulse (off with reduced motion).
 - **Site navigation.** A floating nav (Editorial direction, chosen 2026-12-04): the wordmark on the left, plain mist page links in the centre (the current page on a soft wash), a red "Open Bash" pill on the right; on mobile, wordmark, Open Bash and an outlined Menu pill that opens a full-screen night blue sheet. The wordmark itself is under review (neon outline candidates).
 - **Static Site Home hero (stage 3, Editorial direction chosen 2026-12-04).** Deep navy; a Clash Grotesk sentence-case headline anchored bottom-left, "Think of the event." in mist and "Bash takes it from there." in white, no red key word, then one supporting line, "Every venue, every supplier, everything connected. Powered by AI, backed by people." (Antonio's copy, 2026-12-04); an empty isometric stage drawn as a fine-line blueprint that bleeds off the bottom edge on desktop and sits above the headline on phones, ready for the Hero world. Antonio rejected the first version (Tanker poster headline, red "REAL" sticker, solid blue stage) as too gamified.
 
-### Site landing (stages 4 and 6)
+### Site landing (stages 6 and 7)
 
-- **Hero world.** Blueprint aesthetic (chosen 2026-12-04): every scene is drawn in fine wireframe lines; the swarm builds each piece as wireframe, and only when the whole build is done does the scene transform into the complete, solid object. Whether characters stay, and how playful they are, is open for the stage 4 grill (the Site should feel elegant and professional, not gamified). Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
-- **Landing structure.** The hero's world bleeds off its bottom edge into the next section, which rises over it as a paper card with an arched top. Then full-bleed bands about one viewport tall, with asymmetric display titles (Clash Grotesk, the Editorial direction; Tanker is no longer used on the Site) that bleed off the edge; the background shifts between paper, mist and night blue; at most one red band per page, red otherwise only on CTAs and key words. Diagrams use a restricted set (world blue, night blue and one red accent).
+- **Hero world (stage 7, its own grill).** Blueprint aesthetic (chosen 2026-12-04): every scene is drawn in fine wireframe lines; the swarm builds each piece as wireframe, and only when the whole build is done does the scene transform into the complete, solid object. Whether characters stay, and how playful they are, is open for the stage 7 grill (the Site should feel elegant and professional, not gamified). Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
+- **Landing structure (stage 6).** The hero's world bleeds off its bottom edge into the next section, which rises over it as a paper card with an arched top. Then full-bleed bands about one viewport tall, with asymmetric display titles (Clash Grotesk, the Editorial direction; Tanker is no longer used on the Site) that bleed off the edge; the background shifts between paper, mist and night blue; at most one red band per page, red otherwise only on CTAs and key words. Diagrams use a restricted set (world blue, night blue and one red accent).
 - **The Platform on the Site.** One big visual per section, in a clean contained card: real Platform screens rendered frozen and inert from a fixed event state, not screenshots.
 - **Other Site pages.** Same fun feel, but clean and informative.
+
+### Platform depth (stage 4)
+
+The binding record of the grill is "Stage 4 decisions" in `docs/status.md`.
+
+- **Releases.** Three releases inside the stage, each deployed: **4a** event state changes (Packages, Included, Event phases, Next step, commission, Action points, 14 steps) plus the sidebar, the Event overview layout, the Demo control and the removal of Play; **4b** supplier research, data and visuals, the Marketplace, contracts, Wallet, Guests, Financials, Agents and the Guardian panel; **4c** the Tour as a guide (spotlight, callout, glide), the time jump, then critique, audit and polish.
+- **Impeccable throughout.** Every UI ticket uses Impeccable: `shape` before a new screen or pattern, `layout`, `typeset` and `animate` while building, the detector hook stays on, and `document` keeps DESIGN.md current. Each release ends with `critique` and `audit`, then `polish` on the findings Antonio picks.
+- **Event state: Packages.** A supplier sells 2 or 3 Packages (venues have one Rental package). An Event feature's choice is a supplier and a Package; the price, sinal and Payment rule are the Package's, the commission rate is the supplier's. Choosing replaces the previous choice everywhere. The Guardian's tip switches Sound to the same supplier's smaller Package.
+- **Event state: Bash's Choice.** One supplier and Package per category, computed for Ana's event (fit to date, guests and area, then rating and price). The Agent's draft picks it in every feature except Sound, where it took the same supplier's bigger Package.
+- **Event state: Marketplace reads.** Categories with their supplier counts; a category's suppliers that fit the event (date, guests, area) and all of them ("Show all"); what the event already has in that category.
+- **Event state: adding features.** "Add to event" creates a new Event feature, Not booked, with the chosen supplier and Package; a feature added this way can be removed while Not booked. The Agent's draft keeps exactly 14 features and the Tour never adds any.
+- **Event state: Payment status.** None before the request (shown as a quiet dash, "no payments yet" for screen readers); **Included** for Included with venue features (never due, never paid); then Up to date, Payment due, Paid in full as before. Up to date shows a clock icon; only Paid in full shows a check.
+- **Event state: Event phases.** Plan (Event overview, Marketplace, 3D Studio) is done when every feature is requested; Book (Contracts) when the event is ready; Pay (Wallet) when every feature with a price is Paid in full; Run (Guests and run sheet) is now on party day; Wrap up (Financials) is now after the party and done when finalised and withdrawn. "Now" is the earliest phase not done; Pay can be done before Run.
+- **Event state: Next step.** One action read from the state, in order: Review your Agent's draft → Review and sign all → Waiting for suppliers (with the expected date) → Fund the Wallet → Pay sinais → Choose a Payment mode → Approve payments (Ask me first only) → The party is on → Finalise → Withdraw what's left → All done. A new action, "Looks good" (the draft banner's button), ends the review; the Tour's venue choice ends it too.
+- **Event state: money.** No organiser fee: nothing is added to the plan total, funding or Wallet. Each supplier carries its commission rate (12% standard, 10% verified or high volume; about 5% on a supplier's own repeat clients, which never applies to Ana). New reads: commission total, notas fiscais (one per payment made) and the rows of the accountant export. Pay sinais pays every sinal due in one action. Prices are in today's reais; the budget stays R$130k and the draft's plan total sits a few thousand under it.
+- **Tour script.** 14 steps (see Tour route). A step can be a Choice point (a decision recorded in the Tour's choices) or an Action point (a step the visitor does: Review and sign all, Fund the Wallet, Pay sinais, Approve payments); both hold Next until done, unless the state already shows it done, so the Tour never gets stuck. Play and its timer are removed from the code, tests, spec and glossary.
+- **Tour as a guide.** The page scrolls smoothly to the step's target, a spotlight dims everything else, the target gets the highlight ring, and the caption is a callout beside the target that glides to the next one. Choice points say "Choice point", Action points "Your turn". On phones the caption stays at the bottom. Reduced motion: no smooth scroll or glide, instant steps, the highlight stays.
+- **Time jump.** A coded full-screen overlay of about 6 s: the date runs from 14 March to 21 April, a sun and moon arc cycles, the countdown drops to zero; under Ask me first it pauses midway for the Approve payments Action point. Skippable; instant under reduced motion. Optional: under Automatic, the Wallet balance ticks down in a corner.
+- **Navigation.** A left sidebar scoped to the active event, grouped by Event phase with done / now / later markers; top: "All events" (Workspace home), the event name and countdown; bottom: Agents, Ticketing and Juliana's avatar (opens the Guardian panel). It replaces the module bar. On phones, a menu button in the top bar opens it as a sheet. Screen changes use the browser's native View Transitions (no library); content eases in; instant under reduced motion.
+- **Event overview.** A vitals strip (countdown, readiness, plan versus budget, Payment mode), the Next step card, the Features list above the fold; "Supplier confirms" moves into the Demo control.
+- **Demo control.** One small "Demo" control in the top bar ("Jump to date", "Supplier confirms"), inside the menu on phones, styled as a demo stand-in.
+- **Info popovers.** On sinal, Payment rule, Payment mode and the named Guardian, wherever they appear.
+- **Marketplace screens.** Category tiles; inside a category the line "Showing N of M <category> that fit <guests> on <date> in <area>" and "Show all"; "In your event: <supplier, Package>" at the top when the event has it; supplier cards with photo or illustration, rating and the Bash's Choice tag; a supplier page with gallery, "what's included" icon chips, capacity as a small figure and Packages as side-by-side cards with "Choose" or "Add to event". No tables here.
+- **Contracts screens.** The table stays as the index. "Review and sign all" opens one summary headed "Prepared by Ana's agent, signed by Ana" (each supplier and Package, price, sinal, Payment rule, cancellation) with one signature; row actions stay. Each row opens a contract drawer: parties, supplier and Package, price, sinal, Payment rule, short placeholder cancellation, change and force majeure clauses, and a signature block ("Signed by Ana Ribeiro via Ana's agent mandate, 7 Mar 2035 14:02 · Countersigned by <supplier>, 14 Mar").
+- **Wallet screen.** Rows grouped by feature, one line each, expandable to its payments; one status column; funding opens a summary and a mock Pix QR that turns to "Paid" after a moment.
+- **Financials screen.** Budget versus actual by category (horizontal bars), committed versus paid, "You paid no fee. Suppliers paid Bash R$X in commission", notas fiscais, and "Export for your accountant", a CSV made in the browser and downloaded (no server).
+- **Guests and run sheet.** Static data, not event state, except the chosen suppliers' names. Before the party: 250 generated guests with RSVP (Confirmed / Pending / Declined) and table number, with the search input and filter pills from DESIGN.md. Party night: check-in progress, the run sheet with a "now" marker, the ice alert as a timeline.
+- **Agents.** Ana's Agent, its Mandate (spending limit, what it may sign, what always needs Ana) and a timeline of what it did for the draft ("Searched 48 venues, shortlisted 3, held no dates, left the choice to you"). It replaces a Planner screen.
+- **Guardian panel.** Slides in from the right on any Platform screen: a short scripted thread with Juliana; Call shows her hours (9:00 to 18:00) and that the ops centre covers the night.
+- **Ticketing.** A polished "not used for this private event" state: two lines and a small preview image.
+- **Workspace home.** The active event card with the chosen venue's photo, the countdown and the current Event phase; past events with cover photo, date, guests and total; "Plan it again" opens a "coming soon" note.
+- **Content research.** A research ticket first maps Brazilian event supplier categories (what each offers, how it is sold, what is included, what it needs from the venue) into `docs/research/suppliers.md`. Categories: buffet, open bar, DJ, live band, sound, lighting, decoration and scenography, cake and sweets, photo and video, photo booth, security and fire brigade, ceremonialist, generator, cleaning, valet, hostesses, furniture, tents, transport. Then 4 to 6 fictional suppliers per category with 2 or 3 Packages each, and 12 to 15 fictional venues closely modelled on real Rio ones (small corporate rooms, rooftops, beach clubs, large party halls in Barra, a mansion, mountain ranches, one unusual space), 2 or 3 of them marked as 3D Studio candidates for stage 5. Which real venue inspired each is kept in a private note, never in the public repo.
+- **Visuals.** Venues, food, drink, decoration, cake and photography: free-licence photos (Unsplash, Pexels) picked by hand, warm, one colour grade. Technical things (sound, lighting, generator, security, stage, power): blueprint line illustrations showing what you get at the event's scale. Portraits of Ana and Juliana, Sofia's moodboard, decoration concepts: AI images Antonio makes by hand from prompts a ticket lists (no image API, no key in the code). All bundled as WebP in two sizes, about 200 KB each at most; each checked by eye (no blur, stretching or watermarks).
+- **Business model in the docs.** Bash plans replace the Guardian tiers: Personal (free; pooled Guardian under about R$50k, a named Guardian above), Business (subscription: negotiated supplier discounts, seats and approvals, company agents with limits, invoicing and exports, priority Guardian team), Enterprise (custom, formerly Major). Revenue: supplier commission plus subscriptions, ticket fee (0 to 5%), advances and insurance. `docs/bash-summary.md` and the founding document are updated to match (revenue, unit economics, human layer). The plans show on the Site's Pricing page in stage 6, not in Ana's Demo.
 
 ## Testing Decisions
 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
 - **What a good test looks like.** It describes behaviour in the glossary's words, for example: "after requesting every feature and the suppliers confirming, features that require a sinal show Sinal needed and the others show Ready"; "the event is ready only when every feature is Ready"; "paying a sinal makes that feature Ready"; "Included with venue features start Ready"; "choosing Automatic marks due payments as paid when time advances past their due date".
-- **Tour tests at the same seam.** Running the Tour script's actions up to a given step leaves the event state as expected, for example: "after step 10, the chosen venue and sound system are in every feature's contract and the chosen payment mode is set"; "every step from start to finish runs without error whatever the Choice point answers".
+- **Tour tests at the same seam.** Running the Tour script's actions up to a given step leaves the event state as expected, for example: "after step 11, the chosen venue and sound system are in every feature's contract and the chosen payment mode is set"; "every step from start to finish runs without error whatever the Choice point answers".
 - **Money and Tour control tests at the same seam.** For example: "paying a sinal reduces the first payment due by the sinal"; "with Ask me first, advancing past a due date leaves it Payment due until payments are approved"; "Pay everything now leaves every feature Paid in full"; "the Wallet balance after finalising equals the deposit minus everything paid"; "replaying the script to step n gives the same state as running it forward to step n"; "running the script after manual changes (a feature requested by hand, the venue changed) never errors".
 - **Not covered by automated tests.** Screen layout, animations, the intro clip and the Site's content are checked by looking at them.
 - **Design (stage 3) adds no new test seam.** The restyle must not change behaviour, so the existing event state and Tour tests must keep passing. The look is checked by rendering the screens and with Impeccable: its detector hook on every UI edit, then critique and audit (including WCAG 2.2 AA contrast and focus) before the stage is done.
-- **Prior art.** None yet; the repo has no code. Tests run on Vitest (ADR 0001).
+- **Stage 4 keeps the one seam.** Every new rule is a public action or read of the event state module, and the Tour script is tested at the same seam. Examples in the glossary's words: "choosing a supplier and Package replaces the previous choice"; "applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package"; "Bash's Choice in each category fits the event"; "a category's fitting suppliers are a subset of Show all"; "a feature added to the event starts Not booked and can be removed only while Not booked"; "a feature not yet requested has no Payment status"; "Included features stay Included through finalising"; "every feature with a price ends Paid in full"; "Plan is done once every feature is requested"; "the Next step after Looks good is Review and sign all"; "Pay sinais makes every Sinal needed feature Ready"; "the commission total equals the sum of each paid supplier's rate times its price"; "there is one nota fiscal per payment made"; "the export has one row per payment"; "an Action point holds the Tour until its action is done, and passes if the state already shows it done"; "the 14-step Tour runs to the end whatever the Choice point answers". Play and its timing leave the tests.
+- **Not covered by automated tests in stage 4.** The sidebar, View Transitions, the spotlight and callout, the time jump animation, the Guardian panel, the static Guests data, the CSV download itself and the visuals: checked by looking and with Impeccable critique and audit at the end of each release.
+- **Prior art.** The event state tests and the Tour script tests already in the repo (Vitest, ADR 0001) are the pattern for every new test.
 
 ## Out of Scope
 
@@ -234,14 +365,14 @@ The binding design brief is "Stage 3 decisions" in `docs/status.md`; product con
 - The 3D Studio itself (stage 5). Only its "coming soon" entry is in scope here.
 - The detailed content of each Site page (stage 6).
 - In stage 3: the animated Hero world and scroll animations, a Platform sidebar, the search input and filter pills, dark mode (not planned at all), and any layout or content redesign.
-- Platform layout and navigation details (stage 4).
+- In stage 4: the Hero world (stage 7) and the landing structure (stage 6); the intro clip's design (a separate session); the 3D Studio itself (stage 5); real Ticketing; the Planner as a screen (the Agents timeline stands in); "Plan it again" (coming soon); Bash plans in the Demo (Site Pricing page, stage 6); real venue names, or photos taken from venues' own sites; any image API.
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
 - Ticketing beyond a "not used for this event" state.
 
 ## Further Notes
 
-- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world.
+- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world; added in stage 4: Action point, Event phase, Next step, Marketplace (replaces Feature marketplace), Package, Mandate, Bash plan, Supplier commission, and the Included Payment status.
 - **Stage 2 (tracer bullet) builds a rough version of all of this.** Plain HTML with minimal CSS; placeholder data in one data file, separate from the rules ("Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos); the screens the Tour visits that are not designed yet are bare pages printing the event state; the intro clip is a text pop-up with Replay; the time jump is a plain "6 weeks later" message; the party night (run sheet, check-in count, live alert) and the ratings are static text; Play advances every 6 seconds. The event state rules are complete and tested from stage 2. The Site is a stub Home with its navigation bar ("coming soon" pages), "Open Bash" and the link back.
 - The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds). Their brand sections (cobalt, coral, teal, Archivo, Inter) are replaced by the stage 3 brand at the end of stage 3.
 - **Design references.**

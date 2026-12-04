@@ -17,7 +17,7 @@ The organiser app of Bash, with all its screens, reached from the site. The only
 _Avoid_: App, dashboard, product demo
 
 **Tour**:
-The predefined, play-button route through the real Platform screens, which fills them in and uses them as it goes.
+The predefined route through the real Platform screens, moved on by the visitor (Next or the arrow keys), which fills the screens in and uses them as it goes, pointing at one thing at a time.
 _Avoid_: Tutorial, walkthrough, guided demo
 
 **Hero world**:
@@ -25,8 +25,12 @@ The animated isometric world at the top of the Site's home page, cycling through
 _Avoid_: Simulation, hero animation, 3D world (the 3D Studio is the only 3D)
 
 **Choice point**:
-A moment where the Tour pauses for the visitor to make their own decision before it continues.
+A moment where the Tour waits for the visitor to make their own decision before it continues (the venue, the Guardian's tip, the Payment mode).
 _Avoid_: Interaction, step, checkpoint
+
+**Action point**:
+A moment where the Tour waits for the visitor to do a step themselves, with no decision to make (sign, fund, approve payments).
+_Avoid_: Choice point (when nothing is being decided), task
 
 ## The product
 
@@ -38,6 +42,14 @@ _Avoid_: Dashboard, home page, my events
 The event as the organiser's Agent prepared it, before the organiser reviews it; where the Tour starts.
 _Avoid_: Draft (alone), template, proposal
 
+**Event phase**:
+One of the five stretches of an event's life, shown in the Platform's sidebar as done, now or later: **Plan**, **Book**, **Pay**, **Run** and **Wrap up**.
+_Avoid_: Stage, step, lifecycle step
+
+**Next step**:
+The one action Bash suggests the organiser does next on an event, read from where the event stands.
+_Avoid_: To-do, task, call to action
+
 **Event overview**:
 The main page of one event: everything about it at a glance, including every venue and supplier, the 3D preview and the Guardian card.
 _Avoid_: Event dashboard, event home, plan page
@@ -47,19 +59,23 @@ The 3D preview on the Event overview that is the way into the 3D Studio ("View i
 _Avoid_: Thumbnail, 3D button
 
 **Guardian**:
-The named person or team accountable for an event; in the Platform, a card that shows their tips (e.g. "the sound system is bigger than this party needs") and opens a chat or a call during business hours.
+The person or team accountable for an event; in the Platform, a card that shows their tips (e.g. "the sound system is bigger than this party needs") and opens a chat or a call during business hours. Who the Guardian is follows from the Bash plan and the event's size: pooled on small personal events, a named person above about R$50k, a team on Business and Enterprise.
 _Avoid_: Account manager, support agent, concierge, warden
 
 **Event feature**:
 One component the organiser hires to make up the event: the venue, a supplier (catering, bar, energy, security) or an attraction. Shown as "Features" in the Platform.
 _Avoid_: Party feature, item, booking, service, component
 
-**Feature marketplace**:
-The page listing the suppliers the organiser can choose for one Event feature (e.g. the venue marketplace), opened from the Event overview; choosing one replaces the previous choice everywhere in the Platform.
-_Avoid_: Marketplace (alone), catalogue, store, supplier search
+**Marketplace**:
+Bash's catalogue of verified venues and suppliers and their Packages. Opened from an Event feature, it shows only what fits that feature and the event; choosing there replaces the previous choice everywhere in the Platform.
+_Avoid_: Feature marketplace, catalogue, store, supplier search
+
+**Package**:
+One offer a supplier sells, with what it includes and its price (e.g. a bar's Classic, Premium or Signature). An Event feature's choice is always a supplier and one of its Packages.
+_Avoid_: Plan, product, option, tier
 
 **Bash's Choice**:
-The one supplier Bash's AI recommends in a Feature marketplace that has several options, shown with a match score and a one-line reason. Only a suggestion: it never changes the organiser's choice by itself.
+The one supplier and Package Bash's AI recommends in each category of the Marketplace for an event, shown with a match score and a one-line reason. Only a suggestion: it never changes the organiser's choice by itself.
 _Avoid_: Best pick, featured, sponsored
 
 **Feature status**:
@@ -71,7 +87,7 @@ Bash's contract template for one supplier type, signed by the organiser when req
 _Avoid_: Agreement, terms
 
 **Payment status**:
-Where an Event feature stands on money, tracked apart from its booking status: **Payment due** (something must be paid now), **Up to date** (nothing due yet) or **Paid in full**.
+Where an Event feature stands on money, tracked apart from its booking status: **Payment due** (something must be paid now), **Up to date** (nothing due yet), **Paid in full**, or **Included** (provided by the venue: never due, never paid). It applies from the request on: a feature not yet requested has no Payment status ("no payments yet").
 _Avoid_: Billing status
 
 **Sinal**:
@@ -93,6 +109,18 @@ _Avoid_: Payment setting, autopay
 **Ops centre**:
 Bash's 24/7 team that monitors events while they run and handles problems on the night, alongside the Guardian.
 _Avoid_: Support, help desk, control room
+
+**Mandate**:
+What an organiser lets their Agent do on Bash: its spending limit, what it may sign, and what always needs the organiser.
+_Avoid_: Permissions, settings, delegation
+
+**Bash plan**:
+What an organiser uses Bash on: **Personal** (free), **Business** (monthly subscription) or **Enterprise** (custom). Always written by name on screen.
+_Avoid_: Plan (alone, which is the Event phase), tier, subscription (alone)
+
+**Supplier commission**:
+Bash's share of each supplier's price, already inside the price the organiser sees, so organisers on a personal event pay no fee of their own.
+_Avoid_: Fee, service fee, take rate
 
 **Agent**:
 An AI from outside Bash acting for a person or company, reaching Bash through its API (e.g. Ana's agent). Bash's own intelligence is just "Bash".
