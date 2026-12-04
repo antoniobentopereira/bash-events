@@ -1,9 +1,9 @@
 # Status
 
-**Last updated:** 2026-12-02 (stages 0 and 1 done, before any code)
+**Last updated:** 2026-12-04 (stage 2 grill, spec and tickets done, before any code)
 ## Now
 
-Stage 1 done: product grill, glossary, spec (`docs/spec.md`), planning grill, ADRs 0001 and 0002. Next step: stage 2, the tracer bullet. Open it with `grill-with-docs`, then `to-tickets` for stage 2 only.
+Stage 2 grill, spec update and tickets done (decisions below; glossary and `docs/spec.md` updated). Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2. Next step: `implement` ticket 01.
 
 ## Funnel
 
@@ -53,9 +53,28 @@ Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough
 
 **Language.** English UI and Site; Brazilian reality kept (R$, Pix, sinal, festa de 15 anos, notas fiscais, Brazilian supplier names).
 
+## Stage 2 decisions (grill done, 2026-12-04)
+
+- **Rough on purpose.** Plain HTML, minimal CSS for readability only (e.g. caption box fixed at the bottom); no component library.
+- **Placeholder data** in one data file, separate from the rules ("Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos). Stage 4 swaps in real content.
+- **Full event state rules now**, with tests: Feature status, Payment status, Payment rules, Payment modes, settling, finalise.
+- **Payment rules:** Before = all at T−7 (14 April); At the start = 21 April; After = 22 April; Split = 50% at T−7 + 50% on 22 April. Sinal is 30%, paid at booking, counting toward the first payment due.
+- **Wallet:** one deposit of the plan total at step 9 (before the sinais); balance shown; leftover withdrawable at finalise.
+- **Payment modes:** Automatic pays silently as days pass; Ask me first holds payments as Payment due until one "Approve payments" moment during the time jump; Pay everything now pays everything when chosen.
+- **Guardian tip:** the smaller sound system shows as savings only; Decoration is not changed.
+- **Unbuilt screens the Tour visits** (marketplace, contracts, Wallet, run sheet, Financials) are bare pages printing the event state. "Coming soon" only for the 3D Studio and modules the Tour never visits (Ticketing, Agents).
+- **Tour controls:** Back replays the script from the Agent's draft to step n−1 (manual changes outside the Tour are lost); "Take the tour" always resets to the Agent's draft; Play advances every 6 s and waits at Choice points; Choice points disable Next and are answered by clicking in the real screens; Tour actions skip anything already done, so "Continue tour" after manual changes never errors. The Take the tour / Continue tour button lives in the Platform top bar.
+- **Stand-ins:** intro clip is a text pop-up with Replay; time jump is a plain "6 weeks later" message. Party night (run sheet, check-in count, live alert) and ratings are static text; only money and choices come from the state.
+- **Dates:** opens Wed 7 March 2035 → confirmations Wed 14 March → party Sat 21 April 20:00 → finalise Sun 22 April.
+- **State and routing:** in memory only (reload starts fresh); React Router in hash mode; npm.
+- **Site:** a stub Home with nav bar (other pages "coming soon"), "Open Bash" and the link back to `../`.
+- **Release:** `scripts/sync.mjs` + `npm run sync` + a README section (no ADR). First release as soon as the skeleton builds, second at the end of stage 2. Claude never commits in `mysite`; Antonio deploys it.
+- **Glossary:** added Workspace home, Agent's draft, Wallet, Payment rule, Payment mode, Ops centre.
+
 ## Ideas to develop when we get there
 
 - **Supplier view (future, if time allows).** A second role view of the Platform for suppliers (e.g. Marcos, the AV supplier). Not in the funnel.
+- **Tour Play timing (revisit in stage 3 or 4).** Stage 2 advances Play on a fixed 6 seconds per step. Tune it then: per-step durations, or time based on caption length, so long captions are not cut short.
 
 ## Open questions
 

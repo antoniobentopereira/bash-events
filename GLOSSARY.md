@@ -26,6 +26,14 @@ _Avoid_: Interaction, step, checkpoint
 
 ## The product
 
+**Workspace home**:
+The organiser's home in the Platform: all their events, with the active one highlighted.
+_Avoid_: Dashboard, home page, my events
+
+**Agent's draft**:
+The event as the organiser's Agent prepared it, before the organiser reviews it; where the Tour starts.
+_Avoid_: Draft (alone), template, proposal
+
 **Event overview**:
 The main page of one event: everything about it at a glance, including every venue and supplier, the 3D preview and the Guardian card.
 _Avoid_: Event dashboard, event home, plan page
@@ -57,6 +65,22 @@ _Avoid_: Billing status
 **Sinal**:
 The deposit that reserves an Event feature, required by some suppliers after they confirm; it counts toward the price, and paying it makes the feature Ready.
 _Avoid_: Signal, hold fee, deposit, advance (an advance is money paid early to a supplier)
+
+**Wallet**:
+The event's money: the organiser's deposits come in, payments to suppliers go out, and the uncommitted rest can be withdrawn.
+_Avoid_: Account, balance, escrow (escrow is how the Wallet protects money, not its name)
+
+**Payment rule**:
+When a supplier must be paid, set by the supplier: **Before**, **At the start**, **After** or **Split**.
+_Avoid_: Payment terms, schedule
+
+**Payment mode**:
+How due payments leave the Wallet, chosen by the organiser: **Automatic**, **Ask me first** or **Pay everything now**.
+_Avoid_: Payment setting, autopay
+
+**Ops centre**:
+Bash's 24/7 team that monitors events while they run and handles problems on the night, alongside the Guardian.
+_Avoid_: Support, help desk, control room
 
 **Agent**:
 An AI from outside Bash acting for a person or company, reaching Bash through its API (e.g. Ana's agent). Bash's own intelligence is just "Bash".
