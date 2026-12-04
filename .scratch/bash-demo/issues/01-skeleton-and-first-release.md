@@ -8,15 +8,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (synced to mysite; waiting for Antonio to commit and deploy mysite)
 
-- [ ] Vite + React + TypeScript project with Vitest; `npm test` runs (one trivial passing test is fine)
-- [ ] Hash routes: Site Home, the four other Site pages ("coming soon"), sign-in, Platform shell
-- [ ] Site Home has the navigation bar, "Open Bash" and an unobtrusive link to `../`
-- [ ] Sign-in shows "Sign in as Ana / Organiser" and opens the Platform shell
-- [ ] Platform shell top bar shows the "today" date
-- [ ] `base: './'`; the built `index.html` uses only relative paths (checked by looking at it)
-- [ ] `scripts/sync.mjs` and `npm run sync`: refuses to run if the build or `mysite/public/` is missing, wipes `mysite/public/bash/` before copying
-- [ ] README section on how to release
-- [ ] Build checked when served from a `/bash/` subpath, not only from the root
-- [ ] Synced to `mysite/public/bash/`; Claude does not commit in mysite (Antonio deploys release 1)
+- [x] Vite + React + TypeScript project with Vitest; `npm test` runs (one trivial passing test is fine; screen tests were dropped per ADR 0002, the date helper is tested)
+- [x] Hash routes: Site Home, the four other Site pages ("coming soon"), sign-in, Platform shell
+- [x] Site Home has the navigation bar, "Open Bash" and an unobtrusive link to `../`
+- [x] Sign-in shows "Sign in as Ana / Organiser" and opens the Platform shell
+- [x] Platform shell top bar shows the "today" date
+- [x] `base: './'`; the built `index.html` uses only relative paths (checked by looking at it)
+- [x] `scripts/sync.mjs` and `npm run sync`: refuses to run if the build or `mysite/public/` is missing, wipes `mysite/public/bash/` before copying
+- [x] README section on how to release
+- [x] Build checked when served from a `/bash/` subpath, not only from the root
+- [x] Synced to `mysite/public/bash/`; Claude does not commit in mysite (Antonio deploys release 1)

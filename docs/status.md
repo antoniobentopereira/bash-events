@@ -1,9 +1,13 @@
 # Status
 
-**Last updated:** 2026-12-04 (stage 2 grill, spec and tickets done, before any code)
+**Last updated:** 2026-12-04 (ticket 01 done: skeleton built and synced to mysite)
 ## Now
 
-Stage 2 grill, spec update and tickets done (decisions below; glossary and `docs/spec.md` updated). Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2. Next step: `implement` ticket 01.
+Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
+
+Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash routes (`#/`, four "coming soon" Site pages, `#/sign-in`, `#/platform`), `npm run sync` and a README release section. The build was checked in a browser under a `/bash/` subpath and synced into `mysite/public/bash/` (not committed there). Vitest runs with `pool: "vmThreads"` (Node 26 on Windows) and tests only `*.test.ts`, since ADR 0002 makes the event state the only automated test seam. "Today" and the organiser label are constants in `src/data.ts` for now; ticket 02 moves "today" into the event state.
+
+Next steps: Antonio commits and deploys mysite (release 1 goes live at `antoniobento.me/bash/`); then `implement` ticket 02.
 
 ## Funnel
 
