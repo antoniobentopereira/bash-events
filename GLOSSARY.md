@@ -20,6 +20,10 @@ _Avoid_: App, dashboard, product demo
 The predefined, play-button route through the real Platform screens, which fills them in and uses them as it goes.
 _Avoid_: Tutorial, walkthrough, guided demo
 
+**Hero world**:
+The animated isometric world at the top of the Site's home page, cycling through the kinds of events Bash runs; each change of scene is built by cursors: Agent cursors drop a brief, the Bash swarm builds the venue, and a Guardian cursor gives the final tick.
+_Avoid_: Simulation, hero animation, 3D world (the 3D Studio is the only 3D)
+
 **Choice point**:
 A moment where the Tour pauses for the visitor to make their own decision before it continues.
 _Avoid_: Interaction, step, checkpoint

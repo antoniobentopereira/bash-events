@@ -1,11 +1,11 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 07 done: release 2; stage 2 done)
+**Last updated:** 2026-12-04 (stage 3 grill done)
 ## Now
 
-Stage 2 is done on Claude's side. Ticket 07: tests pass (77), the build uses only relative paths, the build served under `/bash/` loads every asset with hash routing and the `../` link, and `npm run sync` copied it into `mysite/public/bash/` (not committed there). To close stage 2, Antonio: (1) clicks through the whole path in a browser (best from mysite's own dev server, which serves the synced copy at `/bash/`: Site Home, Open Bash, sign-in, the full Tour with each Payment mode, Play, Exit and Continue tour, Back, the `../` link); (2) commits and deploys mysite and checks `antoniobento.me/bash/`.
+Stage 3 (Design) grill is done; decisions are under "Stage 3 decisions" below. `/impeccable init` is done: `PRODUCT.md` at the root points to our docs (primary user Ana-type organisers; WCAG 2.2 AA). `to-spec` is done: `docs/spec.md` has design user stories 90 to 114, "Design system (stage 3)" and "Site landing (stages 4 and 6)" decisions, the reference lists, and no new test seam for stage 3. Impeccable is updated to v4.13.2. Stage 3 tickets are in `.scratch/bash-demo/issues/`: 08 design foundations, wordmark and favicon (then `/impeccable document` and `/impeccable hooks on`) → 09 Platform shell and core components (Workspace home, Event overview, sign-in) → 10 remaining Platform screens / 11 Tour restyle (either order) ; 12 Site nav and static hero (only needs 08, can run alongside 09 to 11) → 13 critique, audit, polish, brand docs and release 3. Next step: `implement` ticket 08.
 
-Next step: stage 3 (Design), opening with `grill-with-docs`. Remind Antonio he plans to use other skills to get cool components.
+Stage 2 is closed: Antonio clicked through the whole path and deployed release 2 to `antoniobento.me/bash/` (ticket 07 all checked).
 
 History of stage 2: Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
 
@@ -90,6 +90,22 @@ Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough
 - **Site:** a stub Home with nav bar (other pages "coming soon"), "Open Bash" and the link back to `../`.
 - **Release:** `scripts/sync.mjs` + `npm run sync` + a README section (no ADR). First release as soon as the skeleton builds, second at the end of stage 2. Claude never commits in `mysite`; Antonio deploys it.
 - **Glossary:** added Workspace home, Agent's draft, Wallet, Payment rule, Payment mode, Ops centre.
+
+## Stage 3 decisions (grill done, 2026-12-04)
+
+- **Scope.** A design system as CSS variables, a restyle of every existing screen and the Tour, and a static Site Home hero. No layout or content redesign (stage 4). Small CSS transitions only; `prefers-reduced-motion` respected from day one.
+- **Tools.** Impeccable (pbakaus/impeccable) is the design skill, not frontend-design: init → document (DESIGN.md) after ticket 1 → hooks on → shape (Site hero), typeset and layout (restyle) → critique and audit → polish. Plain CSS with variables, no Tailwind, no component library (note added to ADR 0001). Icons: Lucide (`lucide-react`).
+- **Feel.** Site leads with the party (bold, playful, on our blue, not dark neon). Platform is trust first, party as an accent (event card, Choice points, party night): light only, night blue top bar, night blue as the party surface.
+- **Palette.** Blues: night blue #1B2A57, deep blue #255191, world blue #4C97DE, mist #C3D3EC. Brand: Bash red #E0193F (brand, CTA, exclamation; danger always with icon and label), magenta #9E1D59, violet #8B3AA1, ember #420103. Characters and status: teal #2EC4B6, yellow #F2D94E, pink #F4A6C8, peach #F5C28E. Ink = night blue; paper ≈ #F6F8FC; white cards; greys tinted from night blue. Teal and yellow never as text on light (contrast), only as tinted badge fills with dark text. Focus ring: 2px world blue with a gap, everywhere.
+- **Status badges.** Pill, tint, icon and label. Feature status: Not booked grey outline · Awaiting confirmation yellow · Sinal needed red · Ready teal. Payment status: Payment due red · Up to date mist/blue · Paid in full teal. Violet and magenta never for status.
+- **Type.** Self-hosted woff2 from Fontshare (no outside requests). Tanker: Site display headlines only, never the Platform. Clash Grotesk: all other text, Site and Platform. Switzer: numbers in tables and the Wallet balance (Clash Grotesk has no tabular digits; Switzer's default digits are equal width). Bagel Fat One: wordmark only. Platform base 14px (Linear-like density, headings Clash 600, numbers right-aligned); Site base 18px, Tanker from about 80px.
+- **Shape.** Flat: no shadows, glass or gradients, except the wordmark and favicon gradient. Pills for nav, buttons and badges; 16px cards; 8px inputs and table frames.
+- **Wordmark.** "bash" lowercase in Bagel Fat One, tight negative tracking (about −0.06em) so letters touch, left-to-right gradient red → magenta → violet; white sticker outline on dark backgrounds, none on light. Favicon: bubble "b", same gradient, on night blue. Both in code, no image files; used in Site nav, Platform top bar and browser tab.
+- **Platform components (from Cycle, patterns only).** One filled action per screen with ghost buttons beside it; module bar restyled in place with Cycle sidebar-item style (icon, 13px/500, mist wash on hover and active), sidebar decided in stage 4; search input and filter pills (trailing X) specified in DESIGN.md, built in stage 4; tinted pill badges; white cards on paper. Tables follow Linear and Stripe. Demo stand-ins ("Supplier confirms", "move today to") get a dashed outline with a "demo" tag, never the filled action.
+- **Tour.** Caption box and intro clip on night blue with white text; Next is the red filled pill; Back, Play / Pause, Exit are ghost. The Choice point target gets a red pill ring with a gentle pulse (off with reduced motion).
+- **Site.** Floating pill nav (Dayos): sticker wordmark left, white pill with links centred, red "Open Bash" pill right; on mobile, wordmark + Open Bash + a menu pill opening a full-screen night blue sheet. Static hero: night blue, Tanker headline anchored bottom-left in mist, "AI PLANS. BASH MAKES IT REAL." with "REAL" in red (placeholder copy until stage 6), a light blue isometric stage placeholder bleeding off the bottom edge, ready for the Hero world.
+- **For stage 4 (goes into the spec).** Landing vision and Hero world (glossary; ADR 0003: SVG scenes + canvas for swarms and crowds, GSAP, ScrollTrigger, Lenis); Agent cursors drop a brief, the red Bash swarm builds, a Guardian cursor gives the final tick. Landing structure: hero bleeds into a top-arc paper card, then full-bleed bands about one viewport tall with asymmetric Tanker titles bleeding off the edge, canvas shifting paper / mist / night blue, at most one red band per page. The Site shows the Platform as real, frozen Platform components in a contained card, not screenshots.
+- **References.** Site: party.animade.tv, the two swarm cursor demos, awwwards-style scroll storytelling, and on Refero Agence Foudre (main), Dayos, MindMarket, Flayks, Zapier. Platform: Linear, Stripe, a pinch of Partiful, and Cycle on Refero (component patterns only).
 
 ## Ideas to develop when we get there
 

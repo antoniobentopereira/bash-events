@@ -131,6 +131,37 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 88. As an evaluator, I want to make each choice by clicking in the real Platform screen, not in the caption box, so that I use Bash as Ana would.
 89. As an evaluator, I want Continue tour to work even after I changed things by hand, so that exploring never breaks the Tour.
 
+### Design (added in the stage 3 grill)
+
+90. As an evaluator, I want the Site and the Platform to share one wordmark, palette and type, so that they read as one company.
+91. As an evaluator, I want the Site to feel like a party (bold, playful, on Bash's blue), so that I feel what Bash sells before I read about it.
+92. As Ana, I want the Platform to feel calm, precise and trustworthy, so that I am comfortable leaving R$130k in it.
+93. As Ana, I want the party to show only in key moments (my active event, Choice points, the party night), so that joy never gets in the way of clarity.
+94. As Ana, I want every Feature status and Payment status shown as a badge with a colour, an icon and a label, so that I can read it at a glance and never rely on colour alone.
+95. As Ana, I want money columns whose digits line up, so that I can compare amounts at a glance and trust them.
+96. As Ana, I want one clearly highlighted main action per screen, with the others quieter beside it, so that I always know what to do next.
+97. As Ana, I want the module bar to show where I am, with an icon and a label for each module, so that I never get lost.
+98. As an evaluator, I want demo stand-in buttons (such as "Supplier confirms" or moving today's date) to look different from product buttons and carry a "demo" tag, so that I do not mistake them for how Bash works.
+99. As an evaluator, I want the Tour's caption box and intro clip to look like a narrator, distinct from the Platform, so that I always know what is the story and what is the product.
+100. As an evaluator, I want the thing I must click at a Choice point to be ringed and gently pulsing, so that I find my turn without searching.
+101. As an evaluator who prefers reduced motion, I want pulses and transitions to stop, so that the Demo is comfortable for me.
+102. As a keyboard user, I want a visible focus ring on everything I can click, on light and dark surfaces, so that I can use the Demo without a mouse.
+103. As an evaluator, I want text to meet WCAG 2.2 AA contrast everywhere, so that everything is readable.
+104. As an evaluator, I want the Bash wordmark in the Site navigation, the Platform top bar and the browser tab, so that the brand is always present.
+105. As an evaluator, I want a floating pill navigation on the Site with a red "Open Bash" button, so that the way into the Platform is always obvious.
+106. As an evaluator on a phone, I want the Site navigation to collapse into a menu, so that the Site still works on mobile.
+107. As an evaluator, I want the Site Home to open on a bold hero ("AI PLANS. BASH MAKES IT REAL.") over an isometric stage, so that the first screen says what Bash is.
+108. As Antonio, I want fonts and icons bundled with the build, so that nothing is requested from outside and nothing breaks under the subpath.
+
+### Site landing (vision for stages 4 and 6)
+
+109. As an evaluator, I want the Site Home hero to show a Hero world, an isometric world full of funny characters that cycles through the events Bash runs (backyard birthday, wedding, mid-sized corporate event, business convention, brand launch, sports tournament, ticketed concert, huge music festival), so that I see the range of Bash at a glance.
+110. As an evaluator, I want each change of scene to be built by cursors (Agent cursors drop a brief, the Bash swarm builds the venue piece by piece, a Guardian cursor gives the final tick), so that I understand "AI plans, Bash makes it real, and a human answers for it" without reading.
+111. As an evaluator, I want the camera to zoom out as events grow, and the characters to shrink into crowds of dots streaming through the gates, so that I feel the scale Bash handles.
+112. As an evaluator, I want the rest of the landing to continue with smooth scroll animations and view changes, so that the story keeps flowing below the hero.
+113. As an evaluator, I want the Site to show real Platform screens in clean cards, so that what the Site promises is exactly what the Platform does.
+114. As an evaluator, I want How it works, Pricing, Our story and For agents to keep the same fun feel while staying clean and informative, so that I can actually learn from them.
+
 ### Hosting and quality
 
 75. As Antonio, I want the Demo to be static files with relative paths and hash routes, so that it works under antoniobento.me/<slug>/.
@@ -161,6 +192,32 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 - **Language.** English UI and Site, with Brazilian reality kept: R$, Pix, sinal, festa de 15 anos, notas fiscais, Brazilian supplier names.
 - **Hosting.** Static files only, entry file `index.html`, relative paths, hash routes, no server, no secrets, a small link back to `../`. Released by hand to `antoniobento.me/bash/` with a sync script (`docs/release-to-mysite.md`); Antonio commits and deploys the personal site himself.
 
+### Design system (stage 3)
+
+The binding design brief is "Stage 3 decisions" in `docs/status.md`; product context for the design skill is in `PRODUCT.md`, and the design system's record is `DESIGN.md` (written with Impeccable after the tokens exist).
+
+- **Scope of stage 3.** A design system as CSS variables, a restyle of every existing screen and of the Tour, and a static Site Home hero. No layout, navigation or content redesign (stage 4). Small CSS transitions only; reduced motion is respected from the start.
+- **Approach.** Plain CSS with variables, no Tailwind and no component library (note in ADR 0001); a few hand-made components. Icons from Lucide. Impeccable is the design skill.
+- **Feel.** The Site leads with the party; the Platform is trust first with the party as an accent. Light only: the Platform is light with a night blue top bar, and night blue is the party surface (active event card, Choice points, party night, Tour).
+- **Palette.** Blues: night blue #1B2A57, deep blue #255191, world blue #4C97DE, mist #C3D3EC. Brand: Bash red #E0193F, magenta #9E1D59, violet #8B3AA1, ember #420103. Characters and status: teal #2EC4B6, yellow #F2D94E, pink #F4A6C8, peach #F5C28E. Ink is night blue (never pure black); paper is a cool near-white (about #F6F8FC); cards are white; greys are tinted from night blue. Red is the brand, the CTA and the exclamation; danger also uses red, always with an icon and a label. Teal and yellow are never text on light surfaces, only tinted fills with dark text. Violet and magenta are for the brand and party moments, never status.
+- **Status badges.** Pill, tint, icon and label. Feature status: Not booked grey outline; Awaiting confirmation yellow; Sinal needed red; Ready teal. Payment status: Payment due red; Up to date mist blue; Paid in full teal.
+- **Type.** Self-hosted from Fontshare. Tanker for Site display headlines only (never in the Platform); Clash Grotesk for all other text; Switzer for numbers in tables and the Wallet balance (Clash Grotesk has no tabular digits, Switzer's digits are equal width); Bagel Fat One for the wordmark only. Platform base 14px, compact like Linear, headings Clash Grotesk 600, numbers right-aligned. Site base 18px, Tanker from about 80px.
+- **Shape.** Flat surfaces: no shadows, glass or gradients, except the wordmark and favicon gradient. Pills for navigation, buttons and badges; 16px corners on cards; 8px on inputs and table frames.
+- **Focus.** A 2px world blue focus ring with a small gap, on the Site and the Platform.
+- **Wordmark and favicon.** "bash" in lowercase Bagel Fat One, tight negative tracking so the letters touch, filled left to right with red → magenta → violet; a white sticker outline on dark surfaces, none on light. Favicon: a bubble "b" with the same gradient on night blue. Both made in code, no image files.
+- **Platform components.** Patterns from Cycle, in Bash's palette and fonts: one filled action per screen with ghost buttons beside it; module bar items with a leading icon, 13px medium text and a mist wash on hover and when active (restyled in place; a sidebar is a stage 4 decision); tinted pill badges; white cards on paper. Tables follow Linear and Stripe: compact, numbers right-aligned. The search input and filter pills (with a trailing X) are specified in DESIGN.md and built in stage 4 when a screen needs them.
+- **Demo stand-ins.** Buttons that drive the demo rather than the product ("Supplier confirms", "move today to") use a dashed outline with a "demo" tag and are never the filled action.
+- **Tour.** Caption box and intro clip on night blue with white text; Next is the red filled pill; Back, Play / Pause and Exit are ghost buttons. At a Choice point, the element to click gets a red pill ring with a gentle pulse (off with reduced motion).
+- **Site navigation.** A floating pill nav: the wordmark (with sticker outline) on the left, a white pill with the page links in the centre, a red "Open Bash" pill on the right; on mobile, wordmark, Open Bash and a menu pill that opens a full-screen night blue sheet.
+- **Static Site Home hero (stage 3).** Night blue; a Tanker headline anchored bottom-left in mist, "AI PLANS. BASH MAKES IT REAL." with "REAL" in red (placeholder copy until stage 6); a light blue isometric stage placeholder that bleeds off the bottom edge, ready for the Hero world.
+
+### Site landing (stages 4 and 6)
+
+- **Hero world.** Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
+- **Landing structure.** The hero's world bleeds off its bottom edge into the next section, which rises over it as a paper card with an arched top. Then full-bleed bands about one viewport tall, with asymmetric Tanker titles that bleed off the edge; the background shifts between paper, mist and night blue; at most one red band per page, red otherwise only on CTAs and key words. Diagrams use a restricted set (world blue, night blue and one red accent).
+- **The Platform on the Site.** One big visual per section, in a clean contained card: real Platform screens rendered frozen and inert from a fixed event state, not screenshots.
+- **Other Site pages.** Same fun feel, but clean and informative.
+
 ## Testing Decisions
 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
@@ -168,13 +225,15 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 - **Tour tests at the same seam.** Running the Tour script's actions up to a given step leaves the event state as expected, for example: "after step 10, the chosen venue and sound system are in every feature's contract and the chosen payment mode is set"; "every step from start to finish runs without error whatever the Choice point answers".
 - **Money and Tour control tests at the same seam.** For example: "paying a sinal reduces the first payment due by the sinal"; "with Ask me first, advancing past a due date leaves it Payment due until payments are approved"; "Pay everything now leaves every feature Paid in full"; "the Wallet balance after finalising equals the deposit minus everything paid"; "replaying the script to step n gives the same state as running it forward to step n"; "running the script after manual changes (a feature requested by hand, the venue changed) never errors".
 - **Not covered by automated tests.** Screen layout, animations, the intro clip and the Site's content are checked by looking at them.
+- **Design (stage 3) adds no new test seam.** The restyle must not change behaviour, so the existing event state and Tour tests must keep passing. The look is checked by rendering the screens and with Impeccable: its detector hook on every UI edit, then critique and audit (including WCAG 2.2 AA contrast and focus) before the stage is done.
 - **Prior art.** None yet; the repo has no code. Tests run on Vitest (ADR 0001).
 
 ## Out of Scope
 
 - The Supplier view (Marcos) and its sign-in option: a future idea, only if time allows.
 - The 3D Studio itself (stage 5). Only its "coming soon" entry is in scope here.
-- The design system (stage 3) and the detailed content of each Site page (stage 6).
+- The detailed content of each Site page (stage 6).
+- In stage 3: the animated Hero world and scroll animations, a Platform sidebar, the search input and filter pills, dark mode (not planned at all), and any layout or content redesign.
 - Platform layout and navigation details (stage 4).
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
@@ -182,6 +241,10 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 
 ## Further Notes
 
-- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent.
+- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world.
 - **Stage 2 (tracer bullet) builds a rough version of all of this.** Plain HTML with minimal CSS; placeholder data in one data file, separate from the rules ("Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos); the screens the Tour visits that are not designed yet are bare pages printing the event state; the intro clip is a text pop-up with Replay; the time jump is a plain "6 weeks later" message; the party night (run sheet, check-in count, live alert) and the ratings are static text; Play advances every 6 seconds. The event state rules are complete and tested from stage 2. The Site is a stub Home with its navigation bar ("coming soon" pages), "Open Bash" and the link back.
-- The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds).
+- The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds). Their brand sections (cobalt, coral, teal, Archivo, Inter) are replaced by the stage 3 brand at the end of stage 3.
+- **Design references.**
+  - *Site:* party.animade.tv (isometric world, funny characters, the blues); califa.github.io/swarm-site and surfsky.github.io/swarm-cursors-js/demo (swarm cursor motion); awwwards-style scroll storytelling. On Refero Styles: Agence Foudre (main: oversized display type anchored to a corner, sections filling the viewport, flat surfaces, whitespace, colour as an exclamation), Dayos (floating pill nav, move from the first section to the rest), MindMarket (hero bleeding into the next section), Flayks (full-bleed bands, asymmetric titles, background shifting between sections), Zapier (product screens in contained cards, simple geometric diagrams, restricted palette).
+  - *Platform only:* Linear (calm, precise density, tables), Stripe (money and trust, tables), a pinch of Partiful (party energy in key moments), and Cycle on Refero Styles (component patterns only, not its colours or fonts: filled plus ghost buttons, sidebar items, search and filter pills, tinted pill badges, white cards on a light canvas).
+  - In every case Bash's own palette, fonts and decisions win.
