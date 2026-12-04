@@ -27,14 +27,14 @@
   --white: #ffffff;
   --card: var(--white);
 
-  /* Greys tinted from night blue (night blue mixed with white) */
-  --grey-50: #edeef2; /* 8%: hover washes, zebra rows */
-  --grey-100: #e4e5eb; /* 12%: dividers */
-  --grey-200: #d1d4dd; /* 20%: borders, table frames */
-  --grey-300: #afb4c4; /* 35%: strong borders, disabled outlines */
-  --grey-500: #828aa3; /* 55%: icons, placeholders (not for body text) */
-  --grey-600: #5f6a89; /* 70%: muted text (≥ 4.5:1 on white and paper) */
-  --grey-700: #3d4a70; /* 85%: secondary text */
+  /* Greys tinted from night blue (night blue mixed with white), derived so they follow --night-blue */
+  --grey-50: color-mix(in srgb, var(--night-blue) 8%, white); /* hover washes, zebra rows */
+  --grey-100: color-mix(in srgb, var(--night-blue) 12%, white); /* dividers */
+  --grey-200: color-mix(in srgb, var(--night-blue) 20%, white); /* borders, table frames */
+  --grey-300: color-mix(in srgb, var(--night-blue) 35%, white); /* strong borders, disabled outlines */
+  --grey-500: color-mix(in srgb, var(--night-blue) 55%, white); /* icons, placeholders (not for body text) */
+  --grey-600: color-mix(in srgb, var(--night-blue) 70%, white); /* muted text (≥ 4.5:1 on white and paper) */
+  --grey-700: color-mix(in srgb, var(--night-blue) 85%, white); /* secondary text */
 
   /* Semantic roles */
   --text: var(--ink);
@@ -46,8 +46,8 @@
   --action: var(--bash-red);
   --action-hover: #c4102f; /* Bash red, one step darker */
   --link: var(--deep-blue);
-  --border-on-dark: #5a6a95; /* outlines on night blue (mist mixed into night blue) */
-  --wash-on-dark: #2b3b6b; /* hover wash on night blue */
+  --border-on-dark: color-mix(in srgb, var(--mist) 38%, var(--night-blue)); /* outlines on night blue */
+  --wash-on-dark: color-mix(in srgb, var(--mist) 10%, var(--night-blue)); /* hover wash on night blue */
   --focus: var(--world-blue);
 
   /* Status tints (pill badges: tinted fill, dark text, icon and label) */

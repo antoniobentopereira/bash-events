@@ -107,17 +107,12 @@ export function SiteHome() {
       <div className="hero-world" aria-hidden="true">
         <HeroStage />
       </div>
-      <h1 className="site-display hero-headline">
-        <span>AI plans.</span>
-        <span>Bash makes</span>
-        <span>
-          it{" "}
-          <span className="hero-key-word" data-text="real">
-            <span className="hero-key-word-fill">real</span>
-          </span>
-          .
-        </span>
-      </h1>
+      <div className="hero-copy">
+        <h1 className="site-display hero-headline">
+          <span>AI plans.</span> <span>Bash makes it real.</span>
+        </h1>
+        <p className="hero-lead">Plan, see, contract, pay for and run real events, with AI agents and a human Guardian.</p>
+      </div>
     </section>
   );
 }

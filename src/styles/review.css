@@ -1,0 +1,188 @@
+/*
+ * TEMPORARY: landing directions under review (see src/review/ReviewSwitcher.tsx).
+ * 1 Poster is the default in site.css. 2 Editorial and 3 Product override it here.
+ * Once Antonio chooses, fold the winner into site.css and delete this file.
+ */
+
+/* ---------- 2 and 3 share Clash Grotesk display type instead of Tanker ---------- */
+:root[data-landing="editorial"] .site-display,
+:root[data-landing="product"] .site-display,
+:root[data-landing="editorial"] .site-sheet-links a,
+:root[data-landing="product"] .site-sheet-links a {
+  font-family: var(--font-text);
+  font-weight: var(--weight-medium);
+  text-transform: none;
+  letter-spacing: -0.02em;
+  word-spacing: 0.04em;
+  line-height: 1.04;
+}
+
+:root[data-landing="editorial"] .site-sheet-links a,
+:root[data-landing="product"] .site-sheet-links a {
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+}
+
+/* ---------- 2 Editorial: left-aligned, two-tone headline, a fine-line stage drawing ---------- */
+:root[data-landing="editorial"] .hero-headline {
+  font-size: clamp(2.5rem, 5.6vw, 5.75rem);
+}
+
+:root[data-landing="editorial"] .hero-headline > span + span {
+  color: var(--white);
+}
+
+:root[data-landing="editorial"] .hero-stage-floor,
+:root[data-landing="editorial"] .hero-stage-side {
+  fill: none;
+  stroke: var(--mist);
+  stroke-opacity: 0.55;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+:root[data-landing="editorial"] .hero-stage-grid {
+  stroke-opacity: 0.22;
+}
+
+/* Nav: no white pill, quiet mist links; the current page on a soft wash. */
+:root[data-landing="editorial"] .site-links {
+  background: transparent;
+}
+
+:root[data-landing="editorial"] .site-links a {
+  color: var(--mist);
+}
+
+:root[data-landing="editorial"] .site-links a:hover {
+  background: var(--wash-on-dark);
+  color: var(--white);
+}
+
+:root[data-landing="editorial"] .site-links a.active {
+  background: var(--wash-on-dark);
+  color: var(--white);
+}
+
+/* ---------- 3 Product: centred statement, a calm tone-on-tone stage below ---------- */
+:root[data-landing="product"] .site-hero {
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: max(9rem, 22svh);
+  text-align: center;
+}
+
+:root[data-landing="product"] .hero-copy {
+  align-items: center;
+}
+
+:root[data-landing="product"] .hero-headline {
+  color: var(--white);
+  font-weight: var(--weight-semibold);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+}
+
+:root[data-landing="product"] .hero-world {
+  right: auto;
+  left: 50%;
+  bottom: -24vw;
+  width: 86vw;
+  transform: translateX(-50%);
+}
+
+:root[data-landing="product"] .hero-stage-floor {
+  fill: var(--deep-blue);
+}
+
+:root[data-landing="product"] .hero-stage-side {
+  fill: var(--wash-on-dark);
+  fill-opacity: 1;
+}
+
+:root[data-landing="product"] .hero-stage-grid {
+  stroke-opacity: 0.12;
+}
+
+@media (max-width: 59.99rem) {
+  :root[data-landing="product"] .hero-world {
+    bottom: -40vw;
+    width: 170vw;
+  }
+}
+
+/* Nav: a dark outlined pill instead of the white one. */
+:root[data-landing="product"] .site-links {
+  border: 1px solid var(--border-on-dark);
+  background: var(--wash-on-dark);
+}
+
+:root[data-landing="product"] .site-links a {
+  color: var(--mist);
+}
+
+:root[data-landing="product"] .site-links a:hover {
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+:root[data-landing="product"] .site-links a.active {
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+/* ---------- The review panel itself ---------- */
+.review-switcher {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 1000;
+  width: 17rem;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--p-text-xs);
+  line-height: 1.3;
+}
+
+.review-switcher:not([open]) {
+  width: auto;
+  padding-bottom: var(--space-2);
+}
+
+.review-switcher summary {
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.review-switcher fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.review-switcher legend {
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+}
+
+.review-switcher button {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--p-text-xs);
+}
+
+.review-switcher button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.review-swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--grey-300);
+}

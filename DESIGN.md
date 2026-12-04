@@ -194,7 +194,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 
 ### Primary
 - **Night Blue** (night-blue): the ink for all text on light, and the party surface (Platform top bar, active event card, Tour caption and intro clip, party night, Site hero).
-- **Bash Red** (bash-red): the brand colour, the one filled action per screen, key words on the Site ("REAL"), and danger, always with an icon and a label.
+- **Bash Red** (bash-red): the brand colour, the one filled action per screen, and danger, always with an icon and a label.
 
 ### Secondary
 - **Deep Blue** (deep-blue): links and secondary emphasis on light surfaces.
@@ -314,8 +314,8 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 
 ### Site hero (built; ticket 12; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
 - **Surface:** full viewport (100svh), night blue, the headline anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
-- **Headline:** Tanker uppercase in mist, clamp(3.25rem, 10.5vw, 12rem), line-height 0.92, three lines ("AI plans." / "Bash makes" / "it real."; placeholder copy until stage 6). Larger than the display token on purpose: the hero is the one oversized moment.
-- **Key word as a sticker:** "REAL" is Bash red with a white sticker outline (a stroked copy behind, like the wordmark), tilted -3deg. The outline is not only style: red on night blue is about 2.2:1, red against white about 6:1, so the word stays AA. Any red key word on night blue gets the same sticker.
+- **Under review (2026-12-04):** Antonio found the first version too gamified. Three landing directions and four night blue shades are on a temporary review panel (`src/review/`, `src/styles/review.css`); this section is rewritten once he chooses. Settled already: no red key word (the "REAL" sticker read as cheap), one colour for the whole headline, a supporting line under it.
+- **Headline (option 1, the default in site.css):** Tanker uppercase in mist, clamp(2.75rem, 6.5vw, 6.5rem), two lines ("AI plans." / "Bash makes it real."; placeholder copy until stage 6), then a 22px mist lead line.
 - **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG, world blue floor with a faint mist tile grid (8 by 8), deep blue sides (the right side at 80% so the two faces read apart). Right of centre on desktop (74vw wide), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and rises behind the headline instead of bleeding off the bottom (bled, the mist headline would sit on the world blue floor at low contrast). `.hero-world` is the slot for the Hero world in stage 4: replace the SVG inside it, keep the box.
 - **Coming-soon pages:** the same night blue surface: page title in Tanker (display size) bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 

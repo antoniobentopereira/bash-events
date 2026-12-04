@@ -213,9 +213,9 @@
 .hero-world {
   position: absolute;
   z-index: -1;
-  right: -6vw;
-  bottom: -10vw;
-  width: 74vw;
+  right: -8vw;
+  bottom: -14vw;
+  width: 64vw;
 }
 
 .hero-stage {
@@ -238,8 +238,8 @@
 
 .hero-stage-grid {
   stroke: var(--mist);
-  stroke-opacity: 0.4;
-  stroke-width: 1.5;
+  stroke-opacity: 0.18;
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
@@ -248,43 +248,33 @@
 @media (max-width: 59.99rem) {
   .hero-world {
     right: -30vw;
-    bottom: 18svh;
+    bottom: 38svh;
     width: 130vw;
   }
 }
 
-/* The hero's one oversized moment: .site-display at a larger size. */
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 60rem;
+}
+
 .hero-headline {
-  font-size: clamp(3.25rem, 10.5vw, 12rem);
+  font-size: clamp(2.75rem, 6.5vw, 6.5rem);
+  letter-spacing: 0.01em;
 }
 
 .hero-headline > span {
   display: block;
 }
 
-/*
- * "REAL": a Bash red sticker with a white outline, like the wordmark. The outline is also what makes it
- * readable: red on night blue alone is about 2.2:1, red against the white outline about 6:1.
- */
-.hero-key-word {
-  position: relative;
-  display: inline-block;
-  margin-inline-end: 0.08em; /* room for the full stop beside the outline */
-  transform: rotate(-3deg);
-}
-
-.hero-key-word::before {
-  content: attr(data-text);
-  content: attr(data-text) / ""; /* empty alt text: screen readers read "real" once */
-  position: absolute;
-  inset: 0;
-  color: var(--white);
-  -webkit-text-stroke: 0.09em var(--white);
-}
-
-.hero-key-word-fill {
-  position: relative;
-  color: var(--bash-red);
+.hero-lead {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
 }
 
 /* Coming-soon pages: the same night blue surface, title bottom-left. */
