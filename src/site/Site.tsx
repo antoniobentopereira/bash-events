@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Compass, Hourglass, Menu, X } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
 import { HeroStage } from "./HeroStage";
-import { startTour } from "../tour/tourStore";
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -64,8 +63,7 @@ function SiteNav() {
       </nav>
 
       <div className="site-nav-actions">
-        {/* On Home the hero's "Take the tour" is the one red action, so Open Bash is a ghost pill there. */}
-        <Link to="/sign-in" className={`btn ${location.pathname === "/" ? "btn-on-dark" : "btn-primary"} site-pill`}>
+        <Link to="/sign-in" className="btn btn-primary site-pill">
           Open Bash
         </Link>
         <button
@@ -104,12 +102,6 @@ function SiteNav() {
 
 /** Static Site Home hero (stage 3). Placeholder copy until stage 6; stage 4 puts the Hero world in `.hero-world`. */
 export function SiteHome() {
-  const navigate = useNavigate();
-  // The Tour is the fastest way to understand Bash: it signs in as Ana and starts at step 1.
-  const takeTour = () => {
-    startTour();
-    navigate("/platform");
-  };
   return (
     <section className="site-hero">
       <div className="hero-world" aria-hidden="true">
@@ -120,13 +112,6 @@ export function SiteHome() {
           <span>Think of the event.</span> <span>Bash takes it from there.</span>
         </h1>
         <p className="hero-lead">Every venue, every supplier, everything connected. Powered by AI, backed by people.</p>
-        <p className="hero-actions">
-          <button type="button" className="btn-primary site-pill" onClick={takeTour}>
-            <Compass size={18} aria-hidden="true" />
-            Take the tour
-          </button>
-          <span>Follow Ana as Bash plans her daughter's festa de 15 anos.</span>
-        </p>
       </div>
     </section>
   );
