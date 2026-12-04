@@ -12,6 +12,7 @@
     "release": "npm test && npm run build && npm run sync"
   },
   "dependencies": {
+    "lucide-react": "^1.87.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

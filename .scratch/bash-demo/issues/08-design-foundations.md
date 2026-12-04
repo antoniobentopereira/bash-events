@@ -8,16 +8,16 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] All design tokens exist as CSS variables: the full palette (blues, brand, characters and status), ink (night blue), paper (about #F6F8FC), white cards, greys tinted from night blue, corners (pill, 16px, 8px), a spacing scale, and two type scales (Platform base 14px, Site base 18px)
-- [ ] Fonts are self-hosted woff2 files in the repo, no outside requests: Clash Grotesk (all text), Switzer (numbers in tables and the Wallet balance), Tanker (Site display only), Bagel Fat One (wordmark only); their licence terms are noted next to the files
-- [ ] Clash Grotesk is the default text font on the Site and in the Platform
-- [ ] The wordmark: "bash" in lowercase Bagel Fat One, tight negative tracking so the letters touch (about −0.06em, by eye), filled left to right red → magenta → violet; a white sticker outline on dark surfaces, none on light; made in code, no image files
-- [ ] The favicon: a bubble "b" with the same gradient on night blue, made in code (inline SVG), referenced with a relative path or data URI
-- [ ] The wordmark replaces the plain "Bash" text in the Platform top bar and the Site navigation
-- [ ] Lucide (`lucide-react`) is installed; only imported icons end up in the build
-- [ ] A 2px world blue focus ring with a small gap shows on every focusable element, on light and dark surfaces
-- [ ] A global `prefers-reduced-motion` rule turns transitions and animations off
-- [ ] `npm test` passes (77 tests); `npm run build` keeps only relative paths, fonts included
-- [ ] `/impeccable document` writes `DESIGN.md` from the built tokens, including the specified-but-not-built search input and filter pills (trailing X); `/impeccable hooks on` is switched on
+- [x] All design tokens exist as CSS variables: the full palette (blues, brand, characters and status), ink (night blue), paper (about #F6F8FC), white cards, greys tinted from night blue, corners (pill, 16px, 8px), a spacing scale, and two type scales (Platform base 14px, Site base 18px)
+- [x] Fonts are self-hosted woff2 files in the repo, no outside requests: Clash Grotesk (all text), Switzer (numbers in tables and the Wallet balance), Tanker (Site display only), Bagel Fat One (wordmark only); their licence terms are noted next to the files
+- [x] Clash Grotesk is the default text font on the Site and in the Platform
+- [x] The wordmark: "bash" in lowercase Bagel Fat One, tight negative tracking so the letters touch (about −0.06em, by eye), filled left to right red → magenta → violet; a white sticker outline on dark surfaces, none on light; made in code, no image files
+- [x] The favicon: a bubble "b" with the same gradient on night blue, made in code (inline SVG), referenced with a relative path or data URI
+- [x] The wordmark replaces the plain "Bash" text in the Platform top bar and the Site navigation
+- [x] Lucide (`lucide-react`) is installed; only imported icons end up in the build
+- [x] A 2px world blue focus ring with a small gap shows on every focusable element, on light and dark surfaces
+- [x] A global `prefers-reduced-motion` rule turns transitions and animations off
+- [x] `npm test` passes (77 tests); `npm run build` keeps only relative paths, fonts included
+- [x] `/impeccable document` writes `DESIGN.md` from the built tokens, including the specified-but-not-built search input and filter pills (trailing X); `/impeccable hooks on` is switched on

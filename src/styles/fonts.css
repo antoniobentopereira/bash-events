@@ -1,0 +1,33 @@
+/* Self-hosted fonts (files and licences in src/assets/fonts/). Vite bundles them with relative paths. */
+
+@font-face {
+  font-family: "Clash Grotesk";
+  src: url("../assets/fonts/ClashGrotesk-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Switzer";
+  src: url("../assets/fonts/Switzer-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tanker";
+  src: url("../assets/fonts/Tanker-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bagel Fat One";
+  src: url("../assets/fonts/BagelFatOne-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}

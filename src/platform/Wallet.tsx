@@ -49,7 +49,9 @@ export default function Wallet() {
       </p>
       <h1>Wallet</h1>
       <p>
-        <strong>Balance {formatMoney(balance)}</strong> · Paid to suppliers {formatMoney(totalPaid(state))}
+        <strong>
+          Balance <span className="numbers">{formatMoney(balance)}</span>
+        </strong> · Paid to suppliers {formatMoney(totalPaid(state))}
         {withdrawn(state) > 0 && <> · Withdrawn {formatMoney(withdrawn(state))}</>}
       </p>
       {unfunded > 0 && (

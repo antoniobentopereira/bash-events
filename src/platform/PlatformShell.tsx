@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { Wordmark } from "../brand/Wordmark";
 import { ORGANISER_LABEL } from "../data";
 import { formatLongDate } from "../dates";
 import { getToday } from "../event-state/eventState";
@@ -21,8 +22,9 @@ export default function PlatformShell() {
   return (
     <div className="platform">
       <header className="platform-top-bar">
+        {/* Light variant until ticket 09 turns the top bar night blue (then: onDark). */}
         <Link to="/platform">
-          <strong>Bash</strong>
+          <Wordmark />
         </Link>
         <span>{ORGANISER_LABEL}</span>
         <span className="today">

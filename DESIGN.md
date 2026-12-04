@@ -1,0 +1,318 @@
+---
+name: Bash
+description: The agent-first event platform of 2035, where the party glows through a calm, trusted backstage.
+colors:
+  night-blue: "#1B2A57"
+  deep-blue: "#255191"
+  world-blue: "#4C97DE"
+  mist: "#C3D3EC"
+  bash-red: "#E0193F"
+  magenta: "#9E1D59"
+  violet: "#8B3AA1"
+  ember: "#420103"
+  teal: "#2EC4B6"
+  yellow: "#F2D94E"
+  pink: "#F4A6C8"
+  peach: "#F5C28E"
+  paper: "#F6F8FC"
+  white: "#FFFFFF"
+  grey-50: "#EDEEF2"
+  grey-100: "#E4E5EB"
+  grey-200: "#D1D4DD"
+  grey-300: "#AFB4C4"
+  grey-500: "#828AA3"
+  grey-600: "#5F6A89"
+  grey-700: "#3D4A70"
+  tint-teal: "#D5F3F0"
+  tint-yellow: "#FCF4CA"
+  tint-red: "#FBD9DF"
+  tint-mist: "#E7EEF8"
+typography:
+  display:
+    fontFamily: "Tanker, Clash Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(3.5rem, 9vw, 7.5rem)"
+    fontWeight: 400
+    lineHeight: 0.92
+  headline:
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  title:
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  body:
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  body-site:
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  label:
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.2
+  numbers:
+    fontFamily: "Switzer, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    fontFeature: "tnum"
+  wordmark:
+    fontFamily: "Bagel Fat One"
+    fontSize: "1.75rem"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.06em"
+rounded:
+  input: "8px"
+  card: "16px"
+  pill: "999px"
+spacing:
+  "1": "4px"
+  "2": "8px"
+  "3": "12px"
+  "4": "16px"
+  "5": "24px"
+  "6": "32px"
+  "7": "48px"
+  "8": "64px"
+  "9": "96px"
+components:
+  button-primary:
+    backgroundColor: "{colors.bash-red}"
+    textColor: "{colors.white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "8px 16px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "8px 16px"
+  button-ghost-hover:
+    backgroundColor: "{colors.grey-50}"
+  button-demo:
+    backgroundColor: "transparent"
+    textColor: "{colors.grey-700}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 14px"
+  badge-ready:
+    backgroundColor: "{colors.tint-teal}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 10px"
+  badge-awaiting:
+    backgroundColor: "{colors.tint-yellow}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 10px"
+  badge-danger:
+    backgroundColor: "{colors.tint-red}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 10px"
+  badge-up-to-date:
+    backgroundColor: "{colors.tint-mist}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "2px 10px"
+  card:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.night-blue}"
+    rounded: "{rounded.card}"
+    padding: "24px"
+  card-party:
+    backgroundColor: "{colors.night-blue}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.card}"
+    padding: "24px"
+  input-search:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.body}"
+    rounded: "{rounded.input}"
+    height: "32px"
+    padding: "0 12px"
+  filter-pill:
+    backgroundColor: "{colors.tint-mist}"
+    textColor: "{colors.night-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "4px 8px 4px 12px"
+  module-bar-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.grey-700}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "6px 12px"
+  module-bar-item-active:
+    backgroundColor: "{colors.tint-mist}"
+    textColor: "{colors.night-blue}"
+  top-bar:
+    backgroundColor: "{colors.night-blue}"
+    textColor: "{colors.white}"
+    height: "56px"
+  tour-caption:
+    backgroundColor: "{colors.night-blue}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.card}"
+    padding: "16px 24px"
+---
+
+# Design System: Bash
+
+## Overview
+
+**Creative North Star: "The Backstage Pass"**
+
+Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the gradient wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.
+
+The Site leads with the party (bold, playful, on our blue, not dark neon; Tanker headlines, full-bleed bands). The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients, except the wordmark and favicon. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.
+
+**Key Characteristics:**
+- Night blue ink on cool paper; white cards; greys tinted from night blue.
+- Night blue is the party surface (top bar, active event card, Choice points, party night, Tour).
+- Bash red is rare and loud: the brand, the one filled action, an exclamation.
+- Pills for navigation, buttons and badges; 16px cards; 8px inputs and table frames.
+- Four fonts, each with one job: Clash Grotesk text, Switzer numbers, Tanker Site display, Bagel Fat One wordmark.
+
+## Colors
+
+A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, violet) and four character colours that only ever appear as tints.
+
+### Primary
+- **Night Blue** (night-blue): the ink for all text on light, and the party surface (Platform top bar, active event card, Tour caption and intro clip, party night, Site hero).
+- **Bash Red** (bash-red): the brand colour, the one filled action per screen, key words on the Site ("REAL"), and danger, always with an icon and a label.
+
+### Secondary
+- **Deep Blue** (deep-blue): links and secondary emphasis on light surfaces.
+- **World Blue** (world-blue): the focus ring, and diagrams on the Site.
+- **Mist** (mist): headline text on night blue (Site hero), and the source of the mist tint for "Up to date" and active navigation.
+
+### Tertiary
+- **Magenta** (magenta) and **Violet** (violet): the wordmark gradient and rare accents. Never status.
+- **Ember** (ember): the darkest red, reserved for deep accents on red bands.
+- **Teal** (teal), **Yellow** (yellow), **Pink** (pink), **Peach** (peach): the character colours (illustration, Hero world, swarm cursors). On light surfaces they appear only as tinted fills behind dark text.
+
+### Neutral
+- **Paper** (paper): the page background everywhere.
+- **White** (white): cards and table frames on paper; text on night blue.
+- **Night-tinted greys** (grey-50 to grey-700): night blue mixed with white. grey-50 hover washes; grey-100 dividers; grey-200 borders and table frames; grey-300 strong or disabled outlines; grey-500 icons and placeholders (never body text); grey-600 muted text (at least 4.5:1 on white and paper); grey-700 secondary text.
+- **Status tints** (tint-teal, tint-yellow, tint-red, tint-mist): badge fills, always with night blue text.
+
+### Named Rules
+**The Red Is Rare Rule.** One filled red action per screen; red otherwise only for the brand, a key word, or danger with icon and label. At most one red band per Site page.
+
+**The No Bright Text Rule.** Teal and yellow are never text on light surfaces; they appear only as tinted fills behind night blue text.
+
+**The Status Palette Rule.** Feature status: Not booked grey outline, Awaiting confirmation yellow, Sinal needed red, Ready teal. Payment status: Payment due red, Up to date mist, Paid in full teal. Violet and magenta never mean status.
+
+## Typography
+
+**Display Font:** Tanker (Site display only; fallback Clash Grotesk)
+**Body Font:** Clash Grotesk (fallback system-ui)
+**Label/Mono Font:** Switzer for numbers (equal-width digits)
+**Wordmark Font:** Bagel Fat One (the wordmark only)
+
+**Character:** Clash Grotesk is a friendly, slightly quirky grotesk that stays legible at 14px; Tanker is a loud poster face for the party; Switzer keeps money columns straight; Bagel Fat One is the bubbly sticker voice of the name.
+
+All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside them); no outside font requests.
+
+### Hierarchy
+- **Display** (Tanker 400, clamp(3.5rem, 9vw, 7.5rem), line-height 0.92): Site headlines from about 80px, uppercase, may bleed off the edge. Never in the Platform.
+- **Headline** (Clash Grotesk 600, 24px Platform / 40px Site, 1.2): page headings.
+- **Title** (Clash Grotesk 600, 16px, 1.2): card titles and section headings in the Platform (20px for larger sections).
+- **Body** (Clash Grotesk 400, 14px Platform / 18px Site): Platform text is compact like Linear (line-height 1.45); Site text is roomy (1.5), lead paragraphs 22px.
+- **Label** (Clash Grotesk 500, 13px): module bar, badges, buttons; table headers at 12px.
+- **Numbers** (Switzer 400, tabular): money in tables and the Wallet balance (32px), right-aligned in table cells.
+
+### Named Rules
+**The One Job Per Font Rule.** Tanker never enters the Platform; Bagel Fat One is only ever the wordmark; Switzer only sets numbers.
+
+**The Platform 14 / Site 18 Rule.** The Platform scale starts at 14px; the Site scale starts at 18px. Sign-in uses the Platform scale.
+
+## Layout
+
+Spacing runs on 4px steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 (tokens `--space-1` to `--space-9`). The Platform is desktop-first and dense: a night blue top bar, a module bar below it, white cards on paper, tables in white frames. The Site is responsive: a floating pill nav, a full-viewport night blue hero, then full-bleed bands about one viewport tall. On mobile the Site nav collapses to the wordmark, Open Bash and a menu pill that opens a full-screen night blue sheet; the Platform and Tour only need to stay usable.
+
+## Elevation & Depth
+
+Flat by design. There are no shadows, blur or glass. Depth comes from tone: white cards on paper, night blue surfaces for the party moments, and 1px night-tinted borders (grey-200) where a frame is needed.
+
+### Named Rules
+**The Flat Backstage Rule.** No box-shadows and no gradients on surfaces. The only gradient in the system is the wordmark and favicon (red to magenta to violet, left to right).
+
+## Shapes
+
+Three corners, each with a role: pills (999px) for navigation, buttons, badges and filter pills; 16px for cards, the Tour caption and the intro clip; 8px for inputs and table frames. Borders are 1px grey-200 on light. The focus ring is a 2px world blue outline with a 2px gap, following the element's corners, on every focusable element on light and dark surfaces.
+
+## Components
+
+### Wordmark (built)
+The name as a sticker. "bash" lowercase in Bagel Fat One, letter-spacing -0.06em so the letters touch, filled left to right red to magenta to violet. On dark surfaces a white sticker outline (a stroked copy behind the fill, 0.16em stroke); on light surfaces none. Made in code (`src/brand/Wordmark.tsx`), sized with `--wordmark-size` (default 1.75rem). Used in the Site nav and the Platform top bar.
+
+### Favicon (built)
+A bubble "b" (a rounded stem and a round bowl with a night blue counter) in the wordmark gradient, on a night blue rounded square. An inline SVG data URI in `index.html`.
+
+### Buttons (specified; built in tickets 09 to 11)
+- **Shape:** pills (999px).
+- **Primary:** Bash red fill, white label, 13px/500. One per screen.
+- **Ghost:** transparent with a grey-200 outline and night blue label; hover a grey-50 wash. Sits beside the primary.
+- **Demo stand-in:** dashed grey-300 outline with a small "demo" tag, for buttons that drive the demo rather than the product ("Supplier confirms", "move today to"). Never the filled action.
+- **On night blue (Tour):** Next is the red filled pill; Back, Play / Pause and Exit are ghost pills with white labels.
+
+### Status badges (specified; built in ticket 09)
+Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: grey outline, no fill. Awaiting confirmation: tint-yellow. Sinal needed and Payment due: tint-red. Ready and Paid in full: tint-teal. Up to date: tint-mist.
+
+### Cards / Containers (specified; built in ticket 09)
+- **Corner Style:** 16px.
+- **Background:** white on paper; night blue with white text for the active event card and other party moments.
+- **Shadow Strategy:** none (see Elevation & Depth).
+- **Border:** none on white cards; 1px grey-200 only where a card sits on white.
+- **Internal Padding:** 24px.
+
+### Tables (specified)
+Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned.
+
+### Inputs / Fields (specified, not built until stage 4)
+- **Search input:** white, 1px grey-200 border, 8px corners, 32px tall, a Lucide search icon in grey-500, placeholder in grey-600.
+- **Focus:** the 2px world blue ring with a gap; the border stays.
+- **Filter pills:** tint-mist pills with a night blue label and a trailing X (Lucide) to remove the filter; the X has its own focus ring and an accessible label ("Remove filter: ...").
+
+### Navigation
+- **Platform top bar** (specified; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
+- **Module bar** (specified; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
+- **Site nav** (specified; ticket 12): a floating pill nav: sticker wordmark left, a white pill with the page links centred, a red "Open Bash" pill right.
+
+### Tour caption (specified; ticket 11)
+Night blue with white text, 16px corners, fixed at the bottom. The Choice point target gets a red pill ring with a gentle pulse, off under reduced motion.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use the tokens in `src/styles/tokens.css` (`--night-blue`, `--paper`, `--space-4`, `--radius-card`...) instead of raw values.
+- **Do** keep one filled red action per screen, with ghost buttons beside it.
+- **Do** give every status a tinted pill with an icon and a label, never colour alone.
+- **Do** set money in Switzer with tabular digits, right-aligned in tables.
+- **Do** keep transitions small (120 to 200ms) and let the global `prefers-reduced-motion` rule switch them off.
+- **Do** use Lucide icons, imported one by one.
+
+### Don't:
+- **Don't** use shadows, glass, blur or gradients on surfaces; the wordmark and favicon are the only gradient.
+- **Don't** use Tanker in the Platform, or Bagel Fat One for anything but the wordmark.
+- **Don't** set teal or yellow text on light surfaces.
+- **Don't** use violet or magenta for status.
+- **Don't** add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface.
+- **Don't** load fonts or icons from outside the repo.

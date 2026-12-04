@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { Wordmark } from "../brand/Wordmark";
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -12,7 +13,10 @@ export function SiteLayout() {
   return (
     <div className="site">
       <header className="site-nav">
-        <strong>Bash</strong>
+        {/* Light variant until ticket 12 puts the nav over the night blue hero (then: onDark). */}
+        <Link to="/">
+          <Wordmark />
+        </Link>
         <nav>
           {SITE_PAGES.map((page) => (
             <NavLink key={page.path} to={page.path} end>

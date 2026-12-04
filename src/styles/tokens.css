@@ -1,0 +1,114 @@
+/*
+ * Bash design tokens (stage 3). The binding brief is "Stage 3 decisions" in docs/status.md;
+ * DESIGN.md records the system. Light only.
+ */
+:root {
+  /* Blues */
+  --night-blue: #1b2a57;
+  --deep-blue: #255191;
+  --world-blue: #4c97de;
+  --mist: #c3d3ec;
+
+  /* Brand */
+  --bash-red: #e0193f; /* brand, CTA, exclamation; danger always with icon and label */
+  --magenta: #9e1d59; /* wordmark and accents, never status */
+  --violet: #8b3aa1; /* wordmark and accents, never status */
+  --ember: #420103;
+
+  /* Characters and status (teal and yellow never as text on light: tinted fills with dark text only) */
+  --teal: #2ec4b6;
+  --yellow: #f2d94e;
+  --pink: #f4a6c8;
+  --peach: #f5c28e;
+
+  /* Surfaces and ink */
+  --ink: var(--night-blue);
+  --paper: #f6f8fc;
+  --white: #ffffff;
+  --card: var(--white);
+
+  /* Greys tinted from night blue (night blue mixed with white) */
+  --grey-50: #edeef2; /* 8%: hover washes, zebra rows */
+  --grey-100: #e4e5eb; /* 12%: dividers */
+  --grey-200: #d1d4dd; /* 20%: borders, table frames */
+  --grey-300: #afb4c4; /* 35%: strong borders, disabled outlines */
+  --grey-500: #828aa3; /* 55%: icons, placeholders (not for body text) */
+  --grey-600: #5f6a89; /* 70%: muted text (≥ 4.5:1 on white and paper) */
+  --grey-700: #3d4a70; /* 85%: secondary text */
+
+  /* Semantic roles */
+  --text: var(--ink);
+  --text-muted: var(--grey-600);
+  --text-on-dark: var(--white);
+  --text-on-dark-muted: var(--mist);
+  --border: var(--grey-200);
+  --divider: var(--grey-100);
+  --action: var(--bash-red);
+  --link: var(--deep-blue);
+  --focus: var(--world-blue);
+
+  /* Status tints (pill badges: tinted fill, dark text, icon and label) */
+  --tint-teal: #d5f3f0;
+  --tint-yellow: #fcf4ca;
+  --tint-red: #fbd9df;
+  --tint-mist: #e7eef8;
+
+  /* The only gradient: wordmark and favicon */
+  --gradient-brand: linear-gradient(90deg, var(--bash-red) 0%, var(--magenta) 55%, var(--violet) 100%);
+
+  /* Fonts */
+  --font-text: "Clash Grotesk", system-ui, sans-serif;
+  --font-numbers: "Switzer", system-ui, sans-serif;
+  --font-display: "Tanker", "Clash Grotesk", system-ui, sans-serif; /* Site display only */
+  --font-wordmark: "Bagel Fat One", "Clash Grotesk", system-ui, sans-serif; /* wordmark only */
+
+  /* Platform type scale (base 14px, compact like Linear) */
+  --p-text-xs: 0.75rem; /* 12px: captions, table headers */
+  --p-text-sm: 0.8125rem; /* 13px: module bar, badges */
+  --p-text-base: 0.875rem; /* 14px: body */
+  --p-text-md: 1rem; /* 16px: card titles */
+  --p-text-lg: 1.25rem; /* 20px: section headings */
+  --p-text-xl: 1.5rem; /* 24px: page headings */
+  --p-text-2xl: 2rem; /* 32px: key figures (Wallet balance) */
+  --p-leading: 1.45;
+
+  /* Site type scale (base 18px, Tanker display from about 80px) */
+  --s-text-sm: 0.9375rem; /* 15px */
+  --s-text-base: 1.125rem; /* 18px: body */
+  --s-text-lg: 1.375rem; /* 22px: lead */
+  --s-text-xl: 1.75rem; /* 28px */
+  --s-text-2xl: 2.5rem; /* 40px: Clash headings */
+  --s-text-display: clamp(3.5rem, 9vw, 7.5rem); /* Tanker, about 80px on desktop and up */
+  --s-leading: 1.5;
+  --s-leading-display: 0.92;
+
+  /* Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Spacing (4px steps) */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem; /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem; /* 16px */
+  --space-5: 1.5rem; /* 24px */
+  --space-6: 2rem; /* 32px */
+  --space-7: 3rem; /* 48px */
+  --space-8: 4rem; /* 64px */
+  --space-9: 6rem; /* 96px */
+
+  /* Corners */
+  --radius-pill: 999px; /* navigation, buttons, badges */
+  --radius-card: 16px; /* cards */
+  --radius-input: 8px; /* inputs and table frames */
+
+  /* Focus ring: 2px world blue with a small gap */
+  --focus-width: 2px;
+  --focus-gap: 2px;
+
+  /* Motion: small CSS transitions only */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}

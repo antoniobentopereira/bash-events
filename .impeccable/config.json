@@ -1,0 +1,24 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/styles/wordmark.css"
+        ],
+        "createdAt": "2026-12-04T10:30:43.112Z",
+        "reason": "Stage 3 brief (docs/status.md, Stage 3 decisions): the wordmark's red-magenta-violet gradient is the one sanctioned gradient"
+      }
+    ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  }
+}

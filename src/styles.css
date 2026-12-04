@@ -1,8 +1,80 @@
-/* Minimal styling for readability only; the design pass is stage 3. */
+/* Base styles on the stage 3 tokens. Screens keep their stage 2 layout until tickets 09 to 12 restyle them. */
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/wordmark.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Platform scale by default (sign-in and Platform); the Site switches to its own scale below. */
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-text);
+  font-size: var(--p-text-base);
+  line-height: var(--p-leading);
+  color: var(--text);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.site {
+  font-size: var(--s-text-base);
+  line-height: var(--s-leading);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+}
+
+a {
+  color: var(--link);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Numbers in tables and the Wallet balance: Switzer, equal-width digits. */
+.numbers,
+td.number,
+th.number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+td.number,
+th.number {
+  text-align: right;
+}
+
+/* Focus ring: 2px world blue with a small gap, on light and dark surfaces. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-gap);
+}
+
+/* Reduced motion: no transitions or animations anywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 main {
@@ -16,7 +88,7 @@ main {
   align-items: center;
   gap: 1.5rem;
   padding: 0.75rem 2rem;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 
 .site-nav nav {
@@ -26,7 +98,7 @@ main {
 }
 
 .site-nav nav a.active {
-  font-weight: bold;
+  font-weight: var(--weight-semibold);
 }
 
 .open-bash {
@@ -39,7 +111,7 @@ main {
 }
 
 .site-footer a {
-  color: #888;
+  color: var(--text-muted);
 }
 
 .platform-top-bar .today {
@@ -50,17 +122,17 @@ main {
 .studio-preview,
 .guardian-card,
 .listing {
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   padding: 0.5rem 1rem;
   margin-bottom: 1rem;
 }
 
 .event-card.active {
-  border-color: #333;
+  border-color: var(--ink);
 }
 
 .event-card.past {
-  color: #999;
+  color: var(--text-muted);
 }
 
 .event-card .banner {
@@ -72,11 +144,11 @@ main {
   flex-wrap: wrap;
   gap: 1rem;
   padding: 0.5rem 2rem;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--border);
 }
 
 .platform-modules a.active {
-  font-weight: bold;
+  font-weight: var(--weight-semibold);
 }
 
 /* Tour: caption box fixed at the bottom, intro clip pop-up in the middle. */
@@ -90,8 +162,8 @@ main {
   right: 0;
   bottom: 0;
   padding: 0.75rem 2rem;
-  background: #fff;
-  border-top: 2px solid #333;
+  background: var(--card);
+  border-top: 2px solid var(--ink);
 }
 
 .tour-caption p {
@@ -101,7 +173,7 @@ main {
 .tour-progress,
 .tour-waiting {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .tour-controls {
@@ -117,12 +189,12 @@ main {
   transform: translateX(-50%);
   width: min(28rem, 90vw);
   padding: 1rem 1.5rem;
-  background: #fff;
-  border: 2px solid #333;
+  background: var(--card);
+  border: 2px solid var(--ink);
 }
 
 .intro-phone {
-  font-weight: bold;
+  font-weight: var(--weight-semibold);
 }
 
 .features,
@@ -136,5 +208,5 @@ main {
 .data-table td {
   text-align: left;
   padding: 0.25rem 0.75rem;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--divider);
 }
