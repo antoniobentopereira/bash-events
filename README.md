@@ -13,18 +13,24 @@ npm test           # Vitest
 npm run typecheck  # TypeScript
 ```
 
-## Release to antoniobento.me/bash/
+Day to day, check changes locally with `npm run dev`. Deploy only when a version is ready to show.
+
+## Deploy to antoniobento.me/bash/
 
 The Demo is released by hand into the personal site repo (`mysite`), which must sit in the same parent folder as this repo. Full method: `docs/release-to-mysite.md`.
 
-```
-npm test
-npm run build      # typecheck + build into dist/
-npm run preview    # optional: look at the built version
-npm run sync       # copy dist/ into ../mysite/public/bash/
-```
+1. In this repo, run:
 
-Then commit and deploy in the `mysite` repo.
+   ```
+   npm run release
+   ```
+
+   It runs the tests, builds into `dist/` (with a typecheck) and copies `dist/` into `../mysite/public/bash/`. If any step fails, it stops there and mysite is not touched.
+
+2. Optional: run `npm run preview` here to look at the built version before publishing.
+3. In the `mysite` repo, commit and push. Cloudflare puts it live.
+
+The steps can also be run one at a time: `npm test`, `npm run build`, `npm run sync`.
 
 - `sync` refuses to run if `dist/` or `../mysite/public/` is missing.
 - `sync` deletes and replaces `mysite/public/bash/` every time, so never edit that folder by hand.

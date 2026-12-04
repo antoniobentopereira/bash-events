@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "sync": "node scripts/sync.mjs"
+    "sync": "node scripts/sync.mjs",
+    "release": "npm test && npm run build && npm run sync"
   },
   "dependencies": {
     "react": "^19.3.1",
