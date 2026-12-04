@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { CANCELLATION_RULES, SINAL_RATE, SPLIT_FIRST_SHARE, type PaymentRule } from "../data";
 import { formatLongDate } from "../dates";
-import { PAYMENT_DATES, getFeatures, type Feature } from "../event-state/eventState";
+import { PAYMENT_DATES, getFeatures, getPaymentMode, type Feature } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 
@@ -16,6 +16,7 @@ export default function Contracts() {
       </p>
       <h1>Contracts</h1>
       <p>One Standard contract per Event feature, signed when Ana requests it and countersigned when the supplier confirms.</p>
+      <p>Payments under these contracts leave the Wallet by Payment mode: {getPaymentMode(state) ?? "not chosen yet"}.</p>
       <table className="data-table">
         <thead>
           <tr>

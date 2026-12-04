@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 05 done: Tour engine and steps 1 to 6)
+**Last updated:** 2026-12-04 (ticket 06 done: Tour steps 7 to 13)
 ## Now
 
 Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
@@ -17,7 +17,11 @@ Ticket 05 is done. The Tour script is `src/tour/tourScript.ts`: `TOUR_STEPS` (sc
 
 Flags for ticket 06: (4) the payment mode Choice point is answered in the Wallet, not a marketplace: `TourChoice` is supplier-shaped (`featureId`, `accepts`), so it needs a second kind of choice. (5) Steps 1 to 6 were not clicked through in a browser by Claude; Antonio should try the Tour once (`npm run dev`, Platform, Take the tour).
 
-Next step: `implement` ticket 06 (Tour steps 7 to 13).
+Ticket 06 is done. All 13 Tour steps run on the event state: (7) request every feature, on Contracts; (8) today moves to 14 March (`CONFIRMATION_DATE` in `src/data.ts`) and suppliers confirm; (9) fund the Wallet and pay the sinais; (10) Choice point, Payment mode, picked in the Wallet; (11) a "6 weeks later" message (closable) and today moves to 21 April, on the Wallet; (12) a new bare Guests and run sheet screen (`#/platform/guests`, in the module bar); (13) finalise, on Financials, with static ratings. `TourChoice` is now a union (`supplier` or `paymentMode`); `TourChoices` stays a string record keyed by feature id plus `paymentMode` and `paymentsApproved`. With Ask me first, step 11 holds Next until "Approve payments" is pressed in the Wallet (`approvePaymentsNow` records it so Back and replays keep it); Play presses it after the usual 6 s, then moves on after another 6 s. Run sheet, check-in count, live alert and ratings are placeholder data in `src/data.ts` (`RUN_SHEET`, `PARTY_NIGHT`, `RATINGS`), showing the chosen suppliers' names. Venue, sound and Payment mode show on Event overview, Contracts, Wallet, Guests and Financials. Flag 1 was resolved by wording the test "every feature with a price is Paid in full" (Included with venue stays Up to date). Flags 4 and 5 above are handled / still stand: Antonio should click through the whole Tour once in a browser (`npm run dev`, Platform, Take the tour), including Play and each Payment mode; Claude has not.
+
+Review notes left for later (judgement calls, not bugs): `TourChoices` could become a typed object instead of string keys; Play approves payments even if the "6 weeks later" message is still open; `awaitsApproval` relies on `approvePayments` returning the same state when it pays nothing (commented).
+
+Next step: `implement` ticket 07 (release 2).
 
 ## Funnel
 

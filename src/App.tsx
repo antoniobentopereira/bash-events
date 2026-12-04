@@ -9,6 +9,7 @@ import FeatureMarketplace from "./platform/FeatureMarketplace";
 import Contracts from "./platform/Contracts";
 import Wallet from "./platform/Wallet";
 import Financials from "./platform/Financials";
+import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
 import ModuleComingSoon from "./platform/ModuleComingSoon";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="contracts" element={<Contracts />} />
           <Route path="wallet" element={<Wallet />} />
           <Route path="financials" element={<Financials />} />
+          <Route path="guests" element={<GuestsAndRunSheet />} />
           <Route
             path="ticketing"
             element={<ModuleComingSoon title="Ticketing" text="Not used for this event: Sofia's festa is by invitation." />}

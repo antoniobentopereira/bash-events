@@ -2,9 +2,21 @@
 // Exit, Continue tour). Every move changes the event state only through the Tour script.
 
 import { useSyncExternalStore } from "react";
-import { getFeature } from "../event-state/eventState";
-import { getEventState, setEventState } from "../event-state/store";
-import { answersChoice, canLeaveStep, replayTo, runStep, tourStep, TOUR_STEPS, type TourChoice, type TourChoices } from "./tourScript";
+import { approvePayments, getFeature, type PaymentMode } from "../event-state/eventState";
+import { act, getEventState, setEventState } from "../event-state/store";
+import {
+  answersChoice,
+  canLeaveStep,
+  choiceKey,
+  PAYMENT_MODE_CHOICE,
+  PAYMENTS_APPROVED,
+  replayTo,
+  runStep,
+  tourStep,
+  TOUR_STEPS,
+  type TourChoice,
+  type TourChoices,
+} from "./tourScript";
 
 export interface TourState {
   /** off: never started or finished. on: the caption box is showing. exited: left early, Continue tour resumes. */
@@ -45,7 +57,7 @@ export function nextStep(): void {
   // Where a Choice point lists the suppliers it accepts, one already chosen by hand counts as the
   // visitor's answer (the smaller sound system). The venue lists none, so it always needs a pick.
   const choice = tourStep(step).choice;
-  if (choice && !choices[choice.featureId]) {
+  if (choice?.kind === "supplier" && !choices[choice.featureId]) {
     const supplierId = getFeature(getEventState(), choice.featureId).supplier.id;
     if (answersChoice(step, choice.featureId, supplierId)) choices = { ...choices, [choice.featureId]: supplierId };
   }
@@ -87,8 +99,17 @@ export function continueTour(): void {
  * recorded and the Tour moves on; returns whether it did.
  */
 export function tourChoseSupplier(featureId: string, supplierId: string): boolean {
-  if (tour.mode !== "on" || !answersChoice(tour.step, featureId, supplierId)) return false;
-  const choices = { ...tour.choices, [featureId]: supplierId };
+  return tourChose(featureId, supplierId);
+}
+
+/** The Wallet reports the visitor's Payment mode pick; same as `tourChoseSupplier`. */
+export function tourChosePaymentMode(mode: PaymentMode): boolean {
+  return tourChose(PAYMENT_MODE_CHOICE, mode);
+}
+
+function tourChose(key: string, value: string): boolean {
+  if (tour.mode !== "on" || !answersChoice(tour.step, key, value)) return false;
+  const choices = { ...tour.choices, [key]: value };
   // Re-run the step with its answer, so the live state matches a replay (e.g. Sound: Small picked
   // from the Features table still marks the Guardian's tip as applied).
   setEventState(runStep(getEventState(), tour.step, choices));
@@ -97,11 +118,21 @@ export function tourChoseSupplier(featureId: string, supplierId: string): boolea
   return true;
 }
 
-/** The feature whose marketplace the current Choice point is waiting on, if any. */
+/**
+ * "Approve payments", pressed in the Wallet (or by Play after its pause). At the Tour's approval
+ * step the approval is also remembered, so Back and replays keep it.
+ */
+export function approvePaymentsNow(): void {
+  act(approvePayments);
+  if (tour.mode !== "on" || !tourStep(tour.step).approval) return;
+  update({ choices: { ...tour.choices, [PAYMENTS_APPROVED]: "yes" } });
+}
+
+/** The Choice point the current step is still waiting on, if any. */
 export function waitingChoice(state: TourState): TourChoice | null {
   if (state.mode !== "on") return null;
   const choice = tourStep(state.step).choice;
-  if (!choice || state.choices[choice.featureId]) return null;
+  if (!choice || state.choices[choiceKey(choice)]) return null;
   return choice;
 }
 

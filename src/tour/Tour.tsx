@@ -4,8 +4,8 @@ import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
-import { continueTour, exitTour, nextStep, previousStep, setPlaying, startTour, useTour } from "./tourStore";
+import { awaitsApproval, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
+import { approvePaymentsNow, continueTour, exitTour, nextStep, previousStep, setPlaying, startTour, useTour } from "./tourStore";
 
 /** Play advances this often (stage 3 or 4 may time it per step). */
 const PLAY_INTERVAL_MS = 6000;
@@ -47,25 +47,32 @@ export function TourController() {
     navigate(step.screen);
   }, [on, tour.visit, step.screen, navigate]);
 
-  // Play: next step every few seconds, waiting at Choice points and stopping at the end.
+  // Play: next step every few seconds, waiting at Choice points and stopping at the end. At the
+  // Approve payments moment, Play presses Approve after the usual pause, then moves on after another.
+  const approving = awaitsApproval(state, tour.step);
   useEffect(() => {
-    if (!on || !tour.playing || !canLeave || isLast) return;
-    const timer = setTimeout(nextStep, PLAY_INTERVAL_MS);
+    if (!on || !tour.playing || isLast || (!canLeave && !approving)) return;
+    const timer = setTimeout(approving ? approvePaymentsNow : nextStep, PLAY_INTERVAL_MS);
     return () => clearTimeout(timer);
-  }, [on, tour.playing, tour.visit, canLeave, isLast]);
+  }, [on, tour.playing, tour.visit, canLeave, approving, isLast]);
 
   if (!on) return null;
 
   return (
     <>
       {step.intro && <IntroClip />}
+      {step.timeJump && <TimeJump key={tour.visit} />}
       <aside className="tour-caption" aria-label="Tour">
         <p className="tour-progress">
           Tour · step {tour.step} of {TOUR_STEPS.length}
           {step.choice && " · Choice point"}
         </p>
         <p>{step.caption}</p>
-        {!canLeave && <p className="tour-waiting">Waiting for your choice in the screen above.</p>}
+        {!canLeave && (
+          <p className="tour-waiting">
+            {approving ? "Waiting for you to approve the payments in the Wallet above." : "Waiting for your choice in the screen above."}
+          </p>
+        )}
         <div className="tour-controls">
           <button type="button" onClick={previousStep} disabled={tour.step === 1}>
             Back
@@ -82,6 +89,23 @@ export function TourController() {
         </div>
       </aside>
     </>
+  );
+}
+
+/** Stand-in for the time jump animation (stage 4): a plain message, closed to see the Wallet. */
+function TimeJump() {
+  const [open, setOpen] = useState(true);
+  if (!open) return null;
+  return (
+    <div className="intro-clip" role="dialog" aria-label="Time jump">
+      <p className="intro-phone">6 weeks later</p>
+      <p>
+        {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}. The countdown reaches zero: the party is starting.
+      </p>
+      <button type="button" onClick={() => setOpen(false)}>
+        Close
+      </button>
+    </div>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   confirmFeature,
   daysToParty,
   getFeatures,
+  getPaymentMode,
   guardianTipSaving,
   guardianTipStatus,
   isEventReady,
@@ -42,7 +43,8 @@ export default function EventOverview() {
         {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
       </p>
       <p>
-        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={budgetGap(state)} />
+        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={budgetGap(state)} /> · Payment mode:{" "}
+        {getPaymentMode(state) ?? "not chosen yet"}
       </p>
 
       <section className="studio-preview">

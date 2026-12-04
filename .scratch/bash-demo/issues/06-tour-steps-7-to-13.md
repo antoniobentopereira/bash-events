@@ -8,10 +8,10 @@
 
 **Blocked by:** 04 (Money), 05 (Tour engine and steps 1 to 6)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Steps 7 to 13 as described, each skipping anything already done
-- [ ] "Approve payments" moment only when the Payment mode is Ask me first; Play clicks it after the usual pause
-- [ ] Party night and ratings are static text; money and choices come from the event state
-- [ ] "Explore Bash yourself" ends the Tour and leaves the Platform as the Tour left it
-- [ ] Tests: "every step from start to finish runs without error for every combination of Choice point answers"; "after step 10, the chosen venue and sound system are in every feature's contract and the chosen Payment mode is set"; "after step 13, every feature is Paid in full and the event is finalised"; "running the script after manual changes (a feature requested by hand) never errors"
+- [x] Steps 7 to 13 as described, each skipping anything already done
+- [x] "Approve payments" moment only when the Payment mode is Ask me first; Play clicks it after the usual pause
+- [x] Party night and ratings are static text; money and choices come from the event state
+- [x] "Explore Bash yourself" ends the Tour and leaves the Platform as the Tour left it
+- [x] Tests: "every step from start to finish runs without error for every combination of Choice point answers"; "after step 10, the chosen venue and sound system are in every feature's contract and the chosen Payment mode is set"; "after step 13, every feature with a price is Paid in full (Included with venue stays Up to date) and the event is finalised"; "running the script after manual changes (a feature requested by hand) never errors"

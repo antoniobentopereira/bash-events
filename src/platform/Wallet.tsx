@@ -5,7 +5,6 @@ import {
   PAYMENT_MODES,
   advanceTo,
   amountToFund,
-  approvePayments,
   choosePaymentMode,
   finalise,
   fundWallet,
@@ -21,9 +20,11 @@ import {
   withdraw,
   withdrawn,
   type Payment,
+  type PaymentMode,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { approvePaymentsNow, tourChosePaymentMode, useTour, waitingChoice } from "../tour/tourStore";
 
 /** Bare Wallet: balance, the Payment mode picker and every payment with its due date and status. */
 export default function Wallet() {
@@ -33,6 +34,13 @@ export default function Wallet() {
   const due = getPaymentsDue(state);
   const unfunded = amountToFund(state);
   const today = getToday(state);
+  // At the Tour's Payment mode Choice point, even the mode already set can be picked.
+  const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
+
+  function pickMode(option: PaymentMode) {
+    act(choosePaymentMode, option);
+    tourChosePaymentMode(option);
+  }
 
   return (
     <>
@@ -57,7 +65,7 @@ export default function Wallet() {
       <p>How due payments leave the Wallet: {mode ?? "not chosen yet"}.</p>
       <p>
         {PAYMENT_MODES.map((option) => (
-          <button key={option} type="button" disabled={option === mode} onClick={() => act(choosePaymentMode, option)}>
+          <button key={option} type="button" disabled={option === mode && !atChoicePoint} onClick={() => pickMode(option)}>
             {option}
           </button>
         ))}
@@ -66,7 +74,7 @@ export default function Wallet() {
       {due.length > 0 && (
         <p>
           {due.length} payment{due.length > 1 && "s"} due now.{" "}
-          <button type="button" onClick={() => act(approvePayments)}>
+          <button type="button" onClick={approvePaymentsNow}>
             Approve payments
           </button>
         </p>

@@ -10,6 +10,7 @@ const MODULES = [
   ["/platform/event", "Event overview"],
   ["/platform/contracts", "Contracts"],
   ["/platform/wallet", "Wallet"],
+  ["/platform/guests", "Guests and run sheet"],
   ["/platform/financials", "Financials"],
   ["/platform/ticketing", "Ticketing"],
   ["/platform/agents", "Agents"],

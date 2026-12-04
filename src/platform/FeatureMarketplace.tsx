@@ -29,7 +29,8 @@ export default function FeatureMarketplace() {
   const feature = getFeature(state, data.id);
   const canChange = canChooseSupplier(state, data.id);
   // At a Tour Choice point on this feature, even the supplier already chosen can be picked.
-  const atChoicePoint = waitingChoice(tour)?.featureId === data.id;
+  const waiting = waitingChoice(tour);
+  const atChoicePoint = waiting?.kind === "supplier" && waiting.featureId === data.id;
   const canPick = (supplierId: string) =>
     canChange && (atChoicePoint ? answersChoice(tour.step, data.id, supplierId) : supplierId !== feature.supplier.id);
 

@@ -4,6 +4,9 @@
 /** The Platform's "today" when the Demo opens (the day the Tour starts). */
 export const OPENING_DATE = "2035-03-07";
 
+/** The day the suppliers confirm in the Tour (step 8). */
+export const CONFIRMATION_DATE = "2035-03-14";
+
 /** The one role the sign-in offers. */
 export const ORGANISER_LABEL = "Ana / Organiser";
 
@@ -48,6 +51,37 @@ export const CANCELLATION_RULES = {
   withoutSinal: "Up to 30 days before the party: free. Later: 50% of the price is owed.",
   includedWithVenue: "Covered by the venue's contract.",
 };
+
+/** The party night's run sheet. Each line names the feature whose chosen supplier it shows. Placeholder wording. */
+export const RUN_SHEET: { time: string; text: string; featureId: string }[] = [
+  { time: "18:00", text: "Suppliers set up; sound check", featureId: "sound" },
+  { time: "20:00", text: "Doors open, QR check-in starts", featureId: "venue" },
+  { time: "21:00", text: "Sofia's entrance and the valsa", featureId: "ceremonialist" },
+  { time: "22:00", text: "Dinner is served", featureId: "buffet" },
+  { time: "23:00", text: "Dance floor opens", featureId: "dj-1" },
+  { time: "00:00", text: "Cake and parabéns", featureId: "cake" },
+  { time: "01:00", text: "Second set", featureId: "dj-2" },
+  { time: "03:00", text: "Party ends", featureId: "cleaning" },
+];
+
+/** What the party night shows once it arrives. Static placeholder text, not event state. */
+export const PARTY_NIGHT = {
+  checkedIn: 231,
+  alert: {
+    time: "22:40",
+    text: "The bar reports it will run out of ice before midnight.",
+    handledBy: "the Ops centre called the Bar supplier's backup and kept Juliana posted; a delivery arrived at 23:05. Ana was told once it was solved.",
+  },
+};
+
+/** Ana's ratings after the party, by feature id (out of 5). Static placeholder text. */
+export const RATINGS: { featureId: string; stars: number; comment: string }[] = [
+  { featureId: "venue", stars: 5, comment: "Beautiful, and the team was ready early." },
+  { featureId: "buffet", stars: 5, comment: "Everyone asked for the caterer's name." },
+  { featureId: "sound", stars: 5, comment: "Loud enough, and nobody missed the bigger system." },
+  { featureId: "dj-1", stars: 4, comment: "Kept the dance floor full." },
+  { featureId: "bar", stars: 4, comment: "Ice ran low, but the Ops centre fixed it fast." },
+];
 
 export type PaymentRule = "Before" | "At the start" | "After" | "Split";
 

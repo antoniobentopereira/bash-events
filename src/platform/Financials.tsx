@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
-import { ACTIVE_EVENT } from "../data";
+import { ACTIVE_EVENT, RATINGS } from "../data";
 import {
   budgetGap,
   committedTotal,
+  getFeature,
   getFeatures,
+  getPaymentMode,
   isFinalised,
   planTotal,
   totalPaid,
@@ -26,6 +28,10 @@ export default function Financials() {
       </p>
       <h1>Financials</h1>
       {isFinalised(state) && <p>The event is finalised: these are the final numbers.</p>}
+      <p>
+        Venue {getFeature(state, "venue").supplier.name} · Sound {getFeature(state, "sound").supplier.name} · Payment mode{" "}
+        {getPaymentMode(state) ?? "not chosen yet"}
+      </p>
 
       <h2>Budget against actual</h2>
       <p>
@@ -69,6 +75,25 @@ export default function Financials() {
           ))}
         </tbody>
       </table>
+
+      {isFinalised(state) && (
+        <>
+          <h2>Ana's ratings</h2>
+          <ul>
+            {RATINGS.map((rating) => (
+              <li key={rating.featureId}>
+                {getFeature(state, rating.featureId).supplier.name}: {"★".repeat(rating.stars)}
+                {"☆".repeat(5 - rating.stars)} {rating.comment}
+              </li>
+            ))}
+          </ul>
+          {walletBalance(state) > 0 && (
+            <p>
+              {formatMoney(walletBalance(state))} is left in the <Link to="/platform/wallet">Wallet</Link>, ready to withdraw.
+            </p>
+          )}
+        </>
+      )}
     </>
   );
 }
