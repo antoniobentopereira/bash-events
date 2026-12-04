@@ -12,11 +12,13 @@ import Wallet from "./platform/Wallet";
 import Financials from "./platform/Financials";
 import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
 import ModuleComingSoon from "./platform/ModuleComingSoon";
+import { ReviewSwitcher } from "./review/ReviewSwitcher"; // TEMPORARY: hero layout review
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 export default function App() {
   return (
     <HashRouter>
+      <ReviewSwitcher />
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<SiteHome />} />
