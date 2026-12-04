@@ -8,12 +8,12 @@
 
 **Blocked by:** 08 (Design foundations, wordmark and favicon)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Floating pill navigation, fixed while scrolling: the wordmark with sticker outline on the left, a white pill with Home · How it works · Pricing · Our story · For agents in the centre, a red "Open Bash" pill on the right
-- [ ] On mobile: wordmark, Open Bash and a menu pill that opens the links in a full-screen night blue sheet (keyboard accessible, closes with Escape)
-- [ ] Hero on night blue: "AI PLANS. BASH MAKES IT REAL." in Tanker, uppercase, oversized, anchored bottom-left in mist, with "REAL" in red (placeholder copy until stage 6)
-- [ ] A light blue isometric stage placeholder (SVG, world blue and deep blue) that bleeds off the bottom edge of the hero, sized so stage 4 can drop the Hero world in without restyling
-- [ ] The "coming soon" Site pages and the small link back to `../` restyled
-- [ ] Responsive from phone to wide desktop; text meets WCAG 2.2 AA contrast; focus ring visible on night blue
-- [ ] `npm test` passes; `npm run build` keeps only relative paths
+- [x] Floating pill navigation, fixed while scrolling: the wordmark with sticker outline on the left, a white pill with Home · How it works · Pricing · Our story · For agents in the centre, a red "Open Bash" pill on the right
+- [x] On mobile: wordmark, Open Bash and a menu pill that opens the links in a full-screen night blue sheet (keyboard accessible, closes with Escape)
+- [x] Hero on night blue: "AI PLANS. BASH MAKES IT REAL." in Tanker, uppercase, oversized, anchored bottom-left in mist, with "REAL" in red (placeholder copy until stage 6)
+- [x] A light blue isometric stage placeholder (SVG, world blue and deep blue) that bleeds off the bottom edge of the hero, sized so stage 4 can drop the Hero world in without restyling
+- [x] The "coming soon" Site pages and the small link back to `../` restyled
+- [x] Responsive from phone to wide desktop; text meets WCAG 2.2 AA contrast; focus ring visible on night blue
+- [x] `npm test` passes; `npm run build` keeps only relative paths

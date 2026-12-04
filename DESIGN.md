@@ -309,7 +309,15 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 ### Navigation
 - **Platform top bar** (built; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
 - **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
-- **Site nav** (specified; ticket 12): a floating pill nav: sticker wordmark left, a white pill with the page links centred, a red "Open Bash" pill right.
+- **Site nav** (built; ticket 12; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the link pill stays truly centred. Sticker wordmark left (2.25rem); a white pill with the page links centred (15px/500, the current page on a mist tint, grey-50 on hover); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the link pill gives way to a white "Menu" pill (Lucide Menu icon) beside Open Bash.
+- **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Tanker uppercase, mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
+
+### Site hero (built; ticket 12; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
+- **Surface:** full viewport (100svh), night blue, the headline anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
+- **Headline:** Tanker uppercase in mist, clamp(3.25rem, 10.5vw, 12rem), line-height 0.92, three lines ("AI plans." / "Bash makes" / "it real."; placeholder copy until stage 6). Larger than the display token on purpose: the hero is the one oversized moment.
+- **Key word as a sticker:** "REAL" is Bash red with a white sticker outline (a stroked copy behind, like the wordmark), tilted -3deg. The outline is not only style: red on night blue is about 2.2:1, red against white about 6:1, so the word stays AA. Any red key word on night blue gets the same sticker.
+- **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG, world blue floor with a faint mist tile grid (8 by 8), deep blue sides (the right side at 80% so the two faces read apart). Right of centre on desktop (74vw wide), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and rises behind the headline instead of bleeding off the bottom (bled, the mist headline would sit on the world blue floor at low contrast). `.hero-world` is the slot for the Hero world in stage 4: replace the SVG inside it, keep the box.
+- **Coming-soon pages:** the same night blue surface: page title in Tanker (display size) bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 
 ### Tour (built in ticket 11; `src/styles/tour.css`)
 The Tour is a narrator, so it sits on night blue and floats over the Platform instead of looking like part of it.

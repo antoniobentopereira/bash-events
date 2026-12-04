@@ -1,0 +1,341 @@
+/*
+ * The Site (ticket 12): floating pill nav, mobile menu sheet, the static Home hero and the coming-soon pages.
+ * DESIGN.md "Navigation" and "Site hero" are the spec. Flat: no shadows, no gradients (the wordmark aside).
+ */
+
+.site {
+  --site-gutter: var(--space-5);
+  --wordmark-size: 2.25rem;
+  font-size: var(--s-text-base);
+  line-height: var(--s-leading);
+}
+
+@media (min-width: 60rem) {
+  .site {
+    --site-gutter: var(--space-7);
+  }
+}
+
+/* Pills at Site size (15px label, 44px tall touch target). */
+.site-pill {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--s-text-sm);
+}
+
+/* Floating pill nav: fixed while scrolling, three parts on a grid so the link pill stays truly centred. */
+.site-nav {
+  position: fixed;
+  inset: var(--space-4) var(--site-gutter) auto;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  pointer-events: none; /* the hero under the empty parts stays clickable */
+}
+
+.site-nav > * {
+  pointer-events: auto;
+}
+
+.site-nav-home {
+  justify-self: start;
+}
+
+.site-links {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+}
+
+.site-links a {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.site-links a:hover {
+  background: var(--grey-50);
+}
+
+.site-links a.active {
+  background: var(--tint-mist);
+}
+
+.site-nav-actions {
+  justify-self: end;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.site-menu-button {
+  display: none;
+  border-color: var(--white);
+  background: var(--white);
+}
+
+.site-menu-button:hover:not(:disabled) {
+  border-color: var(--grey-50);
+  background: var(--grey-50);
+}
+
+/* Below 60rem the link pill gives way to the menu pill. */
+@media (max-width: 59.99rem) {
+  .site-nav {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-links {
+    display: none;
+  }
+
+  .site-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 24rem) {
+  .site {
+    --wordmark-size: 1.625rem;
+  }
+
+  .site-nav-actions .site-pill {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* Mobile menu: a full-screen night blue sheet (native modal dialog). */
+.site-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-4) var(--site-gutter) var(--space-7);
+  border: 0;
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.site-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.site-sheet::backdrop {
+  background: var(--night-blue);
+}
+
+:root:has(.site-sheet[open]) {
+  overflow: hidden;
+}
+
+.site-sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-sheet-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.site-sheet-links a {
+  padding-block: var(--space-1);
+  color: var(--mist);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 11vw, 4rem);
+  line-height: var(--s-leading-display);
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: var(--radius-input);
+}
+
+.site-sheet-links a:hover {
+  color: var(--white);
+}
+
+/* The current page: white with a pink underline, not colour alone. */
+.site-sheet-links a.active {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.12em;
+}
+
+/* Display headline (Tanker, uppercase, Site only). */
+.site-display {
+  margin: 0;
+  color: var(--mist);
+  font-family: var(--font-display);
+  font-size: var(--s-text-display);
+  font-weight: var(--weight-regular);
+  line-height: var(--s-leading-display);
+  text-transform: uppercase;
+}
+
+/* The night blue Site surface (Home hero and coming-soon pages): full viewport, content bottom-left, clear of the nav. */
+.site-hero,
+.site-coming-soon {
+  min-height: 100svh;
+  padding: 7rem var(--site-gutter) var(--space-8);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+/* Static Home hero: headline bottom-left over the stage. */
+.site-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+/*
+ * The Hero world slot. Stage 3 holds the empty stage; stage 4 drops the Hero world in here.
+ * Right of centre on desktop, its front corner cut by the hero's bottom edge.
+ */
+.hero-world {
+  position: absolute;
+  z-index: -1;
+  right: -6vw;
+  bottom: -10vw;
+  width: 74vw;
+}
+
+.hero-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-stage-floor {
+  fill: var(--world-blue);
+}
+
+.hero-stage-side {
+  fill: var(--deep-blue);
+}
+
+.hero-stage-side-right {
+  fill-opacity: 0.8;
+}
+
+.hero-stage-grid {
+  stroke: var(--mist);
+  stroke-opacity: 0.4;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Phones and tablets: a wider stage, raised behind the headline instead of bleeding off the bottom
+   (bled, the mist headline would sit on the world blue floor at low contrast). */
+@media (max-width: 59.99rem) {
+  .hero-world {
+    right: -30vw;
+    bottom: 18svh;
+    width: 130vw;
+  }
+}
+
+/* The hero's one oversized moment: .site-display at a larger size. */
+.hero-headline {
+  font-size: clamp(3.25rem, 10.5vw, 12rem);
+}
+
+.hero-headline > span {
+  display: block;
+}
+
+/*
+ * "REAL": a Bash red sticker with a white outline, like the wordmark. The outline is also what makes it
+ * readable: red on night blue alone is about 2.2:1, red against the white outline about 6:1.
+ */
+.hero-key-word {
+  position: relative;
+  display: inline-block;
+  margin-inline-end: 0.08em; /* room for the full stop beside the outline */
+  transform: rotate(-3deg);
+}
+
+.hero-key-word::before {
+  content: attr(data-text);
+  content: attr(data-text) / ""; /* empty alt text: screen readers read "real" once */
+  position: absolute;
+  inset: 0;
+  color: var(--white);
+  -webkit-text-stroke: 0.09em var(--white);
+}
+
+.hero-key-word-fill {
+  position: relative;
+  color: var(--bash-red);
+}
+
+/* Coming-soon pages: the same night blue surface, title bottom-left. */
+.site-coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-5);
+}
+
+.site-coming-soon-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.35;
+}
+
+.site-soon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-pill);
+  color: var(--white);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* The small link back to antoniobento.me, on paper below the night blue. */
+.site-footer {
+  padding: var(--space-4) var(--site-gutter);
+  font-size: var(--s-text-sm);
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-input);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}

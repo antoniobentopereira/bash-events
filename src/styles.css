@@ -1,4 +1,4 @@
-/* Base styles on the stage 3 tokens. Screens keep their stage 2 layout until tickets 09 to 12 restyle them. */
+/* Base styles on the stage 3 tokens. Every surface has its own file in src/styles/. */
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
 @import "./styles/wordmark.css";
@@ -6,6 +6,7 @@
 @import "./styles/platform.css";
 @import "./styles/screens.css";
 @import "./styles/tour.css";
+@import "./styles/site.css";
 
 *,
 *::before,
@@ -84,40 +85,4 @@ th.number {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-}
-
-main {
-  padding: 1rem 2rem;
-}
-
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 0.75rem 2rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.site-nav nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.site-nav nav a.active {
-  font-weight: var(--weight-semibold);
-}
-
-.open-bash {
-  margin-left: auto;
-}
-
-.site-footer {
-  padding: 1rem 2rem;
-  font-size: 0.8rem;
-}
-
-.site-footer a {
-  color: var(--text-muted);
 }
