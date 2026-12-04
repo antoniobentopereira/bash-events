@@ -2,23 +2,7 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "gradient-text",
-        "value": "*",
-        "files": [
-          "src/styles/wordmark.css"
-        ],
-        "createdAt": "2026-12-04T10:30:43.112Z",
-        "reason": "Stage 3 brief (docs/status.md, Stage 3 decisions): the wordmark's red-magenta-violet gradient is the one sanctioned gradient"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "m plus rounded 1c",
-        "createdAt": "2026-12-04T12:24:48.882Z",
-        "reason": "Antonio asked for neon wordmark candidates in a bold rounded font (2026-12-04); under review on the temporary panel"
-      }
-    ]
+    "ignoreValues": []
   },
   "hook": {
     "enabled": true,

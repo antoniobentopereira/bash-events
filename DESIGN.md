@@ -65,11 +65,11 @@ typography:
     fontWeight: 400
     fontFeature: "tnum"
   wordmark:
-    fontFamily: "Bagel Fat One"
+    fontFamily: "M PLUS Rounded 1c"
     fontSize: "1.75rem"
-    fontWeight: 400
+    fontWeight: 800
     lineHeight: 1
-    letterSpacing: "-0.06em"
+    letterSpacing: "0.01em"
 rounded:
   input: "8px"
   card: "16px"
@@ -178,16 +178,16 @@ components:
 
 **Creative North Star: "The Backstage Pass"**
 
-Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the gradient wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.
+Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the neon wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.
 
-The Site is elegant and professional (Editorial direction, 2026-12-04): deep navy, large sentence-case Clash Grotesk headlines, a fine-line blueprint stage, full-bleed bands; the party shows in restraint, not cartoons. The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients, except the wordmark and favicon. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.
+The Site is elegant and professional (Editorial direction, 2026-12-04): deep navy, large sentence-case Clash Grotesk headlines, a fine-line blueprint stage, full-bleed bands; the party shows in restraint, not cartoons. The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients; the neon wordmark and favicon are the one glow. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.
 
 **Key Characteristics:**
 - Night blue ink on cool paper; white cards; greys tinted from night blue.
 - Night blue is the party surface (top bar, active event card, Choice points, party night, Tour).
 - Bash red is rare and loud: the brand, the one filled action, an exclamation.
 - Pills for navigation, buttons and badges; 16px cards; 8px inputs and table frames.
-- Fonts, each with one job: Clash Grotesk for all text including Site display, Switzer numbers, the wordmark font (Bagel Fat One, or M PLUS Rounded 1c if a neon candidate wins). Tanker was retired with the Editorial direction.
+- Fonts, each with one job: Clash Grotesk for all text including Site display, Switzer numbers, M PLUS Rounded 1c ExtraBold for the wordmark. Tanker and Bagel Fat One were retired on 2026-12-04.
 
 ## Colors
 
@@ -203,7 +203,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 - **Mist** (mist): headline text on night blue (Site hero), and the source of the mist tint for "Up to date" and active navigation.
 
 ### Tertiary
-- **Magenta** (magenta) and **Violet** (violet): the wordmark gradient and rare accents. Never status.
+- **Magenta** (magenta) and **Violet** (violet): rare accents (the old wordmark gradient is retired). Never status.
 - **Ember** (ember): the darkest red, reserved for deep accents on red bands.
 - **Teal** (teal), **Yellow** (yellow), **Pink** (pink), **Peach** (peach): the character colours (illustration, Hero world, swarm cursors). On light surfaces they appear only as tinted fills behind dark text.
 
@@ -225,9 +225,9 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 **Display Font:** Clash Grotesk 500 (Site display; Tanker retired 2026-12-04, its file is still in `src/assets/fonts/`)
 **Body Font:** Clash Grotesk (fallback system-ui)
 **Label/Mono Font:** Switzer for numbers (equal-width digits)
-**Wordmark Font:** Bagel Fat One (the wordmark only)
+**Wordmark Font:** M PLUS Rounded 1c ExtraBold (the wordmark only)
 
-**Character:** Clash Grotesk is a friendly, slightly quirky grotesk that stays legible at 14px; Switzer keeps money columns straight; Bagel Fat One is the bubbly sticker voice of the name.
+**Character:** Clash Grotesk is a friendly, slightly quirky grotesk that stays legible at 14px; Switzer keeps money columns straight; M PLUS Rounded 1c gives the name the soft, rounded line of a neon tube.
 
 All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside them); no outside font requests.
 
@@ -253,7 +253,7 @@ Spacing runs on 4px steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 (tokens `--space-1` 
 Flat by design. There are no shadows, blur or glass. Depth comes from tone: white cards on paper, night blue surfaces for the party moments, and 1px night-tinted borders (grey-200) where a frame is needed.
 
 ### Named Rules
-**The Flat Backstage Rule.** No box-shadows and no gradients on surfaces. The only gradient in the system is the wordmark and favicon (red to magenta to violet, left to right).
+**The Flat Backstage Rule.** No box-shadows and no gradients on surfaces. The one glow in the system is the neon wordmark (and its favicon).
 
 ## Shapes
 
@@ -262,10 +262,10 @@ Three corners, each with a role: pills (999px) for navigation, buttons, badges a
 ## Components
 
 ### Wordmark (built)
-The name as a sticker. "bash" lowercase in Bagel Fat One, letter-spacing -0.06em so the letters touch, filled left to right red to magenta to violet. On dark surfaces a white sticker outline (a stroked copy behind the fill, 0.16em stroke); on light surfaces none. Made in code (`src/brand/Wordmark.tsx`), sized with `--wordmark-size` (default 1.75rem). Used in the Site nav and the Platform top bar.
+The name as a neon sign (chosen 2026-12-04). "bash" lowercase in M PLUS Rounded 1c ExtraBold (letter-spacing 0.01em), hollow: only the outline is drawn (`-webkit-text-stroke`, max(1.5px, 0.05em)). On dark surfaces (`onDark`) the tube glows: a light core (#FFD0D9) with three coral drop-shadow halos (#FF5A78 at 0.02em and 0.1em, #FF2E5B at 0.3em). On the Site it breathes over 3.6s between that full glow and a dim low (a softer core, halos at 0.01em and 0.02em); in the Platform top bar it holds the full glow, so the only looping Platform motions stay Bash's Choice and the Choice point ring. Reduced motion stops the breath at the full glow. On light surfaces (sign-in) it is a plain #FF2E5B outline with no glow. Made in code (`src/brand/Wordmark.tsx`, `src/styles/wordmark.css`), sized with `--wordmark-size` (default 1.75rem). Used in the Site nav, the menu sheet, the Platform top bar and sign-in.
 
 ### Favicon (built)
-A bubble "b" (a rounded stem and a round bowl with a night blue counter) in the wordmark gradient, on a night blue rounded square. An inline SVG data URI in `index.html`.
+A neon-tube "b" (a straight stem and a round bowl as one monoline tube: a light core over a translucent coral halo) on a deep navy rounded square. An inline SVG data URI in `index.html`.
 
 ### Buttons (built in ticket 09; `src/styles/components.css`, `src/ui/DemoButton.tsx`)
 - **Shape:** pills (999px). Every `button` is a ghost pill by default; `.btn` gives a link the same look.
@@ -308,7 +308,7 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Filter pills:** tint-mist pills with a night blue label and a trailing X (Lucide) to remove the filter; the X has its own focus ring and an accessible label ("Remove filter: ...").
 
 ### Navigation
-- **Platform top bar** (built; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
+- **Platform top bar** (built; ticket 09): night blue, the neon wordmark (steady glow) on the left, today's date, Take the tour and Sign out.
 - **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
 - **Site nav** (built; ticket 12, Editorial direction 2026-12-04; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the links stay truly centred. Wordmark left (2.25rem); plain mist page links centred (15px/500, no pill behind them; hover and the current page sit on a `--wash-on-dark` pill in white); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the links give way to an outlined "Menu" pill (Lucide Menu icon, `--border-on-dark`) beside Open Bash.
 - **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Clash Grotesk 500 (36 to 52px), mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
@@ -317,7 +317,7 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 Antonio rejected the first version (Tanker poster headline, red "REAL" sticker, solid blue stage) as too gamified, and chose the Editorial direction over a refined poster and a centred product hero.
 - **Surface:** full viewport (100svh), night blue (deep navy), the copy anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
 - **Headline:** `.site-display` (Clash Grotesk 500, sentence case, letter-spacing -0.02em, word-spacing 0.04em, line-height 1.04) at clamp(2.5rem, 5.6vw, 5.75rem), two lines in two tones: "AI plans." in mist, "Bash makes it real." in white. No red key word. Placeholder copy until stage 6.
-- **Lead:** one 22px mist line under the headline, at most 34rem wide (candidates on the temporary review panel).
+- **Lead:** one 22px mist line under the headline, at most 34rem wide: "Everything your event needs, coordinated by AI and backed by people." (Antonio's pick, 2026-12-04; placeholder until stage 6).
 - **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG drawn as a blueprint: mist edges at 55% and an 8 by 8 tile grid at 22%, 1px non-scaling lines, no fills. Right of centre on desktop (64vw wide), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and sits above the headline so its lines never cross the text. `.hero-world` is the slot for the Hero world in stage 4, which keeps the blueprint look (the swarm builds in wireframe; a scene turns solid only when its build is complete).
 - **Coming-soon pages:** the same night blue surface: page title in `.site-display` bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 
@@ -338,9 +338,9 @@ The Tour is a narrator, so it sits on night blue and floats over the Platform in
 - **Do** use Lucide icons, imported one by one.
 
 ### Don't:
-- **Don't** use shadows, glass, blur or gradients on surfaces; the wordmark and favicon are the only gradient.
+- **Don't** use shadows, glass, blur or gradients on surfaces; the neon wordmark and favicon are the only glow.
 - **Don't** use Site display sizes in the Platform, or the wordmark font for anything but the wordmark.
 - **Don't** set teal or yellow text on light surfaces.
 - **Don't** use violet or magenta for status.
-- **Don't** add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface. (Exception under review, 2026-12-04: a coral-pink neon outline wordmark, at Antonio's request.)
+- **Don't** add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface. The neon wordmark is the one sanctioned exception (Antonio, 2026-12-04): it never spreads to other elements.
 - **Don't** load fonts or icons from outside the repo.

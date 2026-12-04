@@ -56,14 +56,11 @@
   --tint-red: #fbd9df;
   --tint-mist: #e7eef8;
 
-  /* The only gradient: wordmark and favicon */
-  --gradient-brand: linear-gradient(90deg, var(--bash-red) 0%, var(--magenta) 55%, var(--violet) 100%);
 
   /* Fonts */
   --font-text: "Clash Grotesk", system-ui, sans-serif;
   --font-numbers: "Switzer", system-ui, sans-serif;
-  --font-neon: "M PLUS Rounded 1c", system-ui, sans-serif; /* neon wordmark candidates */
-  --font-wordmark: "Bagel Fat One", "Clash Grotesk", system-ui, sans-serif; /* wordmark only */
+  --font-wordmark: "M PLUS Rounded 1c", "Clash Grotesk", system-ui, sans-serif; /* wordmark only */
 
   /* Platform type scale (base 14px, compact like Linear) */
   --p-text-xs: 0.75rem; /* 12px: captions, table headers */

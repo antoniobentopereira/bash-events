@@ -1,35 +1,44 @@
 /*
- * The wordmark: "bash" in Bagel Fat One, letters touching, gradient fill (the only gradient in the system).
- * On dark surfaces a white sticker outline sits behind the fill (::before, a stroked copy of the word).
- * Size it with --wordmark-size.
+ * The wordmark (chosen 2026-12-04): "bash" lowercase as a hollow coral-pink neon tube, in M PLUS Rounded 1c
+ * ExtraBold. On dark surfaces the tube glows (a white-hot core stroke with coral halos); on the Site it
+ * breathes slowly between a dim and a full glow, in the Platform it holds the full glow. On light surfaces
+ * (sign-in) it is a plain coral outline with no glow. Size it with --wordmark-size.
  */
 .wordmark {
-  position: relative;
+  --neon-coral: #ff5a78;
+  --neon-coral-deep: #ff2e5b;
+  --neon-core: #ffd0d9; /* the white-hot centre of the tube */
   display: inline-block;
   font-family: var(--font-wordmark);
-  font-weight: var(--weight-regular);
+  font-weight: 800;
   font-size: var(--wordmark-size, 1.75rem);
   line-height: 1;
-  letter-spacing: -0.06em;
+  letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .wordmark-fill {
-  position: relative;
-  /* Keeps the last letter's gradient whole despite the negative tracking. */
-  padding-inline-end: 0.06em;
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
   color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.05em) var(--neon-coral-deep);
 }
 
-.wordmark-sticker::before {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  color: var(--white);
-  -webkit-text-stroke: 0.16em var(--white);
+/* On dark: the glowing tube. */
+.wordmark-on-dark .wordmark-fill {
+  -webkit-text-stroke-color: var(--neon-core);
+  filter: drop-shadow(0 0 0.02em var(--neon-coral)) drop-shadow(0 0 0.1em var(--neon-coral))
+    drop-shadow(0 0 0.3em var(--neon-coral-deep));
+}
+
+/* On the Site: a slow, wide breath, from a low dim glow up to the full glow. */
+.site .wordmark-on-dark .wordmark-fill {
+  animation: neon-breathe 3.6s ease-in-out infinite;
+}
+
+@keyframes neon-breathe {
+  50% {
+    -webkit-text-stroke-color: #ffb3c2;
+    filter: drop-shadow(0 0 0.01em var(--neon-coral)) drop-shadow(0 0 0.02em var(--neon-coral-deep));
+  }
 }
 
 /* A link around the wordmark: no underline, a rounded focus ring. */
@@ -37,9 +46,4 @@ a:has(> .wordmark) {
   display: inline-flex;
   text-decoration: none;
   border-radius: var(--radius-input);
-}
-
-/* Sparks for the "Edge + sparks" candidate (TEMPORARY, styled in review.css); hidden otherwise. */
-.wordmark-sparks {
-  display: none;
 }

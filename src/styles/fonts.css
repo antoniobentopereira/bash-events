@@ -16,15 +16,7 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Bagel Fat One";
-  src: url("../assets/fonts/BagelFatOne-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-
-/* Neon wordmark candidates (under review; Latin subset is enough for "bash"). */
+/* The wordmark only (Latin subset is enough for "bash"). */
 @font-face {
   font-family: "M PLUS Rounded 1c";
   src: url("../assets/fonts/m-plus-rounded-1c-800-latin.woff2") format("woff2");
