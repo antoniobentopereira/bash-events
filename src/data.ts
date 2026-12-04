@@ -29,11 +29,11 @@ export const GUARDIAN = {
   tier: "Dedicated",
 };
 
-/** The Guardian's one tip in the Demo: swap the draft's sound system for the smaller one. */
+/** The Guardian's one tip in the Demo: keep the sound supplier, switch to its smaller Package. */
 export const GUARDIAN_TIP = {
   text: "The sound system is too big; reducing it won't hurt the experience and frees budget for decoration.",
   featureId: "sound",
-  supplierId: "sound-small",
+  packageId: "sound-a-small",
 };
 
 /** Share of the price a sinal costs, where a supplier requires one. */
@@ -85,28 +85,45 @@ export const RATINGS: { featureId: string; stars: number; comment: string }[] = 
 
 export type PaymentRule = "Before" | "At the start" | "After" | "Split";
 
-export interface Supplier {
+/** One offer a supplier sells: what it includes and its price. Price, sinal and Payment rule are the Package's. */
+export interface Package {
+  /** Unique across the catalogue, so a Package id also names its supplier. */
   id: string;
   name: string;
   /** In reais. 0 for features included with the venue. */
   price: number;
   requiresSinal: boolean;
   paymentRule: PaymentRule;
-  /** Venues only. */
-  capacity?: number;
   includes?: string[];
 }
+
+export interface Supplier {
+  id: string;
+  name: string;
+  /** Venues only. */
+  capacity?: number;
+  packages: Package[];
+}
+
+/** A supplier and one of its Packages: an Event feature's choice. */
+export interface SupplierAndPackage {
+  supplierId: string;
+  packageId: string;
+}
+
+/** Bash's Choice: the supplier and Package Bash's AI recommends, with a match score and a one-line reason. */
+export type BashsChoice = SupplierAndPackage & { match: number; reason: string };
 
 export interface FeatureData {
   id: string;
   name: string;
   /** Provided by the venue: no supplier to book, Ready from the start. */
   includedWithVenue: boolean;
-  /** The supplier the Agent's draft picked. */
-  draftSupplierId: string;
-  options: Supplier[];
-  /** Bash's Choice: the supplier Bash's AI recommends, only where there are several options. */
-  bashsChoice?: { supplierId: string; match: number; reason: string };
+  /** The supplier and Package the Agent's draft picked. */
+  draft: SupplierAndPackage;
+  suppliers: Supplier[];
+  /** Only where there is more than one Package to choose from (every category from release 4b). */
+  bashsChoice?: BashsChoice;
 }
 
 const VENUE_INCLUDES = ["Generator", "Cleaning", "Tables and chairs"];
@@ -117,14 +134,15 @@ export const FEATURES: FeatureData[] = [
     id: "venue",
     name: "Venue",
     includedWithVenue: false,
-    draftSupplierId: "venue-a",
-    options: [
-      { id: "venue-a", name: "Venue A", price: 30_000, requiresSinal: true, paymentRule: "Split", capacity: 280, includes: VENUE_INCLUDES },
-      { id: "venue-b", name: "Venue B", price: 36_000, requiresSinal: true, paymentRule: "Split", capacity: 320, includes: [...VENUE_INCLUDES, "Garden"] },
-      { id: "venue-c", name: "Venue C", price: 26_000, requiresSinal: true, paymentRule: "Before", capacity: 250, includes: VENUE_INCLUDES },
+    draft: { supplierId: "venue-a", packageId: "venue-a-rental" },
+    suppliers: [
+      venue("venue-a", "Venue A", 280, 30_000, "Split", VENUE_INCLUDES),
+      venue("venue-b", "Venue B", 320, 36_000, "Split", [...VENUE_INCLUDES, "Garden"]),
+      venue("venue-c", "Venue C", 250, 26_000, "Before", VENUE_INCLUDES),
     ],
     bashsChoice: {
       supplierId: "venue-a",
+      packageId: "venue-a-rental",
       match: 94,
       reason: "Room for 250 guests with 30 to spare, and the Split rule spreads the cost until after the party.",
     },
@@ -137,13 +155,21 @@ export const FEATURES: FeatureData[] = [
     id: "sound",
     name: "Sound",
     includedWithVenue: false,
-    draftSupplierId: "sound-large",
-    options: [
-      { id: "sound-large", name: "Sound: Large", price: 10_000, requiresSinal: false, paymentRule: "Before" },
-      { id: "sound-small", name: "Sound: Small", price: 6_000, requiresSinal: false, paymentRule: "Before" },
+    // The Agent played safe on size: the same supplier's bigger Package.
+    draft: { supplierId: "sound-a", packageId: "sound-a-large" },
+    suppliers: [
+      {
+        id: "sound-a",
+        name: "Sound A",
+        packages: [
+          { id: "sound-a-large", name: "Large system", price: 10_000, requiresSinal: false, paymentRule: "Before" },
+          { id: "sound-a-small", name: "Small system", price: 6_000, requiresSinal: false, paymentRule: "Before" },
+        ],
+      },
     ],
     bashsChoice: {
-      supplierId: "sound-small",
+      supplierId: "sound-a",
+      packageId: "sound-a-small",
       match: 97,
       reason: "Plenty for 250 guests in this venue, and R$ 4.000 less than the large system.",
     },
@@ -158,22 +184,38 @@ export const FEATURES: FeatureData[] = [
   included("cleaning", "Cleaning"),
 ];
 
+/** A venue: one Rental package. */
+function venue(id: string, name: string, capacity: number, price: number, paymentRule: PaymentRule, includes: string[]): Supplier {
+  return { id, name, capacity, packages: [{ id: `${id}-rental`, name: "Rental", price, requiresSinal: true, paymentRule, includes }] };
+}
+
+/** A feature with one supplier selling one Standard package. */
 function single(id: string, name: string, price: number, requiresSinal: boolean, paymentRule: PaymentRule): FeatureData {
+  const supplierId = `${id}-a`;
+  const packageId = `${supplierId}-standard`;
   return {
     id,
     name,
     includedWithVenue: false,
-    draftSupplierId: `${id}-a`,
-    options: [{ id: `${id}-a`, name: `${name} A`, price, requiresSinal, paymentRule }],
+    draft: { supplierId, packageId },
+    suppliers: [{ id: supplierId, name: `${name} A`, packages: [{ id: packageId, name: "Standard", price, requiresSinal, paymentRule }] }],
   };
 }
 
 function included(id: string, name: string): FeatureData {
+  const supplierId = `${id}-venue`;
+  const packageId = `${supplierId}-included`;
   return {
     id,
     name,
     includedWithVenue: true,
-    draftSupplierId: `${id}-venue`,
-    options: [{ id: `${id}-venue`, name: "Included with venue", price: 0, requiresSinal: false, paymentRule: "Before" }],
+    draft: { supplierId, packageId },
+    suppliers: [
+      {
+        id: supplierId,
+        name: "Included with venue",
+        packages: [{ id: packageId, name: "Included", price: 0, requiresSinal: false, paymentRule: "Before" }],
+      },
+    ],
   };
 }

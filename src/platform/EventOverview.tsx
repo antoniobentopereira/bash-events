@@ -4,7 +4,7 @@ import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import {
   applyGuardianTip,
-  canChooseSupplier,
+  canChoose,
   confirmFeature,
   daysToParty,
   getFeatures,
@@ -114,7 +114,7 @@ export default function EventOverview() {
                     to={`/platform/marketplace/${feature.id}`}
                     className={ringsSupplier(feature.id) ? "choice-target" : undefined}
                   >
-                    {feature.supplier.name}
+                    {feature.choiceName}
                   </Link>
                 </td>
                 <td className="number">
@@ -160,7 +160,7 @@ function GuardianTip() {
   const navigate = useNavigate();
   const status = guardianTipStatus(state);
   const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
-  const tooLate = status !== "Done" && !canChooseSupplier(state, GUARDIAN_TIP.featureId);
+  const tooLate = status !== "Done" && !canChoose(state, GUARDIAN_TIP.featureId);
   const ring = useRingedFeature() === GUARDIAN_TIP.featureId ? " choice-target" : "";
 
   const tip = (

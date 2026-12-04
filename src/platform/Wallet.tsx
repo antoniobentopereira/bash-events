@@ -145,7 +145,7 @@ export default function Wallet() {
               getPayments(state, feature.id).map((payment, index) => (
                 <tr key={`${feature.id}-${index}`}>
                   <td className="strong">{feature.name}</td>
-                  <td>{feature.supplier.name}</td>
+                  <td>{feature.choiceName}</td>
                   <td>{payment.label}</td>
                   <td>{payment.dueDate ? formatLongDate(payment.dueDate) : "At booking"}</td>
                   <td className="number">{formatMoney(payment.amount)}</td>

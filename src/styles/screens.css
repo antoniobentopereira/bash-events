@@ -159,6 +159,11 @@
   margin: 0;
 }
 
+.platform-main .listing .listing-package {
+  margin: 0;
+  color: var(--text-muted);
+}
+
 .platform-main .listing .listing-price {
   margin: 0;
   font-size: var(--p-text-lg);

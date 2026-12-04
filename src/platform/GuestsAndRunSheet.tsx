@@ -21,7 +21,7 @@ export default function GuestsAndRunSheet() {
       <h1>Guests and run sheet</h1>
       <p className="page-intro">
         {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime} to {ACTIVE_EVENT.endTime} at{" "}
-        {getFeature(state, "venue").supplier.name} · {ACTIVE_EVENT.guests} guests invited · Guest list coming soon
+        {getFeature(state, "venue").choiceName} · {ACTIVE_EVENT.guests} guests invited · Guest list coming soon
       </p>
 
       <h2 className="section-heading">Live</h2>
@@ -90,7 +90,7 @@ export default function GuestsAndRunSheet() {
                   <td className="numbers run-time">{line.time}</td>
                   <td className="strong">{line.text}</td>
                   <td>
-                    {feature.name}: {feature.supplier.name}
+                    {feature.name}: {feature.choiceName}
                   </td>
                 </tr>
               );

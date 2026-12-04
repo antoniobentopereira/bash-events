@@ -10,9 +10,9 @@ import {
   agentsDraft,
   applyGuardianTip,
   approvePayments,
-  canChooseSupplier,
+  canChoose,
   choosePaymentMode,
-  chooseSupplier,
+  choosePackage,
   confirmFeature,
   finalise,
   fundWallet,
@@ -25,7 +25,7 @@ import {
 } from "../event-state/eventState";
 
 /**
- * The visitor's answers, by key: a feature id holds the supplier picked for it, PAYMENT_MODE_CHOICE
+ * The visitor's answers, by key: a feature id holds the Package picked for it (which names its supplier), PAYMENT_MODE_CHOICE
  * holds the Payment mode, and PAYMENTS_APPROVED is set once the visitor approved payments in step 11.
  */
 export type TourChoices = Partial<Record<string, string>>;
@@ -34,8 +34,8 @@ export const PAYMENT_MODE_CHOICE = "paymentMode";
 export const PAYMENTS_APPROVED = "paymentsApproved";
 
 /**
- * A Choice point. Supplier: the visitor picks a supplier for this feature in its marketplace
- * (`accepts` lists the suppliers that answer it; any of them when left out). Payment mode: the
+ * A Choice point. Supplier: the visitor picks a supplier and Package for this feature in its
+ * marketplace (`accepts` lists the Package ids that answer it; any of them when left out). Payment mode: the
  * visitor picks one in the Wallet.
  */
 export type TourChoice = { kind: "supplier"; featureId: string; accepts?: string[] } | { kind: "paymentMode" };
@@ -80,15 +80,15 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform/event",
     caption: "Choice point: the venue is yours to choose. Click the venue's supplier to open the marketplace and pick Venue A, B or C.",
     // The visitor's click chooses the venue; replaying reuses that choice.
-    actions: (state, choices) => (choices.venue ? chooseSupplier(state, "venue", choices.venue) : state),
+    actions: (state, choices) => (choices.venue ? choosePackage(state, "venue", choices.venue) : state),
     choice: { kind: "supplier", featureId: "venue" },
   },
   {
     screen: "/platform/event",
-    caption: "Choice point: Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card and pick the smaller sound system.",
+    caption: "Choice point: Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card and pick the sound supplier's smaller Package.",
     actions: (state, choices) =>
-      choices.sound ? chooseSupplier(applyGuardianTip(state), "sound", choices.sound) : state,
-    choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.supplierId] },
+      choices.sound ? choosePackage(applyGuardianTip(state), "sound", choices.sound) : state,
+    choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.packageId] },
   },
   {
     screen: "/platform/studio",
@@ -172,7 +172,7 @@ export function choiceKey(choice: TourChoice): string {
   return choice.kind === "supplier" ? choice.featureId : PAYMENT_MODE_CHOICE;
 }
 
-/** Whether this answer (a supplier for a feature id, or a Payment mode for PAYMENT_MODE_CHOICE) answers step n's Choice point. */
+/** Whether this answer (a Package for a feature id, or a Payment mode for PAYMENT_MODE_CHOICE) answers step n's Choice point. */
 export function answersChoice(n: number, key: string, value: string): boolean {
   const choice = tourStep(n).choice;
   if (!choice || choiceKey(choice) !== key) return false;
@@ -198,7 +198,7 @@ export function awaitsApproval(state: EventState, n: number): boolean {
 
 /**
  * Whether the Tour can move past step n. A Choice point is answered once the visitor picked,
- * when an accepted supplier is already chosen (e.g. by hand), or when the feature can no longer
+ * when an accepted Package is already chosen (e.g. by hand), or when the feature can no longer
  * change (requested by hand before Continue tour), so the Tour never gets stuck. The Payment
  * mode can always change, so it always needs a pick in the Wallet.
  */
@@ -208,6 +208,6 @@ export function canLeaveStep(state: EventState, n: number, choices: TourChoices)
   if (!choice) return true;
   if (choices[choiceKey(choice)]) return true;
   if (choice.kind === "paymentMode") return false;
-  if (!canChooseSupplier(state, choice.featureId)) return true;
-  return !!choice.accepts?.includes(getFeature(state, choice.featureId).supplier.id);
+  if (!canChoose(state, choice.featureId)) return true;
+  return !!choice.accepts?.includes(getFeature(state, choice.featureId).package.id);
 }

@@ -36,7 +36,7 @@ export default function Financials() {
         </p>
       )}
       <p className="page-intro">
-        Venue {getFeature(state, "venue").supplier.name} · Sound {getFeature(state, "sound").supplier.name} · Payment mode{" "}
+        Venue {getFeature(state, "venue").choiceName} · Sound {getFeature(state, "sound").choiceName} · Payment mode{" "}
         {getPaymentMode(state) ?? "not chosen yet"}
       </p>
 
@@ -77,7 +77,7 @@ export default function Financials() {
           {getFeatures(state).map((feature) => (
             <tr key={feature.id}>
               <td className="strong">{feature.name}</td>
-              <td>{feature.supplier.name}</td>
+              <td>{feature.choiceName}</td>
               <td className="number">
                 {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
               </td>
@@ -97,7 +97,7 @@ export default function Financials() {
           <ul className="ratings">
             {RATINGS.map((rating) => (
               <li key={rating.featureId} className="card rating">
-                <span className="rating-supplier">{getFeature(state, rating.featureId).supplier.name}</span>
+                <span className="rating-supplier">{getFeature(state, rating.featureId).choiceName}</span>
                 <Stars stars={rating.stars} />
                 <span className="rating-comment">{rating.comment}</span>
               </li>

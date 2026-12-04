@@ -54,12 +54,12 @@ export function nextStep(): void {
   let { choices } = tour;
   if (tour.mode !== "on" || !canLeaveStep(getEventState(), step, choices)) return;
 
-  // Where a Choice point lists the suppliers it accepts, one already chosen by hand counts as the
-  // visitor's answer (the smaller sound system). The venue lists none, so it always needs a pick.
+  // Where a Choice point lists the Packages it accepts, one already chosen by hand counts as the
+  // visitor's answer (the smaller sound Package). The venue lists none, so it always needs a pick.
   const choice = tourStep(step).choice;
   if (choice?.kind === "supplier" && !choices[choice.featureId]) {
-    const supplierId = getFeature(getEventState(), choice.featureId).supplier.id;
-    if (answersChoice(step, choice.featureId, supplierId)) choices = { ...choices, [choice.featureId]: supplierId };
+    const packageId = getFeature(getEventState(), choice.featureId).package.id;
+    if (answersChoice(step, choice.featureId, packageId)) choices = { ...choices, [choice.featureId]: packageId };
   }
 
   if (step === TOUR_STEPS.length) {
@@ -98,11 +98,11 @@ export function continueTour(): void {
  * A marketplace reports the visitor's pick. If it answers the current Choice point, the choice is
  * recorded and the Tour moves on; returns whether it did.
  */
-export function tourChoseSupplier(featureId: string, supplierId: string): boolean {
-  return tourChose(featureId, supplierId);
+export function tourChosePackage(featureId: string, packageId: string): boolean {
+  return tourChose(featureId, packageId);
 }
 
-/** The Wallet reports the visitor's Payment mode pick; same as `tourChoseSupplier`. */
+/** The Wallet reports the visitor's Payment mode pick; same as `tourChosePackage`. */
 export function tourChosePaymentMode(mode: PaymentMode): boolean {
   return tourChose(PAYMENT_MODE_CHOICE, mode);
 }
@@ -110,7 +110,7 @@ export function tourChosePaymentMode(mode: PaymentMode): boolean {
 function tourChose(key: string, value: string): boolean {
   if (tour.mode !== "on" || !answersChoice(tour.step, key, value)) return false;
   const choices = { ...tour.choices, [key]: value };
-  // Re-run the step with its answer, so the live state matches a replay (e.g. Sound: Small picked
+  // Re-run the step with its answer, so the live state matches a replay (e.g. the smaller sound Package picked
   // from the Features table still marks the Guardian's tip as applied).
   setEventState(runStep(getEventState(), tour.step, choices));
   update({ choices });

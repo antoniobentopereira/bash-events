@@ -12,13 +12,13 @@ The current marketplace screen shows each supplier's Packages as simple cards wi
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The event state stores a supplier and a Package per Event feature; choosing replaces the previous choice everywhere (Event overview, Contracts, Wallet, Guests, Financials)
-- [ ] Price, sinal and Payment rule come from the chosen Package; the plan total, payments and Wallet rules work as before
-- [ ] Sound is one supplier with two Packages; the Agent's draft picks the bigger one; Bash's Choice is the smaller one
-- [ ] Applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package; the saving shows as before
-- [ ] Choosing is still locked once a feature is requested
-- [ ] The marketplace screen lists each supplier with its Packages and a Choose per Package; the Tour's venue and sound Choice points still work
-- [ ] Tests at the event state seam updated and added in the glossary's words (e.g. "choosing a supplier and Package replaces the previous choice", "applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package"); the Tour tests still pass
-- [ ] `npm test` and `npm run build` pass
+- [x] The event state stores a supplier and a Package per Event feature; choosing replaces the previous choice everywhere (Event overview, Contracts, Wallet, Guests, Financials)
+- [x] Price, sinal and Payment rule come from the chosen Package; the plan total, payments and Wallet rules work as before
+- [x] Sound is one supplier with two Packages; the Agent's draft picks the bigger one; Bash's Choice is the smaller one
+- [x] Applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package; the saving shows as before
+- [x] Choosing is still locked once a feature is requested
+- [x] The marketplace screen lists each supplier with its Packages and a Choose per Package; the Tour's venue and sound Choice points still work
+- [x] Tests at the event state seam updated and added in the glossary's words (e.g. "choosing a supplier and Package replaces the previous choice", "applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package"); the Tour tests still pass
+- [x] `npm test` and `npm run build` pass

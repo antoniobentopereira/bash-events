@@ -39,7 +39,7 @@ export default function Contracts() {
             {getFeatures(state).map((feature) => (
               <tr key={feature.id}>
                 <td className="strong">{feature.name}</td>
-                <td>{feature.supplier.name}</td>
+                <td>{feature.choiceName}</td>
                 <td className="number">
                   {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
                 </td>

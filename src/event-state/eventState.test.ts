@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   agentsDraft,
   applyGuardianTip,
-  chooseSupplier,
+  bashsChoice,
+  choosePackage,
   confirmFeature,
   daysToParty,
   getFeature,
@@ -137,16 +138,55 @@ describe("the event being ready", () => {
   });
 });
 
-describe("choosing a supplier", () => {
-  it("choosing Venue B makes Venue B the venue", () => {
-    const state = chooseSupplier(agentsDraft(), "venue", "venue-b");
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue B");
+describe("choosing a supplier and Package", () => {
+  it("choosing a supplier and Package replaces the previous choice", () => {
+    const state = choosePackage(agentsDraft(), "venue", "venue-b-rental");
+    const venue = getFeature(state, "venue");
+    expect(venue.supplier.name).toBe("Venue B");
+    expect(venue.package.name).toBe("Rental");
+    expect(getFeatures(state).filter((f) => f.supplier.name === "Venue A")).toEqual([]);
+  });
+
+  it("price, sinal and Payment rule come from the chosen Package", () => {
+    // Venue C's Rental package: R$26k, sinal 30% = R$7.8k, paid Before.
+    const venue = getFeature(choosePackage(agentsDraft(), "venue", "venue-c-rental"), "venue");
+    expect([venue.price, venue.sinal, venue.paymentRule]).toEqual([26_000, 7_800, "Before"]);
   });
 
   it("does nothing once the feature is requested, since its contract is signed", () => {
     const requested = requestFeature(agentsDraft(), "venue");
-    const state = chooseSupplier(requested, "venue", "venue-b");
+    const state = choosePackage(requested, "venue", "venue-b-rental");
     expect(getFeature(state, "venue").supplier.name).toBe("Venue A");
+  });
+
+  it("refuses a Package that is not offered for that feature", () => {
+    expect(() => choosePackage(agentsDraft(), "venue", "sound-a-small")).toThrow();
+  });
+
+  it("names the choice by supplier, and by Package where the supplier sells more than one", () => {
+    const state = agentsDraft();
+    expect(getFeature(state, "venue").choiceName).toBe("Venue A");
+    expect(getFeature(state, "sound").choiceName).toBe("Sound A, Large system");
+  });
+});
+
+describe("Sound and Bash's Choice", () => {
+  it("Sound is one supplier with two Packages, and the Agent's draft picks the bigger one", () => {
+    const sound = getFeature(agentsDraft(), "sound");
+    expect(sound.supplier.packages.map((p) => [p.name, p.price])).toEqual([
+      ["Large system", 10_000],
+      ["Small system", 6_000],
+    ]);
+    expect(sound.package.name).toBe("Large system");
+  });
+
+  it("Bash's Choice for Sound is the same supplier's smaller Package", () => {
+    expect(bashsChoice("sound")).toMatchObject({ supplierId: "sound-a", packageId: "sound-a-small" });
+  });
+
+  it("Bash's Choice for the venue is the one the Agent's draft picked", () => {
+    expect(bashsChoice("venue")).toMatchObject({ supplierId: "venue-a", packageId: "venue-a-rental" });
+    expect(getFeature(agentsDraft(), "venue").package.id).toBe("venue-a-rental");
   });
 });
 
@@ -158,7 +198,7 @@ describe("the plan total and the budget gap", () => {
   });
 
   it("follows the chosen venue", () => {
-    const state = chooseSupplier(agentsDraft(), "venue", "venue-b");
+    const state = choosePackage(agentsDraft(), "venue", "venue-b-rental");
     expect(planTotal(state)).toBe(134_000);
     expect(budgetGap(state)).toBe(-4_000);
   });
@@ -173,16 +213,17 @@ describe("the Guardian's tip", () => {
     expect(guardianTipStatus(applyGuardianTip(agentsDraft()))).toBe("Applied");
   });
 
-  it("saves R$4k, Sound: Large (R$10k) against Sound: Small (R$6k)", () => {
+  it("saves R$4k, the Large system (R$10k) against the Small system (R$6k)", () => {
     expect(guardianTipSaving()).toBe(4_000);
   });
 
-  it("applying the Guardian's tip and picking the smaller sound system lowers the plan total by the price difference and changes no other feature", () => {
+  it("applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package", () => {
     const draft = agentsDraft();
-    const state = chooseSupplier(applyGuardianTip(draft), "sound", "sound-small");
+    const state = choosePackage(applyGuardianTip(draft), "sound", "sound-a-small");
 
-    expect(getFeature(state, "sound").supplier.name).toBe("Sound: Small");
-    expect(planTotal(state)).toBe(124_000); // R$10k Large → R$6k Small
+    expect(getFeature(state, "sound").supplier).toEqual(getFeature(draft, "sound").supplier);
+    expect(getFeature(state, "sound").package.name).toBe("Small system");
+    expect(planTotal(state)).toBe(124_000); // R$10k Large system → R$6k Small system
     expect(budgetGap(state)).toBe(6_000);
     expect(guardianTipStatus(state)).toBe("Done");
 
@@ -353,8 +394,8 @@ describe("finalising and withdrawing", () => {
   });
 
   it("the Wallet balance after finalising equals the deposit minus everything paid", () => {
-    // Funded with the draft's R$128k, then the R$4k smaller sound system is picked before booking.
-    const funded = chooseSupplier(fundWallet(agentsDraft()), "sound", "sound-small");
+    // Funded with the draft's R$128k, then the R$4k smaller sound Package is picked before booking.
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = finalise(ids.reduce(bookFully, funded));
     expect(totalPaid(state)).toBe(124_000);
@@ -362,7 +403,7 @@ describe("finalising and withdrawing", () => {
   });
 
   it("withdrawing after finalising empties the Wallet", () => {
-    const funded = chooseSupplier(fundWallet(agentsDraft()), "sound", "sound-small");
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = withdraw(finalise(ids.reduce(bookFully, funded)));
     expect(walletBalance(state)).toBe(0);
