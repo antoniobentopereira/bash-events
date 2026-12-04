@@ -5,9 +5,6 @@
 Bash is an invented company for 2035: an agent-first event platform where AI agents and people plan, see, contract, pay for and run real events, with a human Guardian accountable for every event.
 
 This repo builds the case study for the Norte Ventures Compass program: an institutional website for Bash "as if it existed in 2035" that leads into a navigable demo of the platform.
-
-**Deadline: Friday 4 December 2026, 23:59 (Brasília time).**
-
 ## Read at the start of every session
 
 1. This file (loaded automatically).

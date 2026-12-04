@@ -144,7 +144,7 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
 - **What a good test looks like.** It describes behaviour in the glossary's words, for example: "after requesting every feature and the suppliers confirming, features that require a sinal show Sinal needed and the others show Ready"; "the event is ready only when every feature is Ready"; "paying a sinal makes that feature Ready"; "Included with venue features start Ready"; "choosing Automatic marks due payments as paid when time advances past their due date".
 - **Tour tests at the same seam.** Running the Tour script's actions up to a given step leaves the event state as expected, for example: "after step 10, the chosen venue and sound system are in every feature's contract and the chosen payment mode is set"; "every step from start to finish runs without error whatever the Choice point answers".
-- **Not covered by automated tests.** Screen layout, animations, the intro clip and the Site's content are checked by looking at them, to keep testing small before the deadline.
+- **Not covered by automated tests.** Screen layout, animations, the intro clip and the Site's content are checked by looking at them.
 - **Prior art.** None yet; the repo has no code. Tests run on Vitest (ADR 0001).
 
 ## Out of Scope
@@ -159,6 +159,5 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 
 ## Further Notes
 
-- Deadline: Friday 4 December 2026, 23:59 (Brasília time). If time runs short, How it works becomes a Home section and For agents is cut first.
 - Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Event overview, Studio preview, Guardian, Event feature, Agent, Feature status, Standard contract, Payment status, Sinal.
 - The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds).

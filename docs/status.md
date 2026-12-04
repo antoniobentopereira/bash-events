@@ -1,8 +1,6 @@
 # Status
 
 **Last updated:** 2026-12-02 (stages 0 and 1 done, before any code)
-**Deadline:** Friday 4 December 2026, 23:59 (Brasília time)
-
 ## Now
 
 Stage 1 done: product grill, glossary, spec (`docs/spec.md`), planning grill, ADRs 0001 and 0002. Next step: stage 2, the tracer bullet. Open it with `grill-with-docs`, then `to-tickets` for stage 2 only.
@@ -19,18 +17,16 @@ Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough
 - [ ] **5. 3D Studio (minimum).** The chosen venue in 3D with stage, bar, tables and dance floor, day / night, orbit camera, reading the event state; opened from the Studio preview.
 - [ ] **6. Site pages.** Grill the content, then build Home, How it works, Pricing, Our story and For agents.
 - [ ] **7. Polish and publish.** Review, mobile check, connection note for `mysite`, final release.
-- [ ] **8. Submission.** Link (open to anyone), list of AI tools, process video (made elsewhere by Antonio), submitted before the deadline.
+- [ ] **8. Submission.** Link (open to anyone), list of AI tools, process video (made elsewhere by Antonio).
 
 ## Planning decisions
 
 - **Desktop-first.** The Site is responsive; the Platform, Tour and 3D Studio are designed for desktop and only need to be usable on mobile.
 - **Slug:** `bash` (`antoniobento.me/bash/`).
 - **Stack:** Vite + React + TypeScript, Vitest (ADR 0001).
-- **Scope priority if time runs short:** the Tour and Platform first, then the 3D Studio, then the Site pages (How it works folds into Home, For agents is cut first).
-
 ## Stage 1 decisions
 
-**Site.** Several pages behind a navigation bar: Home · How it works · Pricing · Our story · For agents, plus an "Open Bash" button. Written in the present tense of 2035; Our story holds the 2027 → 2035 timeline. If time runs short, How it works becomes a Home section and For agents is cut first. Page contents are grilled in stage 6.
+**Site.** Several pages behind a navigation bar: Home · How it works · Pricing · Our story · For agents, plus an "Open Bash" button. Written in the present tense of 2035; Our story holds the 2027 → 2035 timeline. Page contents are grilled in stage 6.
 
 **Sign-in.** "Open Bash" leads to a minimal fake sign-in: "Sign in as Ana / Organiser" (and later "Sign in as Marcos / Supplier" if the Supplier view is built). The choice opens that role view of the Platform.
 
