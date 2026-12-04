@@ -24,7 +24,13 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { approvePaymentsNow, tourChosePaymentMode, useTour, waitingChoice } from "../tour/tourStore";
+import {
+  approvePaymentsNow,
+  tourChosePaymentMode,
+  useChoicePointTarget,
+  useTour,
+  waitingChoice,
+} from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { Stat } from "../ui/Stat";
@@ -42,6 +48,7 @@ export default function Wallet() {
   const canFinalise = !finalised && isEventReady(state);
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
+  const ringed = useChoicePointTarget()?.kind === "paymentMode";
 
   // One filled action per screen: the most pressing money step right now.
   const primary =
@@ -85,7 +92,7 @@ export default function Wallet() {
 
       <h2 className="section-heading">Payment mode</h2>
       <p>How due payments leave the Wallet: {mode ?? "not chosen yet"}.</p>
-      <div className="segmented" role="group" aria-label="Payment mode">
+      <div className={ringed ? "segmented choice-target" : "segmented"} role="group" aria-label="Payment mode">
         {PAYMENT_MODES.map((option) => (
           <button
             key={option}

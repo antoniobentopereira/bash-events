@@ -1,6 +1,17 @@
-import { Compass } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  Hourglass,
+  MousePointerClick,
+  Pause,
+  Play,
+  RotateCcw,
+  Smartphone,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
 import { useEventState } from "../event-state/store";
@@ -52,6 +63,24 @@ export function TourController() {
     return () => clearTimeout(timer);
   }, [on, tour.playing, tour.visit, canLeave, approving, isLast]);
 
+  // A Choice point's ring must be seen: if its target is off screen or behind the caption, bring it
+  // to the middle of the screen (after the screen has rendered).
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!on) return;
+    const frame = requestAnimationFrame(() => {
+      const target = document.querySelector(".choice-target");
+      const caption = document.querySelector(".tour-caption");
+      if (!target) return;
+      const { top, bottom } = target.getBoundingClientRect();
+      const visibleBottom = caption ? caption.getBoundingClientRect().top : window.innerHeight;
+      if (top >= 0 && bottom <= visibleBottom) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [on, tour.visit, pathname]);
+
   if (!on) return null;
 
   return (
@@ -59,27 +88,39 @@ export function TourController() {
       {step.intro && <IntroClip />}
       {step.timeJump && <TimeJump key={tour.visit} />}
       <aside className="tour-caption" aria-label="Tour">
-        <p className="tour-progress">
-          Tour · step {tour.step} of {TOUR_STEPS.length}
-          {step.choice && " · Choice point"}
-        </p>
-        <p>{step.caption}</p>
-        {!canLeave && (
-          <p className="tour-waiting">
-            {approving ? "Waiting for you to approve the payments in the Wallet above." : "Waiting for your choice in the screen above."}
+        <div className="tour-text">
+          <p className="tour-progress">
+            <span>
+              Tour · step <span className="numbers">{tour.step}</span> of <span className="numbers">{TOUR_STEPS.length}</span>
+            </span>
+            {step.choice && <span className="tour-choice-tag">Choice point</span>}
           </p>
-        )}
+          <div className="tour-bar" aria-hidden="true">
+            <span style={{ width: `${(tour.step / TOUR_STEPS.length) * 100}%` }} />
+          </div>
+          <p className="tour-caption-text">{step.caption}</p>
+          {!canLeave && (
+            <p className="tour-waiting">
+              <MousePointerClick size={16} aria-hidden="true" />
+              {approving ? "Waiting for you to approve the payments in the Wallet above." : "Waiting for your choice in the screen above."}
+            </p>
+          )}
+        </div>
         <div className="tour-controls">
-          <button type="button" onClick={previousStep} disabled={tour.step === 1}>
+          <button type="button" className="btn-on-dark" onClick={previousStep} disabled={tour.step === 1}>
+            <ArrowLeft size={16} aria-hidden="true" />
             Back
           </button>
-          <button type="button" onClick={nextStep} disabled={!canLeave}>
+          <button type="button" className="btn-primary" onClick={nextStep} disabled={!canLeave}>
             {isLast ? "Explore Bash yourself" : "Next"}
+            <ArrowRight size={16} aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => setPlaying(!tour.playing)} disabled={isLast}>
+          <button type="button" className="btn-on-dark" onClick={() => setPlaying(!tour.playing)} disabled={isLast}>
+            {tour.playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             {tour.playing ? "Pause" : "Play"}
           </button>
-          <button type="button" onClick={exitTour}>
+          <button type="button" className="btn-on-dark" onClick={exitTour}>
+            <X size={16} aria-hidden="true" />
             Exit
           </button>
         </div>
@@ -93,12 +134,17 @@ function TimeJump() {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
-    <div className="intro-clip" role="dialog" aria-label="Time jump">
-      <p className="intro-phone">6 weeks later</p>
+    <div className="tour-popup" role="dialog" aria-label="Time jump">
+      <p className="tour-popup-label">
+        <Hourglass size={16} aria-hidden="true" />
+        Time jump
+      </p>
+      <p className="tour-popup-title">6 weeks later</p>
       <p>
         {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}. The countdown reaches zero: the party is starting.
       </p>
-      <button type="button" onClick={() => setOpen(false)}>
+      <button type="button" className="btn-on-dark" onClick={() => setOpen(false)}>
+        <X size={16} aria-hidden="true" />
         Close
       </button>
     </div>
@@ -126,18 +172,25 @@ function IntroClip() {
   }, [shown, replays]);
 
   return (
-    <div className="intro-clip" role="dialog" aria-label="Intro clip">
-      <p className="intro-phone">Ana's phone</p>
-      {INTRO_LINES.slice(0, shown).map((line) => (
-        <p key={line}>{line}</p>
-      ))}
+    <div className="tour-popup" role="dialog" aria-label="Intro clip">
+      <p className="tour-popup-label">
+        <Smartphone size={16} aria-hidden="true" />
+        Ana's phone
+      </p>
+      <div className="intro-lines">
+        {INTRO_LINES.slice(0, shown).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
       <button
         type="button"
+        className="btn-on-dark"
         onClick={() => {
           setShown(0);
           setReplays(replays + 1);
         }}
       >
+        <RotateCcw size={16} aria-hidden="true" />
         Replay
       </button>
     </div>

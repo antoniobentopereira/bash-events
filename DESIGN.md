@@ -213,7 +213,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 - **Status tints** (tint-teal, tint-yellow, tint-red, tint-mist): badge fills, always with night blue text.
 
 ### Named Rules
-**The Red Is Rare Rule.** One filled red action per screen; red otherwise only for the brand, a key word, or danger with icon and label. At most one red band per Site page.
+**The Red Is Rare Rule.** One filled red action per screen (the Tour caption's Next is the exception: it belongs to the narrator, not the screen); red otherwise only for the brand, a key word, or danger with icon and label. At most one red band per Site page.
 
 **The No Bright Text Rule.** Teal and yellow are never text on light surfaces; they appear only as tinted fills behind night blue text.
 
@@ -293,7 +293,7 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Stat cards** (`src/ui/Stat.tsx`): white cards in a grid, a 13px grey-600 label and the amount in Switzer (20px; 32px for the one figure a screen is about, the Wallet balance). Over the budget adds a red warning icon to the label.
 - **Notice:** a quiet message on paper (tint-mist, 8px corners, a deep blue Lucide icon), for states like "already requested" or "the event is finalised".
 - **Marketplace cards:** one white card per supplier; the current choice gets a 2px deep blue outline and a mist "Chosen" pill (the same mist as the active module, meaning "selected"). The Choose button is filled on Bash's Choice when it can be picked, otherwise only when it is the one option left to pick, so the screen never shows more than one red pill.
-- **Bash's Choice** (the AI's recommendation, data in `bashsChoice` in `src/data.ts`): a 2px Bash red outline (it wins over the chosen outline), a red sticker pill riding the top edge with a twinkling Sparkles icon, "Bash's Choice" and a white "94% match" chip, and a "Why Bash picked it" note (tint-red fill, dashed red border, a small uppercase label in `--action-hover`). The twinkle is the only looping motion in the Platform and stops under reduced motion. Red here is the brand voice, not danger.
+- **Bash's Choice** (the AI's recommendation, data in `bashsChoice` in `src/data.ts`): a 2px Bash red outline (it wins over the chosen outline), a red sticker pill riding the top edge with a twinkling Sparkles icon, "Bash's Choice" and a white "94% match" chip, and a "Why Bash picked it" note (tint-red fill, dashed red border, a small uppercase label in `--action-hover`). The twinkle and the Tour's Choice point pulse are the only looping motions in the Platform; both stop under reduced motion. Red here is the brand voice, not danger.
 - **Picker** (`.segmented`, the Payment mode): ghost pills in a row; the current one has a check, a mist fill and a deep blue outline (`aria-pressed`).
 - **Wallet primary action:** the one filled pill is the most pressing money step: Fund, then Approve payments, then Finalise, then Withdraw.
 - **Row status** (Wallet payments: Paid, Due now, Scheduled): plain icon and grey-700 text, never a tinted pill, so it does not read as a Payment status.
@@ -311,8 +311,11 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
 - **Site nav** (specified; ticket 12): a floating pill nav: sticker wordmark left, a white pill with the page links centred, a red "Open Bash" pill right.
 
-### Tour caption (specified; ticket 11)
-Night blue with white text, 16px corners, fixed at the bottom. The Choice point target gets a red pill ring with a gentle pulse, off under reduced motion.
+### Tour (built in ticket 11; `src/styles/tour.css`)
+The Tour is a narrator, so it sits on night blue and floats over the Platform instead of looking like part of it.
+- **Caption box:** night blue, white text, 16px corners, floating 16px above the bottom edge (at most 64rem wide). Left: a 12px mist line "Tour · step n of 13" with a red "Choice point" pill on Choice points, a thin step progress bar (mist on `--wash-on-dark`), the caption at 16px, and while the Tour waits, a white semibold hint with a pink pointer icon. Right, in the stage 2 order: Back, Next (or "Explore Bash yourself") as the red filled pill, then Play / Pause and Exit; Back, Play / Pause and Exit are `.btn-on-dark` ghost pills with icons. Disabled controls on night blue keep the dark outline and dim the label to grey-500; a disabled Next loses its red fill.
+- **Pop-ups** (intro clip, "6 weeks later"): the same night blue surface, 16px corners, near the top centre: a small mist label with an icon (Ana's phone, Time jump), the content, and a ghost Replay or Close.
+- **Choice point ring** (`.choice-target`): a 2px Bash red pill ring 5px outside the element to click, breathing out to 9px and back (1.6s) on a pseudo-element, so it never moves the layout or the focus ring. Targets: the venue's supplier link and the Venue Choose buttons; the Guardian tip's Apply (then "Pick the smaller sound system") and the Sound option that answers it; the Payment mode picker as one group. It shows only while the Tour waits on that choice, and the Tour scrolls it into view when it is off screen or behind the caption. Under reduced motion the pulse stops and the ring stays. Around Bash's Choice the ring sits outside the red Choose pill, which reads as one red target.
 
 ## Do's and Don'ts
 

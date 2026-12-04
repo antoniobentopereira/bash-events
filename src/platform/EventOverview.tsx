@@ -22,6 +22,7 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -30,6 +31,9 @@ export default function EventOverview() {
   const state = useEventState();
   const { ready, total } = readyCount(state);
   const days = daysToParty(state);
+  // At the venue Choice point the venue's supplier link gets the ring; the Guardian's tip has its own.
+  const ringedFeature = useRingedFeature();
+  const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
 
   return (
     <>
@@ -104,7 +108,12 @@ export default function EventOverview() {
             <tr key={feature.id}>
               <td>{feature.name}</td>
               <td>
-                <Link to={`/platform/marketplace/${feature.id}`}>{feature.supplier.name}</Link>
+                <Link
+                  to={`/platform/marketplace/${feature.id}`}
+                  className={ringsSupplier(feature.id) ? "choice-target" : undefined}
+                >
+                  {feature.supplier.name}
+                </Link>
               </td>
               <td className="number">
                 {feature.includedWithVenue ? <span className="included">Included with venue</span> : formatMoney(feature.price)}
@@ -149,6 +158,7 @@ function GuardianTip() {
   const status = guardianTipStatus(state);
   const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
   const tooLate = status !== "Done" && !canChooseSupplier(state, GUARDIAN_TIP.featureId);
+  const ring = useRingedFeature() === GUARDIAN_TIP.featureId ? " choice-target" : "";
 
   const tip = (
     <p className="guardian-tip-text">
@@ -174,7 +184,7 @@ function GuardianTip() {
       {status === "Open" && (
         <button
           type="button"
-          className="btn-primary"
+          className={`btn-primary${ring}`}
           onClick={() => {
             act(applyGuardianTip);
             navigate(marketplace);
@@ -184,7 +194,7 @@ function GuardianTip() {
         </button>
       )}
       {status === "Applied" && (
-        <Link to={marketplace} className="btn btn-primary">
+        <Link to={marketplace} className={`btn btn-primary${ring}`}>
           Pick the smaller sound system
           <ArrowRight size={16} aria-hidden="true" />
         </Link>

@@ -5,6 +5,7 @@
 @import "./styles/components.css";
 @import "./styles/platform.css";
 @import "./styles/screens.css";
+@import "./styles/tour.css";
 
 *,
 *::before,
@@ -119,50 +120,4 @@ main {
 
 .site-footer a {
   color: var(--text-muted);
-}
-
-/* Tour: caption box fixed at the bottom, intro clip pop-up in the middle. */
-.platform:has(.tour-caption) main {
-  padding-bottom: 12rem;
-}
-
-.tour-caption {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.75rem 2rem;
-  background: var(--card);
-  border-top: 2px solid var(--ink);
-}
-
-.tour-caption p {
-  margin: 0 0 0.5rem;
-}
-
-.tour-progress,
-.tour-waiting {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.tour-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.intro-clip {
-  position: fixed;
-  top: 15%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(28rem, 90vw);
-  padding: 1rem 1.5rem;
-  background: var(--card);
-  border: 2px solid var(--ink);
-}
-
-.intro-phone {
-  font-weight: var(--weight-semibold);
 }

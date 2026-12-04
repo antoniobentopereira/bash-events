@@ -3,7 +3,7 @@
 
 import { useSyncExternalStore } from "react";
 import { approvePayments, getFeature, type PaymentMode } from "../event-state/eventState";
-import { act, getEventState, setEventState } from "../event-state/store";
+import { act, getEventState, setEventState, useEventState } from "../event-state/store";
 import {
   answersChoice,
   canLeaveStep,
@@ -134,6 +134,23 @@ export function waitingChoice(state: TourState): TourChoice | null {
   const choice = tourStep(state.step).choice;
   if (!choice || state.choices[choiceKey(choice)]) return null;
   return choice;
+}
+
+/**
+ * The Choice point the visitor still has to answer on screen, if any: its target gets the red
+ * Choice point ring. Gone once the choice is made (or the Tour could move on without it).
+ */
+export function useChoicePointTarget(): TourChoice | null {
+  const tour = useTour();
+  const state = useEventState();
+  const choice = waitingChoice(tour);
+  return choice && !canLeaveStep(state, tour.step, tour.choices) ? choice : null;
+}
+
+/** The feature whose supplier Choice point is waiting (its targets get the ring), if any. */
+export function useRingedFeature(): string | null {
+  const target = useChoicePointTarget();
+  return target?.kind === "supplier" ? target.featureId : null;
 }
 
 function subscribe(listener: () => void): () => void {

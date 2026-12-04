@@ -5,7 +5,7 @@ import { canChooseSupplier, chooseSupplier, getFeature } from "../event-state/ev
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { answersChoice } from "../tour/tourScript";
-import { tourChoseSupplier, useTour, waitingChoice } from "../tour/tourStore";
+import { tourChoseSupplier, useRingedFeature, useTour, waitingChoice } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 
 /** The marketplace for one feature category (venue, sound, ...): its options and a Choose button each. */
@@ -38,6 +38,10 @@ export default function FeatureMarketplace() {
   const choice = data.bashsChoice;
   const primaryId =
     choice && canPick(choice.supplierId) ? choice.supplierId : pickable.length === 1 ? pickable[0].id : undefined;
+  // While the Tour waits on this feature's Choice point, every option that answers it gets the ring.
+  const ringed = useRingedFeature() === data.id;
+  const buttonClass = (supplierId: string) =>
+    [primaryId === supplierId && "btn-primary", ringed && "choice-target"].filter(Boolean).join(" ") || undefined;
 
   function choose(supplierId: string) {
     act(chooseSupplier, data!.id, supplierId);
@@ -112,7 +116,7 @@ export default function FeatureMarketplace() {
               {canPick(supplier.id) && (
                 <button
                   type="button"
-                  className={primaryId === supplier.id ? "btn-primary" : undefined}
+                  className={buttonClass(supplier.id)}
                   onClick={() => choose(supplier.id)}
                 >
                   Choose {supplier.name}
