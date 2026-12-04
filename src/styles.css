@@ -45,3 +45,34 @@ main {
 .platform-top-bar .today {
   margin-left: auto;
 }
+
+.event-card,
+.studio-preview,
+.guardian-card {
+  border: 1px solid #ddd;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.event-card.active {
+  border-color: #333;
+}
+
+.event-card.past {
+  color: #999;
+}
+
+.event-card .banner {
+  font-style: italic;
+}
+
+.features {
+  border-collapse: collapse;
+}
+
+.features th,
+.features td {
+  text-align: left;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid #eee;
+}

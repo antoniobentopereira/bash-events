@@ -8,12 +8,12 @@
 
 **Blocked by:** 01 (Skeleton and first release)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Placeholder data file: the features listed in the spec, "Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos; which suppliers require a sinal and each supplier's Payment rule are set here
-- [ ] Event state module changed only through its actions; screens read from it
-- [ ] Feature status machine: Not booked → Awaiting confirmation → Ready or Sinal needed → Ready; Generator and Cleaning start Ready as "Included with venue"
-- [ ] Derived values: event ready, features Ready count, countdown, today
-- [ ] Workspace home and Event overview as described, bare HTML
-- [ ] "View in Studio" opens a "coming soon" page
-- [ ] Tests through the module's actions only, for example: "requesting a feature makes it Awaiting confirmation"; "confirming a feature without a sinal makes it Ready"; "paying a sinal makes that feature Ready"; "Included with venue features start Ready"; "the event is ready only when every feature is Ready"
+- [x] Placeholder data file: the features listed in the spec, "Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos; which suppliers require a sinal and each supplier's Payment rule are set here
+- [x] Event state module changed only through its actions; screens read from it
+- [x] Feature status machine: Not booked → Awaiting confirmation → Ready or Sinal needed → Ready; Generator and Cleaning start Ready as "Included with venue"
+- [x] Derived values: event ready, features Ready count, countdown, today
+- [x] Workspace home and Event overview as described, bare HTML
+- [x] "View in Studio" opens a "coming soon" page
+- [x] Tests through the module's actions only, for example: "requesting a feature makes it Awaiting confirmation"; "confirming a feature without a sinal makes it Ready"; "paying a sinal makes that feature Ready"; "Included with venue features start Ready"; "the event is ready only when every feature is Ready"

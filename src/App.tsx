@@ -2,6 +2,9 @@ import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout, SiteHome, ComingSoon, SITE_PAGES } from "./site/Site";
 import SignIn from "./signin/SignIn";
 import PlatformShell from "./platform/PlatformShell";
+import WorkspaceHome from "./platform/WorkspaceHome";
+import EventOverview from "./platform/EventOverview";
+import StudioComingSoon from "./platform/StudioComingSoon";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 export default function App() {
@@ -15,7 +18,11 @@ export default function App() {
           ))}
         </Route>
         <Route path="/sign-in" element={<SignIn />} />
-        <Route path="/platform" element={<PlatformShell />} />
+        <Route path="/platform" element={<PlatformShell />}>
+          <Route index element={<WorkspaceHome />} />
+          <Route path="event" element={<EventOverview />} />
+          <Route path="studio" element={<StudioComingSoon />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

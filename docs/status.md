@@ -1,13 +1,13 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 01 done: skeleton built and synced to mysite)
+**Last updated:** 2026-12-04 (ticket 02 done: event state and booking by hand)
 ## Now
 
 Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
 
-Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash routes (`#/`, four "coming soon" Site pages, `#/sign-in`, `#/platform`), `npm run sync` and a README release section. The build was checked in a browser under a `/bash/` subpath and synced into `mysite/public/bash/` (not committed there). Vitest runs with `pool: "vmThreads"` (Node 26 on Windows) and tests only `*.test.ts`, since ADR 0002 makes the event state the only automated test seam. "Today" and the organiser label are constants in `src/data.ts` for now; ticket 02 moves "today" into the event state.
+Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash routes (`#/`, four "coming soon" Site pages, `#/sign-in`, `#/platform`), `npm run sync` and a README release section. The build was checked in a browser under a `/bash/` subpath and synced into `mysite/public/bash/` (not committed there). Vitest runs with `pool: "vmThreads"` (Node 26 on Windows) and tests only `*.test.ts`, since ADR 0002 makes the event state the only automated test seam. Ticket 02 is done. Placeholder data (facts only) is in `src/data.ts`: 14 features, Venue A / B / C, Sound: Large / Small, plan total R$128k with the draft's choices, each supplier's sinal and Payment rule. The event state is `src/event-state/eventState.ts`: pure actions (`requestFeature`, `confirmFeature`, `paySinal`) that return a new state and skip anything already done, plus reads (`getFeatures`, `getFeature`, `getToday`, `daysToParty`, `readyCount`, `isEventReady`). `src/event-state/store.ts` holds the one live state in memory; screens call `act(action, ...args)` and `useEventState()`. Screens: Workspace home (`#/platform`), Event overview (`#/platform/event`, with a "Supplier confirms" stand-in button) and 3D Studio coming soon (`#/platform/studio`). Payment status is only a placeholder for now (Payment due while a sinal is needed, else Up to date); ticket 04 adds the real rules.
 
-Next steps: Antonio commits and deploys mysite (release 1 goes live at `antoniobento.me/bash/`); then `implement` ticket 02.
+Next step: `implement` ticket 03 or 04 (either order).
 
 ## Funnel
 
