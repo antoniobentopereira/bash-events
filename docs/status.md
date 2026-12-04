@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 03 done: marketplace and the Guardian's tip)
+**Last updated:** 2026-12-04 (ticket 04 done: money)
 ## Now
 
 Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
@@ -9,7 +9,11 @@ Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash rout
 
 Ticket 03 is done. New event state actions and reads: `chooseSupplier` (only while a feature is Not booked; once requested, its contract is signed and the choice is locked, since cancelling is not modelled), `canChooseSupplier`, `applyGuardianTip`, `guardianTipStatus` (Open / Applied / Done; Done whenever Sound: Small is chosen), `guardianTipSaving` (R$4k), `planTotal` (R$128k in the draft) and `budgetGap` (budget minus plan total, negative when over). The tip's text and target live in `GUARDIAN_TIP` in `src/data.ts`. Screens: a bare Feature marketplace per feature (`src/platform/FeatureMarketplace.tsx`) at `#/platform/marketplace/<featureId>` (opened by clicking the supplier name on the Event overview); the Guardian card shows the tip with Apply, which opens the Sound marketplace; the Event overview shows the plan total and how far under or over the budget it is. Only Venue and Sound have alternatives in the placeholder data; other marketplaces list one option (stage 4 adds more).
 
-Next step: `implement` ticket 04 (money).
+Ticket 04 is done. The event state now holds the money: `fundWallet` (one deposit of the plan total, topped up only if the plan grew), `paySinal` (draws from the Wallet, skipped if it cannot cover it), `choosePaymentMode`, `advanceTo` (forward only), `approvePayments`, `finalise` (moves today to 22 April and pays every final payment whatever the mode; only once the event is ready) and `withdraw` (only after finalising). Reads: `getPayments` (each feature's schedule from its Payment rule, the sinal coming off the first payment), `getPaymentsDue`, `getPaymentMode`, `walletBalance`, `totalPaid`, `committedTotal`, `amountToFund`, `canPaySinal`, `isFinalised`, `withdrawn`. Rules: the Payment mode re-runs after every action (Automatic pays what is due; Pay everything now keeps paying every remaining payment of every Ready feature); sinals are only ever paid by Ana; Included with venue features have no payments and stay Up to date. Split share and T−7 are data (`SPLIT_FIRST_SHARE`, `DAYS_BEFORE_PARTY`), as is placeholder cancellation wording (`CANCELLATION_RULES`). Screens: a module bar under the top bar; bare Contracts, Wallet (with "move today to" stand-in buttons and Finalise / Withdraw) and Financials pages; Ticketing ("not used for this event") and Agents (coming soon).
+
+Flags for ticket 06: (1) its test "after step 13, every feature is Paid in full" clashes with Included with venue features staying Up to date; reword it to "every feature with a price" or decide otherwise. (2) "Today" is a date only; step 11's "21 April 20:00" needs the time shown as text, not stored. (3) Actions that cannot run do nothing silently, so Tour tests should assert outcomes (e.g. finalised), not only "no error".
+
+Next step: `implement` ticket 05 (Tour engine and steps 1 to 6).
 
 ## Funnel
 

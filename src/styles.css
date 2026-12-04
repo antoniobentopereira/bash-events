@@ -67,12 +67,27 @@ main {
   font-style: italic;
 }
 
-.features {
+.platform-modules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.5rem 2rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.platform-modules a.active {
+  font-weight: bold;
+}
+
+.features,
+.data-table {
   border-collapse: collapse;
 }
 
 .features th,
-.features td {
+.features td,
+.data-table th,
+.data-table td {
   text-align: left;
   padding: 0.25rem 0.75rem;
   border-bottom: 1px solid #eee;

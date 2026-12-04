@@ -16,6 +16,20 @@ import {
   readyCount,
   requestFeature,
   budgetGap,
+  fundWallet,
+  getPayments,
+  advanceTo,
+  approvePayments,
+  choosePaymentMode,
+  getPaymentMode,
+  getPaymentsDue,
+  finalise,
+  isFinalised,
+  totalPaid,
+  committedTotal,
+  withdraw,
+  withdrawn,
+  walletBalance,
   type EventState,
 } from "./eventState";
 
@@ -56,9 +70,9 @@ describe("requesting a feature", () => {
 
 describe("Payment status", () => {
   it("is Payment due while a sinal is needed, and Up to date once it is paid", () => {
-    const confirmed = confirmFeature(requestFeature(agentsDraft(), "buffet"), "buffet");
-    expect(getFeature(confirmed, "buffet").paymentStatus).toBe("Payment due");
-    expect(getFeature(paySinal(confirmed, "buffet"), "buffet").paymentStatus).toBe("Up to date");
+    const state = fundWallet(confirmed("buffet"));
+    expect(getFeature(state, "buffet").paymentStatus).toBe("Payment due");
+    expect(getFeature(paySinal(state, "buffet"), "buffet").paymentStatus).toBe("Up to date");
   });
 });
 
@@ -82,8 +96,7 @@ describe("a supplier confirming", () => {
 
 describe("paying a sinal", () => {
   it("makes that feature Ready", () => {
-    const confirmed = confirmFeature(requestFeature(agentsDraft(), "buffet"), "buffet");
-    const state = paySinal(confirmed, "buffet");
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
     expect(getFeature(state, "buffet").status).toBe("Ready");
   });
 
@@ -94,7 +107,12 @@ describe("paying a sinal", () => {
 });
 
 function bookFully(state: EventState, id: string): EventState {
-  return paySinal(confirmFeature(requestFeature(state, id), id), id);
+  return paySinal(confirmFeature(requestFeature(fundWallet(state), id), id), id);
+}
+
+/** A feature requested and confirmed by its supplier, from the Agent's draft. */
+function confirmed(id: string): EventState {
+  return confirmFeature(requestFeature(agentsDraft(), id), id);
 }
 
 describe("the event being ready", () => {
@@ -170,6 +188,196 @@ describe("the Guardian's tip", () => {
 
     const others = (s: EventState) => getFeatures(s).filter((f) => f.id !== "sound");
     expect(others(state)).toEqual(others(draft));
+  });
+});
+
+describe("the Wallet", () => {
+  it("is empty in the Agent's draft", () => {
+    expect(walletBalance(agentsDraft())).toBe(0);
+  });
+
+  it("funding it deposits the plan total once", () => {
+    const state = fundWallet(fundWallet(agentsDraft()));
+    expect(walletBalance(state)).toBe(128_000);
+  });
+
+  it("paying a sinal draws it from the balance", () => {
+    // Buffet: R$32k, sinal 30% = R$9.6k.
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
+    expect(walletBalance(state)).toBe(128_000 - 9_600);
+  });
+
+  it("a sinal cannot be paid from an empty Wallet", () => {
+    const state = paySinal(confirmed("buffet"), "buffet");
+    expect(getFeature(state, "buffet").status).toBe("Sinal needed");
+    expect(walletBalance(state)).toBe(0);
+  });
+});
+
+describe("Payment rules", () => {
+  const schedule = (state: EventState, id: string) =>
+    getPayments(state, id).map((p) => [p.label, p.dueDate, p.amount]);
+
+  it("Before: everything due at T−7, 14 April", () => {
+    expect(schedule(agentsDraft(), "lighting")).toEqual([["Payment", "2035-04-14", 6_000]]);
+  });
+
+  it("At the start: due on the party day, 21 April", () => {
+    expect(schedule(agentsDraft(), "dj-2")).toEqual([["Payment", "2035-04-21", 3_000]]);
+  });
+
+  it("After: due the day after, 22 April", () => {
+    expect(schedule(agentsDraft(), "bar")).toEqual([["Payment", "2035-04-22", 12_000]]);
+  });
+
+  it("Split: 50% at T−7 and 50% on 22 April", () => {
+    // Decoration: R$12k with a R$3.6k sinal, which comes off the first half.
+    expect(schedule(agentsDraft(), "decoration").slice(1)).toEqual([
+      ["First half", "2035-04-14", 2_400],
+      ["Second half", "2035-04-22", 6_000],
+    ]);
+  });
+
+  it("paying a sinal reduces the first payment due by the sinal", () => {
+    // Buffet: R$32k, Before, sinal R$9.6k → R$22.4k left on 14 April.
+    expect(schedule(agentsDraft(), "buffet")).toEqual([
+      ["Sinal", null, 9_600],
+      ["Payment", "2035-04-14", 22_400],
+    ]);
+  });
+
+  it("the sinal shows as paid once paid, and the rest stays to pay", () => {
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
+    expect(getPayments(state, "buffet").map((p) => p.paid)).toEqual([true, false]);
+  });
+});
+
+/** Every feature requested, confirmed and its sinal paid from a funded Wallet. */
+function allReady(): EventState {
+  return getFeatures(agentsDraft()).map((f) => f.id).reduce(bookFully, agentsDraft());
+}
+
+// Due on 14 April besides Lighting (R$6k), in the Agent's draft: Venue A first half R$15k − R$9k
+// sinal, Buffet R$32k − R$9.6k, Sound R$10k, Decoration R$6k − R$3.6k, Cake R$6k − R$1.8k,
+// Ceremonialist R$2.5k − R$1.5k.
+const paidOn14AprilExceptLighting = 6_000 + 22_400 + 10_000 + 2_400 + 4_200 + 1_000;
+
+describe("advancing time", () => {
+  it("moves today forward", () => {
+    expect(getToday(advanceTo(agentsDraft(), "2035-03-14"))).toBe("2035-03-14");
+  });
+
+  it("never moves today back", () => {
+    const state = advanceTo(advanceTo(agentsDraft(), "2035-04-14"), "2035-03-14");
+    expect(getToday(state)).toBe("2035-04-14");
+  });
+
+  it("with no Payment mode chosen, a payment past its due date is Payment due", () => {
+    const state = advanceTo(allReady(), "2035-04-14");
+    expect(getFeature(state, "lighting").paymentStatus).toBe("Payment due");
+  });
+});
+
+describe("Payment modes", () => {
+  it("none is chosen in the Agent's draft", () => {
+    expect(getPaymentMode(agentsDraft())).toBe(null);
+  });
+
+  it("with Automatic, a feature is Up to date before its due date", () => {
+    const state = advanceTo(choosePaymentMode(allReady(), "Automatic"), "2035-04-13");
+    expect(getFeature(state, "lighting").paymentStatus).toBe("Up to date");
+  });
+
+  it("with Automatic, advancing past a due date marks it paid", () => {
+    const before = choosePaymentMode(allReady(), "Automatic");
+    const state = advanceTo(before, "2035-04-15");
+    expect(getFeature(state, "lighting").paymentStatus).toBe("Paid in full");
+    expect(walletBalance(state)).toBe(walletBalance(before) - 6_000 - paidOn14AprilExceptLighting);
+  });
+
+  it("with Automatic, a Split feature is Up to date after its first half is paid", () => {
+    const state = advanceTo(choosePaymentMode(allReady(), "Automatic"), "2035-04-14");
+    expect(getFeature(state, "decoration").paymentStatus).toBe("Up to date");
+    expect(getPayments(state, "decoration").map((p) => p.paid)).toEqual([true, true, false]);
+  });
+
+  it("with Ask me first, advancing past a due date leaves it Payment due until payments are approved", () => {
+    const due = advanceTo(choosePaymentMode(allReady(), "Ask me first"), "2035-04-15");
+    expect(getFeature(due, "lighting").paymentStatus).toBe("Payment due");
+    expect(getPaymentsDue(due).length).toBeGreaterThan(0);
+
+    const approved = approvePayments(due);
+    expect(getFeature(approved, "lighting").paymentStatus).toBe("Paid in full");
+    expect(getPaymentsDue(approved)).toEqual([]);
+  });
+
+  it("Pay everything now leaves every feature Paid in full", () => {
+    const state = choosePaymentMode(allReady(), "Pay everything now");
+    const booked = getFeatures(state).filter((f) => !f.includedWithVenue);
+    expect(booked.every((f) => f.paymentStatus === "Paid in full")).toBe(true);
+    expect(walletBalance(state)).toBe(0); // the deposit was exactly the plan total
+  });
+
+  it("with Automatic, a supplier confirming leaves the sinal for Ana to pay", () => {
+    const automatic = choosePaymentMode(fundWallet(requestFeature(agentsDraft(), "buffet")), "Automatic");
+    const state = confirmFeature(automatic, "buffet");
+    expect(getFeature(state, "buffet").status).toBe("Sinal needed");
+    expect(walletBalance(state)).toBe(128_000);
+  });
+
+  it("Included with venue features have nothing to pay and stay Up to date", () => {
+    const state = choosePaymentMode(allReady(), "Pay everything now");
+    expect(getFeature(state, "generator").paymentStatus).toBe("Up to date");
+  });
+});
+
+describe("committed against paid", () => {
+  it("commits a feature's price once its Standard contract is signed, before anything is paid", () => {
+    const state = requestFeature(agentsDraft(), "buffet");
+    expect(committedTotal(state)).toBe(32_000);
+    expect(totalPaid(state)).toBe(0);
+  });
+});
+
+describe("finalising and withdrawing", () => {
+  it("is not finalised in the Agent's draft", () => {
+    expect(isFinalised(agentsDraft())).toBe(false);
+  });
+
+  it("finalising moves today to Sunday 22 April and pays every final payment, whatever the mode", () => {
+    const state = finalise(choosePaymentMode(allReady(), "Ask me first"));
+    expect(isFinalised(state)).toBe(true);
+    expect(getToday(state)).toBe("2035-04-22");
+    const booked = getFeatures(state).filter((f) => !f.includedWithVenue);
+    expect(booked.every((f) => f.paymentStatus === "Paid in full")).toBe(true);
+  });
+
+  it("the Wallet balance after finalising equals the deposit minus everything paid", () => {
+    // Funded with the draft's R$128k, then the R$4k smaller sound system is picked before booking.
+    const funded = chooseSupplier(fundWallet(agentsDraft()), "sound", "sound-small");
+    const ids = getFeatures(funded).map((f) => f.id);
+    const state = finalise(ids.reduce(bookFully, funded));
+    expect(totalPaid(state)).toBe(124_000);
+    expect(walletBalance(state)).toBe(128_000 - 124_000);
+  });
+
+  it("withdrawing after finalising empties the Wallet", () => {
+    const funded = chooseSupplier(fundWallet(agentsDraft()), "sound", "sound-small");
+    const ids = getFeatures(funded).map((f) => f.id);
+    const state = withdraw(finalise(ids.reduce(bookFully, funded)));
+    expect(walletBalance(state)).toBe(0);
+    expect(withdrawn(state)).toBe(4_000);
+  });
+
+  it("withdrawing before finalising does nothing", () => {
+    const state = withdraw(fundWallet(agentsDraft()));
+    expect(walletBalance(state)).toBe(128_000);
+  });
+
+  it("finalising does nothing while the event is not ready", () => {
+    const state = finalise(agentsDraft());
+    expect(isFinalised(state)).toBe(false);
+    expect(getToday(state)).toBe("2035-03-07");
   });
 });
 

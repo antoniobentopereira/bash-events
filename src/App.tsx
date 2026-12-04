@@ -6,6 +6,10 @@ import WorkspaceHome from "./platform/WorkspaceHome";
 import EventOverview from "./platform/EventOverview";
 import StudioComingSoon from "./platform/StudioComingSoon";
 import FeatureMarketplace from "./platform/FeatureMarketplace";
+import Contracts from "./platform/Contracts";
+import Wallet from "./platform/Wallet";
+import Financials from "./platform/Financials";
+import ModuleComingSoon from "./platform/ModuleComingSoon";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 export default function App() {
@@ -24,6 +28,17 @@ export default function App() {
           <Route path="event" element={<EventOverview />} />
           <Route path="marketplace/:featureId" element={<FeatureMarketplace />} />
           <Route path="studio" element={<StudioComingSoon />} />
+          <Route path="contracts" element={<Contracts />} />
+          <Route path="wallet" element={<Wallet />} />
+          <Route path="financials" element={<Financials />} />
+          <Route
+            path="ticketing"
+            element={<ModuleComingSoon title="Ticketing" text="Not used for this event: Sofia's festa is by invitation." />}
+          />
+          <Route
+            path="agents"
+            element={<ModuleComingSoon title="Agents" text="Coming soon: Ana's connected Agent and its mandate." />}
+          />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,8 +1,18 @@
-import { Link, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { ORGANISER_LABEL } from "../data";
 import { formatLongDate } from "../dates";
 import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+
+/** The event's modules; layout and navigation are designed in stage 4. */
+const MODULES = [
+  ["/platform/event", "Event overview"],
+  ["/platform/contracts", "Contracts"],
+  ["/platform/wallet", "Wallet"],
+  ["/platform/financials", "Financials"],
+  ["/platform/ticketing", "Ticketing"],
+  ["/platform/agents", "Agents"],
+];
 
 export default function PlatformShell() {
   const today = getToday(useEventState());
@@ -18,6 +28,13 @@ export default function PlatformShell() {
         </span>
         <Link to="/">Sign out</Link>
       </header>
+      <nav className="platform-modules">
+        {MODULES.map(([path, label]) => (
+          <NavLink key={path} to={path} end>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
       <main>
         <Outlet />
       </main>

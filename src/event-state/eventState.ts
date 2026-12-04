@@ -2,12 +2,15 @@
 // the Tour change it only through the actions below. Each action takes a state and returns
 // a new one, so the module is easy to test and to replay.
 
+import { addDays } from "../dates";
 import {
   ACTIVE_EVENT,
+  DAYS_BEFORE_PARTY,
   FEATURES,
   GUARDIAN_TIP,
   OPENING_DATE,
   SINAL_RATE,
+  SPLIT_FIRST_SHARE,
   type FeatureData,
   type PaymentRule,
   type Supplier,
@@ -15,12 +18,16 @@ import {
 
 export type FeatureStatus = "Not booked" | "Awaiting confirmation" | "Sinal needed" | "Ready";
 export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full";
+export type PaymentMode = "Automatic" | "Ask me first" | "Pay everything now";
+export const PAYMENT_MODES: PaymentMode[] = ["Automatic", "Ask me first", "Pay everything now"];
 /** Open: shown with Apply. Applied: Ana pressed Apply but has not picked the smaller system yet. Done: it is picked. */
 export type GuardianTipStatus = "Open" | "Applied" | "Done";
 
 interface FeatureEntry {
   supplierId: string;
   status: FeatureStatus;
+  /** What the Wallet has paid this supplier so far (sinal included), in reais. */
+  paid: number;
 }
 
 export interface EventState {
@@ -28,6 +35,13 @@ export interface EventState {
   today: string;
   features: Record<string, FeatureEntry>;
   guardianTipApplied: boolean;
+  /** Everything Ana has deposited into the Wallet. */
+  deposited: number;
+  /** Everything Ana has taken back out of the Wallet. */
+  withdrawn: number;
+  /** How due payments leave the Wallet; null until Ana chooses. */
+  paymentMode: PaymentMode | null;
+  finalised: boolean;
 }
 
 /** One Event feature as the screens see it. */
@@ -47,6 +61,23 @@ export interface Feature {
   paymentStatus: PaymentStatus;
 }
 
+/** One payment in a feature's schedule. */
+export interface Payment {
+  featureId: string;
+  label: "Sinal" | "Payment" | "First half" | "Second half";
+  /** YYYY-MM-DD, or null for the sinal, which is paid at booking. */
+  dueDate: string | null;
+  amount: number;
+  paid: boolean;
+}
+
+/** The dates the Payment rules point to. */
+export const PAYMENT_DATES = {
+  beforeParty: addDays(ACTIVE_EVENT.date, -DAYS_BEFORE_PARTY),
+  partyDay: ACTIVE_EVENT.date,
+  dayAfter: addDays(ACTIVE_EVENT.date, 1),
+};
+
 /** The event as Ana's Agent prepared it: where the Demo and the Tour start. */
 export function agentsDraft(): EventState {
   const features: Record<string, FeatureEntry> = {};
@@ -54,9 +85,10 @@ export function agentsDraft(): EventState {
     features[data.id] = {
       supplierId: data.draftSupplierId,
       status: data.includedWithVenue ? "Ready" : "Not booked",
+      paid: 0,
     };
   }
-  return { today: OPENING_DATE, features, guardianTipApplied: false };
+  return { today: OPENING_DATE, features, guardianTipApplied: false, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false };
 }
 
 // Actions. Each one skips anything already done (a feature already requested is not
@@ -96,12 +128,92 @@ export function requestFeature(state: EventState, id: string): EventState {
 /** The supplier confirms on the Platform, countersigning the contract. */
 export function confirmFeature(state: EventState, id: string): EventState {
   const next = getFeature(state, id).requiresSinal ? "Sinal needed" : "Ready";
-  return moveFeature(state, id, "Awaiting confirmation", next);
+  return applyPaymentMode(moveFeature(state, id, "Awaiting confirmation", next));
 }
 
-/** Ana pays the sinal, reserving the feature. Ticket 04 draws it from the Wallet. */
+/**
+ * Ana pays the sinal from the Wallet, reserving the feature. Skipped while the Wallet cannot
+ * cover it. The sinal counts toward the price, so it lowers the first payment due.
+ */
 export function paySinal(state: EventState, id: string): EventState {
-  return moveFeature(state, id, "Sinal needed", "Ready");
+  return applyPaymentMode(paySinalFromWallet(state, id));
+}
+
+/** Ana deposits the plan total into the Wallet: one deposit, topped up only if the plan grew. */
+export function fundWallet(state: EventState): EventState {
+  const missing = amountToFund(state);
+  if (missing === 0) return state;
+  return applyPaymentMode({ ...state, deposited: state.deposited + missing });
+}
+
+/** Ana picks how due payments leave the Wallet. Pay everything now settles everything at once. */
+export function choosePaymentMode(state: EventState, mode: PaymentMode): EventState {
+  if (state.paymentMode === mode) return state;
+  return applyPaymentMode({ ...state, paymentMode: mode });
+}
+
+/** "Today" moves forward to a date (never back). With Automatic, payments due by then go out. */
+export function advanceTo(state: EventState, date: string): EventState {
+  if (date <= state.today) return state;
+  return applyPaymentMode({ ...state, today: date });
+}
+
+/**
+ * Ana approves the payments due now (the Ask me first moment): every payment due by today goes
+ * out, as far as the Wallet covers it. Automatic does the same on its own.
+ */
+export function approvePayments(state: EventState): EventState {
+  return getPaymentsDue(state).reduce(payFromWallet, state);
+}
+
+/**
+ * Ana closes the event the day after the party: "today" moves to that day and she approves the
+ * final payments, whatever the Payment mode. Only once the event is ready.
+ */
+export function finalise(state: EventState): EventState {
+  if (state.finalised || !isEventReady(state)) return state;
+  return { ...approvePayments(advanceTo(state, PAYMENT_DATES.dayAfter)), finalised: true };
+}
+
+/** After finalising, Ana takes back whatever is left in the Wallet. */
+export function withdraw(state: EventState): EventState {
+  const balance = walletBalance(state);
+  if (!state.finalised || balance <= 0) return state;
+  return { ...state, withdrawn: state.withdrawn + balance };
+}
+
+/** Runs the chosen Payment mode after anything that can make a payment due. */
+function applyPaymentMode(state: EventState): EventState {
+  switch (state.paymentMode) {
+    case "Automatic":
+      return approvePayments(state);
+    case "Pay everything now": {
+      // Every remaining payment of every Ready feature, whatever its date. Sinals stay Ana's to pay.
+      const ready = FEATURES.filter((data) => state.features[data.id].status === "Ready");
+      const unpaid = ready.flatMap((data) => schedule(state, data)).filter((p) => !p.paid);
+      return unpaid.reduce(payFromWallet, state);
+    }
+    case "Ask me first":
+    case null:
+      return state;
+  }
+}
+
+/** One dated payment from the schedule, if the Wallet covers it. */
+function payFromWallet(state: EventState, payment: Payment): EventState {
+  if (walletBalance(state) < payment.amount) return state;
+  return pay(state, payment.featureId, payment.amount);
+}
+
+function paySinalFromWallet(state: EventState, id: string): EventState {
+  if (!canPaySinal(state, id)) return state;
+  return moveFeature(pay(state, id, getFeature(state, id).sinal), id, "Sinal needed", "Ready");
+}
+
+/** Money out of the Wallet to a feature's supplier. */
+function pay(state: EventState, id: string, amount: number): EventState {
+  const entry = state.features[id];
+  return { ...state, features: { ...state.features, [id]: { ...entry, paid: entry.paid + amount } } };
 }
 
 function moveFeature(state: EventState, id: string, from: FeatureStatus, to: FeatureStatus): EventState {
@@ -152,6 +264,107 @@ export function budgetGap(state: EventState): number {
   return ACTIVE_EVENT.budget - planTotal(state);
 }
 
+/**
+ * A feature's payments, from its supplier's Payment rule: the sinal first (where required),
+ * which counts toward the first payment, then the payments by due date. Paid ones are marked.
+ */
+export function getPayments(state: EventState, id: string): Payment[] {
+  return schedule(state, featureData(id));
+}
+
+/**
+ * Every unpaid payment of a Ready feature whose due date has come. Sinals are not listed: Ana
+ * pays each one herself (Sinal needed), and features not confirmed yet owe nothing.
+ */
+export function getPaymentsDue(state: EventState): Payment[] {
+  return FEATURES.flatMap((data) => paymentsDue(state, data));
+}
+
+/** The sinal can be paid once the supplier asks for it and the Wallet covers it. */
+export function canPaySinal(state: EventState, id: string): boolean {
+  return state.features[id].status === "Sinal needed" && walletBalance(state) >= getFeature(state, id).sinal;
+}
+
+/** What a deposit of the plan total still needs to bring in (0 once funded). */
+export function amountToFund(state: EventState): number {
+  return Math.max(0, planTotal(state) - state.deposited);
+}
+
+export function getPaymentMode(state: EventState): PaymentMode | null {
+  return state.paymentMode;
+}
+
+export function isFinalised(state: EventState): boolean {
+  return state.finalised;
+}
+
+/** Everything Ana has taken back out of the Wallet. */
+export function withdrawn(state: EventState): number {
+  return state.withdrawn;
+}
+
+function paymentsDue(state: EventState, data: FeatureData): Payment[] {
+  if (state.features[data.id].status !== "Ready") return [];
+  return schedule(state, data).filter((p) => !p.paid && p.dueDate !== null && p.dueDate <= state.today);
+}
+
+function schedule(state: EventState, data: FeatureData): Payment[] {
+  const supplier = chosenSupplier(state, data);
+  const sinal = sinalOf(supplier);
+  const rows: Omit<Payment, "paid">[] = [];
+  if (sinal > 0) rows.push({ featureId: data.id, label: "Sinal", dueDate: null, amount: sinal });
+
+  let sinalLeft = sinal;
+  for (const [label, dueDate, fullAmount] of ruleInstallments(supplier.paymentRule, supplier.price)) {
+    const fromSinal = Math.min(sinalLeft, fullAmount);
+    sinalLeft -= fromSinal;
+    if (fullAmount > fromSinal) rows.push({ featureId: data.id, label, dueDate, amount: fullAmount - fromSinal });
+  }
+
+  // Payments go out whole and in order, so a row is paid once the running total is covered.
+  let runningTotal = 0;
+  return rows.map((row) => {
+    runningTotal += row.amount;
+    return { ...row, paid: state.features[data.id].paid >= runningTotal };
+  });
+}
+
+function ruleInstallments(rule: PaymentRule, price: number): [Payment["label"], string, number][] {
+  if (price === 0) return [];
+  switch (rule) {
+    case "Before":
+      return [["Payment", PAYMENT_DATES.beforeParty, price]];
+    case "At the start":
+      return [["Payment", PAYMENT_DATES.partyDay, price]];
+    case "After":
+      return [["Payment", PAYMENT_DATES.dayAfter, price]];
+    case "Split": {
+      const firstHalf = Math.round(price * SPLIT_FIRST_SHARE);
+      return [
+        ["First half", PAYMENT_DATES.beforeParty, firstHalf],
+        ["Second half", PAYMENT_DATES.dayAfter, price - firstHalf],
+      ];
+    }
+  }
+}
+
+/** The prices Ana has committed to: every feature whose Standard contract is signed. */
+export function committedTotal(state: EventState): number {
+  return getFeatures(state)
+    .filter((f) => f.contractSigned)
+    .reduce((sum, f) => sum + f.price, 0);
+}
+
+/** Everything paid out of the Wallet to suppliers so far. */
+export function totalPaid(state: EventState): number {
+  return Object.values(state.features).reduce((sum, entry) => sum + entry.paid, 0);
+}
+
+/** What is in the Wallet now: deposits minus payments and withdrawals. */
+export function walletBalance(state: EventState): number {
+  return state.deposited - totalPaid(state) - state.withdrawn;
+}
+
 /** Done as soon as the smaller sound system is the chosen one, however Ana got there. */
 export function guardianTipStatus(state: EventState): GuardianTipStatus {
   if (state.features[GUARDIAN_TIP.featureId].supplierId === GUARDIAN_TIP.supplierId) return "Done";
@@ -171,9 +384,24 @@ function featureData(id: string): FeatureData {
   return data;
 }
 
+function chosenSupplier(state: EventState, data: FeatureData): Supplier {
+  return data.options.find((s) => s.id === state.features[data.id].supplierId)!;
+}
+
+function sinalOf(supplier: Supplier): number {
+  return supplier.requiresSinal ? Math.round(supplier.price * SINAL_RATE) : 0;
+}
+
+function paymentStatus(state: EventState, data: FeatureData): PaymentStatus {
+  const { price } = chosenSupplier(state, data);
+  const { paid, status } = state.features[data.id];
+  if (price > 0 && paid >= price) return "Paid in full";
+  return status === "Sinal needed" || paymentsDue(state, data).length > 0 ? "Payment due" : "Up to date";
+}
+
 function toFeature(state: EventState, data: FeatureData): Feature {
   const entry = state.features[data.id];
-  const supplier = data.options.find((s) => s.id === entry.supplierId)!;
+  const supplier = chosenSupplier(state, data);
   return {
     id: data.id,
     name: data.name,
@@ -181,11 +409,10 @@ function toFeature(state: EventState, data: FeatureData): Feature {
     supplier,
     price: supplier.price,
     requiresSinal: supplier.requiresSinal,
-    sinal: supplier.requiresSinal ? Math.round(supplier.price * SINAL_RATE) : 0,
+    sinal: sinalOf(supplier),
     paymentRule: supplier.paymentRule,
     status: entry.status,
     contractSigned: !data.includedWithVenue && entry.status !== "Not booked",
-    // Ticket 04 adds Payment rules, Payment modes and Paid in full.
-    paymentStatus: entry.status === "Sinal needed" ? "Payment due" : "Up to date",
+    paymentStatus: paymentStatus(state, data),
   };
 }

@@ -15,6 +15,7 @@ import {
   readyCount,
   requestFeature,
   budgetGap,
+  canPaySinal,
   type Feature,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -150,6 +151,7 @@ function GuardianTip() {
 
 /** The one booking step Ana can take on a feature right now. */
 function NextStep({ feature }: { feature: Feature }) {
+  const state = useEventState();
   switch (feature.status) {
     case "Not booked":
       return (
@@ -165,9 +167,12 @@ function NextStep({ feature }: { feature: Feature }) {
         </button>
       );
     case "Sinal needed":
+      if (!canPaySinal(state, feature.id)) {
+        return <Link to="/platform/wallet">Fund the Wallet to pay the sinal ({formatMoney(feature.sinal)})</Link>;
+      }
       return (
         <button type="button" onClick={() => act(paySinal, feature.id)}>
-          Pay sinal ({formatMoney(feature.sinal)})
+          Pay sinal from the Wallet ({formatMoney(feature.sinal)})
         </button>
       );
     case "Ready":

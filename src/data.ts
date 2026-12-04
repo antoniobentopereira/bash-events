@@ -36,6 +36,19 @@ export const GUARDIAN_TIP = {
 /** Share of the price a sinal costs, where a supplier requires one. */
 export const SINAL_RATE = 0.3;
 
+/** "Before" and the first half of "Split" fall due this many days before the party (T−7). */
+export const DAYS_BEFORE_PARTY = 7;
+
+/** Share of the price in the first half of a "Split" Payment rule. */
+export const SPLIT_FIRST_SHARE = 0.5;
+
+/** What cancelling costs, as each Standard contract states it. Placeholder wording. */
+export const CANCELLATION_RULES = {
+  withSinal: "Up to 30 days before the party: the sinal is kept, nothing else is owed. Later: 50% of the price is owed.",
+  withoutSinal: "Up to 30 days before the party: free. Later: 50% of the price is owed.",
+  includedWithVenue: "Covered by the venue's contract.",
+};
+
 export type PaymentRule = "Before" | "At the start" | "After" | "Split";
 
 export interface Supplier {
