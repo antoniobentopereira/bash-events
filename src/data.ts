@@ -105,6 +105,8 @@ export interface FeatureData {
   /** The supplier the Agent's draft picked. */
   draftSupplierId: string;
   options: Supplier[];
+  /** Bash's Choice: the supplier Bash's AI recommends, only where there are several options. */
+  bashsChoice?: { supplierId: string; match: number; reason: string };
 }
 
 const VENUE_INCLUDES = ["Generator", "Cleaning", "Tables and chairs"];
@@ -121,6 +123,11 @@ export const FEATURES: FeatureData[] = [
       { id: "venue-b", name: "Venue B", price: 36_000, requiresSinal: true, paymentRule: "Split", capacity: 320, includes: [...VENUE_INCLUDES, "Garden"] },
       { id: "venue-c", name: "Venue C", price: 26_000, requiresSinal: true, paymentRule: "Before", capacity: 250, includes: VENUE_INCLUDES },
     ],
+    bashsChoice: {
+      supplierId: "venue-a",
+      match: 94,
+      reason: "Room for 250 guests with 30 to spare, and the Split rule spreads the cost until after the party.",
+    },
   },
   single("buffet", "Buffet", 32_000, true, "Before"),
   single("bar", "Bar", 12_000, false, "After"),
@@ -135,6 +142,11 @@ export const FEATURES: FeatureData[] = [
       { id: "sound-large", name: "Sound: Large", price: 10_000, requiresSinal: false, paymentRule: "Before" },
       { id: "sound-small", name: "Sound: Small", price: 6_000, requiresSinal: false, paymentRule: "Before" },
     ],
+    bashsChoice: {
+      supplierId: "sound-small",
+      match: 97,
+      reason: "Plenty for 250 guests in this venue, and R$ 4.000 less than the large system.",
+    },
   },
   single("lighting", "Lighting", 6_000, false, "Before"),
   single("decoration", "Decoration", 12_000, true, "Split"),

@@ -58,6 +58,10 @@ _Avoid_: Party feature, item, booking, service, component
 The page listing the suppliers the organiser can choose for one Event feature (e.g. the venue marketplace), opened from the Event overview; choosing one replaces the previous choice everywhere in the Platform.
 _Avoid_: Marketplace (alone), catalogue, store, supplier search
 
+**Bash's Choice**:
+The one supplier Bash's AI recommends in a Feature marketplace that has several options, shown with a match score and a one-line reason. Only a suggestion: it never changes the organiser's choice by itself.
+_Avoid_: Best pick, featured, sponsored
+
 **Feature status**:
 Where an Event feature stands on booking: **Not booked** → **Awaiting confirmation** (the supplier must confirm on the Platform) → **Sinal needed** (only for suppliers that require a sinal) → **Ready**. An event is ready when every feature is Ready.
 _Avoid_: Uncontracted, on hold, booked

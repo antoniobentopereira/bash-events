@@ -1,4 +1,4 @@
-import { Check, Info } from "lucide-react";
+import { Check, Info, Sparkles } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FEATURES } from "../data";
 import { canChooseSupplier, chooseSupplier, getFeature } from "../event-state/eventState";
@@ -33,8 +33,11 @@ export default function FeatureMarketplace() {
   const atChoicePoint = waiting?.kind === "supplier" && waiting.featureId === data.id;
   const canPick = (supplierId: string) =>
     canChange && (atChoicePoint ? answersChoice(tour.step, data.id, supplierId) : supplierId !== feature.supplier.id);
-  // One filled action per screen: the Choose button is filled only when it is the one option to pick.
+  // One filled action per screen: Bash's Choice when it can be picked, else the one option left to pick.
   const pickable = data.options.filter((supplier) => canPick(supplier.id));
+  const choice = data.bashsChoice;
+  const primaryId =
+    choice && canPick(choice.supplierId) ? choice.supplierId : pickable.length === 1 ? pickable[0].id : undefined;
 
   function choose(supplierId: string) {
     act(chooseSupplier, data!.id, supplierId);
@@ -61,8 +64,19 @@ export default function FeatureMarketplace() {
       <div className="listings">
         {data.options.map((supplier) => {
           const chosen = supplier.id === feature.supplier.id;
+          const recommended = choice?.supplierId === supplier.id;
+          const classes = ["card", "listing", chosen && "listing-chosen", recommended && "listing-bashs-choice"];
           return (
-            <section key={supplier.id} className={`card listing${chosen ? " listing-chosen" : ""}`}>
+            <section key={supplier.id} className={classes.filter(Boolean).join(" ")}>
+              {recommended && (
+                <p className="bashs-choice-tag">
+                  <Sparkles size={14} className="bashs-choice-spark" aria-hidden="true" />
+                  Bash's Choice
+                  <span className="bashs-choice-match">
+                    <span className="numbers">{choice.match}%</span> match
+                  </span>
+                </p>
+              )}
               <div className="listing-head">
                 <h2>{supplier.name}</h2>
                 {chosen && (
@@ -89,10 +103,16 @@ export default function FeatureMarketplace() {
                   </>
                 )}
               </ul>
+              {recommended && (
+                <p className="bashs-choice-reason">
+                  <span className="bashs-choice-reason-label">Why Bash picked it</span>
+                  {choice.reason}
+                </p>
+              )}
               {canPick(supplier.id) && (
                 <button
                   type="button"
-                  className={pickable.length === 1 ? "btn-primary" : undefined}
+                  className={primaryId === supplier.id ? "btn-primary" : undefined}
                   onClick={() => choose(supplier.id)}
                 >
                   Choose {supplier.name}
