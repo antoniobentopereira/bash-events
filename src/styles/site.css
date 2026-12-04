@@ -43,32 +43,31 @@
   justify-self: start;
 }
 
+/* Plain mist links on the dark surface; the current page on a soft wash. */
 .site-links {
   display: flex;
   gap: var(--space-1);
   padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--white);
 }
 
 .site-links a {
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  color: var(--ink);
+  color: var(--mist);
   font-size: var(--s-text-sm);
   font-weight: var(--weight-medium);
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 
-.site-links a:hover {
-  background: var(--grey-50);
-}
-
+.site-links a:hover,
 .site-links a.active {
-  background: var(--tint-mist);
+  background: var(--wash-on-dark);
+  color: var(--white);
 }
 
 .site-nav-actions {
@@ -79,13 +78,12 @@
 
 .site-menu-button {
   display: none;
-  border-color: var(--white);
-  background: var(--white);
+  border-color: var(--border-on-dark);
+  color: var(--text-on-dark);
 }
 
 .site-menu-button:hover:not(:disabled) {
-  border-color: var(--grey-50);
-  background: var(--grey-50);
+  background: var(--wash-on-dark);
 }
 
 /* Below 60rem the link pill gives way to the menu pill. */
@@ -156,10 +154,10 @@
 .site-sheet-links a {
   padding-block: var(--space-1);
   color: var(--mist);
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 11vw, 4rem);
-  line-height: var(--s-leading-display);
-  text-transform: uppercase;
+  font-size: clamp(2.25rem, 9vw, 3.25rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.04;
   text-decoration: none;
   border-radius: var(--radius-input);
 }
@@ -177,15 +175,15 @@
   text-underline-offset: 0.12em;
 }
 
-/* Display headline (Tanker, uppercase, Site only). */
+/* Display headline: Clash Grotesk, sentence case, tight but readable (Editorial direction). */
 .site-display {
   margin: 0;
   color: var(--mist);
-  font-family: var(--font-display);
   font-size: var(--s-text-display);
-  font-weight: var(--weight-regular);
-  line-height: var(--s-leading-display);
-  text-transform: uppercase;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  word-spacing: 0.04em;
+  line-height: 1.04;
 }
 
 /* The night blue Site surface (Home hero and coming-soon pages): full viewport, content bottom-left, clear of the nav. */
@@ -224,27 +222,24 @@
   height: auto;
 }
 
-.hero-stage-floor {
-  fill: var(--world-blue);
-}
-
+/* Blueprint look: the stage is a fine-line drawing, no fills. */
+.hero-stage-floor,
 .hero-stage-side {
-  fill: var(--deep-blue);
-}
-
-.hero-stage-side-right {
-  fill-opacity: 0.8;
+  fill: none;
+  stroke: var(--mist);
+  stroke-opacity: 0.55;
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
 }
 
 .hero-stage-grid {
   stroke: var(--mist);
-  stroke-opacity: 0.18;
+  stroke-opacity: 0.22;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-/* Phones and tablets: a wider stage, raised behind the headline instead of bleeding off the bottom
-   (bled, the mist headline would sit on the world blue floor at low contrast). */
+/* Phones and tablets: a wider stage, raised above the headline so lines never cross the text. */
 @media (max-width: 59.99rem) {
   .hero-world {
     right: -30vw;
@@ -261,12 +256,16 @@
 }
 
 .hero-headline {
-  font-size: clamp(2.75rem, 6.5vw, 6.5rem);
-  letter-spacing: 0.01em;
+  font-size: clamp(2.5rem, 5.6vw, 5.75rem);
 }
 
+/* Two tones: "AI plans." in mist, "Bash makes it real." in white. */
 .hero-headline > span {
   display: block;
+}
+
+.hero-headline > span + span {
+  color: var(--white);
 }
 
 .hero-lead {

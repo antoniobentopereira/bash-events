@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
 import { HeroStage } from "./HeroStage";
+import { LEAD_OPTIONS, useReviewChoice } from "../review/ReviewSwitcher"; // TEMPORARY
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -102,6 +103,9 @@ function SiteNav() {
 
 /** Static Site Home hero (stage 3). Placeholder copy until stage 6; stage 4 puts the Hero world in `.hero-world`. */
 export function SiteHome() {
+  // TEMPORARY: the lead line comes from the review panel until Antonio picks one.
+  const [leadId] = useReviewChoice("lead", "a");
+  const lead = (LEAD_OPTIONS.find((o) => o.id === leadId) ?? LEAD_OPTIONS[0]).text;
   return (
     <section className="site-hero">
       <div className="hero-world" aria-hidden="true">
@@ -111,7 +115,7 @@ export function SiteHome() {
         <h1 className="site-display hero-headline">
           <span>AI plans.</span> <span>Bash makes it real.</span>
         </h1>
-        <p className="hero-lead">Plan, see, contract, pay for and run real events, with AI agents and a human Guardian.</p>
+        <p className="hero-lead">{lead}</p>
       </div>
     </section>
   );

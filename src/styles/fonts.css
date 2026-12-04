@@ -31,3 +31,12 @@
   font-style: normal;
   font-display: block;
 }
+
+/* Neon wordmark candidates (under review; Latin subset is enough for "bash"). */
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("../assets/fonts/m-plus-rounded-1c-800-latin.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: block;
+}

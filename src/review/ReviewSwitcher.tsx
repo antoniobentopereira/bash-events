@@ -1,60 +1,76 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Wordmark } from "../brand/Wordmark";
 
 /**
- * TEMPORARY: a review panel for Antonio to compare landing directions and night blue shades.
- * Delete this folder, src/styles/review.css and their two imports once he has chosen.
- * Landing variants are CSS under :root[data-landing]; the blue overrides --night-blue on :root,
- * which every surface, text colour and grey derives from.
+ * TEMPORARY: a review panel for Antonio to compare hero copy and wordmark candidates.
+ * Delete this folder, src/styles/review.css and their imports (App.tsx, styles.css, Site.tsx) once he has chosen.
+ * Choices are remembered in localStorage; the logo shows as :root[data-logo], the copy through useReviewChoice.
  */
-const LANDINGS = [
-  { id: "poster", label: "1 Poster" },
-  { id: "editorial", label: "2 Editorial" },
-  { id: "product", label: "3 Product" },
+
+export const LEAD_OPTIONS = [
+  { id: "a", text: "Your agent plans it. Bash books, pays and runs it. A real person answers for every event." },
+  {
+    id: "b",
+    text: "From your agent's first idea to the last song of the night: suppliers, contracts and payments in one place, with a human Guardian on call.",
+  },
+  { id: "c", text: "The event platform where AI does the planning and a named human answers for the night." },
+  {
+    id: "d",
+    text: "Agents draft the plan. Bash turns it into signed contracts, paid suppliers and a party that actually happens.",
+  },
+  { id: "e", text: "Real venues, real suppliers, real money, all set up by your agent and backed by a human Guardian." },
 ];
 
-const BLUES = [
-  { id: "current", label: "Current", hex: "#1b2a57" },
-  { id: "midnight", label: "Midnight", hex: "#141e42" },
-  { id: "navy", label: "Deep navy", hex: "#0e1632" },
-  { id: "ink", label: "Ink", hex: "#090f24" },
+const LOGO_OPTIONS = [
+  { id: "current", label: "Current" },
+  { id: "smooth", label: "Smooth neon" },
+  { id: "smooth-pulse", label: "Smooth, pulsing" },
+  { id: "edge", label: "Electric edge" },
+  { id: "edge-sparks", label: "Edge + sparks" },
 ];
 
-function useStored(key: string, fallback: string) {
-  const [value, setValue] = useState(() => localStorage.getItem(key) ?? fallback);
-  useEffect(() => localStorage.setItem(key, value), [key, value]);
-  return [value, setValue] as const;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export function useReviewChoice(key: string, fallback: string) {
+  const value = useSyncExternalStore(subscribe, () => localStorage.getItem(`review-${key}`) ?? fallback);
+  const set = (next: string) => {
+    localStorage.setItem(`review-${key}`, next);
+    listeners.forEach((l) => l());
+  };
+  return [value, set] as const;
 }
 
 export function ReviewSwitcher() {
-  const [landing, setLanding] = useStored("review-landing", "poster");
-  const [blue, setBlue] = useStored("review-blue", "current");
+  const [lead, setLead] = useReviewChoice("lead", "a");
+  const [logo, setLogo] = useReviewChoice("logo", "smooth");
 
   useEffect(() => {
-    document.documentElement.dataset.landing = landing;
-  }, [landing]);
-
-  useEffect(() => {
-    const hex = BLUES.find((b) => b.id === blue)?.hex ?? BLUES[0].hex;
-    document.documentElement.style.setProperty("--night-blue", hex);
-  }, [blue]);
+    document.documentElement.dataset.logo = logo;
+  }, [logo]);
 
   return (
     <details className="review-switcher" open>
       <summary>Review</summary>
       <fieldset>
-        <legend>Landing</legend>
-        {LANDINGS.map((l) => (
-          <button key={l.id} type="button" aria-pressed={landing === l.id} onClick={() => setLanding(l.id)}>
-            {l.label}
+        <legend>Hero line (Home)</legend>
+        {LEAD_OPTIONS.map((o) => (
+          <button key={o.id} type="button" aria-pressed={lead === o.id} title={o.text} onClick={() => setLead(o.id)}>
+            {o.id.toUpperCase()}
           </button>
         ))}
       </fieldset>
       <fieldset>
-        <legend>Night blue</legend>
-        {BLUES.map((b) => (
-          <button key={b.id} type="button" aria-pressed={blue === b.id} onClick={() => setBlue(b.id)}>
-            <span className="review-swatch" style={{ background: b.hex }} aria-hidden="true" />
-            {b.label}
+        <legend>Logo</legend>
+        <div className="review-logo-preview">
+          <Wordmark onDark />
+        </div>
+        {LOGO_OPTIONS.map((o) => (
+          <button key={o.id} type="button" aria-pressed={logo === o.id} onClick={() => setLogo(o.id)}>
+            {o.label}
           </button>
         ))}
       </fieldset>

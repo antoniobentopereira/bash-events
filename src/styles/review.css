@@ -1,132 +1,90 @@
 /*
- * TEMPORARY: landing directions under review (see src/review/ReviewSwitcher.tsx).
- * 1 Poster is the default in site.css. 2 Editorial and 3 Product override it here.
- * Once Antonio chooses, fold the winner into site.css and delete this file.
+ * TEMPORARY: wordmark candidates under review (see src/review/ReviewSwitcher.tsx).
+ * "bash" as hollow coral-pink neon outlines in M PLUS Rounded 1c ExtraBold, two directions:
+ * Smooth neon (thicker tube, soft wide halo) and Electric edge (razor-thin line, tight glow, sparks).
+ * Once Antonio chooses, move the winner into wordmark.css and delete this file.
  */
-
-/* ---------- 2 and 3 share Clash Grotesk display type instead of Tanker ---------- */
-:root[data-landing="editorial"] .site-display,
-:root[data-landing="product"] .site-display,
-:root[data-landing="editorial"] .site-sheet-links a,
-:root[data-landing="product"] .site-sheet-links a {
-  font-family: var(--font-text);
-  font-weight: var(--weight-medium);
-  text-transform: none;
-  letter-spacing: -0.02em;
-  word-spacing: 0.04em;
-  line-height: 1.04;
+:root {
+  --neon-coral: #ff5a78;
+  --neon-coral-deep: #ff2e5b;
+  --neon-core: #ffd0d9; /* the white-hot centre of the tube */
 }
 
-:root[data-landing="editorial"] .site-sheet-links a,
-:root[data-landing="product"] .site-sheet-links a {
-  font-size: clamp(2.25rem, 9vw, 3.25rem);
+:root:is([data-logo^="smooth"], [data-logo^="edge"]) .wordmark {
+  font-family: var(--font-neon);
+  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
-/* ---------- 2 Editorial: left-aligned, two-tone headline, a fine-line stage drawing ---------- */
-:root[data-landing="editorial"] .hero-headline {
-  font-size: clamp(2.5rem, 5.6vw, 5.75rem);
+:root:is([data-logo^="smooth"], [data-logo^="edge"]) .wordmark-fill {
+  padding-inline-end: 0;
+  background: none;
+  color: transparent;
 }
 
-:root[data-landing="editorial"] .hero-headline > span + span {
-  color: var(--white);
+:root:is([data-logo^="smooth"], [data-logo^="edge"]) .wordmark-sticker::before {
+  display: none;
 }
 
-:root[data-landing="editorial"] .hero-stage-floor,
-:root[data-landing="editorial"] .hero-stage-side {
-  fill: none;
-  stroke: var(--mist);
-  stroke-opacity: 0.55;
-  stroke-width: 1.25;
-  vector-effect: non-scaling-stroke;
+/* Smooth neon: a thicker, clean tube with a soft bright halo bleeding into the dark. */
+:root[data-logo^="smooth"] .wordmark-fill {
+  -webkit-text-stroke: max(1.5px, 0.05em) var(--neon-core);
+  filter: drop-shadow(0 0 0.02em var(--neon-coral)) drop-shadow(0 0 0.1em var(--neon-coral))
+    drop-shadow(0 0 0.3em var(--neon-coral-deep));
 }
 
-:root[data-landing="editorial"] .hero-stage-grid {
-  stroke-opacity: 0.22;
+:root[data-logo="smooth-pulse"] .wordmark-fill {
+  animation: neon-breathe 3.2s ease-in-out infinite;
 }
 
-/* Nav: no white pill, quiet mist links; the current page on a soft wash. */
-:root[data-landing="editorial"] .site-links {
-  background: transparent;
-}
-
-:root[data-landing="editorial"] .site-links a {
-  color: var(--mist);
-}
-
-:root[data-landing="editorial"] .site-links a:hover {
-  background: var(--wash-on-dark);
-  color: var(--white);
-}
-
-:root[data-landing="editorial"] .site-links a.active {
-  background: var(--wash-on-dark);
-  color: var(--white);
-}
-
-/* ---------- 3 Product: centred statement, a calm tone-on-tone stage below ---------- */
-:root[data-landing="product"] .site-hero {
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: max(9rem, 22svh);
-  text-align: center;
-}
-
-:root[data-landing="product"] .hero-copy {
-  align-items: center;
-}
-
-:root[data-landing="product"] .hero-headline {
-  color: var(--white);
-  font-weight: var(--weight-semibold);
-  font-size: clamp(2.5rem, 5vw, 5rem);
-}
-
-:root[data-landing="product"] .hero-world {
-  right: auto;
-  left: 50%;
-  bottom: -24vw;
-  width: 86vw;
-  transform: translateX(-50%);
-}
-
-:root[data-landing="product"] .hero-stage-floor {
-  fill: var(--deep-blue);
-}
-
-:root[data-landing="product"] .hero-stage-side {
-  fill: var(--wash-on-dark);
-  fill-opacity: 1;
-}
-
-:root[data-landing="product"] .hero-stage-grid {
-  stroke-opacity: 0.12;
-}
-
-@media (max-width: 59.99rem) {
-  :root[data-landing="product"] .hero-world {
-    bottom: -40vw;
-    width: 170vw;
+@keyframes neon-breathe {
+  50% {
+    filter: drop-shadow(0 0 0.02em var(--neon-coral)) drop-shadow(0 0 0.05em var(--neon-coral))
+      drop-shadow(0 0 0.14em var(--neon-coral-deep));
   }
 }
 
-/* Nav: a dark outlined pill instead of the white one. */
-:root[data-landing="product"] .site-links {
-  border: 1px solid var(--border-on-dark);
-  background: var(--wash-on-dark);
+/* Electric edge: a razor-thin crisp line with a tighter, sharper glow. */
+:root[data-logo^="edge"] .wordmark-fill {
+  -webkit-text-stroke: max(1px, 0.02em) #ffe6eb;
+  filter: drop-shadow(0 0 0.01em var(--neon-coral)) drop-shadow(0 0 0.045em var(--neon-coral-deep));
 }
 
-:root[data-landing="product"] .site-links a {
-  color: var(--mist);
+/* Tiny light sparks around the edges, twinkling one after another. */
+:root[data-logo="edge-sparks"] .wordmark-sparks {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
 }
 
-:root[data-landing="product"] .site-links a:hover {
-  background: var(--night-blue);
-  color: var(--white);
+:root[data-logo="edge-sparks"] .wordmark-sparks i {
+  position: absolute;
+  width: max(2px, 0.05em);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--neon-core);
+  filter: drop-shadow(0 0 0.06em var(--neon-coral));
+  opacity: 0;
+  animation: neon-spark 2.4s ease-in-out infinite;
 }
 
-:root[data-landing="product"] .site-links a.active {
-  background: var(--night-blue);
-  color: var(--white);
+:root[data-logo="edge-sparks"] .wordmark-sparks i:nth-child(1) { left: 4%; top: 2%; animation-delay: 0s; }
+:root[data-logo="edge-sparks"] .wordmark-sparks i:nth-child(2) { left: 46%; top: 94%; animation-delay: 0.5s; }
+:root[data-logo="edge-sparks"] .wordmark-sparks i:nth-child(3) { left: 97%; top: 12%; animation-delay: 1s; }
+:root[data-logo="edge-sparks"] .wordmark-sparks i:nth-child(4) { left: 30%; top: 30%; animation-delay: 1.5s; }
+:root[data-logo="edge-sparks"] .wordmark-sparks i:nth-child(5) { left: 74%; top: 88%; animation-delay: 1.9s; }
+
+@keyframes neon-spark {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.4); }
+  80% { opacity: 1; transform: scale(1); }
+}
+
+/* On light surfaces (sign-in) no glow: a plain coral outline. */
+:root:is([data-logo^="smooth"], [data-logo^="edge"]) .wordmark:not(.wordmark-sticker) .wordmark-fill {
+  -webkit-text-stroke-color: var(--neon-coral-deep);
+  filter: none;
+  animation: none;
 }
 
 /* ---------- The review panel itself ---------- */
@@ -135,7 +93,7 @@
   right: var(--space-4);
   bottom: var(--space-4);
   z-index: 1000;
-  width: 17rem;
+  width: 19rem;
   padding: var(--space-2) var(--space-3) var(--space-3);
   border: 1px solid var(--grey-200);
   border-radius: var(--radius-card);
@@ -180,9 +138,14 @@
   color: var(--white);
 }
 
-.review-swatch {
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--grey-300);
+
+.review-logo-preview {
+  --wordmark-size: 4rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--night-blue);
 }

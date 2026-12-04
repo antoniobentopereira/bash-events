@@ -2,7 +2,7 @@
 name: Bash
 description: The agent-first event platform of 2035, where the party glows through a calm, trusted backstage.
 colors:
-  night-blue: "#1B2A57"
+  night-blue: "#0E1632"
   deep-blue: "#255191"
   world-blue: "#4C97DE"
   mist: "#C3D3EC"
@@ -29,10 +29,11 @@ colors:
   tint-mist: "#E7EEF8"
 typography:
   display:
-    fontFamily: "Tanker, Clash Grotesk, system-ui, sans-serif"
+    fontFamily: "Clash Grotesk, system-ui, sans-serif"
     fontSize: "clamp(3.5rem, 9vw, 7.5rem)"
-    fontWeight: 400
-    lineHeight: 0.92
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: "-0.02em"
   headline:
     fontFamily: "Clash Grotesk, system-ui, sans-serif"
     fontSize: "1.5rem"
@@ -179,14 +180,14 @@ components:
 
 Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the gradient wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.
 
-The Site leads with the party (bold, playful, on our blue, not dark neon; Tanker headlines, full-bleed bands). The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients, except the wordmark and favicon. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.
+The Site is elegant and professional (Editorial direction, 2026-12-04): deep navy, large sentence-case Clash Grotesk headlines, a fine-line blueprint stage, full-bleed bands; the party shows in restraint, not cartoons. The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients, except the wordmark and favicon. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.
 
 **Key Characteristics:**
 - Night blue ink on cool paper; white cards; greys tinted from night blue.
 - Night blue is the party surface (top bar, active event card, Choice points, party night, Tour).
 - Bash red is rare and loud: the brand, the one filled action, an exclamation.
 - Pills for navigation, buttons and badges; 16px cards; 8px inputs and table frames.
-- Four fonts, each with one job: Clash Grotesk text, Switzer numbers, Tanker Site display, Bagel Fat One wordmark.
+- Fonts, each with one job: Clash Grotesk for all text including Site display, Switzer numbers, the wordmark font (Bagel Fat One, or M PLUS Rounded 1c if a neon candidate wins). Tanker was retired with the Editorial direction.
 
 ## Colors
 
@@ -221,17 +222,17 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 
 ## Typography
 
-**Display Font:** Tanker (Site display only; fallback Clash Grotesk)
+**Display Font:** Clash Grotesk 500 (Site display; Tanker retired 2026-12-04, its file is still in `src/assets/fonts/`)
 **Body Font:** Clash Grotesk (fallback system-ui)
 **Label/Mono Font:** Switzer for numbers (equal-width digits)
 **Wordmark Font:** Bagel Fat One (the wordmark only)
 
-**Character:** Clash Grotesk is a friendly, slightly quirky grotesk that stays legible at 14px; Tanker is a loud poster face for the party; Switzer keeps money columns straight; Bagel Fat One is the bubbly sticker voice of the name.
+**Character:** Clash Grotesk is a friendly, slightly quirky grotesk that stays legible at 14px; Switzer keeps money columns straight; Bagel Fat One is the bubbly sticker voice of the name.
 
 All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside them); no outside font requests.
 
 ### Hierarchy
-- **Display** (Tanker 400, clamp(3.5rem, 9vw, 7.5rem), line-height 0.92): Site headlines from about 80px, uppercase, may bleed off the edge. Never in the Platform.
+- **Display** (Clash Grotesk 500, clamp(3.5rem, 9vw, 7.5rem), line-height 1.04, letter-spacing -0.02em, sentence case): Site headlines; the Home hero headline is smaller (clamp(2.5rem, 5.6vw, 5.75rem)). Never in the Platform.
 - **Headline** (Clash Grotesk 600, 24px Platform / 40px Site, 1.2): page headings.
 - **Title** (Clash Grotesk 600, 16px, 1.2): card titles and section headings in the Platform (20px for larger sections).
 - **Body** (Clash Grotesk 400, 14px Platform / 18px Site): Platform text is compact like Linear (line-height 1.45); Site text is roomy (1.5), lead paragraphs 22px.
@@ -239,7 +240,7 @@ All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside the
 - **Numbers** (Switzer 400, tabular): money in tables and the Wallet balance (32px), right-aligned in table cells.
 
 ### Named Rules
-**The One Job Per Font Rule.** Tanker never enters the Platform; Bagel Fat One is only ever the wordmark; Switzer only sets numbers.
+**The One Job Per Font Rule.** Site display sizes never enter the Platform; the wordmark font is only ever the wordmark; Switzer only sets numbers.
 
 **The Platform 14 / Site 18 Rule.** The Platform scale starts at 14px; the Site scale starts at 18px. Sign-in uses the Platform scale.
 
@@ -309,15 +310,16 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 ### Navigation
 - **Platform top bar** (built; ticket 09): night blue, the sticker wordmark on the left, today's date, Take the tour and Sign out.
 - **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
-- **Site nav** (built; ticket 12; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the link pill stays truly centred. Sticker wordmark left (2.25rem); a white pill with the page links centred (15px/500, the current page on a mist tint, grey-50 on hover); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the link pill gives way to a white "Menu" pill (Lucide Menu icon) beside Open Bash.
-- **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Tanker uppercase, mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
+- **Site nav** (built; ticket 12, Editorial direction 2026-12-04; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the links stay truly centred. Wordmark left (2.25rem); plain mist page links centred (15px/500, no pill behind them; hover and the current page sit on a `--wash-on-dark` pill in white); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the links give way to an outlined "Menu" pill (Lucide Menu icon, `--border-on-dark`) beside Open Bash.
+- **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Clash Grotesk 500 (36 to 52px), mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
 
-### Site hero (built; ticket 12; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
-- **Surface:** full viewport (100svh), night blue, the headline anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
-- **Under review (2026-12-04):** Antonio found the first version too gamified. Three landing directions and four night blue shades are on a temporary review panel (`src/review/`, `src/styles/review.css`); this section is rewritten once he chooses. Settled already: no red key word (the "REAL" sticker read as cheap), one colour for the whole headline, a supporting line under it.
-- **Headline (option 1, the default in site.css):** Tanker uppercase in mist, clamp(2.75rem, 6.5vw, 6.5rem), two lines ("AI plans." / "Bash makes it real."; placeholder copy until stage 6), then a 22px mist lead line.
-- **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG, world blue floor with a faint mist tile grid (8 by 8), deep blue sides (the right side at 80% so the two faces read apart). Right of centre on desktop (74vw wide), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and rises behind the headline instead of bleeding off the bottom (bled, the mist headline would sit on the world blue floor at low contrast). `.hero-world` is the slot for the Hero world in stage 4: replace the SVG inside it, keep the box.
-- **Coming-soon pages:** the same night blue surface: page title in Tanker (display size) bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
+### Site hero (built; ticket 12, Editorial direction chosen 2026-12-04; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
+Antonio rejected the first version (Tanker poster headline, red "REAL" sticker, solid blue stage) as too gamified, and chose the Editorial direction over a refined poster and a centred product hero.
+- **Surface:** full viewport (100svh), night blue (deep navy), the copy anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
+- **Headline:** `.site-display` (Clash Grotesk 500, sentence case, letter-spacing -0.02em, word-spacing 0.04em, line-height 1.04) at clamp(2.5rem, 5.6vw, 5.75rem), two lines in two tones: "AI plans." in mist, "Bash makes it real." in white. No red key word. Placeholder copy until stage 6.
+- **Lead:** one 22px mist line under the headline, at most 34rem wide (candidates on the temporary review panel).
+- **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG drawn as a blueprint: mist edges at 55% and an 8 by 8 tile grid at 22%, 1px non-scaling lines, no fills. Right of centre on desktop (64vw wide), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and sits above the headline so its lines never cross the text. `.hero-world` is the slot for the Hero world in stage 4, which keeps the blueprint look (the swarm builds in wireframe; a scene turns solid only when its build is complete).
+- **Coming-soon pages:** the same night blue surface: page title in `.site-display` bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 
 ### Tour (built in ticket 11; `src/styles/tour.css`)
 The Tour is a narrator, so it sits on night blue and floats over the Platform instead of looking like part of it.
@@ -337,8 +339,8 @@ The Tour is a narrator, so it sits on night blue and floats over the Platform in
 
 ### Don't:
 - **Don't** use shadows, glass, blur or gradients on surfaces; the wordmark and favicon are the only gradient.
-- **Don't** use Tanker in the Platform, or Bagel Fat One for anything but the wordmark.
+- **Don't** use Site display sizes in the Platform, or the wordmark font for anything but the wordmark.
 - **Don't** set teal or yellow text on light surfaces.
 - **Don't** use violet or magenta for status.
-- **Don't** add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface.
+- **Don't** add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface. (Exception under review, 2026-12-04: a coral-pink neon outline wordmark, at Antonio's request.)
 - **Don't** load fonts or icons from outside the repo.

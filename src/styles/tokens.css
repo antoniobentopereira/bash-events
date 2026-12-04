@@ -4,7 +4,7 @@
  */
 :root {
   /* Blues */
-  --night-blue: #1b2a57;
+  --night-blue: #0e1632; /* deep navy (chosen 2026-12-04; was #1b2a57) */
   --deep-blue: #255191;
   --world-blue: #4c97de;
   --mist: #c3d3ec;
@@ -63,6 +63,7 @@
   --font-text: "Clash Grotesk", system-ui, sans-serif;
   --font-numbers: "Switzer", system-ui, sans-serif;
   --font-display: "Tanker", "Clash Grotesk", system-ui, sans-serif; /* Site display only */
+  --font-neon: "M PLUS Rounded 1c", system-ui, sans-serif; /* neon wordmark candidates */
   --font-wordmark: "Bagel Fat One", "Clash Grotesk", system-ui, sans-serif; /* wordmark only */
 
   /* Platform type scale (base 14px, compact like Linear) */

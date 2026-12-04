@@ -38,3 +38,8 @@ a:has(> .wordmark) {
   text-decoration: none;
   border-radius: var(--radius-input);
 }
+
+/* Sparks for the "Edge + sparks" candidate (TEMPORARY, styled in review.css); hidden otherwise. */
+.wordmark-sparks {
+  display: none;
+}
