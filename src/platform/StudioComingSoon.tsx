@@ -1,13 +1,13 @@
-import { Link } from "react-router-dom";
+import { Box } from "lucide-react";
+import ModuleComingSoon from "./ModuleComingSoon";
 
 export default function StudioComingSoon() {
   return (
-    <>
-      <h1>3D Studio</h1>
-      <p>Coming soon: walk through your event in 3D, with the venue and features you chose.</p>
-      <p>
-        <Link to="/platform/event">← Back to the Event overview</Link>
-      </p>
-    </>
+    <ModuleComingSoon
+      title="3D Studio"
+      label="Coming soon"
+      text="Walk through your event in 3D, with the venue and features you chose."
+      Icon={Box}
+    />
   );
 }

@@ -173,6 +173,11 @@ button:disabled {
   text-align: right;
 }
 
+/* Amounts never break between "R$" and the digits. */
+.data-table td.number {
+  white-space: nowrap;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

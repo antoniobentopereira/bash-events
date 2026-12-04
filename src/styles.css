@@ -4,6 +4,7 @@
 @import "./styles/wordmark.css";
 @import "./styles/components.css";
 @import "./styles/platform.css";
+@import "./styles/screens.css";
 
 *,
 *::before,
@@ -118,13 +119,6 @@ main {
 
 .site-footer a {
   color: var(--text-muted);
-}
-
-/* Feature marketplace listings keep their stage 2 frame until ticket 10. */
-.listing {
-  border: 1px solid var(--border);
-  padding: 0.5rem 1rem;
-  margin-bottom: 1rem;
 }
 
 /* Tour: caption box fixed at the bottom, intro clip pop-up in the middle. */

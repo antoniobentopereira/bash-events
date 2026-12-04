@@ -1,3 +1,4 @@
+import { Bot, Ticket } from "lucide-react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout, SiteHome, ComingSoon, SITE_PAGES } from "./site/Site";
 import SignIn from "./signin/SignIn";
@@ -35,11 +36,20 @@ export default function App() {
           <Route path="guests" element={<GuestsAndRunSheet />} />
           <Route
             path="ticketing"
-            element={<ModuleComingSoon title="Ticketing" text="Not used for this event: Sofia's festa is by invitation." />}
+            element={
+              <ModuleComingSoon
+                title="Ticketing"
+                label="Not used for this event"
+                text="Sofia's festa is by invitation."
+                Icon={Ticket}
+              />
+            }
           />
           <Route
             path="agents"
-            element={<ModuleComingSoon title="Agents" text="Coming soon: Ana's connected Agent and its mandate." />}
+            element={
+              <ModuleComingSoon title="Agents" label="Coming soon" text="Ana's connected Agent and its mandate." Icon={Bot} />
+            }
           />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

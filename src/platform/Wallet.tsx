@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Check, CircleCheck, CircleExclamationPoint, Clock, type LucideIcon } from "lucide-react";
 import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
@@ -25,8 +25,12 @@ import {
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { approvePaymentsNow, tourChosePaymentMode, useTour, waitingChoice } from "../tour/tourStore";
+import { BackLink } from "../ui/BackLink";
+import { DemoButton } from "../ui/DemoButton";
+import { Stat } from "../ui/Stat";
+import { StatusBadge } from "../ui/StatusBadge";
 
-/** Bare Wallet: balance, the Payment mode picker and every payment with its due date and status. */
+/** The Wallet: balance, the Payment mode picker and every payment with its due date and status. */
 export default function Wallet() {
   const state = useEventState();
   const balance = walletBalance(state);
@@ -34,8 +38,23 @@ export default function Wallet() {
   const due = getPaymentsDue(state);
   const unfunded = amountToFund(state);
   const today = getToday(state);
+  const finalised = isFinalised(state);
+  const canFinalise = !finalised && isEventReady(state);
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
+
+  // One filled action per screen: the most pressing money step right now.
+  const primary =
+    unfunded > 0
+      ? "fund"
+      : due.length > 0
+        ? "approve"
+        : canFinalise
+          ? "finalise"
+          : finalised && balance > 0
+            ? "withdraw"
+            : null;
+  const primaryClass = (action: typeof primary) => (primary === action ? "btn-primary" : undefined);
 
   function pickMode(option: PaymentMode) {
     act(choosePaymentMode, option);
@@ -44,103 +63,121 @@ export default function Wallet() {
 
   return (
     <>
-      <p>
-        <Link to="/platform/event">← Event overview</Link>
-      </p>
+      <BackLink />
       <h1>Wallet</h1>
-      <p>
-        <strong>
-          Balance <span className="numbers">{formatMoney(balance)}</span>
-        </strong> · Paid to suppliers {formatMoney(totalPaid(state))}
-        {withdrawn(state) > 0 && <> · Withdrawn {formatMoney(withdrawn(state))}</>}
-      </p>
+
+      <div className="stat-grid">
+        <Stat label="Balance" amount={balance} large />
+        <Stat label="Paid to suppliers" amount={totalPaid(state)} />
+        {withdrawn(state) > 0 && <Stat label="Withdrawn" amount={withdrawn(state)} />}
+      </div>
+
       {unfunded > 0 && (
-        <p>
-          <button type="button" onClick={() => act(fundWallet)}>
-            Fund the Wallet with {formatMoney(unfunded)} (Pix)
-          </button>{" "}
-          so payments can go out.
+        <p className="action-line">
+          <button type="button" className={primaryClass("fund")} onClick={() => act(fundWallet)}>
+            <span>
+              Fund the Wallet with <span className="numbers">{formatMoney(unfunded)}</span> (Pix)
+            </span>
+          </button>
+          <span>so payments can go out.</span>
         </p>
       )}
 
-      <h2>Payment mode</h2>
+      <h2 className="section-heading">Payment mode</h2>
       <p>How due payments leave the Wallet: {mode ?? "not chosen yet"}.</p>
-      <p>
+      <div className="segmented" role="group" aria-label="Payment mode">
         {PAYMENT_MODES.map((option) => (
-          <button key={option} type="button" disabled={option === mode && !atChoicePoint} onClick={() => pickMode(option)}>
+          <button
+            key={option}
+            type="button"
+            aria-pressed={option === mode}
+            disabled={option === mode && !atChoicePoint}
+            onClick={() => pickMode(option)}
+          >
+            {option === mode && <Check size={14} aria-hidden="true" />}
             {option}
           </button>
         ))}
-      </p>
+      </div>
 
       {due.length > 0 && (
-        <p>
-          {due.length} payment{due.length > 1 && "s"} due now.{" "}
-          <button type="button" onClick={approvePaymentsNow}>
+        <p className="action-line">
+          <span>
+            <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now.
+          </span>
+          <button type="button" className={primaryClass("approve")} onClick={approvePaymentsNow}>
             Approve payments
           </button>
         </p>
       )}
 
-      <h2>Payments</h2>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th>Supplier</th>
-            <th>Payment</th>
-            <th>Due</th>
-            <th>Amount</th>
-            <th>Status</th>
-            <th>Feature's Payment status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {getFeatures(state).flatMap((feature) =>
-            getPayments(state, feature.id).map((payment, index) => (
-              <tr key={`${feature.id}-${index}`}>
-                <td>{feature.name}</td>
-                <td>{feature.supplier.name}</td>
-                <td>{payment.label}</td>
-                <td>{payment.dueDate ? formatLongDate(payment.dueDate) : "At booking"}</td>
-                <td>{formatMoney(payment.amount)}</td>
-                <td>{rowStatus(payment, due)}</td>
-                <td>{feature.paymentStatus}</td>
-              </tr>
-            )),
-          )}
-        </tbody>
-      </table>
+      <h2 className="section-heading">Payments</h2>
+      <div className="table-scroll">
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Supplier</th>
+              <th>Payment</th>
+              <th>Due</th>
+              <th className="number">Amount</th>
+              <th>Status</th>
+              <th>Feature's Payment status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {getFeatures(state).flatMap((feature) =>
+              getPayments(state, feature.id).map((payment, index) => (
+                <tr key={`${feature.id}-${index}`}>
+                  <td className="strong">{feature.name}</td>
+                  <td>{feature.supplier.name}</td>
+                  <td>{payment.label}</td>
+                  <td>{payment.dueDate ? formatLongDate(payment.dueDate) : "At booking"}</td>
+                  <td className="number">{formatMoney(payment.amount)}</td>
+                  <td>
+                    <RowStatus payment={payment} due={due} />
+                  </td>
+                  <td>
+                    <StatusBadge status={feature.paymentStatus} />
+                  </td>
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {/* Stand-ins for time passing, until the Tour's time jump drives it. */}
-      <h2>Time</h2>
-      <p>
-        Move "today" to:{" "}
+      <h2 className="section-heading">Time</h2>
+      <p className="action-line">
+        <span>Move "today" to:</span>
         {[PAYMENT_DATES.beforeParty, PAYMENT_DATES.partyDay].map((date) => (
-          <button key={date} type="button" disabled={date <= today} onClick={() => act(advanceTo, date)}>
+          <DemoButton key={date} disabled={date <= today} onClick={() => act(advanceTo, date)}>
             {formatLongDate(date)}
-          </button>
+          </DemoButton>
         ))}
       </p>
 
-      <h2>After the party</h2>
-      {!isFinalised(state) && (
-        <p>
-          <button type="button" disabled={!isEventReady(state)} onClick={() => act(finalise)}>
+      <h2 className="section-heading">After the party</h2>
+      {!finalised && (
+        <p className="action-line">
+          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() => act(finalise)}>
             Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
-          </button>{" "}
-          {!isEventReady(state) && "Available once every feature is Ready."}
+          </button>
+          {!isEventReady(state) && <span className="muted-text">Available once every feature is Ready.</span>}
         </p>
       )}
-      {isFinalised(state) && (
-        <p>
-          The event is finalised.{" "}
+      {finalised && (
+        <p className="action-line">
+          <span>The event is finalised.</span>
           {balance > 0 ? (
-            <button type="button" onClick={() => act(withdraw)}>
-              Withdraw {formatMoney(balance)}
+            <button type="button" className={primaryClass("withdraw")} onClick={() => act(withdraw)}>
+              <span>
+                Withdraw <span className="numbers">{formatMoney(balance)}</span>
+              </span>
             </button>
           ) : (
-            "Nothing left to withdraw."
+            <span>Nothing left to withdraw.</span>
           )}
         </p>
       )}
@@ -148,7 +185,28 @@ export default function Wallet() {
   );
 }
 
-function rowStatus(payment: Payment, due: Payment[]): string {
+/** One payment's own state. Not a Payment status (that is the feature's, in the next column). */
+type RowStatusLabel = "Paid" | "Due now" | "Scheduled";
+
+const ROW_STATUS_ICONS: Record<RowStatusLabel, LucideIcon> = {
+  Paid: CircleCheck,
+  "Due now": CircleExclamationPoint,
+  Scheduled: Clock,
+};
+
+/** Plain icon and text, so it never reads as one of the official status badges. */
+function RowStatus({ payment, due }: { payment: Payment; due: Payment[] }) {
+  const status = rowStatus(payment, due);
+  const Icon = ROW_STATUS_ICONS[status];
+  return (
+    <span className="row-status">
+      <Icon size={14} aria-hidden="true" />
+      {status}
+    </span>
+  );
+}
+
+function rowStatus(payment: Payment, due: Payment[]): RowStatusLabel {
   if (payment.paid) return "Paid";
   return due.some((d) => d.featureId === payment.featureId && d.label === payment.label) ? "Due now" : "Scheduled";
 }

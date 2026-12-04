@@ -289,6 +289,17 @@ Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: gr
 ### Tables (built in ticket 09; `.data-table`)
 Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 border, 12px headers in grey-600, grey-100 row dividers, numbers in Switzer right-aligned (`td.number`; a `th.number` header is right-aligned but stays in Clash Grotesk).
 
+### Screen patterns (built in ticket 10; `src/styles/screens.css`)
+- **Stat cards** (`src/ui/Stat.tsx`): white cards in a grid, a 13px grey-600 label and the amount in Switzer (20px; 32px for the one figure a screen is about, the Wallet balance). Over the budget adds a red warning icon to the label.
+- **Notice:** a quiet message on paper (tint-mist, 8px corners, a deep blue Lucide icon), for states like "already requested" or "the event is finalised".
+- **Marketplace cards:** one white card per supplier; the current choice gets a 2px deep blue outline and a mist "Chosen" pill (the same mist as the active module, meaning "selected"). The Choose button is the filled action only when it is the one option left to pick; with several options, all stay ghost so the screen never shows more than one red pill.
+- **Picker** (`.segmented`, the Payment mode): ghost pills in a row; the current one has a check, a mist fill and a deep blue outline (`aria-pressed`).
+- **Wallet primary action:** the one filled pill is the most pressing money step: Fund, then Approve payments, then Finalise, then Withdraw.
+- **Row status** (Wallet payments: Paid, Due now, Scheduled): plain icon and grey-700 text, never a tinted pill, so it does not read as a Payment status.
+- **Party night** (Guests and run sheet): the Live section is a night blue party card with the check-in count in Switzer and a teal progress bar; the live alert is a white panel with a solid red "Alert" pill (Siren icon, white label) and the resolution below.
+- **Ratings:** small white cards, five Lucide stars (filled night blue, empty grey-500 outline) with an accessible "n of 5 stars" label.
+- **Coming soon / not used:** one white card with an icon in a mist tile, an outline pill label ("Coming soon" or "Not used for this event"), the text and a ghost "Back to the Event overview" button, never a dead end.
+
 ### Inputs / Fields (specified, not built until stage 4)
 - **Search input:** white, 1px grey-200 border, 8px corners, 32px tall, a Lucide search icon in grey-500, placeholder in grey-600.
 - **Focus:** the 2px world blue ring with a gap; the border stays.

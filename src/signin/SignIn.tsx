@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Wordmark } from "../brand/Wordmark";
 import { ORGANISER_LABEL } from "../data";
+import { BackLink } from "../ui/BackLink";
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -14,12 +14,7 @@ export default function SignIn() {
           Sign in as {ORGANISER_LABEL}
         </button>
       </div>
-      <p>
-        <Link to="/" className="back-link">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to the Site
-        </Link>
-      </p>
+      <BackLink to="/">Back to the Site</BackLink>
     </main>
   );
 }

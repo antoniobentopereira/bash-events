@@ -1,3 +1,4 @@
+import { Info, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, RATINGS } from "../data";
 import {
@@ -14,8 +15,11 @@ import {
 } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { BackLink } from "../ui/BackLink";
+import { Stat } from "../ui/Stat";
+import { StatusBadge } from "../ui/StatusBadge";
 
-/** Bare Financials: cost, committed against paid, budget against actual. */
+/** Financials: cost, committed against paid, budget against actual. */
 export default function Financials() {
   const state = useEventState();
   const gap = budgetGap(state);
@@ -23,42 +27,48 @@ export default function Financials() {
 
   return (
     <>
-      <p>
-        <Link to="/platform/event">← Event overview</Link>
-      </p>
+      <BackLink />
       <h1>Financials</h1>
-      {isFinalised(state) && <p>The event is finalised: these are the final numbers.</p>}
-      <p>
+      {isFinalised(state) && (
+        <p className="notice">
+          <Info size={16} aria-hidden="true" />
+          The event is finalised: these are the final numbers.
+        </p>
+      )}
+      <p className="page-intro">
         Venue {getFeature(state, "venue").supplier.name} · Sound {getFeature(state, "sound").supplier.name} · Payment mode{" "}
         {getPaymentMode(state) ?? "not chosen yet"}
       </p>
 
-      <h2>Budget against actual</h2>
-      <p>
-        Budget {formatMoney(ACTIVE_EVENT.budget)} · Cost of the plan {formatMoney(planTotal(state))} ·{" "}
-        {gap >= 0 ? `${formatMoney(gap)} under the budget` : `${formatMoney(-gap)} over the budget`}
-      </p>
-      <p>
-        Actually spent so far {formatMoney(paid)} of the {formatMoney(ACTIVE_EVENT.budget)} budget
-      </p>
+      <h2 className="section-heading">Budget against actual</h2>
+      <div className="stat-grid">
+        <Stat label="Budget" amount={ACTIVE_EVENT.budget} />
+        <Stat label="Cost of the plan" amount={planTotal(state)} />
+        {gap >= 0 ? (
+          <Stat label="Under the budget" amount={gap} />
+        ) : (
+          <Stat label="Over the budget" amount={-gap} warning />
+        )}
+        <Stat label="Actually spent so far" amount={paid} />
+      </div>
 
-      <h2>Committed against paid</h2>
-      <p>
-        Committed (contracts signed) {formatMoney(committedTotal(state))} · Paid {formatMoney(paid)} · Still to pay{" "}
-        {formatMoney(committedTotal(state) - paid)}
-      </p>
-      <p>
-        Wallet balance {formatMoney(walletBalance(state))}
-        {withdrawn(state) > 0 && <> · Withdrawn {formatMoney(withdrawn(state))}</>}
-      </p>
+      <h2 className="section-heading">Committed against paid</h2>
+      <div className="stat-grid">
+        <Stat label="Committed (contracts signed)" amount={committedTotal(state)} />
+        <Stat label="Paid" amount={paid} />
+        <Stat label="Still to pay" amount={committedTotal(state) - paid} />
+        <Stat label="Wallet balance" amount={walletBalance(state)} />
+        {withdrawn(state) > 0 && <Stat label="Withdrawn" amount={withdrawn(state)} />}
+      </div>
 
-      <h2>Cost by feature</h2>
+      <h2 className="section-heading">Cost by feature</h2>
+      <div className="table-scroll">
       <table className="data-table">
         <thead>
           <tr>
             <th>Feature</th>
             <th>Supplier</th>
-            <th>Cost</th>
+            <th className="number">Cost</th>
             <th>Committed</th>
             <th>Payment status</th>
           </tr>
@@ -66,34 +76,51 @@ export default function Financials() {
         <tbody>
           {getFeatures(state).map((feature) => (
             <tr key={feature.id}>
-              <td>{feature.name}</td>
+              <td className="strong">{feature.name}</td>
               <td>{feature.supplier.name}</td>
-              <td>{feature.includedWithVenue ? "Included with venue" : formatMoney(feature.price)}</td>
+              <td className="number">
+                {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
+              </td>
               <td>{feature.contractSigned ? "Yes" : "No"}</td>
-              <td>{feature.paymentStatus}</td>
+              <td>
+                <StatusBadge status={feature.paymentStatus} />
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
 
       {isFinalised(state) && (
         <>
-          <h2>Ana's ratings</h2>
-          <ul>
+          <h2 className="section-heading">Ana's ratings</h2>
+          <ul className="ratings">
             {RATINGS.map((rating) => (
-              <li key={rating.featureId}>
-                {getFeature(state, rating.featureId).supplier.name}: {"★".repeat(rating.stars)}
-                {"☆".repeat(5 - rating.stars)} {rating.comment}
+              <li key={rating.featureId} className="card rating">
+                <span className="rating-supplier">{getFeature(state, rating.featureId).supplier.name}</span>
+                <Stars stars={rating.stars} />
+                <span className="rating-comment">{rating.comment}</span>
               </li>
             ))}
           </ul>
           {walletBalance(state) > 0 && (
             <p>
-              {formatMoney(walletBalance(state))} is left in the <Link to="/platform/wallet">Wallet</Link>, ready to withdraw.
+              <span className="numbers">{formatMoney(walletBalance(state))}</span> is left in the{" "}
+              <Link to="/platform/wallet">Wallet</Link>, ready to withdraw.
             </p>
           )}
         </>
       )}
     </>
+  );
+}
+
+function Stars({ stars }: { stars: number }) {
+  return (
+    <span className="stars" role="img" aria-label={`${stars} of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star key={n} size={16} className={n <= stars ? "star-on" : "star-off"} aria-hidden="true" />
+      ))}
+    </span>
   );
 }

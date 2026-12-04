@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
+import { ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
@@ -22,6 +22,7 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { StatusBadge } from "../ui/StatusBadge";
 
@@ -32,12 +33,7 @@ export default function EventOverview() {
 
   return (
     <>
-      <p>
-        <Link to="/platform" className="back-link">
-          <ArrowLeft size={16} aria-hidden="true" />
-          Workspace home
-        </Link>
-      </p>
+      <BackLink to="/platform">Workspace home</BackLink>
       <header className="event-header">
         <h1>{ACTIVE_EVENT.name}</h1>
         <p className="event-meta">
@@ -226,7 +222,9 @@ function NextStep({ feature }: { feature: Feature }) {
       }
       return (
         <button type="button" className="btn-small" onClick={() => act(paySinal, feature.id)}>
-          Pay sinal from the Wallet (<span className="numbers">{formatMoney(feature.sinal)}</span>)
+          <span>
+            Pay sinal from the Wallet (<span className="numbers">{formatMoney(feature.sinal)}</span>)
+          </span>
         </button>
       );
     case "Ready":

@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
 import { CANCELLATION_RULES, SINAL_RATE, SPLIT_FIRST_SHARE, type PaymentRule } from "../data";
 import { formatLongDate } from "../dates";
 import { PAYMENT_DATES, getFeatures, getPaymentMode, type Feature } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { BackLink } from "../ui/BackLink";
+import { StatusBadge } from "../ui/StatusBadge";
 
 /** Bare contracts page: each feature's Standard contract and its terms. */
 export default function Contracts() {
@@ -11,40 +12,51 @@ export default function Contracts() {
 
   return (
     <>
-      <p>
-        <Link to="/platform/event">← Event overview</Link>
-      </p>
+      <BackLink />
       <h1>Contracts</h1>
-      <p>One Standard contract per Event feature, signed when Ana requests it and countersigned when the supplier confirms.</p>
-      <p>Payments under these contracts leave the Wallet by Payment mode: {getPaymentMode(state) ?? "not chosen yet"}.</p>
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>Standard contract</th>
-            <th>Supplier</th>
-            <th>Price</th>
-            <th>Signed</th>
-            <th>Sinal</th>
-            <th>Payment rule</th>
-            <th>Cancellation</th>
-          </tr>
-        </thead>
-        <tbody>
-          {getFeatures(state).map((feature) => (
-            <tr key={feature.id}>
-              <td>{feature.name}</td>
-              <td>{feature.supplier.name}</td>
-              <td>{feature.includedWithVenue ? "Included with venue" : formatMoney(feature.price)}</td>
-              <td>{signedText(feature)}</td>
-              <td>
-                {feature.requiresSinal ? `${formatMoney(feature.sinal)} (${SINAL_RATE * 100}%, counts toward the price)` : "None"}
-              </td>
-              <td>{feature.includedWithVenue ? "None" : describeRule(feature.paymentRule)}</td>
-              <td>{cancellationText(feature)}</td>
+      <div className="page-intro">
+        <p>One Standard contract per Event feature, signed when Ana requests it and countersigned when the supplier confirms.</p>
+        <p>
+          A sinal is {SINAL_RATE * 100}% of the price and counts toward it. Payments under these contracts leave the Wallet by
+          Payment mode: {getPaymentMode(state) ?? "not chosen yet"}.
+        </p>
+      </div>
+      <div className="table-scroll">
+        <table className="data-table compact-table">
+          <thead>
+            <tr>
+              <th>Standard contract</th>
+              <th>Supplier</th>
+              <th className="number">Price</th>
+              <th>Feature status</th>
+              <th>Signed</th>
+              <th className="number">Sinal</th>
+              <th>Payment rule</th>
+              <th>Cancellation</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {getFeatures(state).map((feature) => (
+              <tr key={feature.id}>
+                <td className="strong">{feature.name}</td>
+                <td>{feature.supplier.name}</td>
+                <td className="number">
+                  {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
+                </td>
+                <td>
+                  <StatusBadge status={feature.status} />
+                </td>
+                <td>{signedText(feature)}</td>
+                <td className="number">
+                  {feature.requiresSinal ? formatMoney(feature.sinal) : <span className="muted-text">None</span>}
+                </td>
+                <td>{feature.includedWithVenue ? <span className="muted-text">None</span> : describeRule(feature.paymentRule)}</td>
+                <td className="wide-cell">{cancellationText(feature)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
