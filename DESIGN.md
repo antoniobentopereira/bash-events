@@ -232,7 +232,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside them); no outside font requests.
 
 ### Hierarchy
-- **Display** (Clash Grotesk 500, clamp(3.5rem, 9vw, 7.5rem), line-height 1.04, letter-spacing -0.02em, sentence case): Site headlines; the Home hero headline is smaller (clamp(2.5rem, 5.6vw, 5.75rem)). Never in the Platform.
+- **Display** (Clash Grotesk 500, clamp(3.5rem, 9vw, 7.5rem), line-height 1.04, letter-spacing -0.02em, sentence case): Site headlines; the Home hero headline is smaller (clamp(2.25rem, 3.6vw, 3.75rem) on desktop). Never in the Platform.
 - **Headline** (Clash Grotesk 600, 24px Platform / 40px Site, 1.2): page headings.
 - **Title** (Clash Grotesk 600, 16px, 1.2): card titles and section headings in the Platform (20px for larger sections).
 - **Body** (Clash Grotesk 400, 14px Platform / 18px Site): Platform text is compact like Linear (line-height 1.45); Site text is roomy (1.5), lead paragraphs 22px.
@@ -316,9 +316,9 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 ### Site hero (built; ticket 12, Editorial direction chosen 2026-12-04; `src/site/Site.tsx`, `src/site/HeroStage.tsx`)
 Antonio rejected the first version (Tanker poster headline, red "REAL" sticker, solid blue stage) as too gamified, and chose the Editorial direction over a refined poster and a centred product hero.
 - **Surface:** full viewport (100svh), night blue (deep navy), the copy anchored bottom-left. Below it the page turns to paper (for now only the footer link to `../`, muted grey with a Lucide arrow).
-- **Headline:** `.site-display` (Clash Grotesk 500, sentence case, letter-spacing -0.02em, word-spacing 0.04em, line-height 1.04) at clamp(2.5rem, 5.6vw, 5.75rem), two lines in two tones: "Think of the event." in mist, "Bash takes it from there." in white. No red key word. Placeholder copy until stage 6.
+- **Headline:** `.site-display` (Clash Grotesk 500, sentence case, letter-spacing -0.02em, word-spacing 0.04em, line-height 1.04) compact on purpose to leave room for the Hero world: clamp(2.25rem, 3.6vw, 3.75rem) on desktop (copy at most 36rem wide, bottom-left), 2.5rem on phones; two lines in two tones: "Think of the event." in mist, "Bash takes it from there." in white. No red key word. Placeholder copy until stage 6.
 - **Lead:** one 22px mist line under the headline, at most 34rem wide: "Every venue, every supplier, everything connected. Powered by AI, backed by people." (Antonio's copy, 2026-12-04).
-- **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG drawn as a blueprint: mist edges at 55% and an 8 by 8 tile grid at 22%, 1px non-scaling lines, no fills. Right of centre on desktop (64vw wide, pushed 16vw past the right edge), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and sits above the headline so its lines never cross the text. `.hero-world` is the slot for the Hero world in stage 4, which keeps the blueprint look (the swarm builds in wireframe; a scene turns solid only when its build is complete).
+- **The stage** (`.hero-world`): an empty 2:1 isometric slab in SVG drawn as a blueprint: mist edges at 55% and an 8 by 8 tile grid at 22%, 1px non-scaling lines, no fills. On desktop it fills the right two-thirds (66vw wide, 10vw past the right edge, 8vw below the bottom), its front corner cut by the hero's bottom edge; below 60rem it widens to 130vw and sits above the headline so its lines never cross the text. `.hero-world` is the slot for the Hero world in stage 4, which keeps the blueprint look (the swarm builds in wireframe; a scene turns solid only when its build is complete).
 - **Coming-soon pages:** the same night blue surface: page title in `.site-display` bottom-left, an outline "Coming soon" pill (Lucide Hourglass) with a line pointing to the Platform, and a ghost "Back to Home" pill. Never a dead end.
 
 ### Tour (built in ticket 11; `src/styles/tour.css`)

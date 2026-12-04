@@ -211,9 +211,9 @@
 .hero-world {
   position: absolute;
   z-index: -1;
-  right: -16vw;
-  bottom: -14vw;
-  width: 64vw;
+  right: -10vw;
+  bottom: -8vw;
+  width: 66vw;
 }
 
 .hero-stage {
@@ -256,7 +256,18 @@
 }
 
 .hero-headline {
-  font-size: clamp(2.5rem, 5.6vw, 5.75rem);
+  font-size: 2.5rem;
+}
+
+/* Desktop: compact copy in the bottom-left corner, so the Hero world gets the right two-thirds. */
+@media (min-width: 60rem) {
+  .hero-copy {
+    max-width: 36rem;
+  }
+
+  .hero-headline {
+    font-size: clamp(2.25rem, 3.6vw, 3.75rem);
+  }
 }
 
 /* Two tones: the first line in mist, the second in white. */

@@ -7,7 +7,6 @@
 @import "./styles/screens.css";
 @import "./styles/tour.css";
 @import "./styles/site.css";
-@import "./styles/review.css"; /* TEMPORARY: hero layout review */
 
 *,
 *::before,
