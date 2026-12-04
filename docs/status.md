@@ -1,13 +1,15 @@
 # Status
 
-**Last updated:** 2026-12-04 (ticket 02 done: event state and booking by hand)
+**Last updated:** 2026-12-04 (ticket 03 done: marketplace and the Guardian's tip)
 ## Now
 
 Stage 2 in progress. Tickets 01 to 07 are in `.scratch/bash-demo/issues/`: 01 skeleton and first release → 02 event state → 03 marketplace and Guardian tip / 04 money (either order) → 05 Tour steps 1 to 6 → 06 Tour steps 7 to 13 → 07 release 2.
 
 Ticket 01 is done: Vite + React + TypeScript project at the repo root, hash routes (`#/`, four "coming soon" Site pages, `#/sign-in`, `#/platform`), `npm run sync` and a README release section. The build was checked in a browser under a `/bash/` subpath and synced into `mysite/public/bash/` (not committed there). Vitest runs with `pool: "vmThreads"` (Node 26 on Windows) and tests only `*.test.ts`, since ADR 0002 makes the event state the only automated test seam. Ticket 02 is done. Placeholder data (facts only) is in `src/data.ts`: 14 features, Venue A / B / C, Sound: Large / Small, plan total R$128k with the draft's choices, each supplier's sinal and Payment rule. The event state is `src/event-state/eventState.ts`: pure actions (`requestFeature`, `confirmFeature`, `paySinal`) that return a new state and skip anything already done, plus reads (`getFeatures`, `getFeature`, `getToday`, `daysToParty`, `readyCount`, `isEventReady`). `src/event-state/store.ts` holds the one live state in memory; screens call `act(action, ...args)` and `useEventState()`. Screens: Workspace home (`#/platform`), Event overview (`#/platform/event`, with a "Supplier confirms" stand-in button) and 3D Studio coming soon (`#/platform/studio`). Payment status is only a placeholder for now (Payment due while a sinal is needed, else Up to date); ticket 04 adds the real rules.
 
-Next step: `implement` ticket 03 or 04 (either order).
+Ticket 03 is done. New event state actions and reads: `chooseSupplier` (only while a feature is Not booked; once requested, its contract is signed and the choice is locked, since cancelling is not modelled), `canChooseSupplier`, `applyGuardianTip`, `guardianTipStatus` (Open / Applied / Done; Done whenever Sound: Small is chosen), `guardianTipSaving` (R$4k), `planTotal` (R$128k in the draft) and `savings` (budget minus plan total, negative when over). The tip's text and target live in `GUARDIAN_TIP` in `src/data.ts`. Screens: a bare marketplace per feature at `#/platform/marketplace/<featureId>` (opened by clicking the supplier name on the Event overview); the Guardian card shows the tip with Apply, which opens the Sound marketplace; the Event overview shows the plan total and how far under or over the budget it is. Only Venue and Sound have alternatives in the placeholder data; other marketplaces list one option (stage 4 adds more).
+
+Next step: `implement` ticket 04 (money).
 
 ## Funnel
 

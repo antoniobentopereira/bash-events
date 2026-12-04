@@ -26,6 +26,13 @@ export const GUARDIAN = {
   tier: "Dedicated",
 };
 
+/** The Guardian's one tip in the Demo: swap the draft's sound system for the smaller one. */
+export const GUARDIAN_TIP = {
+  text: "The sound system is too big; reducing it won't hurt the experience and frees budget for decoration.",
+  featureId: "sound",
+  supplierId: "sound-small",
+};
+
 /** Share of the price a sinal costs, where a supplier requires one. */
 export const SINAL_RATE = 0.3;
 

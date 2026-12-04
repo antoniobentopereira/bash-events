@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   agentsDraft,
+  applyGuardianTip,
+  chooseSupplier,
   confirmFeature,
   daysToParty,
   getFeature,
   getFeatures,
   getToday,
+  guardianTipSaving,
+  guardianTipStatus,
   isEventReady,
   paySinal,
+  planTotal,
   readyCount,
   requestFeature,
+  savings,
   type EventState,
 } from "./eventState";
 
@@ -110,6 +116,60 @@ describe("the event being ready", () => {
     const state = ids.reduce(bookFully, agentsDraft());
     expect(isEventReady(state)).toBe(true);
     expect(readyCount(state)).toEqual({ ready: 14, total: 14 });
+  });
+});
+
+describe("choosing a supplier", () => {
+  it("choosing Venue B makes Venue B the venue", () => {
+    const state = chooseSupplier(agentsDraft(), "venue", "venue-b");
+    expect(getFeature(state, "venue").supplier.name).toBe("Venue B");
+  });
+
+  it("does nothing once the feature is requested, since its contract is signed", () => {
+    const requested = requestFeature(agentsDraft(), "venue");
+    const state = chooseSupplier(requested, "venue", "venue-b");
+    expect(getFeature(state, "venue").supplier.name).toBe("Venue A");
+  });
+});
+
+describe("the plan total and savings", () => {
+  it("adds up to R$128k in the Agent's draft, R$2k under the R$130k budget", () => {
+    const state = agentsDraft();
+    expect(planTotal(state)).toBe(128_000);
+    expect(savings(state)).toBe(2_000);
+  });
+
+  it("follows the chosen venue", () => {
+    const state = chooseSupplier(agentsDraft(), "venue", "venue-b");
+    expect(planTotal(state)).toBe(134_000);
+    expect(savings(state)).toBe(-4_000);
+  });
+});
+
+describe("the Guardian's tip", () => {
+  it("is open in the Agent's draft", () => {
+    expect(guardianTipStatus(agentsDraft())).toBe("Open");
+  });
+
+  it("is Applied after Apply, until the smaller sound system is picked", () => {
+    expect(guardianTipStatus(applyGuardianTip(agentsDraft()))).toBe("Applied");
+  });
+
+  it("saves R$4k, Sound: Large (R$10k) against Sound: Small (R$6k)", () => {
+    expect(guardianTipSaving()).toBe(4_000);
+  });
+
+  it("applying the Guardian's tip and picking the smaller sound system lowers the plan total by the price difference and changes no other feature", () => {
+    const draft = agentsDraft();
+    const state = chooseSupplier(applyGuardianTip(draft), "sound", "sound-small");
+
+    expect(getFeature(state, "sound").supplier.name).toBe("Sound: Small");
+    expect(planTotal(state)).toBe(124_000); // R$10k Large → R$6k Small
+    expect(savings(state)).toBe(6_000);
+    expect(guardianTipStatus(state)).toBe("Done");
+
+    const others = (s: EventState) => getFeatures(s).filter((f) => f.id !== "sound");
+    expect(others(state)).toEqual(others(draft));
   });
 });
 

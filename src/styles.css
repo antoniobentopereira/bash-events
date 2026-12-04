@@ -48,7 +48,8 @@ main {
 
 .event-card,
 .studio-preview,
-.guardian-card {
+.guardian-card,
+.listing {
   border: 1px solid #ddd;
   padding: 0.5rem 1rem;
   margin-bottom: 1rem;

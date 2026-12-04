@@ -1,14 +1,20 @@
-import { Link } from "react-router-dom";
-import { ACTIVE_EVENT, GUARDIAN } from "../data";
+import { Link, useNavigate } from "react-router-dom";
+import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import {
+  applyGuardianTip,
+  canChooseSupplier,
   confirmFeature,
   daysToParty,
   getFeatures,
+  guardianTipSaving,
+  guardianTipStatus,
   isEventReady,
   paySinal,
+  planTotal,
   readyCount,
   requestFeature,
+  savings,
   type Feature,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -34,6 +40,9 @@ export default function EventOverview() {
       <p>
         {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
       </p>
+      <p>
+        Plan total {formatMoney(planTotal(state))} · <BudgetGap amount={savings(state)} />
+      </p>
 
       <section className="studio-preview">
         <h2>Studio preview</h2>
@@ -46,7 +55,7 @@ export default function EventOverview() {
         <p>
           <strong>{GUARDIAN.name}</strong>, {GUARDIAN.tier} tier
         </p>
-        <p>Tips: coming soon.</p>
+        <GuardianTip />
         <button type="button" disabled>
           Chat (coming soon)
         </button>{" "}
@@ -71,7 +80,9 @@ export default function EventOverview() {
           {getFeatures(state).map((feature) => (
             <tr key={feature.id}>
               <td>{feature.name}</td>
-              <td>{feature.supplier.name}</td>
+              <td>
+                <Link to={`/platform/marketplace/${feature.id}`}>{feature.supplier.name}</Link>
+              </td>
               <td>{feature.includedWithVenue ? "Included with venue" : formatMoney(feature.price)}</td>
               <td>{feature.status}</td>
               <td>{feature.paymentStatus}</td>
@@ -83,6 +94,57 @@ export default function EventOverview() {
         </tbody>
       </table>
     </>
+  );
+}
+
+function BudgetGap({ amount }: { amount: number }) {
+  if (amount >= 0) return <>{formatMoney(amount)} under the budget</>;
+  return <>{formatMoney(-amount)} over the budget</>;
+}
+
+/** The Guardian's tip: Apply leads to the Sound marketplace to pick the smaller system. */
+function GuardianTip() {
+  const state = useEventState();
+  const navigate = useNavigate();
+  const status = guardianTipStatus(state);
+  const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
+  const tooLate = status !== "Done" && !canChooseSupplier(state, GUARDIAN_TIP.featureId);
+
+  if (tooLate) {
+    return (
+      <div className="guardian-tip">
+        <p>
+          <strong>Tip:</strong> {GUARDIAN_TIP.text}
+        </p>
+        <p>Sound is already requested, so this tip can no longer be applied.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="guardian-tip">
+      <p>
+        <strong>Tip:</strong> {GUARDIAN_TIP.text}
+      </p>
+      {status === "Open" && (
+        <button
+          type="button"
+          onClick={() => {
+            act(applyGuardianTip);
+            navigate(marketplace);
+          }}
+        >
+          Apply
+        </button>
+      )}
+      {status === "Applied" && <Link to={marketplace}>Pick the smaller sound system</Link>}
+      {status === "Done" && (
+        <p>
+          Applied: the smaller sound system saves {formatMoney(guardianTipSaving())}. The plan is now{" "}
+          <BudgetGap amount={savings(state)} />.
+        </p>
+      )}
+    </div>
   );
 }
 

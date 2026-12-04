@@ -8,10 +8,10 @@
 
 **Blocked by:** 02 (Event state and booking by hand)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Choose supplier action; the chosen supplier shows on the Event overview and every other screen that names it
-- [ ] Bare marketplace page per feature category, venue first
-- [ ] Guardian card tip with Apply → smaller sound system
-- [ ] Derived values: plan total and savings against the budget
-- [ ] Tests: "choosing Venue B makes Venue B the venue"; "applying the Guardian's tip and picking the smaller sound system lowers the plan total by the price difference and changes no other feature"
+- [x] Choose supplier action; the chosen supplier shows on the Event overview and every other screen that names it
+- [x] Bare marketplace page per feature category, venue first
+- [x] Guardian card tip with Apply → smaller sound system
+- [x] Derived values: plan total and savings against the budget
+- [x] Tests: "choosing Venue B makes Venue B the venue"; "applying the Guardian's tip and picking the smaller sound system lowers the plan total by the price difference and changes no other feature"

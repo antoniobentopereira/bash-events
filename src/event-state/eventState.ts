@@ -2,10 +2,21 @@
 // the Tour change it only through the actions below. Each action takes a state and returns
 // a new one, so the module is easy to test and to replay.
 
-import { ACTIVE_EVENT, FEATURES, OPENING_DATE, SINAL_RATE, type FeatureData, type PaymentRule, type Supplier } from "../data";
+import {
+  ACTIVE_EVENT,
+  FEATURES,
+  GUARDIAN_TIP,
+  OPENING_DATE,
+  SINAL_RATE,
+  type FeatureData,
+  type PaymentRule,
+  type Supplier,
+} from "../data";
 
 export type FeatureStatus = "Not booked" | "Awaiting confirmation" | "Sinal needed" | "Ready";
 export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full";
+/** Open: shown with Apply. Applied: Ana pressed Apply but has not picked the smaller system yet. Done: it is picked. */
+export type GuardianTipStatus = "Open" | "Applied" | "Done";
 
 interface FeatureEntry {
   supplierId: string;
@@ -16,6 +27,7 @@ export interface EventState {
   /** The Platform's "today", as YYYY-MM-DD. */
   today: string;
   features: Record<string, FeatureEntry>;
+  guardianTipApplied: boolean;
 }
 
 /** One Event feature as the screens see it. */
@@ -44,11 +56,37 @@ export function agentsDraft(): EventState {
       status: data.includedWithVenue ? "Ready" : "Not booked",
     };
   }
-  return { today: OPENING_DATE, features };
+  return { today: OPENING_DATE, features, guardianTipApplied: false };
 }
 
 // Actions. Each one skips anything already done (a feature already requested is not
 // requested again), so the Tour script never fails after manual changes.
+
+/**
+ * Ana picks a supplier for a feature in its marketplace. Only while the feature is Not booked:
+ * once requested, the contract is signed and changing it would mean cancelling (not modelled).
+ */
+export function chooseSupplier(state: EventState, id: string, supplierId: string): EventState {
+  const data = featureData(id);
+  if (!data.options.some((s) => s.id === supplierId)) throw new Error(`Unknown supplier for ${id}: ${supplierId}`);
+  const entry = state.features[id];
+  if (!canChooseSupplier(state, id) || entry.supplierId === supplierId) return state;
+  return { ...state, features: { ...state.features, [id]: { ...entry, supplierId } } };
+}
+
+/** The supplier can change only while the feature is Not booked (and not Included with venue). */
+export function canChooseSupplier(state: EventState, id: string): boolean {
+  return !featureData(id).includedWithVenue && state.features[id].status === "Not booked";
+}
+
+/**
+ * Ana presses Apply on the Guardian's tip. It changes nothing by itself: she then picks the
+ * smaller sound system in the Sound marketplace (`chooseSupplier`).
+ */
+export function applyGuardianTip(state: EventState): EventState {
+  if (state.guardianTipApplied) return state;
+  return { ...state, guardianTipApplied: true };
+}
 
 /** Ana requests the feature from its chosen supplier, signing the Standard contract. */
 export function requestFeature(state: EventState, id: string): EventState {
@@ -102,6 +140,29 @@ export function readyCount(state: EventState): { ready: number; total: number } 
 export function isEventReady(state: EventState): boolean {
   const { ready, total } = readyCount(state);
   return ready === total;
+}
+
+/** What the whole plan costs: every feature's price with its chosen supplier. */
+export function planTotal(state: EventState): number {
+  return getFeatures(state).reduce((sum, f) => sum + f.price, 0);
+}
+
+/** The budget minus the plan total: positive is money saved, negative is over budget. */
+export function savings(state: EventState): number {
+  return ACTIVE_EVENT.budget - planTotal(state);
+}
+
+/** Done as soon as the smaller sound system is the chosen one, however Ana got there. */
+export function guardianTipStatus(state: EventState): GuardianTipStatus {
+  if (state.features[GUARDIAN_TIP.featureId].supplierId === GUARDIAN_TIP.supplierId) return "Done";
+  return state.guardianTipApplied ? "Applied" : "Open";
+}
+
+/** What the tip saves: the draft's sound system price minus the smaller one's. */
+export function guardianTipSaving(): number {
+  const sound = featureData(GUARDIAN_TIP.featureId);
+  const price = (supplierId: string) => sound.options.find((s) => s.id === supplierId)!.price;
+  return price(sound.draftSupplierId) - price(GUARDIAN_TIP.supplierId);
 }
 
 function featureData(id: string): FeatureData {
