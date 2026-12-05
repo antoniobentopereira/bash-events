@@ -6,6 +6,7 @@ import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
   amountToFund,
+  approvePayments,
   daysToParty,
   expectedConfirmation,
   finalise,
@@ -23,7 +24,7 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { approvePaymentsNow } from "../tour/tourStore";
+import { useActionPointTarget } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { InfoPopover } from "../ui/InfoPopover";
 import { SignAllButton } from "./SignAllDialog";
@@ -41,6 +42,11 @@ export function NextStepCard() {
   const features = getFeatures(state);
   const count = (status: FeatureStatus) => features.filter((f) => f.status === status).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  // The Tour's Action points ring the button that does them.
+  const ringFund = useActionPointTarget("fund");
+  const ringSinais = useActionPointTarget("paySinais");
+  const ringApprove = useActionPointTarget("approvePayments");
+  const primary = (ring: boolean) => (ring ? "btn-primary choice-target" : "btn-primary");
 
 
   const body: Record<NextStep, { text: ReactNode; action: ReactNode }> = {
@@ -76,7 +82,7 @@ export function NextStepCard() {
         </>
       ),
       action: (
-        <button type="button" className="btn-primary" onClick={() => {
+        <button type="button" className={primary(ringFund)} onClick={() => {
             const amount = amountToFund(state);
             act(fundWallet);
             announce(`Wallet funded with ${formatMoney(amount)}.`);
@@ -97,7 +103,7 @@ export function NextStepCard() {
       ),
       action: (
         <>
-          <button type="button" className="btn-primary" disabled={sinaisShortfall(state) > 0} onClick={() => {
+          <button type="button" className={primary(ringSinais)} disabled={sinaisShortfall(state) > 0} onClick={() => {
               act(paySinais);
               announce(`Sinais paid: ${formatMoney(sinaisDue(state))}.`);
               heading.current?.focus();
@@ -129,8 +135,8 @@ export function NextStepCard() {
     "Approve payments": {
       text: `${plural(getPaymentsDue(state).length, "payment")} due now. Under Ask me first, nothing leaves the Wallet until you approve.`,
       action: (
-        <button type="button" className="btn-primary" onClick={() => {
-            approvePaymentsNow();
+        <button type="button" className={primary(ringApprove)} onClick={() => {
+            act(approvePayments);
             announce("Payments approved.");
           }}>
           Approve payments

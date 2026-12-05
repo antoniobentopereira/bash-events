@@ -5,6 +5,7 @@ import { formatLongDate } from "../dates";
 import { contractsToSign, getToday, reviewAndSignAll } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { useActionPointTarget } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { cancellationText, describeRule } from "./contractTerms";
 
@@ -19,6 +20,8 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const summaryId = useId();
+  // At the Tour's Review and sign all Action point, the button and the dialog's signature get the ring.
+  const ringed = useActionPointTarget("signAll");
   const contracts = contractsToSign(state);
   if (contracts.length === 0) return null;
 
@@ -38,7 +41,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
     <>
       <button
         type="button"
-        className={primary ? "btn-primary" : undefined}
+        className={[primary && "btn-primary", ringed && "choice-target"].filter(Boolean).join(" ") || undefined}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
@@ -106,7 +109,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
               <button type="button" onClick={() => dialog.current?.close()}>
                 Cancel
               </button>
-              <button type="button" className="btn-primary" onClick={sign}>
+              <button type="button" className={ringed ? "btn-primary choice-target" : "btn-primary"} onClick={sign}>
                 Sign {count} {plural}
               </button>
             </div>

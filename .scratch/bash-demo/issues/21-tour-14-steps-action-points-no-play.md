@@ -14,13 +14,13 @@ At a Choice point or Action point, Next is disabled until the visitor acts in th
 
 **Blocked by:** 18 (Next step and the Event overview layout), 19 (Batch actions: Review and sign all, Pay sinais)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Tour script has 14 steps with Choice points and Action points as above; Back and Continue tour still replay correctly
-- [ ] Action points hold Next until done and pass when the state already shows them done; the confirmation shows and the Tour advances by itself
-- [ ] "Your turn" vs "Choice point" in the caption; the ring shows on Action point targets too
-- [ ] Arrow keys move the Tour; they do nothing while focus is in a text field or a dialog
-- [ ] Play is gone from the UI, code, tests, `docs/spec.md` and `GLOSSARY.md` (check nothing still mentions it except as history)
-- [ ] Tests: "an Action point holds the Tour until its action is done, and passes if the state already shows it done"; "replaying to step n gives the same state as running forward to step n" for all 14 steps; "the 14-step Tour runs to the end whatever the Choice point answers"; existing step-number tests renumbered
-- [ ] Claude clicks through the whole Tour in a browser with each Payment mode
-- [ ] `npm test` and `npm run build` pass
+- [x] The Tour script has 14 steps with Choice points and Action points as above; Back and Continue tour still replay correctly
+- [x] Action points hold Next until done and pass when the state already shows them done; the confirmation shows and the Tour advances by itself
+- [x] "Your turn" vs "Choice point" in the caption; the ring shows on Action point targets too
+- [x] Arrow keys move the Tour; they do nothing while focus is in a text field or a dialog
+- [x] Play is gone from the UI, code, tests, `docs/spec.md` and `GLOSSARY.md` (check nothing still mentions it except as history)
+- [x] Tests: "an Action point holds the Tour until its action is done, and passes if the state already shows it done"; "replaying to step n gives the same state as running forward to step n" for all 14 steps; "the 14-step Tour runs to the end whatever the Choice point answers"; existing step-number tests renumbered
+- [x] Claude clicks through the whole Tour in a browser with each Payment mode
+- [x] `npm test` and `npm run build` pass

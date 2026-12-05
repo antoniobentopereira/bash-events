@@ -26,7 +26,8 @@ export function setEventState(state: EventState): void {
   act(() => state);
 }
 
-function subscribe(listener: () => void): () => void {
+/** Calls the listener after every change to the state (the Tour watches for its Action points). */
+export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }

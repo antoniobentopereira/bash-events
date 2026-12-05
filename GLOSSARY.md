@@ -33,7 +33,7 @@ The small "Demo" pill in the Platform's top bar (inside the Menu on phones) hold
 _Avoid_: Debug menu, dev tools, admin panel
 
 **Action point**:
-A moment where the Tour waits for the visitor to do a step themselves, with no decision to make (sign, fund, approve payments).
+A moment where the Tour waits for the visitor to do a step themselves, with no decision to make (sign, fund, pay sinais, approve payments). The caption says "Your turn".
 _Avoid_: Choice point (when nothing is being decided), task
 
 ## The product

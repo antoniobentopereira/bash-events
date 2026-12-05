@@ -1,26 +1,12 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Compass,
-  Hourglass,
-  MousePointerClick,
-  Pause,
-  Play,
-  RotateCcw,
-  Smartphone,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Compass, Hourglass, MousePointerClick, RotateCcw, Smartphone, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { awaitsApproval, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
-import { approvePaymentsNow, continueTour, exitTour, nextStep, previousStep, setPlaying, startTour, useTour } from "./tourStore";
-
-/** Play advances this often (stage 3 or 4 may time it per step). */
-const PLAY_INTERVAL_MS = 6000;
+import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
+import { continueTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
 /** Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing. */
 export function TourButton() {
@@ -35,7 +21,7 @@ export function TourButton() {
   );
 }
 
-/** Keeps the screen on the current step, runs Play, and shows the caption box and intro pop-up. */
+/** Keeps the screen on the current step, answers the arrow keys, and shows the caption box and intro pop-up. */
 export function TourController() {
   const tour = useTour();
   const state = useEventState();
@@ -54,14 +40,22 @@ export function TourController() {
     navigate(step.screen);
   }, [on, tour.visit, step.screen, navigate]);
 
-  // Play: next step every few seconds, waiting at Choice points and stopping at the end. At the
-  // Approve payments moment, Play presses Approve after the usual pause, then moves on after another.
-  const approving = awaitsApproval(state, tour.step);
+  // → and ← work as Next and Back, except while typing in a field or inside a dialog (and → never
+  // ends the Tour: "Explore Bash yourself" is a button press).
   useEffect(() => {
-    if (!on || !tour.playing || isLast || (!canLeave && !approving)) return;
-    const timer = setTimeout(approving ? approvePaymentsNow : nextStep, PLAY_INTERVAL_MS);
-    return () => clearTimeout(timer);
-  }, [on, tour.playing, tour.visit, canLeave, approving, isLast]);
+    if (!on) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      const focused = event.target instanceof Element ? event.target : null;
+      if (focused?.closest("input, textarea, select, [contenteditable], dialog, [role='dialog']")) return;
+      if (document.querySelector("dialog[open]")) return;
+      if (event.key === "ArrowLeft") previousStep();
+      else if (!isLast) nextStep();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [on, isLast]);
 
   // A Choice point's ring must be seen: if its target is off screen or behind the caption, bring it
   // to the middle of the screen (after the screen has rendered).
@@ -83,6 +77,11 @@ export function TourController() {
 
   if (!on) return null;
 
+  // An Action point says "Your turn" (approving payments is one only under Ask me first).
+  const actionPointKind = actionPointAt(state, tour.step);
+  const actionPoint = actionPointKind ? ACTION_POINTS[actionPointKind] : null;
+  const awaiting = awaitsAction(state, tour.step);
+
   return (
     <>
       {step.intro && <IntroClip />}
@@ -95,16 +94,24 @@ export function TourController() {
               Tour · step <span className="numbers">{tour.step}</span> of <span className="numbers">{TOUR_STEPS.length}</span>
             </span>
             {step.choice && <span className="tour-choice-tag">Choice point</span>}
+            {actionPoint && <span className="tour-choice-tag">Your turn</span>}
           </p>
           <div className="tour-bar" aria-hidden="true">
             <span style={{ width: `${(tour.step / TOUR_STEPS.length) * 100}%` }} />
           </div>
           <p className="tour-caption-text">{step.caption}</p>
-          {!canLeave && (
+          {tour.confirmation ? (
             <p className="tour-waiting">
-              <MousePointerClick size={16} aria-hidden="true" />
-              {approving ? "Waiting for you to approve the payments in the Wallet above." : "Waiting for your choice in the screen above."}
+              <Check size={16} aria-hidden="true" />
+              {tour.confirmation}
             </p>
+          ) : (
+            !canLeave && (
+              <p className="tour-waiting">
+                <MousePointerClick size={16} aria-hidden="true" />
+                {awaiting && actionPoint ? actionPoint.waiting : "Waiting for your choice in the screen above."}
+              </p>
+            )
           )}
         </div>
         <div className="tour-controls">
@@ -115,10 +122,6 @@ export function TourController() {
           <button type="button" className="btn-primary" onClick={nextStep} disabled={!canLeave}>
             {isLast ? "Explore Bash yourself" : "Next"}
             <ArrowRight size={16} aria-hidden="true" />
-          </button>
-          <button type="button" className="btn-on-dark" onClick={() => setPlaying(!tour.playing)} disabled={isLast}>
-            {tour.playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {tour.playing ? "Pause" : "Play"}
           </button>
           <button type="button" className="btn-on-dark" onClick={exitTour}>
             <X size={16} aria-hidden="true" />

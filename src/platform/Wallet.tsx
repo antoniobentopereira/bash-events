@@ -4,6 +4,7 @@ import {
   PAYMENT_DATES,
   PAYMENT_MODES,
   amountToFund,
+  approvePayments,
   choosePaymentMode,
   finalise,
   fundWallet,
@@ -24,13 +25,7 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import {
-  approvePaymentsNow,
-  tourChosePaymentMode,
-  useChoicePointTarget,
-  useTour,
-  waitingChoice,
-} from "../tour/tourStore";
+import { tourChosePaymentMode, useActionPointTarget, useChoicePointTarget, useTour, waitingChoice } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
@@ -52,6 +47,10 @@ export default function Wallet() {
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
   const ringed = useChoicePointTarget()?.kind === "paymentMode";
+  // The Tour's Action points ring the button that does them.
+  const ringFund = useActionPointTarget("fund");
+  const ringSinais = useActionPointTarget("paySinais");
+  const ringApprove = useActionPointTarget("approvePayments");
   // The Event overview's Next step card can land on the Payment mode picker or on Withdraw.
   const paymentModeHeading = useArrivalFocus<HTMLHeadingElement>("payment-mode");
   const withdrawHeading = useArrivalFocus<HTMLHeadingElement>("withdraw");
@@ -69,7 +68,8 @@ export default function Wallet() {
             : finalised && balance > 0
               ? "withdraw"
               : null;
-  const primaryClass = (action: typeof primary) => (primary === action ? "btn-primary" : undefined);
+  const primaryClass = (action: typeof primary, ring = false) =>
+    [primary === action && "btn-primary", ring && "choice-target"].filter(Boolean).join(" ") || undefined;
 
   function pickMode(option: PaymentMode) {
     act(choosePaymentMode, option);
@@ -90,7 +90,7 @@ export default function Wallet() {
 
       {unfunded > 0 && (
         <p className="action-line">
-          <button type="button" className={primaryClass("fund")} onClick={() => {
+          <button type="button" className={primaryClass("fund", ringFund)} onClick={() => {
               act(fundWallet);
               announce(`Wallet funded with ${formatMoney(unfunded)}.`);
             }}>
@@ -110,7 +110,7 @@ export default function Wallet() {
           </span>
           <button
             type="button"
-            className={primaryClass("sinais")}
+            className={primaryClass("sinais", ringSinais)}
             disabled={sinaisShortfall(state) > 0}
             onClick={() => {
               act(paySinais);
@@ -151,8 +151,8 @@ export default function Wallet() {
           <span>
             <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now.
           </span>
-          <button type="button" className={primaryClass("approve")} onClick={() => {
-              approvePaymentsNow();
+          <button type="button" className={primaryClass("approve", ringApprove)} onClick={() => {
+              act(approvePayments);
               announce("Payments approved.");
             }}>
             Approve payments

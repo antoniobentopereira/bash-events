@@ -1,12 +1,16 @@
 ﻿// The Tour as a fixed script of event state actions (ADR 0002). Each step names the Platform
-// screen to show, its caption, the actions it applies on arrival and, for a Choice point, the
-// choice the visitor makes by clicking in the real screen. The route never branches.
+// screen to show, its caption, the actions it applies on arrival and, for a Choice point or an
+// Action point, what the visitor decides or does by clicking in the real screen. The route never branches.
 
 import { CONFIRMATION_DATE, FEATURES, GUARDIAN_TIP } from "../data";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
   advanceTo,
+  amountToFund,
+  contractsToSign,
+  looksGood,
+  sinaisDue,
   agentsDraft,
   applyGuardianTip,
   approvePayments,
@@ -25,13 +29,12 @@ import {
 } from "../event-state/eventState";
 
 /**
- * The visitor's answers, by key: a feature id holds the Package picked for it (which names its supplier), PAYMENT_MODE_CHOICE
- * holds the Payment mode, and PAYMENTS_APPROVED is set once the visitor approved payments in step 11.
+ * The visitor's answers, by key: a feature id holds the Package picked for it (which names its supplier),
+ * PAYMENT_MODE_CHOICE holds the Payment mode, and each Action point's kind is set once the visitor did it.
  */
 export type TourChoices = Partial<Record<string, string>>;
 
 export const PAYMENT_MODE_CHOICE = "paymentMode";
-export const PAYMENTS_APPROVED = "paymentsApproved";
 
 /**
  * A Choice point. Supplier: the visitor picks a supplier and Package for this feature in its
@@ -40,19 +43,65 @@ export const PAYMENTS_APPROVED = "paymentsApproved";
  */
 export type TourChoice = { kind: "supplier"; featureId: string; accepts?: string[] } | { kind: "paymentMode" };
 
+/** The Action points: steps the visitor does in the real screen, with no decision to make. */
+export type ActionPointKind = "signAll" | "fund" | "paySinais" | "approvePayments";
+
+interface ActionPoint {
+  /** The event state action the visitor does (replayed from the Tour's choices). */
+  act: (state: EventState) => EventState;
+  /** Whether the state already shows it done (by the visitor, by hand, or because nothing is left to do). */
+  isDone: (state: EventState) => boolean;
+  /** Whether it is the visitor's turn at all (approving payments is, only under Ask me first). Always when left out. */
+  appliesTo?: (state: EventState) => boolean;
+  /** What the caption says while it waits. */
+  waiting: string;
+  /** The short confirmation shown once it is done. */
+  confirmation: string;
+}
+
+export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
+  signAll: {
+    act: reviewAndSignAll,
+    isDone: (state) => contractsToSign(state).length === 0,
+    waiting: "Your turn: press Review and sign all above, then sign.",
+    confirmation: "Contracts signed",
+  },
+  fund: {
+    act: fundWallet,
+    isDone: (state) => amountToFund(state) === 0,
+    waiting: "Your turn: press Fund the Wallet above.",
+    confirmation: "Wallet funded",
+  },
+  paySinais: {
+    act: paySinais,
+    isDone: (state) => sinaisDue(state) === 0,
+    waiting: "Your turn: press Pay sinais above.",
+    confirmation: "Sinais paid",
+  },
+  approvePayments: {
+    act: approvePayments,
+    // Asks the action itself, which returns the same state when it pays nothing, so a payment the
+    // Wallet cannot cover never holds the Tour.
+    isDone: (state) => approvePayments(state) === state,
+    appliesTo: (state) => getPaymentMode(state) === "Ask me first",
+    waiting: "Your turn: press Approve payments in the Wallet above.",
+    confirmation: "Payments approved",
+  },
+};
+
 export interface TourStep {
   /** The hash route the step shows, e.g. "/platform/event". */
   screen: string;
   caption: string;
-  /** What the step does to the event state. Skips anything already done, so it never fails. */
+  /** What the step does to the event state on arrival. Skips anything already done, so it never fails. */
   actions: (state: EventState, choices: TourChoices) => EventState;
   choice?: TourChoice;
+  /** An Action point: the step holds until the visitor does this in the real screen. */
+  actionPoint?: ActionPointKind;
   /** Step 1 shows the intro clip pop-up over its screen. */
   intro?: boolean;
-  /** Step 11 shows the "6 weeks later" message (stand-in for the time jump animation). */
+  /** Step 12 shows the "6 weeks later" message (stand-in for the time jump animation). */
   timeJump?: boolean;
-  /** With Ask me first, the step holds until the payments due are approved (step 11). */
-  approval?: boolean;
 }
 
 const noActions = (state: EventState) => state;
@@ -73,14 +122,14 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/event",
     caption:
-      "The Event overview: every Event feature with its supplier and status, the Studio preview, the Guardian card and the countdown to the party.",
+      "The Event overview. The Next step card always says what to do now, and the sidebar's Event phases show where the event is, from Plan to Wrap up.",
     actions: noActions,
   },
   {
     screen: "/platform/event",
     caption: "Choice point: the venue is yours to choose. Click the venue's supplier to open the marketplace and pick Venue A, B or C.",
-    // The visitor's click chooses the venue; replaying reuses that choice.
-    actions: (state, choices) => (choices.venue ? choosePackage(state, "venue", choices.venue) : state),
+    // The visitor's click chooses the venue, which also ends the draft review; replaying reuses that choice.
+    actions: (state, choices) => (choices.venue ? looksGood(choosePackage(state, "venue", choices.venue)) : state),
     choice: { kind: "supplier", featureId: "venue" },
   },
   {
@@ -98,20 +147,27 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/contracts",
     caption:
-      "Ana requests every feature at once. Each request signs Bash's Standard contract for that supplier, and every feature is now Awaiting confirmation.",
-    actions: reviewAndSignAll,
+      "Ana's agent prepared every contract. Review and sign all: one signature requests every feature from its supplier under Bash's Standard contract.",
+    actions: noActions,
+    actionPoint: "signAll",
   },
   {
     screen: "/platform/event",
     caption:
-      "A week later, the suppliers confirm on Bash, countersigning their contracts. Some features are Ready; those whose supplier requires a sinal show Sinal needed.",
+      "Days pass, and the suppliers confirm on Bash, countersigning their contracts. Some features are Ready; those whose supplier requires a sinal show Sinal needed.",
     actions: (state) => BOOKABLE.reduce(confirmFeature, advanceTo(state, CONFIRMATION_DATE)),
   },
   {
-    screen: "/platform/event",
-    caption:
-      "Ana funds the Wallet with the plan total by Pix, then pays each sinal from it. Every feature is Ready: the event is ready.",
-    actions: (state) => paySinais(fundWallet(state)),
+    screen: "/platform/wallet",
+    caption: "Payments go through the Wallet. Fund it with the plan total by Pix.",
+    actions: noActions,
+    actionPoint: "fund",
+  },
+  {
+    screen: "/platform/wallet",
+    caption: "Some suppliers ask for a sinal to reserve their feature. Pay every sinal from the Wallet in one go: the event is ready.",
+    actions: noActions,
+    actionPoint: "paySinais",
   },
   {
     screen: "/platform/wallet",
@@ -127,12 +183,9 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform/wallet",
     caption:
       "6 weeks later: it is the party night. The payments due by today follow Ana's Payment mode; with Ask me first, approve them here in the Wallet.",
-    actions: (state, choices) => {
-      const atParty = advanceTo(state, PAYMENT_DATES.partyDay);
-      return choices[PAYMENTS_APPROVED] ? approvePayments(atParty) : atParty;
-    },
+    actions: (state) => advanceTo(state, PAYMENT_DATES.partyDay),
+    actionPoint: "approvePayments",
     timeJump: true,
-    approval: true,
   },
   {
     screen: "/platform/guests",
@@ -155,9 +208,14 @@ export function tourStep(n: number): TourStep {
   return step;
 }
 
-/** Applies step n's actions to the state as it is (used by Next and Continue tour). */
+/**
+ * Applies step n's actions to the state as it is (used by Next and Continue tour), and its Action
+ * point too once the visitor has done it (so Back and replays keep it).
+ */
 export function runStep(state: EventState, n: number, choices: TourChoices): EventState {
-  return tourStep(n).actions(state, choices);
+  const step = tourStep(n);
+  const next = step.actions(state, choices);
+  return step.actionPoint && choices[step.actionPoint] ? ACTION_POINTS[step.actionPoint].act(next) : next;
 }
 
 /** Rebuilds the state at step n from the Agent's draft, reusing the choices already made (Back). */
@@ -186,24 +244,28 @@ export function paymentModeChoice(choices: TourChoices): PaymentMode | null {
   return mode && (PAYMENT_MODES as string[]).includes(mode) ? (mode as PaymentMode) : null;
 }
 
-/**
- * With Ask me first, whether payments are due that approving would pay (step 11 waits for them).
- * Asks the action itself, which returns the same state when it pays nothing, so a payment the
- * Wallet cannot cover never holds the Tour.
- */
-export function awaitsApproval(state: EventState, n: number): boolean {
-  if (!tourStep(n).approval || getPaymentMode(state) !== "Ask me first") return false;
-  return approvePayments(state) !== state;
+/** Step n's Action point, if it is one in this state (approving payments is one only under Ask me first). */
+export function actionPointAt(state: EventState, n: number): ActionPointKind | null {
+  const kind = tourStep(n).actionPoint;
+  if (!kind) return null;
+  const appliesTo = ACTION_POINTS[kind].appliesTo;
+  return !appliesTo || appliesTo(state) ? kind : null;
+}
+
+/** Whether step n is an Action point the state does not show done yet: the Tour waits for the visitor. */
+export function awaitsAction(state: EventState, n: number): boolean {
+  const kind = actionPointAt(state, n);
+  return !!kind && !ACTION_POINTS[kind].isDone(state);
 }
 
 /**
- * Whether the Tour can move past step n. A Choice point is answered once the visitor picked,
+ * Whether the Tour can move past step n. An Action point holds it until the state shows it done. A Choice point is answered once the visitor picked,
  * when an accepted Package is already chosen (e.g. by hand), or when the feature can no longer
  * change (requested by hand before Continue tour), so the Tour never gets stuck. The Payment
  * mode can always change, so it always needs a pick in the Wallet.
  */
 export function canLeaveStep(state: EventState, n: number, choices: TourChoices): boolean {
-  if (awaitsApproval(state, n)) return false;
+  if (awaitsAction(state, n)) return false;
   const choice = tourStep(n).choice;
   if (!choice) return true;
   if (choices[choiceKey(choice)]) return true;
