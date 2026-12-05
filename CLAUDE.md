@@ -25,7 +25,7 @@ Antonio (Bento) is a generalist, not a developer, and is learning while building
 
 ## Workflow
 
-Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's skills. Every stage opens with `grill-with-docs`; then `to-spec` updates the spec when the stage changes it, `to-tickets` makes tickets for the current stage only, and `implement` builds them. The product spec for the whole Demo is `docs/spec.md`: `to-spec` updates it there (not in `.scratch/`), and every stage's tickets go in `.scratch/bash-demo/issues/`, numbered across stages, each with a `Stage:` line and a pointer to the spec.
+Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's skills. Every stage opens with `grill-with-docs`; then `to-spec` updates the spec when the stage changes it, `to-tickets` makes tickets for the current stage only, and `implement` builds them. The product spec for the whole Demo is `docs/spec.md`: `to-spec` updates it there (not in `.scratch/`), and every stage's tickets go in a folder per stage under `.scratch/bash-demo/issues/` (`stage-<n>-<slug>/`, e.g. `stage-4-platform-depth/`), numbered across stages, each with a `Stage:` line and a pointer to the spec.
 
 At the end of every session, update `docs/status.md`: current state and next step. A separate claude.ai planning chat reads this file, so keep it accurate.
 
