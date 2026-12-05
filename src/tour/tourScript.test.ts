@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   agentsDraft,
+  suppliersThatFit,
   applyGuardianTip,
   approvePayments,
   choosePaymentMode,
@@ -60,14 +61,14 @@ describe("Tour script", () => {
   });
 
   it("after step 4, the chosen venue is in the event state and the Agent's draft is reviewed", () => {
-    const state = replayTo(4, { venue: "venue-b-rental" });
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue B");
+    const state = replayTo(4, { venue: "venue-terraco-lagoa-rental" });
+    expect(getFeature(state, "venue").supplier.name).toBe("Terraço da Lagoa");
     expect(isDraftReviewed(state)).toBe(true);
   });
 
   it("after step 5, the chosen venue and the smaller sound Package are in the event state", () => {
-    const state = replayTo(5, { venue: "venue-c-rental", sound: "sound-a-small" });
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue C");
+    const state = replayTo(5, { venue: "venue-galpao-recreio-rental", sound: "sound-onda-small" });
+    expect(getFeature(state, "venue").supplier.name).toBe("Galpão Recreio");
     expect(getFeature(state, "sound").package.name).toBe("Small system");
     expect(guardianTipStatus(state)).toBe("Done");
   });
@@ -77,8 +78,8 @@ describe("Tour script", () => {
     // a Choice point or Action point the visitor clicks in the real screens. A Choice point's pick is
     // then recorded and its step re-run (as the Tour store does); an Action point is recorded as done.
     const clicks: Record<number, { click: (state: EventState) => EventState; answer: TourChoices }> = {
-      4: { click: (state) => choosePackage(state, "venue", "venue-b-rental"), answer: { venue: "venue-b-rental" } },
-      5: { click: (state) => choosePackage(applyGuardianTip(state), "sound", "sound-a-small"), answer: { sound: "sound-a-small" } },
+      4: { click: (state) => choosePackage(state, "venue", "venue-terraco-lagoa-rental"), answer: { venue: "venue-terraco-lagoa-rental" } },
+      5: { click: (state) => choosePackage(applyGuardianTip(state), "sound", "sound-onda-small"), answer: { sound: "sound-onda-small" } },
       7: { click: reviewAndSignAll, answer: { signAll: "yes" } },
       9: { click: fundWallet, answer: { fund: "yes" } },
       10: { click: paySinais, answer: { paySinais: "yes" } },
@@ -101,29 +102,29 @@ describe("Tour script", () => {
   });
 
   it("running the script after manual changes (venue changed by hand) never errors", () => {
-    let state = choosePackage(agentsDraft(), "venue", "venue-c-rental");
+    let state = choosePackage(agentsDraft(), "venue", "venue-galpao-recreio-rental");
     state = requestFeature(state, "venue");
-    const choices = { venue: "venue-b-rental", sound: "sound-a-small", paymentMode: "Automatic", ...ALL_DONE };
+    const choices = { venue: "venue-terraco-lagoa-rental", sound: "sound-onda-small", paymentMode: "Automatic", ...ALL_DONE };
     for (let n = 1; n <= TOUR_STEPS.length; n++) {
       state = runStep(state, n, choices);
       expect(canLeaveStep(state, n, choices)).toBe(true);
     }
     // The venue was requested by hand, so its contract holds; the Tour carried on around it.
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue C");
+    expect(getFeature(state, "venue").supplier.name).toBe("Galpão Recreio");
     expect(getFeature(state, "sound").package.name).toBe("Small system");
   });
 
   it("a Choice point holds the Tour until the visitor picks in the real screen", () => {
     const atVenue = replayTo(4, {});
     expect(canLeaveStep(atVenue, 4, {})).toBe(false);
-    expect(canLeaveStep(atVenue, 4, { venue: "venue-a-rental" })).toBe(true);
-    expect(canLeaveStep(replayTo(5, { venue: "venue-a-rental" }), 5, { venue: "venue-a-rental" })).toBe(false);
-    expect(answersChoice(5, "sound", "sound-a-large")).toBe(false);
-    expect(answersChoice(5, "sound", "sound-a-small")).toBe(true);
+    expect(canLeaveStep(atVenue, 4, { venue: "venue-amendoeira-rental" })).toBe(true);
+    expect(canLeaveStep(replayTo(5, { venue: "venue-amendoeira-rental" }), 5, { venue: "venue-amendoeira-rental" })).toBe(false);
+    expect(answersChoice(5, "sound", "sound-onda-large")).toBe(false);
+    expect(answersChoice(5, "sound", "sound-onda-small")).toBe(true);
   });
 
   it("an Action point holds the Tour until its action is done, and passes if the state already shows it done", () => {
-    const choices = { venue: "venue-a-rental", sound: "sound-a-small" };
+    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small" };
     const visitorDoes: Record<number, (state: EventState) => EventState> = { 7: reviewAndSignAll, 9: fundWallet, 10: paySinais };
     let state = agentsDraft();
     for (let n = 1; n <= 10; n++) {
@@ -144,21 +145,22 @@ describe("Tour script", () => {
   });
 
   it("an Action point done by the visitor is replayed from the Tour's choices", () => {
-    const choices = { venue: "venue-a-rental", sound: "sound-a-small" };
+    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small" };
     expect(awaitsAction(replayTo(7, choices), 7)).toBe(true);
     expect(awaitsAction(replayTo(7, { ...choices, signAll: "yes" }), 7)).toBe(false);
     expect(awaitsAction(replayTo(9, { ...choices, signAll: "yes" }), 9)).toBe(true);
     expect(awaitsAction(replayTo(9, { ...choices, signAll: "yes", fund: "yes" }), 9)).toBe(false);
   });
 
-  const combinations = ["venue-a-rental", "venue-b-rental", "venue-c-rental"].flatMap((venue) =>
+  // Every venue the Marketplace offers at the venue Choice point: the ones that fit the event.
+  const combinations = suppliersThatFit("venue").map((v) => v.packages[0].id).flatMap((venue) =>
     PAYMENT_MODES.map((paymentMode) => ({ venue, paymentMode })),
   );
 
   it.each(combinations)(
     "the 14-step Tour runs to the end whatever the Choice point answers ($venue, $paymentMode)",
     ({ venue, paymentMode }) => {
-      const choices = { venue, sound: "sound-a-small", paymentMode, ...ALL_DONE };
+      const choices = { venue, sound: "sound-onda-small", paymentMode, ...ALL_DONE };
       let state = agentsDraft();
       for (let n = 1; n <= TOUR_STEPS.length; n++) {
         state = runStep(state, n, choices);
@@ -171,19 +173,19 @@ describe("Tour script", () => {
   );
 
   it("after step 11, the chosen venue and sound system are in every feature's contract and the chosen Payment mode is set", () => {
-    const state = replayTo(11, { venue: "venue-b-rental", sound: "sound-a-small", paymentMode: "Ask me first", ...ALL_DONE });
+    const state = replayTo(11, { venue: "venue-terraco-lagoa-rental", sound: "sound-onda-small", paymentMode: "Ask me first", ...ALL_DONE });
     for (const feature of getFeatures(state).filter((f) => !f.includedWithVenue)) {
       expect(feature.contractSigned).toBe(true);
       expect(feature.status).toBe("Ready");
     }
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue B");
+    expect(getFeature(state, "venue").supplier.name).toBe("Terraço da Lagoa");
     expect(getFeature(state, "sound").package.name).toBe("Small system");
     expect(getPaymentMode(state)).toBe("Ask me first");
     expect(getToday(state)).toBe("2035-03-14");
   });
 
   it("step 12 moves today to the party day and, with Ask me first, waits until the payments are approved", () => {
-    const choices = { venue: "venue-a-rental", sound: "sound-a-small", paymentMode: "Ask me first", signAll: "yes", fund: "yes", paySinais: "yes" };
+    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small", paymentMode: "Ask me first", signAll: "yes", fund: "yes", paySinais: "yes" };
     const atParty = replayTo(12, choices);
     expect(getToday(atParty)).toBe("2035-04-21");
     expect(getFeature(atParty, "buffet").paymentStatus).toBe("Payment due");
@@ -197,23 +199,23 @@ describe("Tour script", () => {
   });
 
   it.each(["Automatic", "Pay everything now"])("step 12 never waits for an approval with %s", (paymentMode) => {
-    const choices = { venue: "venue-a-rental", sound: "sound-a-small", paymentMode, signAll: "yes", fund: "yes", paySinais: "yes" };
+    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small", paymentMode, signAll: "yes", fund: "yes", paySinais: "yes" };
     expect(awaitsAction(replayTo(12, choices), 12)).toBe(false);
     expect(canLeaveStep(replayTo(12, choices), 12, choices)).toBe(true);
   });
 
   it("the Payment mode Choice point holds the Tour until the visitor picks in the Wallet", () => {
-    const choices = { venue: "venue-a-rental", sound: "sound-a-small", signAll: "yes", fund: "yes", paySinais: "yes" };
+    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small", signAll: "yes", fund: "yes", paySinais: "yes" };
     // Even a mode chosen by hand earlier needs a pick, as the venue does.
     const atWallet = choosePaymentMode(replayTo(11, choices), "Automatic");
     expect(canLeaveStep(atWallet, 11, choices)).toBe(false);
     expect(canLeaveStep(atWallet, 11, { ...choices, paymentMode: "Automatic" })).toBe(true);
     expect(answersChoice(11, "paymentMode", "Pay everything now")).toBe(true);
-    expect(answersChoice(11, "venue", "venue-a-rental")).toBe(false);
+    expect(answersChoice(11, "venue", "venue-amendoeira-rental")).toBe(false);
   });
 
   it.each(PAYMENT_MODES)("after step 14, every feature with a price is Paid in full and the event is finalised (%s)", (paymentMode) => {
-    const state = replayTo(14, { venue: "venue-c-rental", sound: "sound-a-small", paymentMode, ...ALL_DONE });
+    const state = replayTo(14, { venue: "venue-galpao-recreio-rental", sound: "sound-onda-small", paymentMode, ...ALL_DONE });
     expect(isFinalised(state)).toBe(true);
     expect(getToday(state)).toBe("2035-04-22");
     for (const feature of getFeatures(state)) {
@@ -230,7 +232,7 @@ describe("Tour script", () => {
     state = fundWallet(state);
     state = paySinal(state, "buffet");
     state = requestFeature(state, "sound"); // too late for the Guardian's tip
-    const choices = { venue: "venue-a-rental", paymentMode: "Ask me first", ...ALL_DONE };
+    const choices = { venue: "venue-amendoeira-rental", paymentMode: "Ask me first", ...ALL_DONE };
     for (let n = 2; n <= TOUR_STEPS.length; n++) {
       state = runStep(state, n, choices);
       expect(canLeaveStep(state, n, choices)).toBe(true);

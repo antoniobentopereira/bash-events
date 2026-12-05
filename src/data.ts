@@ -1,4 +1,4 @@
-// Placeholder data for the Demo: facts only, no rules. Stage 4 swaps in real content.
+// The Demo's data: facts only, no rules. The Marketplace's suppliers and venues are in marketplace.ts.
 // The rules that act on this data live in src/event-state/.
 
 /** The Platform's "today" when the Demo opens (the day the Tour starts). */
@@ -17,6 +17,8 @@ export const ACTIVE_EVENT = {
   name: "Sofia's festa de 15 anos",
   guests: 250,
   place: "Barra da Tijuca, Rio de Janeiro",
+  /** Where suppliers must work and the venue must be, for the Marketplace's fit. */
+  area: "West Zone" as Area,
   budget: 130_000,
   /** Party day and local wall-clock times, so the visitor's time zone never shifts them. */
   date: "2035-04-21",
@@ -43,7 +45,7 @@ export const GUARDIAN_INITIALS = GUARDIAN.name
 export const GUARDIAN_TIP = {
   text: "The sound system is too big; reducing it won't hurt the experience and frees budget for decoration.",
   featureId: "sound",
-  packageId: "sound-a-small",
+  packageId: "sound-onda-small",
 };
 
 /**
@@ -105,26 +107,91 @@ export const RATINGS: { featureId: string; stars: number; comment: string }[] = 
 
 export type PaymentRule = "Before" | "At the start" | "After" | "Split";
 
+/** The parts of Rio (and the mountains above it) a supplier serves; a venue sits in one. */
+export type Area = "West Zone" | "South Zone" | "Centre" | "North Zone" | "Serra";
+
+export type CategoryId =
+  | "venue"
+  | "buffet"
+  | "bar"
+  | "dj"
+  | "live-band"
+  | "sound"
+  | "lighting"
+  | "decoration"
+  | "cake"
+  | "photo-video"
+  | "photo-booth"
+  | "security"
+  | "ceremonialist"
+  | "generator"
+  | "cleaning"
+  | "valet"
+  | "hostesses"
+  | "furniture"
+  | "tents"
+  | "transport";
+
+/** A Marketplace category: its tile's name, and what a feature added from it is called. */
+export interface Category {
+  id: CategoryId;
+  name: string;
+  featureName: string;
+}
+
 /** One offer a supplier sells: what it includes and its price. Price, sinal and Payment rule are the Package's. */
 export interface Package {
-  /** Unique across the catalogue, so a Package id also names its supplier. */
+  /** Unique across the Marketplace, so a Package id also names its supplier. */
   id: string;
   name: string;
   /** In reais. 0 for features included with the venue. */
   price: number;
   requiresSinal: boolean;
   paymentRule: PaymentRule;
-  includes?: string[];
+  includes: string[];
+  /** Out of 5, from organisers who booked this Package. */
+  rating: number;
+  /** The most guests it serves; absent where size does not matter (a van shuttle). */
+  maxGuests?: number;
+}
+
+export type VenueType =
+  | "Party hall"
+  | "Beachfront house"
+  | "Beach club"
+  | "Rooftop"
+  | "Event centre"
+  | "Meeting room"
+  | "Hotel function room"
+  | "Loft"
+  | "Mansion"
+  | "Ranch"
+  | "Garden venue"
+  | "Museum";
+
+/** What a venue is, beyond its Rental package. */
+export interface VenueFacts {
+  type: VenueType;
+  neighbourhood: string;
+  capacity: number;
+  style: string;
+  /** Has a good photo set: a candidate for the 3D Studio in stage 5. */
+  studioCandidate: boolean;
 }
 
 export interface Supplier {
   id: string;
   name: string;
-  /** Venues only. */
-  capacity?: number;
+  category: CategoryId;
   /** Bash's Supplier commission on this supplier's price: one of COMMISSION_RATES, or 0 for Included with venue. */
   commissionRate: number;
+  /** Where it works; a venue's one area is where it is. */
+  areas: Area[];
+  /** Days it is already booked (YYYY-MM-DD). */
+  bookedDates: string[];
   packages: Package[];
+  /** Venues only. */
+  venue?: VenueFacts;
 }
 
 /** A supplier and one of its Packages: an Event feature's choice. */
@@ -136,126 +203,42 @@ export interface SupplierAndPackage {
 /** Bash's Choice: the supplier and Package Bash's AI recommends, with a match score and a one-line reason. */
 export type BashsChoice = SupplierAndPackage & { match: number; reason: string };
 
-export interface FeatureData {
+/** One Event feature of the Agent's draft: its category and the Package the Agent picked. */
+export interface DraftFeature {
   id: string;
   name: string;
+  category: CategoryId;
   /** Provided by the venue: no supplier to book, Ready from the start. */
   includedWithVenue: boolean;
-  /** The supplier and Package the Agent's draft picked. */
-  draft: SupplierAndPackage;
-  suppliers: Supplier[];
-  /** Only where there is more than one Package to choose from (every category from release 4b). */
-  bashsChoice?: BashsChoice;
+  /** The Package the Agent's draft picked (a Package id names its supplier). */
+  packageId: string;
 }
 
-const VENUE_INCLUDES = ["Generator", "Cleaning", "Tables and chairs"];
-
-/** Every Event feature of Ana's event, in display order. */
-export const FEATURES: FeatureData[] = [
-  {
-    id: "venue",
-    name: "Venue",
-    includedWithVenue: false,
-    draft: { supplierId: "venue-a", packageId: "venue-a-rental" },
-    suppliers: [
-      venue("venue-a", "Venue A", 280, 30_000, "Split", VENUE_INCLUDES, COMMISSION_RATES.verifiedOrHighVolume),
-      venue("venue-b", "Venue B", 320, 36_000, "Split", [...VENUE_INCLUDES, "Garden"]),
-      venue("venue-c", "Venue C", 250, 26_000, "Before", VENUE_INCLUDES),
-    ],
-    bashsChoice: {
-      supplierId: "venue-a",
-      packageId: "venue-a-rental",
-      match: 94,
-      reason: "Room for 250 guests with 30 to spare, and the Split rule spreads the cost until after the party.",
-    },
-  },
-  single("buffet", "Buffet", 32_000, true, "Before", COMMISSION_RATES.verifiedOrHighVolume),
-  single("bar", "Bar", 12_000, false, "After"),
-  single("dj-1", "DJ 1", 4_000, true, "At the start"),
-  single("dj-2", "DJ 2", 3_000, false, "At the start"),
-  {
-    id: "sound",
-    name: "Sound",
-    includedWithVenue: false,
-    // The Agent played safe on size: the same supplier's bigger Package.
-    draft: { supplierId: "sound-a", packageId: "sound-a-large" },
-    suppliers: [
-      {
-        id: "sound-a",
-        name: "Sound A",
-        commissionRate: COMMISSION_RATES.standard,
-        packages: [
-          { id: "sound-a-large", name: "Large system", price: 10_000, requiresSinal: false, paymentRule: "Before" },
-          { id: "sound-a-small", name: "Small system", price: 6_000, requiresSinal: false, paymentRule: "Before" },
-        ],
-      },
-    ],
-    bashsChoice: {
-      supplierId: "sound-a",
-      packageId: "sound-a-small",
-      match: 97,
-      reason: "Plenty for 250 guests in this venue, and R$ 4.000 less than the large system.",
-    },
-  },
-  single("lighting", "Lighting", 6_000, false, "Before"),
-  single("decoration", "Decoration", 12_000, true, "Split"),
-  single("cake", "Cake and sweets", 6_000, true, "Before"),
-  single("photographer", "Photographer", 5_000, true, "After"),
-  single("security", "Security (3 people)", 3_000, false, "After"),
-  single("ceremonialist", "Ceremonialist", 5_000, true, "Split"),
-  included("generator", "Generator"),
-  included("cleaning", "Cleaning"),
+/**
+ * Ana's event as her Agent drafted it: exactly 14 Event features, in display order. Every pick is
+ * Bash's Choice except Sound, where the Agent played safe on size: the same supplier's bigger Package.
+ */
+export const DRAFT_FEATURES: DraftFeature[] = [
+  bookable("venue", "Venue", "venue", "venue-amendoeira-rental"),
+  bookable("buffet", "Buffet", "buffet", "buffet-quintal-complete"),
+  bookable("bar", "Bar", "bar", "bar-gelo-complete"),
+  bookable("dj-1", "DJ 1", "dj", "dj-lia-headline"),
+  bookable("dj-2", "DJ 2", "dj", "dj-caio-set"),
+  bookable("sound", "Sound", "sound", "sound-onda-large"),
+  bookable("lighting", "Lighting", "lighting", "lighting-luz-dancefloor"),
+  bookable("decoration", "Decoration", "decoration", "decoration-flor-complete"),
+  bookable("cake", "Cake and sweets", "cake", "cake-brigadeiro-complete"),
+  bookable("photographer", "Photographer", "photo-video", "photo-clique-photo"),
+  bookable("security", "Security (3 people)", "security", "security-leal-three"),
+  bookable("ceremonialist", "Ceremonialist", "ceremonialist", "ceremonialist-laco-complete"),
+  included("generator", "Generator", "generator"),
+  included("cleaning", "Cleaning", "cleaning"),
 ];
 
-/** A venue: one Rental package. */
-function venue(
-  id: string,
-  name: string,
-  capacity: number,
-  price: number,
-  paymentRule: PaymentRule,
-  includes: string[],
-  commissionRate = COMMISSION_RATES.standard,
-): Supplier {
-  return { id, name, capacity, commissionRate, packages: [{ id: `${id}-rental`, name: "Rental", price, requiresSinal: true, paymentRule, includes }] };
+function bookable(id: string, name: string, category: CategoryId, packageId: string): DraftFeature {
+  return { id, name, category, includedWithVenue: false, packageId };
 }
 
-/** A feature with one supplier selling one Standard package. */
-function single(
-  id: string,
-  name: string,
-  price: number,
-  requiresSinal: boolean,
-  paymentRule: PaymentRule,
-  commissionRate = COMMISSION_RATES.standard,
-): FeatureData {
-  const supplierId = `${id}-a`;
-  const packageId = `${supplierId}-standard`;
-  return {
-    id,
-    name,
-    includedWithVenue: false,
-    draft: { supplierId, packageId },
-    suppliers: [{ id: supplierId, name: `${name} A`, commissionRate, packages: [{ id: packageId, name: "Standard", price, requiresSinal, paymentRule }] }],
-  };
-}
-
-function included(id: string, name: string): FeatureData {
-  const supplierId = `${id}-venue`;
-  const packageId = `${supplierId}-included`;
-  return {
-    id,
-    name,
-    includedWithVenue: true,
-    draft: { supplierId, packageId },
-    suppliers: [
-      {
-        id: supplierId,
-        name: "Included with venue",
-        // Part of the venue's price: no commission of its own.
-        commissionRate: 0,
-        packages: [{ id: packageId, name: "Included", price: 0, requiresSinal: false, paymentRule: "Before" }],
-      },
-    ],
-  };
+function included(id: string, name: string, category: CategoryId): DraftFeature {
+  return { id, name, category, includedWithVenue: true, packageId: `${category}-venue-included` };
 }

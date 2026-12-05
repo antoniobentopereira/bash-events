@@ -79,7 +79,7 @@ One offer a supplier sells, with what it includes and its price (e.g. a bar's Cl
 _Avoid_: Plan, product, option, tier
 
 **Bash's Choice**:
-The one supplier and Package Bash's AI recommends in each category of the Marketplace for an event, shown with a match score and a one-line reason. Only a suggestion: it never changes the organiser's choice by itself.
+The supplier and Package Bash's AI recommends for an Event feature, shown with a match score and a one-line reason: of the Packages that fit the event (date, guests, area), the best rated, then the cheapest. An event can have several features in one category (two DJs, two bars); each later one is recommended the best supplier not already recommended for an earlier one. Only a suggestion: it never changes the organiser's choice by itself.
 _Avoid_: Best pick, featured, sponsored
 
 **Feature status**:

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  addFeature,
+  allSuppliers,
+  bashsChoiceToAdd,
+  canRemove,
+  featuresInCategory,
+  marketplaceCategories,
+  removeFeature,
+  suppliersThatFit,
   agentsDraft,
   applyGuardianTip,
   bashsChoice,
@@ -235,53 +243,59 @@ describe("the event being ready", () => {
 
 describe("choosing a supplier and Package", () => {
   it("choosing a supplier and Package replaces the previous choice", () => {
-    const state = choosePackage(agentsDraft(), "venue", "venue-b-rental");
+    const state = choosePackage(agentsDraft(), "venue", "venue-terraco-lagoa-rental");
     const venue = getFeature(state, "venue");
-    expect(venue.supplier.name).toBe("Venue B");
+    expect(venue.supplier.name).toBe("Terraço da Lagoa");
     expect(venue.package.name).toBe("Rental");
-    expect(getFeatures(state).filter((f) => f.supplier.name === "Venue A")).toEqual([]);
+    expect(getFeatures(state).filter((f) => f.supplier.name === "Casa Amendoeira")).toEqual([]);
   });
 
   it("price, sinal and Payment rule come from the chosen Package", () => {
-    // Venue C's Rental package: R$26k, sinal 30% = R$7.8k, paid Before.
-    const venue = getFeature(choosePackage(agentsDraft(), "venue", "venue-c-rental"), "venue");
+    // Galpão Recreio's Rental package: R$26k, sinal 30% = R$7.8k, paid Before.
+    const venue = getFeature(choosePackage(agentsDraft(), "venue", "venue-galpao-recreio-rental"), "venue");
     expect([venue.price, venue.sinal, venue.paymentRule]).toEqual([26_000, 7_800, "Before"]);
   });
 
   it("does nothing once the feature is requested, since its contract is signed", () => {
     const requested = requestFeature(agentsDraft(), "venue");
-    const state = choosePackage(requested, "venue", "venue-b-rental");
-    expect(getFeature(state, "venue").supplier.name).toBe("Venue A");
+    const state = choosePackage(requested, "venue", "venue-terraco-lagoa-rental");
+    expect(getFeature(state, "venue").supplier.name).toBe("Casa Amendoeira");
   });
 
-  it("refuses a Package that is not offered for that feature", () => {
-    expect(() => choosePackage(agentsDraft(), "venue", "sound-a-small")).toThrow();
+  it("refuses a Package from another category", () => {
+    expect(() => choosePackage(agentsDraft(), "venue", "sound-onda-small")).toThrow();
+  });
+
+  it("lets DJ 2 pick any DJ, since both DJs share the DJ category", () => {
+    const state = choosePackage(agentsDraft(), "dj-2", "dj-bruna-set");
+    expect(getFeature(state, "dj-2").choiceName).toBe("DJ Bruna Vinil, Set");
   });
 
   it("names the choice by supplier, and by Package where the supplier sells more than one", () => {
     const state = agentsDraft();
-    expect(getFeature(state, "venue").choiceName).toBe("Venue A");
-    expect(getFeature(state, "sound").choiceName).toBe("Sound A, Large system");
+    expect(getFeature(state, "venue").choiceName).toBe("Casa Amendoeira");
+    expect(getFeature(state, "sound").choiceName).toBe("Onda Sonora Áudio, Large system");
   });
 });
 
 describe("Sound and Bash's Choice", () => {
-  it("Sound is one supplier with two Packages, and the Agent's draft picks the bigger one", () => {
+  it("the Agent's draft picks the sound supplier's Large system", () => {
     const sound = getFeature(agentsDraft(), "sound");
-    expect(sound.supplier.packages.map((p) => [p.name, p.price])).toEqual([
-      ["Large system", 10_000],
-      ["Small system", 6_000],
-    ]);
-    expect(sound.package.name).toBe("Large system");
+    expect([sound.package.name, sound.price]).toEqual(["Large system", 10_000]);
+    expect(sound.supplier.packages.map((p) => p.name)).toContain("Small system");
   });
 
-  it("Bash's Choice for Sound is the same supplier's smaller Package", () => {
-    expect(bashsChoice("sound")).toMatchObject({ supplierId: "sound-a", packageId: "sound-a-small" });
+  it("Bash's Choice for Sound is the same supplier's Small system", () => {
+    expect(bashsChoice(agentsDraft(), "sound")).toMatchObject({ supplierId: "sound-onda", packageId: "sound-onda-small" });
   });
 
   it("Bash's Choice for the venue is the one the Agent's draft picked", () => {
-    expect(bashsChoice("venue")).toMatchObject({ supplierId: "venue-a", packageId: "venue-a-rental" });
-    expect(getFeature(agentsDraft(), "venue").package.id).toBe("venue-a-rental");
+    expect(bashsChoice(agentsDraft(), "venue")).toMatchObject({ packageId: "venue-amendoeira-rental" });
+    expect(getFeature(agentsDraft(), "venue").package.id).toBe("venue-amendoeira-rental");
+  });
+
+  it("Included with venue features have no Bash's Choice", () => {
+    expect(bashsChoice(agentsDraft(), "generator")).toBeUndefined();
   });
 });
 
@@ -293,9 +307,10 @@ describe("the plan total and the budget gap", () => {
   });
 
   it("follows the chosen venue", () => {
-    const state = choosePackage(agentsDraft(), "venue", "venue-b-rental");
-    expect(planTotal(state)).toBe(134_000);
-    expect(budgetGap(state)).toBe(-4_000);
+    // Terraço da Lagoa (R$42k) instead of Casa Amendoeira (R$30k).
+    const state = choosePackage(agentsDraft(), "venue", "venue-terraco-lagoa-rental");
+    expect(planTotal(state)).toBe(140_000);
+    expect(budgetGap(state)).toBe(-10_000);
   });
 });
 
@@ -314,7 +329,7 @@ describe("the Guardian's tip", () => {
 
   it("applying the Guardian's tip leaves the sound supplier unchanged and picks its smaller Package", () => {
     const draft = agentsDraft();
-    const state = choosePackage(applyGuardianTip(draft), "sound", "sound-a-small");
+    const state = choosePackage(applyGuardianTip(draft), "sound", "sound-onda-small");
 
     expect(getFeature(state, "sound").supplier).toEqual(getFeature(draft, "sound").supplier);
     expect(getFeature(state, "sound").package.name).toBe("Small system");
@@ -524,7 +539,7 @@ describe("Supplier commission", () => {
   it("the commission total equals the sum of each paid supplier's rate times its price", () => {
     // Paid in full with the smaller sound Package (R$124k): Venue A R$30k and Buffet A R$32k at 10%
     // (verified or high volume), the other R$62k at the standard 12%.
-    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-onda-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = finalise(ids.reduce(bookFully, funded));
     expect(commissionTotal(state)).toBe(3_000 + 3_200 + 7_440);
@@ -546,7 +561,7 @@ describe("finalising and withdrawing", () => {
 
   it("the Wallet balance after finalising equals the deposit minus everything paid", () => {
     // Funded with the draft's R$128k, then the R$4k smaller sound Package is picked before booking.
-    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-onda-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = finalise(ids.reduce(bookFully, funded));
     expect(totalPaid(state)).toBe(124_000);
@@ -554,7 +569,7 @@ describe("finalising and withdrawing", () => {
   });
 
   it("withdrawing the whole balance after finalising empties the Wallet", () => {
-    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-onda-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const finalised = finalise(ids.reduce(bookFully, funded));
     const state = withdraw(finalised, walletBalance(finalised));
@@ -678,7 +693,7 @@ describe("Event phases", () => {
   it("after the party Wrap up is now, and stays now while money is left to withdraw", () => {
     const after = advanceTo(choosePaymentMode(looksGood(allReady()), "Automatic"), "2035-04-22");
     expect(markers(after)).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "now" });
-    const funded = choosePackage(fundWallet(looksGood(agentsDraft())), "sound", "sound-a-small");
+    const funded = choosePackage(fundWallet(looksGood(agentsDraft())), "sound", "sound-onda-small");
     const finalised = finalise(choosePaymentMode(getFeatures(funded).map((f) => f.id).reduce(bookFully, funded), "Automatic"));
     expect(nextStep(finalised)).toBe("Withdraw what's left");
     expect(markers(finalised)).toMatchObject({ Run: "done", "Wrap up": "now" });
@@ -752,7 +767,7 @@ describe("Next step", () => {
   });
 
   it("is Withdraw what's left only while money is left after finalising", () => {
-    const funded = choosePackage(fundWallet(looksGood(agentsDraft())), "sound", "sound-a-small");
+    const funded = choosePackage(fundWallet(looksGood(agentsDraft())), "sound", "sound-onda-small");
     const ready = choosePaymentMode(getFeatures(funded).map((f) => f.id).reduce(bookFully, funded), "Automatic");
     const finalised = finalise(ready);
     expect(nextStep(finalised)).toBe("Withdraw what's left");
@@ -779,3 +794,153 @@ function requestAll(state: EventState): EventState {
 function confirmAll(state: EventState): EventState {
   return getFeatures(state).reduce((s, f) => confirmFeature(s, f.id), state);
 }
+
+describe("the Marketplace", () => {
+  it("lists every category with its supplier count: 14 venues, 4 to 6 suppliers elsewhere", () => {
+    const categories = marketplaceCategories();
+    expect(categories).toHaveLength(20);
+    for (const { category, supplierCount } of categories) {
+      if (category.id === "venue") expect(supplierCount).toBe(14);
+      else expect(supplierCount).toBeGreaterThanOrEqual(4), expect(supplierCount).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it("venues sell one Rental package, other suppliers 2 or 3 Packages", () => {
+    for (const { category } of marketplaceCategories()) {
+      for (const supplier of allSuppliers(category.id)) {
+        const count = supplier.packages.length;
+        if (category.id === "venue") expect(count).toBe(1);
+        else expect(count === 2 || count === 3).toBe(true);
+      }
+    }
+  });
+
+  it("marks 2 or 3 venues as 3D Studio candidates", () => {
+    const candidates = allSuppliers("venue").filter((v) => v.venue?.studioCandidate);
+    expect(candidates.length).toBeGreaterThanOrEqual(2);
+    expect(candidates.length).toBeLessThanOrEqual(3);
+  });
+
+  it("shows 5 of the 14 venues as fitting 250 guests on 21 April in the West Zone", () => {
+    expect(suppliersThatFit("venue").map((v) => v.name)).toEqual([
+      "Casa Amendoeira",
+      "Terraço da Lagoa",
+      "Galpão Recreio",
+      "Sítio das Bromélias",
+      "Centro de Eventos Atlântico",
+    ]);
+  });
+
+  it("a category's fitting suppliers are a subset of Show all, and some do not fit", () => {
+    for (const { category } of marketplaceCategories()) {
+      const all = allSuppliers(category.id);
+      const fitting = suppliersThatFit(category.id);
+      expect(fitting.every((s) => all.includes(s))).toBe(true);
+      expect(fitting.length).toBeGreaterThan(0);
+      expect(fitting.length).toBeLessThan(all.length);
+    }
+  });
+});
+
+describe("Bash's Choice", () => {
+  /** Fits Ana's event: free on 21 April 2035, works in the West Zone, the Package serves 250 guests. */
+  const fits = (supplierId: string, packageId: string) => {
+    const supplier = marketplaceCategories().flatMap((c) => allSuppliers(c.category.id)).find((s) => s.id === supplierId)!;
+    const pkg = supplier.packages.find((p) => p.id === packageId)!;
+    return !supplier.bookedDates.includes("2035-04-21") && supplier.areas.includes("West Zone") && (pkg.maxGuests ?? Infinity) >= 250;
+  };
+
+  it("Bash's Choice in each category fits the event", () => {
+    const draft = agentsDraft();
+    // Each draft feature's Choice, and the Choice for adding one more in every category.
+    const choices = [
+      ...getFeatures(draft).filter((f) => !f.includedWithVenue).map((f) => bashsChoice(draft, f.id)),
+      ...marketplaceCategories().map(({ category }) => bashsChoiceToAdd(draft, category.id)),
+    ];
+    for (const choice of choices) {
+      expect(choice).toBeDefined();
+      expect(fits(choice!.supplierId, choice!.packageId), choice!.packageId).toBe(true);
+    }
+  });
+
+  it("is the best rated of the fitting Packages, never a better rated one that does not fit", () => {
+    // Casarão das Mangueiras is rated 4.9 too, but it is in Santa Teresa, not the West Zone.
+    expect(bashsChoice(agentsDraft(), "venue")).toMatchObject({ supplierId: "venue-amendoeira", match: 98 });
+    // The Speech system is cheaper, but too small for 250 guests.
+    expect(bashsChoice(agentsDraft(), "sound")?.packageId).toBe("sound-onda-small");
+  });
+
+  it("recommends DJ 2 a different DJ from DJ 1", () => {
+    const draft = agentsDraft();
+    expect(bashsChoice(draft, "dj-1")?.supplierId).toBe("dj-lia");
+    expect(bashsChoice(draft, "dj-2")?.supplierId).toBe("dj-caio");
+    expect(bashsChoiceToAdd(draft, "dj")?.supplierId).toBe("dj-bruna");
+  });
+});
+
+describe("the Agent's draft against Bash's Choice", () => {
+  it("the Agent's draft has 14 features and stays under budget", () => {
+    const draft = agentsDraft();
+    expect(getFeatures(draft)).toHaveLength(14);
+    expect(budgetGap(draft)).toBeGreaterThan(0);
+    expect(budgetGap(draft)).toBeLessThan(5_000);
+  });
+
+  it("the draft picks Bash's Choice everywhere except Sound", () => {
+    const draft = agentsDraft();
+    const bookable = getFeatures(draft).filter((f) => !f.includedWithVenue);
+    const differ = bookable.filter((f) => f.package.id !== bashsChoice(draft, f.id)?.packageId).map((f) => f.id);
+    expect(differ).toEqual(["sound"]);
+    // Sound: the same supplier as Bash's Choice, its bigger Package.
+    expect(getFeature(draft, "sound").supplier.id).toBe(bashsChoice(draft, "sound")?.supplierId);
+  });
+});
+
+describe("adding features from the Marketplace", () => {
+  it("a feature added to the event starts Not booked and can be removed only while Not booked", () => {
+    const added = addFeature(agentsDraft(), "band-mare-cheia-big-band");
+    const band = getFeature(added, "live-band-1");
+    expect([band.name, band.status, band.choiceName]).toEqual(["Live band", "Not booked", "Banda Maré Cheia, Big band"]);
+    expect(band.paymentStatus).toBeNull();
+    expect(canRemove(added, "live-band-1")).toBe(true);
+    expect(getFeatures(removeFeature(added, "live-band-1"))).toHaveLength(14);
+
+    const requested = requestFeature(added, "live-band-1");
+    expect(canRemove(requested, "live-band-1")).toBe(false);
+    expect(getFeatures(removeFeature(requested, "live-band-1"))).toHaveLength(15);
+  });
+
+  it("never removes a feature of the Agent's draft", () => {
+    expect(canRemove(agentsDraft(), "dj-2")).toBe(false);
+    expect(getFeatures(removeFeature(agentsDraft(), "dj-2"))).toHaveLength(14);
+  });
+
+  it("keeps an added feature's name and number together after a removal", () => {
+    const twoAdded = addFeature(addFeature(agentsDraft(), "dj-bruna-set"), "dj-bruna-complete");
+    const state = addFeature(removeFeature(twoAdded, "dj-3"), "dj-bruna-set");
+    expect(featuresInCategory(state, "dj").map((f) => [f.id, f.name])).toEqual([
+      ["dj-1", "DJ 1"],
+      ["dj-2", "DJ 2"],
+      ["dj-4", "DJ 4"],
+      ["dj-3", "DJ 3"],
+    ]);
+  });
+
+  it("numbers a feature added to a category the event already has, and lists it there", () => {
+    const state = addFeature(agentsDraft(), "dj-bruna-set");
+    expect(featuresInCategory(state, "dj").map((f) => f.name)).toEqual(["DJ 1", "DJ 2", "DJ 3"]);
+    expect(featuresInCategory(agentsDraft(), "venue").map((f) => f.choiceName)).toEqual(["Casa Amendoeira"]);
+    expect(featuresInCategory(agentsDraft(), "valet")).toEqual([]);
+  });
+
+  it("adds its price to the plan and brings back Review and sign all", () => {
+    const signed = reviewAndSignAll(agentsDraft());
+    const state = addFeature(signed, "valet-chave-five");
+    expect(planTotal(state)).toBe(128_000 + 2_000);
+    expect(nextStep(state)).toBe("Review and sign all");
+  });
+
+  it("refuses a Package the Marketplace does not sell", () => {
+    expect(() => addFeature(agentsDraft(), "generator-venue-included")).toThrow();
+  });
+});

@@ -2,7 +2,7 @@
 // screen to show, its caption, the actions it applies on arrival and, for a Choice point or an
 // Action point, what the visitor decides or does by clicking in the real screen. The route never branches.
 
-import { CONFIRMATION_DATE, FEATURES, GUARDIAN_TIP } from "../data";
+import { CONFIRMATION_DATE, GUARDIAN_TIP } from "../data";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
@@ -17,7 +17,7 @@ import {
   canChoose,
   choosePaymentMode,
   choosePackage,
-  confirmFeature,
+  everySupplierConfirms,
   finalise,
   fundWallet,
   getFeature,
@@ -105,7 +105,6 @@ export interface TourStep {
 }
 
 const noActions = (state: EventState) => state;
-const BOOKABLE = FEATURES.filter((f) => !f.includedWithVenue).map((f) => f.id);
 
 export const TOUR_STEPS: TourStep[] = [
   {
@@ -127,7 +126,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/event",
-    caption: "The venue is yours to choose. Click the venue's supplier to open the marketplace and pick Venue A, B or C.",
+    caption: "The venue is yours to choose. Click the venue's supplier to open the Marketplace and pick one of the venues.",
     // The visitor's click chooses the venue, which also ends the draft review; replaying reuses that choice.
     actions: (state, choices) => (choices.venue ? looksGood(choosePackage(state, "venue", choices.venue)) : state),
     choice: { kind: "supplier", featureId: "venue" },
@@ -155,7 +154,7 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform/event",
     caption:
       "Days pass, and the suppliers confirm on Bash, countersigning their contracts. Some features are Ready; those whose supplier requires a sinal show Sinal needed.",
-    actions: (state) => BOOKABLE.reduce(confirmFeature, advanceTo(state, CONFIRMATION_DATE)),
+    actions: (state) => everySupplierConfirms(advanceTo(state, CONFIRMATION_DATE)),
   },
   {
     screen: "/platform/wallet",

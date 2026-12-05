@@ -2,18 +2,20 @@
 // the Tour change it only through the actions below. Each action takes a state and returns
 // a new one, so the module is easy to test and to replay.
 
-import { addDays } from "../dates";
+import { addDays, formatDayMonth } from "../dates";
+import { CATEGORIES, MARKETPLACE, includedWithVenue } from "../marketplace";
 import {
   ACTIVE_EVENT,
   CONFIRMATION_DATE,
   DAYS_BEFORE_PARTY,
-  FEATURES,
+  DRAFT_FEATURES,
   GUARDIAN_TIP,
   OPENING_DATE,
   SINAL_RATE,
   SPLIT_FIRST_SHARE,
   type BashsChoice,
-  type FeatureData,
+  type Category,
+  type CategoryId,
   type Package,
   type PaymentRule,
   type Supplier,
@@ -27,6 +29,11 @@ export const PAYMENT_MODES: PaymentMode[] = ["Automatic", "Ask me first", "Pay e
 export type GuardianTipStatus = "Open" | "Applied" | "Done";
 
 interface FeatureEntry {
+  name: string;
+  category: CategoryId;
+  includedWithVenue: boolean;
+  /** Ana added it from the Marketplace (not in the Agent's draft): removable while Not booked. */
+  added: boolean;
   /** The chosen supplier and one of its Packages. */
   supplierId: string;
   packageId: string;
@@ -38,6 +45,7 @@ interface FeatureEntry {
 export interface EventState {
   /** The Platform's "today", as YYYY-MM-DD. */
   today: string;
+  /** Every Event feature, by id, in display order (added features come last). */
   features: Record<string, FeatureEntry>;
   guardianTipApplied: boolean;
   /** Everything Ana has deposited into the Wallet. */
@@ -55,7 +63,10 @@ export interface EventState {
 export interface Feature {
   id: string;
   name: string;
+  category: CategoryId;
   includedWithVenue: boolean;
+  /** Added from the Marketplace, not part of the Agent's draft. */
+  added: boolean;
   supplier: Supplier;
   package: Package;
   /** How screens name the choice: the supplier, plus the Package where the supplier sells more than one. */
@@ -92,11 +103,16 @@ export const PAYMENT_DATES = {
 /** The event as Ana's Agent prepared it: where the Demo and the Tour start. */
 export function agentsDraft(): EventState {
   const features: Record<string, FeatureEntry> = {};
-  for (const data of FEATURES) {
-    features[data.id] = {
-      supplierId: data.draft.supplierId,
-      packageId: data.draft.packageId,
-      status: data.includedWithVenue ? "Ready" : "Not booked",
+  for (const draft of DRAFT_FEATURES) {
+    const { name, category, includedWithVenue, packageId } = draft;
+    features[draft.id] = {
+      name,
+      category,
+      includedWithVenue,
+      added: false,
+      supplierId: supplierOf(category, includedWithVenue, packageId).id,
+      packageId,
+      status: includedWithVenue ? "Ready" : "Not booked",
       paid: 0,
     };
   }
@@ -112,16 +128,59 @@ export function agentsDraft(): EventState {
  * booked: once requested, the contract is signed and changing it would mean cancelling (not modelled).
  */
 export function choosePackage(state: EventState, id: string, packageId: string): EventState {
-  const supplier = featureData(id).suppliers.find((s) => s.packages.some((p) => p.id === packageId));
-  if (!supplier) throw new Error(`Unknown Package for ${id}: ${packageId}`);
-  const entry = state.features[id];
+  const entry = entryOf(state, id);
+  const supplier = supplierOf(entry.category, false, packageId);
   if (!canChoose(state, id) || entry.packageId === packageId) return state;
   return { ...state, features: { ...state.features, [id]: { ...entry, supplierId: supplier.id, packageId } } };
 }
 
 /** The choice can change only while the feature is Not booked (and not Included with venue). */
 export function canChoose(state: EventState, id: string): boolean {
-  return !featureData(id).includedWithVenue && state.features[id].status === "Not booked";
+  const entry = entryOf(state, id);
+  return !entry.includedWithVenue && entry.status === "Not booked";
+}
+
+/**
+ * "Add to event" in the Marketplace: a new Event feature, Not booked, with the chosen supplier and
+ * Package. It takes its category's name, numbered when the event already has one ("DJ 3", "Bar 2").
+ * Not once the event is finalised.
+ */
+export function addFeature(state: EventState, packageId: string): EventState {
+  if (state.finalised) return state;
+  const supplier = MARKETPLACE.find((s) => s.packages.some((p) => p.id === packageId));
+  if (!supplier) throw new Error(`Unknown Package: ${packageId}`);
+  const category = categoryOf(supplier.category);
+  // The lowest number free as both an id and a name, so "DJ 3" is always dj-3, even after removals.
+  const names = new Set(Object.values(state.features).map((f) => f.name));
+  const nameFor = (n: number) => (n === 1 ? category.featureName : `${category.featureName} ${n}`);
+  let n = 1;
+  while (state.features[`${category.id}-${n}`] || names.has(nameFor(n))) n++;
+  const name = nameFor(n);
+  const entry: FeatureEntry = {
+    name,
+    category: category.id,
+    includedWithVenue: false,
+    added: true,
+    supplierId: supplier.id,
+    packageId,
+    status: "Not booked",
+    paid: 0,
+  };
+  return { ...state, features: { ...state.features, [`${category.id}-${n}`]: entry } };
+}
+
+/** A feature Ana added can be removed while it is Not booked; the Agent's draft features stay. */
+export function canRemove(state: EventState, id: string): boolean {
+  const entry = entryOf(state, id);
+  return entry.added && entry.status === "Not booked";
+}
+
+/** Takes an added, Not booked feature out of the event. */
+export function removeFeature(state: EventState, id: string): EventState {
+  if (!canRemove(state, id)) return state;
+  const features = { ...state.features };
+  delete features[id];
+  return { ...state, features };
 }
 
 /**
@@ -183,8 +242,8 @@ export function paySinal(state: EventState, id: string): EventState {
  */
 export function paySinais(state: EventState): EventState {
   if (sinaisDue(state) === 0 || sinaisShortfall(state) > 0) return state;
-  const sinalNeeded = FEATURES.filter((data) => state.features[data.id].status === "Sinal needed");
-  return applyPaymentMode(sinalNeeded.reduce((next, data) => paySinalFromWallet(next, data.id), state));
+  const sinalNeeded = featureIds(state).filter((id) => state.features[id].status === "Sinal needed");
+  return applyPaymentMode(sinalNeeded.reduce(paySinalFromWallet, state));
 }
 
 /** Ana deposits the plan total into the Wallet: one deposit, topped up only if the plan grew. */
@@ -241,8 +300,8 @@ function applyPaymentMode(state: EventState): EventState {
       return approvePayments(state);
     case "Pay everything now": {
       // Every remaining payment of every Ready feature, whatever its date. Sinals stay Ana's to pay.
-      const ready = FEATURES.filter((data) => state.features[data.id].status === "Ready");
-      const unpaid = ready.flatMap((data) => schedule(state, data)).filter((p) => !p.paid);
+      const ready = featureIds(state).filter((id) => state.features[id].status === "Ready");
+      const unpaid = ready.flatMap((id) => schedule(state, id)).filter((p) => !p.paid);
       return unpaid.reduce(payFromWallet, state);
     }
     case "Ask me first":
@@ -269,8 +328,7 @@ function pay(state: EventState, id: string, amount: number): EventState {
 }
 
 function moveFeature(state: EventState, id: string, from: FeatureStatus, to: FeatureStatus): EventState {
-  featureData(id); // throws on an unknown feature
-  const entry = state.features[id];
+  const entry = entryOf(state, id);
   if (entry.status !== from) return state;
   return { ...state, features: { ...state.features, [id]: { ...entry, status: to } } };
 }
@@ -278,11 +336,12 @@ function moveFeature(state: EventState, id: string, from: FeatureStatus, to: Fea
 // Reads.
 
 export function getFeatures(state: EventState): Feature[] {
-  return FEATURES.map((data) => toFeature(state, data));
+  return featureIds(state).map((id) => toFeature(state, id));
 }
 
 export function getFeature(state: EventState, id: string): Feature {
-  return toFeature(state, featureData(id));
+  entryOf(state, id); // throws on an unknown feature
+  return toFeature(state, id);
 }
 
 export function getToday(state: EventState): string {
@@ -321,7 +380,8 @@ export function budgetGap(state: EventState): number {
  * which counts toward the first payment, then the payments by due date. Paid ones are marked.
  */
 export function getPayments(state: EventState, id: string): Payment[] {
-  return schedule(state, featureData(id));
+  entryOf(state, id); // throws on an unknown feature
+  return schedule(state, id);
 }
 
 /**
@@ -329,7 +389,7 @@ export function getPayments(state: EventState, id: string): Payment[] {
  * pays each one herself (Sinal needed), and features not confirmed yet owe nothing.
  */
 export function getPaymentsDue(state: EventState): Payment[] {
-  return FEATURES.flatMap((data) => paymentsDue(state, data));
+  return featureIds(state).flatMap((id) => paymentsDue(state, id));
 }
 
 /** What approving payments would send out now: the sum of the payments due. */
@@ -360,29 +420,29 @@ export function withdrawn(state: EventState): number {
   return state.withdrawn;
 }
 
-function paymentsDue(state: EventState, data: FeatureData): Payment[] {
-  if (state.features[data.id].status !== "Ready") return [];
-  return schedule(state, data).filter((p) => !p.paid && p.dueDate !== null && p.dueDate <= state.today);
+function paymentsDue(state: EventState, id: string): Payment[] {
+  if (state.features[id].status !== "Ready") return [];
+  return schedule(state, id).filter((p) => !p.paid && p.dueDate !== null && p.dueDate <= state.today);
 }
 
-function schedule(state: EventState, data: FeatureData): Payment[] {
-  const chosen = chosenPackage(state, data);
+function schedule(state: EventState, id: string): Payment[] {
+  const chosen = chosenPackage(state, id);
   const sinal = sinalOf(chosen);
   const rows: Omit<Payment, "paid">[] = [];
-  if (sinal > 0) rows.push({ featureId: data.id, label: "Sinal", dueDate: null, amount: sinal });
+  if (sinal > 0) rows.push({ featureId: id, label: "Sinal", dueDate: null, amount: sinal });
 
   let sinalLeft = sinal;
   for (const [label, dueDate, fullAmount] of ruleInstallments(chosen.paymentRule, chosen.price)) {
     const fromSinal = Math.min(sinalLeft, fullAmount);
     sinalLeft -= fromSinal;
-    if (fullAmount > fromSinal) rows.push({ featureId: data.id, label, dueDate, amount: fullAmount - fromSinal });
+    if (fullAmount > fromSinal) rows.push({ featureId: id, label, dueDate, amount: fullAmount - fromSinal });
   }
 
   // Payments go out whole and in order, so a row is paid once the running total is covered.
   let runningTotal = 0;
   return rows.map((row) => {
     runningTotal += row.amount;
-    return { ...row, paid: state.features[data.id].paid >= runningTotal };
+    return { ...row, paid: state.features[id].paid >= runningTotal };
   });
 }
 
@@ -427,7 +487,7 @@ export function totalPaid(state: EventState): number {
  * paid it. Suppliers pay it out of their price, so nothing is added to Ana's plan or Wallet.
  */
 export function commissionTotal(state: EventState): number {
-  const total = FEATURES.reduce((sum, data) => sum + chosenSupplier(state, data).commissionRate * state.features[data.id].paid, 0);
+  const total = featureIds(state).reduce((sum, id) => sum + chosenSupplier(state, id).commissionRate * state.features[id].paid, 0);
   return Math.round(total);
 }
 
@@ -537,8 +597,8 @@ export function guardianTipStatus(state: EventState): GuardianTipStatus {
 
 /** What the tip saves: the draft's sound Package price minus the smaller one's. */
 export function guardianTipSaving(): number {
-  const sound = featureData(GUARDIAN_TIP.featureId);
-  return packageOf(sound, sound.draft.packageId).price - packageOf(sound, GUARDIAN_TIP.packageId).price;
+  const draft = DRAFT_FEATURES.find((f) => f.id === GUARDIAN_TIP.featureId)!;
+  return packageById(draft.packageId).price - packageById(GUARDIAN_TIP.packageId).price;
 }
 
 /** How screens name a supplier and Package: the supplier, plus the Package where it sells more than one. */
@@ -546,50 +606,143 @@ export function choiceName(supplier: Supplier, chosen: Package): string {
   return supplier.packages.length > 1 ? `${supplier.name}, ${chosen.name}` : supplier.name;
 }
 
-/** Bash's Choice for a feature: the supplier and Package Bash's AI recommends, if it has one. */
-export function bashsChoice(id: string): BashsChoice | undefined {
-  return featureData(id).bashsChoice;
+// The Marketplace.
+
+/** Every Marketplace category with how many venues or suppliers it lists. */
+export function marketplaceCategories(): { category: Category; supplierCount: number }[] {
+  return CATEGORIES.map((category) => ({ category, supplierCount: allSuppliers(category.id).length }));
 }
 
-function featureData(id: string): FeatureData {
-  const data = FEATURES.find((f) => f.id === id);
-  if (!data) throw new Error(`Unknown feature: ${id}`);
-  return data;
+/** Every venue or supplier in a category ("Show all"). */
+export function allSuppliers(category: CategoryId): Supplier[] {
+  return MARKETPLACE.filter((s) => s.category === category);
 }
 
-function chosenSupplier(state: EventState, data: FeatureData): Supplier {
-  return data.suppliers.find((s) => s.id === state.features[data.id].supplierId)!;
+/**
+ * The suppliers in a category that fit Ana's event: free on its date, working in its area, and with
+ * at least one Package for its guests (a venue: room for them all).
+ */
+export function suppliersThatFit(category: CategoryId): Supplier[] {
+  return allSuppliers(category).filter((s) => fittingPackages(s).length > 0);
 }
 
-function chosenPackage(state: EventState, data: FeatureData): Package {
-  return packageOf(data, state.features[data.id].packageId);
+/** What the event already has in a category: its features there, in the plan's order. */
+export function featuresInCategory(state: EventState, category: CategoryId): Feature[] {
+  return getFeatures(state).filter((f) => f.category === category);
 }
 
-function packageOf(data: FeatureData, packageId: string): Package {
-  return data.suppliers.flatMap((s) => s.packages).find((p) => p.id === packageId)!;
+/**
+ * Bash's Choice for a feature: of the Packages that fit the event, the best rated, then the
+ * cheapest. When the event has several features in one category (DJ 1, DJ 2), each later one gets
+ * the best Package from a supplier not already recommended for an earlier one. None for Included
+ * with venue features.
+ */
+export function bashsChoice(state: EventState, id: string): BashsChoice | undefined {
+  const entry = entryOf(state, id);
+  if (entry.includedWithVenue) return undefined;
+  const siblings = bookableIds(state).filter((other) => state.features[other].category === entry.category);
+  return choicesFor(entry.category)[siblings.indexOf(id)];
+}
+
+/** Bash's Choice for a feature Ana would add from a category: the next one after those already in the event. */
+export function bashsChoiceToAdd(state: EventState, category: CategoryId): BashsChoice | undefined {
+  const count = bookableIds(state).filter((id) => state.features[id].category === category).length;
+  return choicesFor(category)[count];
+}
+
+/** Bash's Choice for the 1st, 2nd, ... feature in a category: one per supplier, best first. */
+function choicesFor(category: CategoryId): BashsChoice[] {
+  const fitting = suppliersThatFit(category);
+  const ranked = fitting
+    .flatMap((supplier) => fittingPackages(supplier).map((pkg) => ({ supplier, pkg })))
+    .sort((a, b) => b.pkg.rating - a.pkg.rating || a.pkg.price - b.pkg.price);
+  const choices: BashsChoice[] = [];
+  const taken = new Set<string>();
+  for (const { supplier, pkg } of ranked) {
+    if (taken.has(supplier.id)) continue;
+    taken.add(supplier.id);
+    const fit = `fit ${ACTIVE_EVENT.guests} guests on ${formatDayMonth(ACTIVE_EVENT.date)} in the ${ACTIVE_EVENT.area}`;
+    choices.push({
+      supplierId: supplier.id,
+      packageId: pkg.id,
+      match: Math.round(pkg.rating * 20),
+      reason:
+        choices.length === 0
+          ? `Rated ${pkg.rating.toFixed(1)}, the best of the ${fitting.length} that ${fit}.`
+          : `Rated ${pkg.rating.toFixed(1)}, the best of those that ${fit} and are not already recommended for your plan.`,
+    });
+  }
+  return choices;
+}
+
+function fittingPackages(supplier: Supplier): Package[] {
+  if (supplier.bookedDates.includes(ACTIVE_EVENT.date) || !supplier.areas.includes(ACTIVE_EVENT.area)) return [];
+  return supplier.packages.filter((p) => p.maxGuests === undefined || p.maxGuests >= ACTIVE_EVENT.guests);
+}
+
+function categoryOf(id: CategoryId): Category {
+  return CATEGORIES.find((c) => c.id === id)!;
+}
+
+function featureIds(state: EventState): string[] {
+  return Object.keys(state.features);
+}
+
+function bookableIds(state: EventState): string[] {
+  return featureIds(state).filter((id) => !state.features[id].includedWithVenue);
+}
+
+function entryOf(state: EventState, id: string): FeatureEntry {
+  const entry = state.features[id];
+  if (!entry) throw new Error(`Unknown feature: ${id}`);
+  return entry;
+}
+
+/** The supplier selling a Package, which must be in the feature's category. */
+function supplierOf(category: CategoryId, included: boolean, packageId: string): Supplier {
+  const supplier = included
+    ? includedWithVenue(category)
+    : MARKETPLACE.find((s) => s.category === category && s.packages.some((p) => p.id === packageId));
+  if (!supplier || !supplier.packages.some((p) => p.id === packageId)) throw new Error(`Unknown Package for ${category}: ${packageId}`);
+  return supplier;
+}
+
+function packageById(packageId: string): Package {
+  return MARKETPLACE.flatMap((s) => s.packages).find((p) => p.id === packageId)!;
+}
+
+function chosenSupplier(state: EventState, id: string): Supplier {
+  const entry = state.features[id];
+  return supplierOf(entry.category, entry.includedWithVenue, entry.packageId);
+}
+
+function chosenPackage(state: EventState, id: string): Package {
+  return chosenSupplier(state, id).packages.find((p) => p.id === state.features[id].packageId)!;
 }
 
 function sinalOf(chosen: Package): number {
   return chosen.requiresSinal ? Math.round(chosen.price * SINAL_RATE) : 0;
 }
 
-function paymentStatus(state: EventState, data: FeatureData): PaymentStatus | null {
-  if (data.includedWithVenue) return "Included";
-  const { price } = chosenPackage(state, data);
-  const { paid, status } = state.features[data.id];
+function paymentStatus(state: EventState, id: string): PaymentStatus | null {
+  const { paid, status, includedWithVenue: included } = state.features[id];
+  if (included) return "Included";
+  const { price } = chosenPackage(state, id);
   if (status === "Not booked") return null;
   if (price > 0 && paid >= price) return "Paid in full";
-  return status === "Sinal needed" || paymentsDue(state, data).length > 0 ? "Payment due" : "Up to date";
+  return status === "Sinal needed" || paymentsDue(state, id).length > 0 ? "Payment due" : "Up to date";
 }
 
-function toFeature(state: EventState, data: FeatureData): Feature {
-  const entry = state.features[data.id];
-  const supplier = chosenSupplier(state, data);
-  const chosen = chosenPackage(state, data);
+function toFeature(state: EventState, id: string): Feature {
+  const entry = state.features[id];
+  const supplier = chosenSupplier(state, id);
+  const chosen = chosenPackage(state, id);
   return {
-    id: data.id,
-    name: data.name,
-    includedWithVenue: data.includedWithVenue,
+    id,
+    name: entry.name,
+    category: entry.category,
+    includedWithVenue: entry.includedWithVenue,
+    added: entry.added,
     supplier,
     package: chosen,
     choiceName: choiceName(supplier, chosen),
@@ -598,7 +751,7 @@ function toFeature(state: EventState, data: FeatureData): Feature {
     sinal: sinalOf(chosen),
     paymentRule: chosen.paymentRule,
     status: entry.status,
-    contractSigned: !data.includedWithVenue && entry.status !== "Not booked",
-    paymentStatus: paymentStatus(state, data),
+    contractSigned: !entry.includedWithVenue && entry.status !== "Not booked",
+    paymentStatus: paymentStatus(state, id),
   };
 }
