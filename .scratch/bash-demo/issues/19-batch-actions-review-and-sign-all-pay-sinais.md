@@ -15,11 +15,11 @@ Design with Impeccable: `/impeccable shape` for the summary before building; it 
 
 **Blocked by:** 14 (Packages in the event state)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] "Review and sign all" action with a test ("after Review and sign all, every feature that was Not booked is Awaiting confirmation")
-- [ ] "Pay sinais" action with tests ("Pay sinais makes every Sinal needed feature Ready"; "Pay sinais does nothing the Wallet cannot cover")
-- [ ] The summary dialog lists every contract to sign with its terms and one signature; keyboard and screen reader usable
-- [ ] Row actions still work; the screen keeps one filled action
-- [ ] If ticket 18 is done, its Next step card triggers these actions directly
-- [ ] `npm test` and `npm run build` pass; checked in a browser
+- [x] "Review and sign all" action with a test ("after Review and sign all, every feature that was Not booked is Awaiting confirmation")
+- [x] "Pay sinais" action with tests ("Pay sinais makes every Sinal needed feature Ready"; "Pay sinais does nothing the Wallet cannot cover")
+- [x] The summary dialog lists every contract to sign with its terms and one signature; keyboard and screen reader usable
+- [x] Row actions still work; the screen keeps one filled action
+- [x] If ticket 18 is done, its Next step card triggers these actions directly
+- [x] `npm test` and `npm run build` pass; checked in a browser

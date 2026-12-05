@@ -40,6 +40,10 @@ import {
   isDraftReviewed,
   expectedConfirmation,
   sinaisDue,
+  sinaisShortfall,
+  contractsToSign,
+  reviewAndSignAll,
+  paySinais,
   type EventState,
 } from "./eventState";
 
@@ -124,6 +128,63 @@ function bookFully(state: EventState, id: string): EventState {
 function confirmed(id: string): EventState {
   return confirmFeature(requestFeature(agentsDraft(), id), id);
 }
+
+describe("Review and sign all", () => {
+  it("after Review and sign all, every feature that was Not booked is Awaiting confirmation", () => {
+    const draft = agentsDraft();
+    const toSign = contractsToSign(draft).map((f) => f.id);
+    expect(toSign.length).toBe(12);
+    const signed = reviewAndSignAll(draft);
+    expect(toSign.every((id) => getFeature(signed, id).status === "Awaiting confirmation")).toBe(true);
+    expect(contractsToSign(signed)).toEqual([]);
+  });
+
+  it("leaves features already requested and Included with venue features as they were", () => {
+    const state = confirmFeature(requestFeature(agentsDraft(), "venue"), "venue");
+    const signed = reviewAndSignAll(state);
+    expect(getFeature(signed, "venue").status).toBe(getFeature(state, "venue").status);
+    expect(getFeature(signed, "generator").status).toBe("Ready");
+    expect(reviewAndSignAll(signed)).toBe(signed);
+  });
+
+  it("ends the review of the Agent's draft", () => {
+    expect(nextStep(reviewAndSignAll(agentsDraft()))).toBe("Waiting for suppliers");
+  });
+});
+
+describe("Pay sinais", () => {
+  /** Every feature requested and confirmed: some Ready, the rest Sinal needed. */
+  const allConfirmed = () => getFeatures(agentsDraft()).reduce((s, f) => confirmFeature(s, f.id), reviewAndSignAll(agentsDraft()));
+
+  it("Pay sinais makes every Sinal needed feature Ready", () => {
+    const state = fundWallet(allConfirmed());
+    const needing = getFeatures(state).filter((f) => f.status === "Sinal needed");
+    expect(needing.length).toBeGreaterThan(1);
+    const paid = paySinais(state);
+    expect(needing.every((f) => getFeature(paid, f.id).status === "Ready")).toBe(true);
+    expect(isEventReady(paid)).toBe(true);
+    expect(walletBalance(paid)).toBe(walletBalance(state) - sinaisDue(state));
+  });
+
+  it("Pay sinais does nothing the Wallet cannot cover", () => {
+    const unfunded = allConfirmed();
+    expect(sinaisShortfall(unfunded)).toBe(sinaisDue(unfunded));
+    expect(paySinais(unfunded)).toBe(unfunded);
+
+    // Covering only part of them pays none: it is all or nothing.
+    const funded = fundWallet(unfunded);
+    const short = withdraw(funded, walletBalance(funded) - sinaisDue(funded) + 1);
+    expect(sinaisShortfall(short)).toBe(1);
+    expect(paySinais(short)).toBe(short);
+  });
+
+  it("pays every sinal before Pay everything now settles the rest", () => {
+    const state = choosePaymentMode(fundWallet(allConfirmed()), "Pay everything now");
+    const paid = paySinais(state);
+    expect(isEventReady(paid)).toBe(true);
+    expect(getFeatures(paid).filter((f) => f.price > 0).every((f) => f.paymentStatus === "Paid in full")).toBe(true);
+  });
+});
 
 describe("the event being ready", () => {
   it("is not ready in the Agent's draft, with only the 2 Included with venue features Ready", () => {

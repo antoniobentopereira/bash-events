@@ -15,6 +15,9 @@ import {
   getToday,
   isEventReady,
   isFinalised,
+  paySinais,
+  sinaisDue,
+  sinaisShortfall,
   totalPaid,
   walletBalance,
   withdrawn,
@@ -45,6 +48,8 @@ export default function Wallet() {
   const mode = getPaymentMode(state);
   const due = getPaymentsDue(state);
   const unfunded = amountToFund(state);
+  const sinais = sinaisDue(state);
+  const sinalCount = getFeatures(state).filter((f) => f.status === "Sinal needed").length;
   const today = getToday(state);
   const finalised = isFinalised(state);
   const canFinalise = !finalised && isEventReady(state);
@@ -59,13 +64,15 @@ export default function Wallet() {
   const primary =
     unfunded > 0
       ? "fund"
-      : due.length > 0
-        ? "approve"
-        : canFinalise
-          ? "finalise"
-          : finalised && balance > 0
-            ? "withdraw"
-            : null;
+      : sinais > 0
+        ? "sinais"
+        : due.length > 0
+          ? "approve"
+          : canFinalise
+            ? "finalise"
+            : finalised && balance > 0
+              ? "withdraw"
+              : null;
   const primaryClass = (action: typeof primary) => (primary === action ? "btn-primary" : undefined);
 
   function pickMode(option: PaymentMode) {
@@ -96,6 +103,31 @@ export default function Wallet() {
             </span>
           </button>
           <span>so payments can go out.</span>
+        </p>
+      )}
+
+      {sinais > 0 && (
+        <p className="action-line">
+          <span>
+            {sinalCount === 1 ? "1 supplier asks" : <><span className="numbers">{sinalCount}</span> suppliers ask</>} for a sinal
+            to reserve their feature: <span className="numbers">{formatMoney(sinais)}</span> in all.
+          </span>
+          <button
+            type="button"
+            className={primaryClass("sinais")}
+            disabled={sinaisShortfall(state) > 0}
+            onClick={() => {
+              act(paySinais);
+              announce(`${sinalCount === 1 ? "Sinal" : "Sinais"} paid: ${formatMoney(sinais)}. Those features are Ready.`);
+            }}
+          >
+            Pay sinais
+          </button>
+          {sinaisShortfall(state) > 0 && (
+            <span className="muted-text">
+              The Wallet is <span className="numbers">{formatMoney(sinaisShortfall(state))}</span> short: fund it first.
+            </span>
+          )}
         </p>
       )}
 

@@ -1,5 +1,4 @@
 import { ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
-import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
@@ -39,7 +38,6 @@ export default function EventOverview() {
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
   // The sidebar's Guardian avatar lands here (until the Guardian panel exists in 4b): show and focus her card.
   const guardianHeading = useArrivalFocus<HTMLHeadingElement>("guardian");
-  const featuresHeading = useRef<HTMLHeadingElement>(null);
 
   return (
     <>
@@ -55,7 +53,7 @@ export default function EventOverview() {
 
       <div className="overview-top">
         <div className="overview-main">
-          <NextStepCard featuresHeading={featuresHeading} />
+          <NextStepCard />
           <section className="card studio-preview">
             <Box size={20} aria-hidden="true" />
             <div>
@@ -94,7 +92,7 @@ export default function EventOverview() {
         </section>
       </div>
 
-      <h2 ref={featuresHeading} tabIndex={-1} className="section-heading features-heading">
+      <h2 className="section-heading features-heading">
         Features
       </h2>
       <div className="table-scroll">

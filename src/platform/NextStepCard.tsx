@@ -1,5 +1,5 @@
 import { ArrowRight, CircleArrowRight, Clock, PartyPopper } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT } from "../data";
 import { formatLongDate } from "../dates";
@@ -13,7 +13,9 @@ import {
   getFeatures,
   getPaymentsDue,
   looksGood,
+  paySinais,
   sinaisDue,
+  sinaisShortfall,
   nextStep,
   walletBalance,
   type FeatureStatus,
@@ -24,15 +26,17 @@ import { formatMoney } from "../format";
 import { approvePaymentsNow } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { InfoPopover } from "../ui/InfoPopover";
-import { scrollToAndFocus } from "../ui/useArrivalFocus";
+import { SignAllButton } from "./SignAllDialog";
 
 /**
  * The Next step card: the one action Bash suggests Ana does now, read from the event state. It holds
- * the Event overview's one filled action; where the action is not built yet, it links to the screen
- * where it happens, and while Ana waits on suppliers it shows a waiting note instead.
+ * the Event overview's one filled action. Most actions happen in place (Review and sign all opens its
+ * summary here); a few link to the screen where they happen, and while Ana waits on suppliers it shows
+ * a waiting note instead. After an action the card's heading takes focus, so the new step is heard.
  */
-export function NextStepCard({ featuresHeading }: { featuresHeading: RefObject<HTMLHeadingElement | null> }) {
+export function NextStepCard() {
   const state = useEventState();
+  const heading = useRef<HTMLHeadingElement>(null);
   const step = nextStep(state);
   const features = getFeatures(state);
   const count = (status: FeatureStatus) => features.filter((f) => f.status === status).length;
@@ -53,12 +57,7 @@ export function NextStepCard({ featuresHeading }: { featuresHeading: RefObject<H
     },
     "Review and sign all": {
       text: `${plural(count("Not booked"), "feature")} to request. Signing sends each one to its supplier under Bash's Standard contract.`,
-      action: (
-        <Link to="/platform/contracts" className="btn btn-primary">
-          Review in Contracts
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      ),
+      action: <SignAllButton primary afterSign={() => heading.current?.focus()} />,
     },
     "Waiting for suppliers": {
       text: `${plural(count("Awaiting confirmation"), "supplier")} confirming on Bash, countersigning their contracts.`,
@@ -97,9 +96,20 @@ export function NextStepCard({ featuresHeading }: { featuresHeading: RefObject<H
         </>
       ),
       action: (
-        <button type="button" className="btn-primary" onClick={() => scrollToAndFocus(featuresHeading.current)}>
-          Pay them in Features
-        </button>
+        <>
+          <button type="button" className="btn-primary" disabled={sinaisShortfall(state) > 0} onClick={() => {
+              act(paySinais);
+              announce(`Sinais paid: ${formatMoney(sinaisDue(state))}.`);
+              heading.current?.focus();
+            }}>
+            Pay sinais
+          </button>
+          {sinaisShortfall(state) > 0 && (
+            <p className="next-step-wait">
+              The Wallet is <span className="numbers">{formatMoney(sinaisShortfall(state))}</span> short: fund it first.
+            </p>
+          )}
+        </>
       ),
     },
     "Choose a Payment mode": {
@@ -178,7 +188,7 @@ export function NextStepCard({ featuresHeading }: { featuresHeading: RefObject<H
   const Icon = step === "All done" || step === "The party is on" ? PartyPopper : CircleArrowRight;
   return (
     <section className="card next-step" aria-labelledby="next-step-title">
-      <h2 id="next-step-title">
+      <h2 id="next-step-title" ref={heading} tabIndex={-1}>
         <span className="next-step-label">
           <Icon size={14} aria-hidden="true" />
           Next step

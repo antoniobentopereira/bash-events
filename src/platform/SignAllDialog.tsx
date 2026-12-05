@@ -1,0 +1,118 @@
+import { PenLine, X } from "lucide-react";
+import { useId, useRef } from "react";
+import { ORGANISER_NAME } from "../data";
+import { formatLongDate } from "../dates";
+import { contractsToSign, getToday, reviewAndSignAll } from "../event-state/eventState";
+import { act, useEventState } from "../event-state/store";
+import { formatMoney } from "../format";
+import { announce } from "../ui/Announcer";
+import { cancellationText, describeRule } from "./contractTerms";
+
+/**
+ * "Review and sign all": a button that opens one summary of every contract Ana's agent prepared
+ * (each supplier and Package, price, sinal, Payment rule, cancellation) and takes one signature.
+ * A native modal dialog: focus stays inside, Escape closes it, and closing returns focus to the
+ * button. Signing removes the button (nothing is left to sign), so `afterSign` says where focus goes.
+ */
+export function SignAllButton({ primary = false, afterSign }: { primary?: boolean; afterSign: () => void }) {
+  const state = useEventState();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const summaryId = useId();
+  const contracts = contractsToSign(state);
+  if (contracts.length === 0) return null;
+
+  const count = contracts.length;
+  const total = contracts.reduce((sum, f) => sum + f.price, 0);
+  const sinais = contracts.reduce((sum, f) => sum + f.sinal, 0);
+  const plural = count === 1 ? "contract" : "contracts";
+
+  function sign() {
+    act(reviewAndSignAll);
+    dialog.current?.close();
+    announce(`${count} ${plural} signed. Every feature is awaiting its supplier's confirmation.`);
+    afterSign();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={primary ? "btn-primary" : undefined}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        Review and sign all
+      </button>
+      <dialog
+        ref={dialog}
+        className="sign-all"
+        aria-labelledby={titleId}
+        aria-describedby={summaryId}
+        // A click on the backdrop (the dialog itself, outside its panel) closes it.
+        onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+      >
+        <div className="sign-all-panel">
+          <header className="sign-all-header">
+            <div>
+              <h2 id={titleId}>Prepared by Ana's agent, signed by Ana</h2>
+              <p id={summaryId} className="sign-all-summary">
+                <span className="numbers">{count}</span> Standard {plural} ·{" "}
+                <span className="numbers">{formatMoney(total)}</span> in all · sinais{" "}
+                <span className="numbers">{formatMoney(sinais)}</span>
+              </p>
+            </div>
+            <button type="button" className="btn-small sign-all-close" onClick={() => dialog.current?.close()}>
+              <X size={16} aria-hidden="true" />
+              Close
+            </button>
+          </header>
+
+          <ol className="sign-all-list" aria-label="Contracts to sign">
+            {contracts.map((feature) => (
+              <li key={feature.id} className="sign-all-item">
+                <div className="sign-all-item-head">
+                  <h3>{feature.name}</h3>
+                  <span className="numbers sign-all-price">{formatMoney(feature.price)}</span>
+                </div>
+                <p className="sign-all-supplier">{feature.choiceName}</p>
+                <dl className="sign-all-terms">
+                  <div>
+                    <dt>Sinal</dt>
+                    <dd>{feature.requiresSinal ? <span className="numbers">{formatMoney(feature.sinal)}</span> : "None"}</dd>
+                  </div>
+                  <div>
+                    <dt>Payment rule</dt>
+                    <dd>{describeRule(feature.paymentRule)}</dd>
+                  </div>
+                  <div>
+                    <dt>Cancellation</dt>
+                    <dd>{cancellationText(feature)}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+
+          <footer className="sign-all-footer">
+            <p className="sign-all-signature">
+              <PenLine size={16} aria-hidden="true" />
+              <span>
+                Signed by <strong>{ORGANISER_NAME}</strong> via Ana's agent mandate, {formatLongDate(getToday(state))}. Each
+                request goes to its supplier, who countersigns on confirming.
+              </span>
+            </p>
+            <div className="sign-all-actions">
+              <button type="button" onClick={() => dialog.current?.close()}>
+                Cancel
+              </button>
+              <button type="button" className="btn-primary" onClick={sign}>
+                Sign {count} {plural}
+              </button>
+            </div>
+          </footer>
+        </div>
+      </dialog>
+    </>
+  );
+}

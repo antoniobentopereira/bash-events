@@ -10,6 +10,9 @@ export const CONFIRMATION_DATE = "2035-03-14";
 /** The one role the sign-in offers. */
 export const ORGANISER_LABEL = "Ana / Organiser";
 
+/** Ana's full name, as she signs contracts. */
+export const ORGANISER_NAME = "Ana Ribeiro";
+
 export const ACTIVE_EVENT = {
   name: "Sofia's festa de 15 anos",
   guests: 250,

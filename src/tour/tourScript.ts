@@ -18,8 +18,8 @@ import {
   fundWallet,
   getFeature,
   getPaymentMode,
-  paySinal,
-  requestFeature,
+  paySinais,
+  reviewAndSignAll,
   type EventState,
   type PaymentMode,
 } from "../event-state/eventState";
@@ -99,7 +99,7 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform/contracts",
     caption:
       "Ana requests every feature at once. Each request signs Bash's Standard contract for that supplier, and every feature is now Awaiting confirmation.",
-    actions: (state) => BOOKABLE.reduce(requestFeature, state),
+    actions: reviewAndSignAll,
   },
   {
     screen: "/platform/event",
@@ -111,7 +111,7 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform/event",
     caption:
       "Ana funds the Wallet with the plan total by Pix, then pays each sinal from it. Every feature is Ready: the event is ready.",
-    actions: (state) => BOOKABLE.reduce(paySinal, fundWallet(state)),
+    actions: (state) => paySinais(fundWallet(state)),
   },
   {
     screen: "/platform/wallet",

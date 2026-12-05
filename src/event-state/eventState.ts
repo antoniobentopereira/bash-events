@@ -144,6 +144,14 @@ export function requestFeature(state: EventState, id: string): EventState {
   return moveFeature(state, id, "Not booked", "Awaiting confirmation");
 }
 
+/**
+ * Review and sign all: Ana signs, in one go, the Standard contract of every feature still Not booked
+ * (her Agent prepared them; the summary lists them), requesting each one from its supplier.
+ */
+export function reviewAndSignAll(state: EventState): EventState {
+  return contractsToSign(state).reduce((next, f) => requestFeature(next, f.id), state);
+}
+
 /** The supplier confirms on the Platform, countersigning the contract. */
 export function confirmFeature(state: EventState, id: string): EventState {
   const next = getFeature(state, id).requiresSinal ? "Sinal needed" : "Ready";
@@ -156,6 +164,17 @@ export function confirmFeature(state: EventState, id: string): EventState {
  */
 export function paySinal(state: EventState, id: string): EventState {
   return applyPaymentMode(paySinalFromWallet(state, id));
+}
+
+/**
+ * Pay sinais: Ana pays every sinal suppliers ask for, in one go. All or nothing: skipped while the
+ * Wallet cannot cover them all (`sinaisShortfall` says how much is missing). The Payment mode runs
+ * once, after every sinal is paid.
+ */
+export function paySinais(state: EventState): EventState {
+  if (sinaisDue(state) === 0 || sinaisShortfall(state) > 0) return state;
+  const sinalNeeded = FEATURES.filter((data) => state.features[data.id].status === "Sinal needed");
+  return applyPaymentMode(sinalNeeded.reduce((next, data) => paySinalFromWallet(next, data.id), state));
 }
 
 /** Ana deposits the plan total into the Wallet: one deposit, topped up only if the plan grew. */
@@ -472,6 +491,16 @@ export function nextStep(state: EventState): NextStep {
 /** The sinais suppliers ask for now: every Sinal needed feature's sinal, in reais. */
 export function sinaisDue(state: EventState): number {
   return getFeatures(state).reduce((sum, f) => sum + (f.status === "Sinal needed" ? f.sinal : 0), 0);
+}
+
+/** What the Wallet lacks to pay every sinal due at once (0 when it covers them). */
+export function sinaisShortfall(state: EventState): number {
+  return Math.max(0, sinaisDue(state) - walletBalance(state));
+}
+
+/** The contracts Review and sign all would sign: every feature still Not booked, in the plan's order. */
+export function contractsToSign(state: EventState): Feature[] {
+  return getFeatures(state).filter((f) => f.status === "Not booked");
 }
 
 /** When the suppliers are expected to confirm: 14 March, or today once that day has passed. */
