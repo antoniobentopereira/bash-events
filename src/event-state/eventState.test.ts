@@ -32,6 +32,8 @@ import {
   withdraw,
   withdrawn,
   walletBalance,
+  stillToPay,
+  amountToFund,
   eventPhases,
   type EventState,
 } from "./eventState";
@@ -451,23 +453,59 @@ describe("finalising and withdrawing", () => {
     expect(walletBalance(state)).toBe(128_000 - 124_000);
   });
 
-  it("withdrawing after finalising empties the Wallet", () => {
+  it("withdrawing the whole balance after finalising empties the Wallet", () => {
     const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
     const ids = getFeatures(funded).map((f) => f.id);
-    const state = withdraw(finalise(ids.reduce(bookFully, funded)));
+    const finalised = finalise(ids.reduce(bookFully, funded));
+    const state = withdraw(finalised, walletBalance(finalised));
     expect(walletBalance(state)).toBe(0);
     expect(withdrawn(state)).toBe(4_000);
-  });
-
-  it("withdrawing before finalising does nothing", () => {
-    const state = withdraw(fundWallet(agentsDraft()));
-    expect(walletBalance(state)).toBe(128_000);
   });
 
   it("finalising does nothing while the event is not ready", () => {
     const state = finalise(agentsDraft());
     expect(isFinalised(state)).toBe(false);
     expect(getToday(state)).toBe("2035-03-07");
+  });
+});
+
+describe("withdrawing any amount", () => {
+  it("can take part of the balance out before finalising", () => {
+    const state = withdraw(fundWallet(agentsDraft()), 3_000);
+    expect(walletBalance(state)).toBe(125_000);
+    expect(withdrawn(state)).toBe(3_000);
+  });
+
+  it("never takes out more than the balance, nor a negative amount", () => {
+    expect(walletBalance(withdraw(fundWallet(agentsDraft()), 500_000))).toBe(0);
+    expect(walletBalance(withdraw(fundWallet(agentsDraft()), -10))).toBe(128_000);
+  });
+
+  it("can leave less than is still to pay on signed contracts", () => {
+    // Buffet A signed (R$32k), nothing paid yet; the Wallet holds R$128k.
+    const signed = fundWallet(requestFeature(agentsDraft(), "buffet"));
+    expect(stillToPay(signed)).toBe(32_000);
+    const state = withdraw(signed, 100_000);
+    expect(walletBalance(state)).toBe(28_000);
+    expect(walletBalance(state)).toBeLessThan(stillToPay(state));
+  });
+
+  it("funding the Wallet again tops back up what was withdrawn", () => {
+    const state = withdraw(fundWallet(agentsDraft()), 20_000);
+    expect(amountToFund(state)).toBe(20_000);
+    expect(walletBalance(fundWallet(state))).toBe(128_000);
+  });
+});
+
+describe("Still to pay", () => {
+  it("is nothing in the Agent's draft, where no contract is signed", () => {
+    expect(stillToPay(agentsDraft())).toBe(0);
+  });
+
+  it("is the signed contracts' prices minus what has been paid", () => {
+    // Buffet A (R$32k) signed and its R$9.6k sinal paid.
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
+    expect(stillToPay(state)).toBe(22_400);
   });
 });
 
@@ -511,11 +549,11 @@ describe("Event phases", () => {
     expect(markers(state)).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "now" });
   });
 
-  it("Wrap up is done once finalised and withdrawn, not before", () => {
+  it("Wrap up is done once finalised, even with money left in the Wallet", () => {
     const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
     const finalised = finalise(getFeatures(funded).map((f) => f.id).reduce(bookFully, funded));
-    expect(markers(finalised)["Wrap up"]).toBe("now");
-    expect(markers(withdraw(finalised))).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "done" });
+    expect(walletBalance(finalised)).toBe(4_000);
+    expect(markers(finalised)).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "done" });
   });
 });
 

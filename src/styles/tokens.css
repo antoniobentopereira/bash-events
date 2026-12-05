@@ -60,6 +60,7 @@
   --tint-yellow: #fcf4ca;
   --tint-red: #fbd9df;
   --tint-mist: #e7eef8;
+  --tint-peach: color-mix(in srgb, var(--peach) 35%, white); /* the Wallet withdraw warning */
 
 
   /* Fonts */

@@ -17,7 +17,6 @@ import {
   isFinalised,
   totalPaid,
   walletBalance,
-  withdraw,
   withdrawn,
   type Payment,
   type PaymentMode,
@@ -32,12 +31,13 @@ import {
   waitingChoice,
 } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
+import { WithdrawPanel } from "./WithdrawPanel";
 import { DemoButton } from "../ui/DemoButton";
 import { Stat } from "../ui/Stat";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 
-/** The Wallet: balance, the Payment mode picker and every payment with its due date and status. */
+/** The Wallet: balance, the Payment mode picker, every payment with its due date and status, and withdrawing. */
 export default function Wallet() {
   const state = useEventState();
   const balance = walletBalance(state);
@@ -188,23 +188,10 @@ export default function Wallet() {
           {!isEventReady(state) && <span className="muted-text">Available once every feature is Ready.</span>}
         </p>
       )}
-      {finalised && (
-        <p className="action-line">
-          <span>The event is finalised.</span>
-          {balance > 0 ? (
-            <button type="button" className={primaryClass("withdraw")} onClick={() => {
-                act(withdraw);
-                announce(`${formatMoney(balance)} withdrawn.`);
-              }}>
-              <span>
-                Withdraw <span className="numbers">{formatMoney(balance)}</span>
-              </span>
-            </button>
-          ) : (
-            <span>Nothing left to withdraw.</span>
-          )}
-        </p>
-      )}
+      {finalised && <p>The event is finalised: every final payment is paid.</p>}
+
+      <h2 className="section-heading">Withdraw</h2>
+      <WithdrawPanel primary={primary === "withdraw"} />
     </>
   );
 }

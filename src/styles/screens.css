@@ -463,3 +463,148 @@
 .platform-main .coming-soon p {
   margin: 0;
 }
+
+/*
+ * Withdraw (Wallet): an amount field and a slider in step, a scale that shows where the free money ends
+ * (teal) and the money still to pay on signed contracts begins (peach), quick picks, then the result.
+ * Past the line the amount field turns peach and a warning explains the shortfall.
+ */
+.withdraw {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 40rem;
+}
+
+.withdraw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.withdraw-head h3 {
+  margin: 0;
+  font-size: var(--p-text-md);
+}
+
+.withdraw-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--card);
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-medium);
+  transition:
+    background-color var(--duration-base) var(--ease),
+    border-color var(--duration-base) var(--ease);
+}
+
+.withdraw-amount:focus-within {
+  border-color: var(--focus);
+}
+
+.withdraw-amount input {
+  width: 8ch;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-numbers);
+  text-align: right;
+  outline: none;
+}
+
+.withdraw-short .withdraw-amount {
+  border-color: var(--peach);
+  background: var(--tint-peach);
+}
+
+.withdraw-slider {
+  width: 100%;
+  margin: var(--space-2) 0 0;
+  accent-color: var(--deep-blue);
+  cursor: pointer;
+}
+
+/* The scale sits under the slider's track, inset by about half a thumb on each side. */
+.withdraw-scale {
+  display: flex;
+  height: 6px;
+  margin: calc(-1 * var(--space-2)) 8px 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.withdraw-scale-free {
+  background: var(--teal);
+}
+
+.withdraw-scale-owed {
+  flex: 1;
+  background: var(--peach);
+}
+
+.withdraw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-right: var(--space-2);
+  border-radius: 50%;
+}
+
+.legend-free {
+  background: var(--teal);
+}
+
+.legend-owed {
+  background: var(--peach);
+}
+
+.withdraw-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.withdraw-picks button[aria-pressed="true"] {
+  border-color: var(--deep-blue);
+  background: var(--tint-mist);
+}
+
+.withdraw-result,
+.withdraw-warning {
+  margin: 0;
+}
+
+.withdraw-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-input);
+  background: var(--tint-peach);
+  color: var(--ink);
+}
+
+.withdraw-warning svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.withdraw > button {
+  justify-self: start;
+}

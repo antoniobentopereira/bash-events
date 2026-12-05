@@ -95,7 +95,7 @@ The deposit that reserves an Event feature, required by some suppliers after the
 _Avoid_: Signal, hold fee, deposit, advance (an advance is money paid early to a supplier)
 
 **Wallet**:
-The event's money: the organiser's deposits come in, payments to suppliers go out, and the uncommitted rest can be withdrawn.
+The event's money: the organiser's deposits come in, payments to suppliers go out, and any amount can be withdrawn at any time; the Wallet warns when a withdrawal would leave less than is still to pay on signed contracts.
 _Avoid_: Account, balance, escrow (escrow is how the Wallet protects money, not its name)
 
 **Payment rule**:

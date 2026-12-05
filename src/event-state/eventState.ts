@@ -185,11 +185,15 @@ export function finalise(state: EventState): EventState {
   return { ...approvePayments(advanceTo(state, PAYMENT_DATES.dayAfter)), finalised: true };
 }
 
-/** After finalising, Ana takes back whatever is left in the Wallet. */
-export function withdraw(state: EventState): EventState {
-  const balance = walletBalance(state);
-  if (!state.finalised || balance <= 0) return state;
-  return { ...state, withdrawn: state.withdrawn + balance };
+/**
+ * Ana takes an amount out of the Wallet, at any time, up to the whole balance (whole reais). It may
+ * leave less than is still to pay on signed contracts: the Wallet warns her, and payments the
+ * balance cannot cover wait until she funds it again.
+ */
+export function withdraw(state: EventState, amount: number): EventState {
+  const taken = Math.min(Math.round(amount), walletBalance(state));
+  if (taken <= 0) return state;
+  return { ...state, withdrawn: state.withdrawn + taken };
 }
 
 /** Runs the chosen Payment mode after anything that can make a payment due. */
@@ -295,9 +299,9 @@ export function canPaySinal(state: EventState, id: string): boolean {
   return state.features[id].status === "Sinal needed" && walletBalance(state) >= getFeature(state, id).sinal;
 }
 
-/** What a deposit of the plan total still needs to bring in (0 once funded). */
+/** What a deposit still needs to bring in so the Wallet covers the whole plan (0 once funded); withdrawals count. */
 export function amountToFund(state: EventState): number {
-  return Math.max(0, planTotal(state) - state.deposited);
+  return Math.max(0, planTotal(state) - state.deposited + state.withdrawn);
 }
 
 export function getPaymentMode(state: EventState): PaymentMode | null {
@@ -365,6 +369,11 @@ export function committedTotal(state: EventState): number {
     .reduce((sum, f) => sum + f.price, 0);
 }
 
+/** What Ana still owes on signed contracts: their prices minus what has been paid. */
+export function stillToPay(state: EventState): number {
+  return committedTotal(state) - totalPaid(state);
+}
+
 /** Everything paid out of the Wallet to suppliers so far. */
 export function totalPaid(state: EventState): number {
   return Object.values(state.features).reduce((sum, entry) => sum + entry.paid, 0);
@@ -391,7 +400,7 @@ export type PhaseMarker = "done" | "now" | "later";
 /**
  * Each Event phase, marked done, now or later. Plan is done once every feature is requested, Book
  * once the event is ready, Pay once every feature with a price is Paid in full, Run once the party
- * is over, Wrap up once the event is finalised and the Wallet withdrawn. Before party day "now" is
+ * is over, Wrap up once the event is finalised (withdrawing what is left is optional). Before party day "now" is
  * the earliest phase not done (Pay can be done before Run). On party day Run is now, and after it
  * Wrap up; a phase still open before them (Pay, with payments to come) stays now too.
  */
@@ -402,7 +411,7 @@ export function eventPhases(state: EventState): { phase: EventPhase; marker: Pha
     Book: isEventReady(state),
     Pay: features.filter((f) => f.price > 0).every((f) => f.paymentStatus === "Paid in full"),
     Run: state.today > ACTIVE_EVENT.date,
-    "Wrap up": state.finalised && walletBalance(state) <= 0,
+    "Wrap up": state.finalised,
   };
   const days = daysToParty(state);
   const lastNow =

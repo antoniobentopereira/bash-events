@@ -7,7 +7,7 @@
 **What to build:** Ana always knows her next move. The Event overview opens with:
 
 - a **vitals strip**: countdown, readiness (features Ready), plan versus budget, Payment mode;
-- a **Next step card** with one action, read from the event state, in order: Review your Agent's draft → Review and sign all → Waiting for suppliers (with the expected date) → Fund the Wallet → Pay sinais → Choose a Payment mode → Approve payments (Ask me first only) → The party is on (run sheet) → Finalise → Withdraw what's left → All done (ratings);
+- a **Next step card** with one action, read from the event state, in order: Review your Agent's draft → Review and sign all → Waiting for suppliers (with the expected date) → Fund the Wallet → Pay sinais → Choose a Payment mode → Approve payments (Ask me first only) → The party is on (run sheet) → Finalise → Withdraw what's left (only while money is left; it opens the Wallet's withdraw panel) → All done (ratings);
 - the **Features** list above the fold on a desktop screen.
 
 A new event state action, **Looks good**, ends "Review your Agent's draft"; it is a button on the draft banner, and choosing the venue in the Tour ends the review too (ticket 21 wires the Tour). Where a step's action does not exist yet (Review and sign all, Pay sinais come in ticket 19), the card links to the screen where it happens.
