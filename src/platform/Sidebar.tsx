@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { ACTIVE_EVENT, GUARDIAN } from "../data";
+import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS } from "../data";
 import { formatLongDate } from "../dates";
 import { daysToParty, eventPhases, type EventPhase, type PhaseMarker } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
@@ -43,12 +43,6 @@ const TOOLS: Item[] = [
   { to: "/platform/agents", label: "Agents", Icon: Bot },
   { to: "/platform/ticketing", label: "Ticketing", Icon: Ticket },
 ];
-
-/** "JC" for Juliana Costa. */
-const GUARDIAN_INITIALS = GUARDIAN.name
-  .split(" ")
-  .map((word) => word[0])
-  .join("");
 
 /**
  * The Platform's left sidebar, scoped to the active event: "All events", the event and its

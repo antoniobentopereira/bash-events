@@ -35,6 +35,11 @@ import {
   stillToPay,
   amountToFund,
   eventPhases,
+  nextStep,
+  looksGood,
+  isDraftReviewed,
+  expectedConfirmation,
+  sinaisDue,
   type EventState,
 } from "./eventState";
 
@@ -559,4 +564,89 @@ describe("Event phases", () => {
 
 function markers(state: EventState): Record<string, string> {
   return Object.fromEntries(eventPhases(state).map(({ phase, marker }) => [phase, marker]));
+}
+
+describe("Next step", () => {
+  it("in the Agent's draft is Review your Agent's draft", () => {
+    expect(isDraftReviewed(agentsDraft())).toBe(false);
+    expect(nextStep(agentsDraft())).toBe("Review your Agent's draft");
+  });
+
+  it("the Next step after Looks good is Review and sign all", () => {
+    const state = looksGood(agentsDraft());
+    expect(isDraftReviewed(state)).toBe(true);
+    expect(nextStep(state)).toBe("Review and sign all");
+  });
+
+  it("requesting a feature also ends the review", () => {
+    expect(nextStep(requestFeature(agentsDraft(), "buffet"))).toBe("Review and sign all");
+  });
+
+  it("is Waiting for suppliers once everything is requested, expected on 14 March", () => {
+    const state = requestAll(looksGood(agentsDraft()));
+    expect(nextStep(state)).toBe("Waiting for suppliers");
+    expect(expectedConfirmation(state)).toBe("2035-03-14");
+    expect(expectedConfirmation(advanceTo(state, "2035-03-20"))).toBe("2035-03-20");
+  });
+
+  it("is Fund the Wallet once the suppliers confirm, then Pay sinais", () => {
+    const state = confirmAll(requestAll(looksGood(agentsDraft())));
+    expect(nextStep(state)).toBe("Fund the Wallet");
+    expect(nextStep(fundWallet(state))).toBe("Pay sinais");
+  });
+
+  it("Pay sinais asks for every Sinal needed feature's sinal, and nothing once they are paid", () => {
+    const state = fundWallet(confirmAll(requestAll(agentsDraft())));
+    const expected = getFeatures(state).filter((f) => f.status === "Sinal needed").reduce((sum, f) => sum + f.sinal, 0);
+    expect(sinaisDue(state)).toBe(expected);
+    expect(sinaisDue(state)).toBeGreaterThan(0);
+    expect(sinaisDue(getFeatures(state).reduce((s, f) => paySinal(s, f.id), state))).toBe(0);
+  });
+
+  it("is Choose a Payment mode once the event is ready", () => {
+    expect(nextStep(looksGood(allReady()))).toBe("Choose a Payment mode");
+  });
+
+  it("Approve payments is a Next step only under Ask me first", () => {
+    const atBeforeParty = (mode: "Ask me first" | "Automatic") =>
+      advanceTo(choosePaymentMode(looksGood(allReady()), mode), "2035-04-14");
+    expect(nextStep(atBeforeParty("Ask me first"))).toBe("Approve payments");
+    expect(nextStep(atBeforeParty("Automatic"))).toBe("The party is on");
+    expect(nextStep(approvePayments(atBeforeParty("Ask me first")))).toBe("The party is on");
+  });
+
+  it("is The party is on until the party is over, then Finalise", () => {
+    const state = choosePaymentMode(looksGood(allReady()), "Automatic");
+    expect(nextStep(state)).toBe("The party is on");
+    expect(nextStep(advanceTo(state, "2035-04-21"))).toBe("The party is on");
+    expect(nextStep(advanceTo(state, "2035-04-22"))).toBe("Finalise");
+  });
+
+  it("is Withdraw what's left only while money is left after finalising", () => {
+    const funded = choosePackage(fundWallet(looksGood(agentsDraft())), "sound", "sound-a-small");
+    const ready = choosePaymentMode(getFeatures(funded).map((f) => f.id).reduce(bookFully, funded), "Automatic");
+    const finalised = finalise(ready);
+    expect(nextStep(finalised)).toBe("Withdraw what's left");
+    expect(nextStep(withdraw(finalised, 1_000))).toBe("Withdraw what's left");
+    expect(nextStep(withdraw(finalised, walletBalance(finalised)))).toBe("All done");
+  });
+
+  it("the last Next step is All done", () => {
+    const state = finalise(choosePaymentMode(looksGood(allReady()), "Automatic"));
+    expect(walletBalance(state)).toBe(0);
+    expect(nextStep(state)).toBe("All done");
+  });
+
+  it("goes back to Fund the Wallet when a withdrawal leaves too little for signed contracts", () => {
+    const state = choosePaymentMode(looksGood(allReady()), "Ask me first");
+    expect(nextStep(withdraw(state, 10_000))).toBe("Fund the Wallet");
+  });
+});
+
+function requestAll(state: EventState): EventState {
+  return getFeatures(state).reduce((s, f) => requestFeature(s, f.id), state);
+}
+
+function confirmAll(state: EventState): EventState {
+  return getFeatures(state).reduce((s, f) => confirmFeature(s, f.id), state);
 }

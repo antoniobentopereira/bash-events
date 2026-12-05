@@ -1,0 +1,192 @@
+import { ArrowRight, CircleArrowRight, Clock, PartyPopper } from "lucide-react";
+import type { ReactNode, RefObject } from "react";
+import { Link } from "react-router-dom";
+import { ACTIVE_EVENT } from "../data";
+import { formatLongDate } from "../dates";
+import {
+  PAYMENT_DATES,
+  amountToFund,
+  daysToParty,
+  expectedConfirmation,
+  finalise,
+  fundWallet,
+  getFeatures,
+  getPaymentsDue,
+  looksGood,
+  sinaisDue,
+  nextStep,
+  walletBalance,
+  type FeatureStatus,
+  type NextStep,
+} from "../event-state/eventState";
+import { act, useEventState } from "../event-state/store";
+import { formatMoney } from "../format";
+import { approvePaymentsNow } from "../tour/tourStore";
+import { announce } from "../ui/Announcer";
+import { InfoPopover } from "../ui/InfoPopover";
+import { scrollToAndFocus } from "../ui/useArrivalFocus";
+
+/**
+ * The Next step card: the one action Bash suggests Ana does now, read from the event state. It holds
+ * the Event overview's one filled action; where the action is not built yet, it links to the screen
+ * where it happens, and while Ana waits on suppliers it shows a waiting note instead.
+ */
+export function NextStepCard({ featuresHeading }: { featuresHeading: RefObject<HTMLHeadingElement | null> }) {
+  const state = useEventState();
+  const step = nextStep(state);
+  const features = getFeatures(state);
+  const count = (status: FeatureStatus) => features.filter((f) => f.status === status).length;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+
+  const body: Record<NextStep, { text: ReactNode; action: ReactNode }> = {
+    "Review your Agent's draft": {
+      text: "Your Agent drafted every feature within the budget. Check the venue and suppliers below, then tell Bash.",
+      action: (
+        <button type="button" className="btn-primary" onClick={() => {
+            act(looksGood);
+            announce("Draft reviewed. Next step: review and sign all.");
+          }}>
+          Looks good
+        </button>
+      ),
+    },
+    "Review and sign all": {
+      text: `${plural(count("Not booked"), "feature")} to request. Signing sends each one to its supplier under Bash's Standard contract.`,
+      action: (
+        <Link to="/platform/contracts" className="btn btn-primary">
+          Review in Contracts
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ),
+    },
+    "Waiting for suppliers": {
+      text: `${plural(count("Awaiting confirmation"), "supplier")} confirming on Bash, countersigning their contracts.`,
+      action: (
+        <p className="next-step-wait">
+          <Clock size={16} aria-hidden="true" />
+          Expected by {formatLongDate(expectedConfirmation(state))}
+        </p>
+      ),
+    },
+    "Fund the Wallet": {
+      text: (
+        <>
+          The Wallet needs this much more so each sinal <InfoPopover term="Sinal" /> and payment can go out on time.
+          Deposit it by Pix.
+        </>
+      ),
+      action: (
+        <button type="button" className="btn-primary" onClick={() => {
+            const amount = amountToFund(state);
+            act(fundWallet);
+            announce(`Wallet funded with ${formatMoney(amount)}.`);
+          }}>
+          <span>
+            Fund the Wallet with <span className="numbers">{formatMoney(amountToFund(state))}</span> (Pix)
+          </span>
+        </button>
+      ),
+    },
+    "Pay sinais": {
+      text: (
+        <>
+          {count("Sinal needed") === 1 ? "1 supplier asks" : `${count("Sinal needed")} suppliers ask`} for a sinal{" "}
+          <InfoPopover term="Sinal" /> to reserve their feature:{" "}
+          <span className="numbers">{formatMoney(sinaisDue(state))}</span> in all, from the Wallet.
+        </>
+      ),
+      action: (
+        <button type="button" className="btn-primary" onClick={() => scrollToAndFocus(featuresHeading.current)}>
+          Pay them in Features
+        </button>
+      ),
+    },
+    "Choose a Payment mode": {
+      text: (
+        <>
+          Every feature is Ready. Each supplier's Payment rule <InfoPopover term="Payment rule" /> sets when it is paid; your
+          Payment mode <InfoPopover term="Payment mode" /> sets how payments leave the Wallet.
+        </>
+      ),
+      action: (
+        <Link to="/platform/wallet" state={{ focus: "payment-mode" }} data-focus="payment-mode" className="btn btn-primary">
+          Choose in the Wallet
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ),
+    },
+    "Approve payments": {
+      text: `${plural(getPaymentsDue(state).length, "payment")} due now. Under Ask me first, nothing leaves the Wallet until you approve.`,
+      action: (
+        <button type="button" className="btn-primary" onClick={() => {
+            approvePaymentsNow();
+            announce("Payments approved.");
+          }}>
+          Approve payments
+        </button>
+      ),
+    },
+    "The party is on": {
+      text:
+        daysToParty(state) > 0
+          ? `Everything is booked and paying on schedule. In ${plural(daysToParty(state), "day")}, the run sheet keeps the night on time.`
+          : "Tonight is the night: guests check in with their QR codes and the run sheet keeps time.",
+      action: (
+        <Link to="/platform/guests" className="btn btn-primary">
+          Open the run sheet
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ),
+    },
+    Finalise: {
+      text: "The party is over. Finalise to send the final payments and close the event.",
+      action: (
+        <button type="button" className="btn-primary" onClick={() => {
+            act(finalise);
+            announce("Event finalised: every final payment is paid.");
+          }}>
+          Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
+        </button>
+      ),
+    },
+    "Withdraw what's left": {
+      text: (
+        <>
+          Every supplier is paid. <span className="numbers">{formatMoney(walletBalance(state))}</span> is left in the
+          Wallet, and it is yours to take back.
+        </>
+      ),
+      action: (
+        <Link to="/platform/wallet" state={{ focus: "withdraw" }} data-focus="withdraw" className="btn btn-primary">
+          Withdraw in the Wallet
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ),
+    },
+    "All done": {
+      text: `${ACTIVE_EVENT.name} is closed and every supplier is paid. Rate your suppliers and see where the money went.`,
+      action: (
+        <Link to="/platform/financials" className="btn btn-primary">
+          See Financials and ratings
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ),
+    },
+  };
+
+  const Icon = step === "All done" || step === "The party is on" ? PartyPopper : CircleArrowRight;
+  return (
+    <section className="card next-step" aria-labelledby="next-step-title">
+      <h2 id="next-step-title">
+        <span className="next-step-label">
+          <Icon size={14} aria-hidden="true" />
+          Next step
+        </span>
+        <span className="next-step-title">{step}</span>
+      </h2>
+      <p className="next-step-text">{body[step].text}</p>
+      {body[step].action}
+    </section>
+  );
+}

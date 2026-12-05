@@ -5,6 +5,7 @@
 import { addDays } from "../dates";
 import {
   ACTIVE_EVENT,
+  CONFIRMATION_DATE,
   DAYS_BEFORE_PARTY,
   FEATURES,
   GUARDIAN_TIP,
@@ -46,6 +47,8 @@ export interface EventState {
   /** How due payments leave the Wallet; null until Ana chooses. */
   paymentMode: PaymentMode | null;
   finalised: boolean;
+  /** Ana pressed "Looks good" on her Agent's draft. */
+  draftReviewed: boolean;
 }
 
 /** One Event feature as the screens see it. */
@@ -97,7 +100,7 @@ export function agentsDraft(): EventState {
       paid: 0,
     };
   }
-  return { today: OPENING_DATE, features, guardianTipApplied: false, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false };
+  return { today: OPENING_DATE, features, guardianTipApplied: false, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false, draftReviewed: false };
 }
 
 // Actions. Each one skips anything already done (a feature already requested is not
@@ -128,6 +131,12 @@ export function canChoose(state: EventState, id: string): boolean {
 export function applyGuardianTip(state: EventState): EventState {
   if (state.guardianTipApplied) return state;
   return { ...state, guardianTipApplied: true };
+}
+
+/** Ana tells Bash her Agent's draft looks good: it ends "Review your Agent's draft". */
+export function looksGood(state: EventState): EventState {
+  if (state.draftReviewed) return state;
+  return { ...state, draftReviewed: true };
 }
 
 /** Ana requests the feature from its chosen supplier, signing the Standard contract. */
@@ -422,6 +431,52 @@ export function eventPhases(state: EventState): { phase: EventPhase; marker: Pha
     phase,
     marker: done[phase] ? "done" : index <= lastNow ? "now" : "later",
   }));
+}
+
+export type NextStep =
+  | "Review your Agent's draft"
+  | "Review and sign all"
+  | "Waiting for suppliers"
+  | "Fund the Wallet"
+  | "Pay sinais"
+  | "Choose a Payment mode"
+  | "Approve payments"
+  | "The party is on"
+  | "Finalise"
+  | "Withdraw what's left"
+  | "All done";
+
+/** The draft is reviewed once Ana says it looks good, or once she requests a feature (signing means she reviewed it). */
+export function isDraftReviewed(state: EventState): boolean {
+  return state.draftReviewed || getFeatures(state).some((f) => f.contractSigned);
+}
+
+/**
+ * The one action Bash suggests Ana does next: the first of these not done yet, in order. Approve
+ * payments comes up only under Ask me first; Withdraw what's left only while money is left after
+ * finalising (finalising pays everything, so the rest is hers).
+ */
+export function nextStep(state: EventState): NextStep {
+  const statuses = getFeatures(state).map((f) => f.status);
+  if (!isDraftReviewed(state)) return "Review your Agent's draft";
+  if (statuses.includes("Not booked")) return "Review and sign all";
+  if (statuses.includes("Awaiting confirmation")) return "Waiting for suppliers";
+  if (amountToFund(state) > 0) return "Fund the Wallet";
+  if (statuses.includes("Sinal needed")) return "Pay sinais";
+  if (state.paymentMode === null) return "Choose a Payment mode";
+  if (state.paymentMode === "Ask me first" && getPaymentsDue(state).length > 0) return "Approve payments";
+  if (!state.finalised) return state.today > ACTIVE_EVENT.date ? "Finalise" : "The party is on";
+  return walletBalance(state) > 0 ? "Withdraw what's left" : "All done";
+}
+
+/** The sinais suppliers ask for now: every Sinal needed feature's sinal, in reais. */
+export function sinaisDue(state: EventState): number {
+  return getFeatures(state).reduce((sum, f) => sum + (f.status === "Sinal needed" ? f.sinal : 0), 0);
+}
+
+/** When the suppliers are expected to confirm: 14 March, or today once that day has passed. */
+export function expectedConfirmation(state: EventState): string {
+  return state.today > CONFIRMATION_DATE ? state.today : CONFIRMATION_DATE;
 }
 
 /** Done as soon as the sound supplier's smaller Package is the chosen one, however Ana got there. */

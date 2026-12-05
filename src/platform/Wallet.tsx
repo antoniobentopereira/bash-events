@@ -33,6 +33,7 @@ import {
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
 import { DemoButton } from "../ui/DemoButton";
+import { useArrivalFocus } from "../ui/useArrivalFocus";
 import { Stat } from "../ui/Stat";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
@@ -50,6 +51,9 @@ export default function Wallet() {
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
   const ringed = useChoicePointTarget()?.kind === "paymentMode";
+  // The Event overview's Next step card can land on the Payment mode picker or on Withdraw.
+  const paymentModeHeading = useArrivalFocus<HTMLHeadingElement>("payment-mode");
+  const withdrawHeading = useArrivalFocus<HTMLHeadingElement>("withdraw");
 
   // One filled action per screen: the most pressing money step right now.
   const primary =
@@ -95,7 +99,9 @@ export default function Wallet() {
         </p>
       )}
 
-      <h2 className="section-heading">Payment mode</h2>
+      <h2 ref={paymentModeHeading} tabIndex={-1} className="section-heading">
+        Payment mode
+      </h2>
       <p>How due payments leave the Wallet: {mode ?? "not chosen yet"}.</p>
       <div className={ringed ? "segmented choice-target" : "segmented"} role="group" aria-label="Payment mode">
         {PAYMENT_MODES.map((option) => (
@@ -190,7 +196,9 @@ export default function Wallet() {
       )}
       {finalised && <p>The event is finalised: every final payment is paid.</p>}
 
-      <h2 className="section-heading">Withdraw</h2>
+      <h2 ref={withdrawHeading} tabIndex={-1} className="section-heading">
+        Withdraw
+      </h2>
       <WithdrawPanel primary={primary === "withdraw"} />
     </>
   );

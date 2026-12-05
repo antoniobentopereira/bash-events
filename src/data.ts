@@ -20,6 +20,7 @@ export const ACTIVE_EVENT = {
   startTime: "20:00",
   endTime: "03:00",
   draftBanner: "Drafted on Bash by Ana's agent, please review",
+  draftReviewedBanner: "Drafted by Ana's agent, reviewed by Ana",
 };
 
 export const PAST_EVENTS = ["Ana's 40th birthday (2031)", "Pedro's baptism (2033)"];
@@ -28,6 +29,12 @@ export const PAST_EVENTS = ["Ana's 40th birthday (2031)", "Pedro's baptism (2033
 export const GUARDIAN = {
   name: "Juliana Costa",
 };
+
+/** "JC" for Juliana Costa: her avatar in the sidebar and on the Guardian card. */
+export const GUARDIAN_INITIALS = GUARDIAN.name
+  .split(" ")
+  .map((word) => word[0])
+  .join("");
 
 /** The Guardian's one tip in the Demo: keep the sound supplier, switch to its smaller Package. */
 export const GUARDIAN_TIP = {

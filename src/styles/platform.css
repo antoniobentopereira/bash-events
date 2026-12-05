@@ -569,30 +569,169 @@
   font-size: var(--p-text-sm);
 }
 
-/* Event overview. */
-.event-header {
-  margin-bottom: var(--space-6);
+/* Workspace home: the draft banner and its "Looks good". */
+.draft-banner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 
-.event-header h1 {
-  margin-bottom: var(--space-2);
+/* Event overview (ticket 18): header, vitals strip, then the Next step card beside the Guardian,
+   then Features, all above the fold on a 1440 × 900 screen. */
+.event-header {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.platform-main .event-header h1 {
+  margin-bottom: var(--space-1);
 }
 
 .event-header p {
-  margin: 0 0 var(--space-1);
+  margin: 0;
 }
 
 .event-meta {
   color: var(--grey-700);
 }
 
-.platform-main .event-header .countdown {
-  margin: var(--space-4) 0 var(--space-3);
+/* Vitals strip: one framed row of four figures, divided by hairlines; two by two on phones. */
+.vitals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
 }
 
-.countdown strong {
+.vitals > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+}
+
+.vitals > div + div {
+  border-left: 1px solid var(--divider);
+}
+
+.vitals dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.vitals dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.vital-value {
   font-size: var(--p-text-lg);
   font-weight: var(--weight-semibold);
+  line-height: 1.2;
+}
+
+.vital-note {
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+.vital-note .numbers {
+  white-space: nowrap;
+}
+
+/* Next step and Studio preview on the left, the Guardian on the right. */
+.overview-top {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.overview-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The Next step card: a mist frame and a deep blue label set it apart from the other cards. */
+.next-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--mist);
+}
+
+.platform-main .next-step h2 {
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--p-text-lg);
+}
+
+.next-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  color: var(--deep-blue);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.platform-main .next-step .next-step-text {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.platform-main .next-step-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+.next-step-wait svg {
+  color: var(--deep-blue);
+}
+
+/* Studio preview: one slim row. */
+.studio-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.studio-preview > svg {
+  flex: none;
+  color: var(--deep-blue);
+}
+
+.studio-preview > div {
+  flex: 1 1 12rem;
+}
+
+.platform-main .studio-preview h2,
+.platform-main .studio-preview p {
+  margin: 0;
+}
+
+.platform-main .studio-preview p {
+  color: var(--text-muted);
 }
 
 .over-budget {
@@ -605,9 +744,11 @@
   color: var(--bash-red);
 }
 
-.studio-preview,
-.guardian-card {
-  margin-bottom: var(--space-4);
+.platform-main .guardian-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
 }
 
 .guardian-tip {
@@ -634,6 +775,84 @@
   flex: none;
   margin-top: 2px;
   color: var(--deep-blue);
+}
+
+.platform-main .features-heading {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 56.24rem) {
+  .overview-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .vitals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vitals > div {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .vitals > div:nth-child(3) {
+    border-left: none;
+  }
+
+  .vitals > div:nth-child(n + 3) {
+    border-top: 1px solid var(--divider);
+  }
+
+  .studio-preview {
+    flex-wrap: wrap;
+  }
+}
+
+/* Info popovers: a small "i" after a term opens a short explanation (src/ui/InfoPopover.tsx). */
+.info-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: var(--deep-blue);
+  vertical-align: -0.2em;
+}
+
+/* A 32px touch target around the small mark. */
+.info-button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.info-button:hover:not(:disabled),
+.info-button[aria-expanded="true"] {
+  background: var(--tint-mist);
+}
+
+.info-popover {
+  position: fixed;
+  inset: auto;
+  width: min(20rem, calc(100vw - 16px));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--p-leading);
+  text-align: left;
+}
+
+.info-popover strong {
+  font-weight: var(--weight-semibold);
 }
 
 .features .included {

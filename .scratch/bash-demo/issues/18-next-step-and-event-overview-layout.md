@@ -18,11 +18,11 @@ Design with Impeccable: `/impeccable shape` for the new Event overview before bu
 
 **Blocked by:** 17 (Event phases and the sidebar)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Next step read and "Looks good" action, with tests (e.g. "the Next step after Looks good is Review and sign all", "Approve payments is a Next step only under Ask me first", "the last Next step is All done")
-- [ ] The Next step card shows the current step with one action (or a link / a waiting note) and is the screen's one filled action
-- [ ] Vitals strip and Features above the fold at 1440 wide; usable at 390
-- [ ] Info popovers work by mouse, keyboard and touch, and are announced to screen readers
-- [ ] Impeccable `shape` ran first; DESIGN.md updated
-- [ ] The Tour still runs; `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] Next step read and "Looks good" action, with tests (e.g. "the Next step after Looks good is Review and sign all", "Approve payments is a Next step only under Ask me first", "the last Next step is All done")
+- [x] The Next step card shows the current step with one action (or a link / a waiting note) and is the screen's one filled action
+- [x] Vitals strip and Features above the fold at 1440 wide; usable at 390
+- [x] Info popovers work by mouse, keyboard and touch, and are announced to screen readers
+- [x] Impeccable `shape` ran first; DESIGN.md updated
+- [x] The Tour still runs; `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

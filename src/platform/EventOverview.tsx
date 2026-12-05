@@ -1,7 +1,7 @@
 import { ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
+import { useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import {
   applyGuardianTip,
@@ -28,23 +28,18 @@ import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
+import { InfoPopover } from "../ui/InfoPopover";
+import { useArrivalFocus } from "../ui/useArrivalFocus";
+import { NextStepCard } from "./NextStepCard";
 
 export default function EventOverview() {
   const state = useEventState();
-  const { ready, total } = readyCount(state);
-  const days = daysToParty(state);
   // At the venue Choice point the venue's supplier link gets the ring; the Guardian's tip has its own.
   const ringedFeature = useRingedFeature();
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
   // The sidebar's Guardian avatar lands here (until the Guardian panel exists in 4b): show and focus her card.
-  const { state: arrival } = useLocation();
-  const guardianHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (arrival?.focus !== "guardian") return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    guardianHeading.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    guardianHeading.current?.focus({ preventScroll: true });
-  }, [arrival]);
+  const guardianHeading = useArrivalFocus<HTMLHeadingElement>("guardian");
+  const featuresHeading = useRef<HTMLHeadingElement>(null);
 
   return (
     <>
@@ -52,57 +47,56 @@ export default function EventOverview() {
       <header className="event-header">
         <h1>{ACTIVE_EVENT.name}</h1>
         <p className="event-meta">
-          {ACTIVE_EVENT.guests} guests · {ACTIVE_EVENT.place} · Budget{" "}
-          <span className="numbers">{formatMoney(ACTIVE_EVENT.budget)}</span>
-        </p>
-        <p className="countdown">
-          <strong>
-            <span className="numbers">{days}</span> days to go
-          </strong>{" "}
-          until {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}
-        </p>
-        <p>
-          {ready} of {total} features Ready · {isEventReady(state) ? "Event ready" : "Event not ready yet"}
-        </p>
-        <p>
-          Plan total <span className="numbers">{formatMoney(planTotal(state))}</span> ·{" "}
-          <BudgetGap amount={budgetGap(state)} /> · Payment mode: {getPaymentMode(state) ?? "not chosen yet"}
+          {ACTIVE_EVENT.guests} guests · {ACTIVE_EVENT.place}
         </p>
       </header>
 
-      <section className="card studio-preview">
-        <h2>
-          <Box size={18} aria-hidden="true" />
-          Studio preview
-        </h2>
-        <p>A 3D view of the event before it exists.</p>
-        <Link to="/platform/studio" className="btn">
-          View in Studio
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
+      <Vitals />
 
-      <section className="card guardian-card">
-        <h2 ref={guardianHeading} tabIndex={-1}>
-          Your named Guardian
-        </h2>
-        <p>
-          <strong>{GUARDIAN.name}</strong>
-        </p>
-        <GuardianTip />
-        <div className="button-row">
-          <button type="button" disabled>
-            <MessageCircle size={16} aria-hidden="true" />
-            Chat (coming soon)
-          </button>
-          <button type="button" disabled>
-            <Phone size={16} aria-hidden="true" />
-            Call (coming soon)
-          </button>
+      <div className="overview-top">
+        <div className="overview-main">
+          <NextStepCard featuresHeading={featuresHeading} />
+          <section className="card studio-preview">
+            <Box size={20} aria-hidden="true" />
+            <div>
+              <h2>Studio preview</h2>
+              <p>Walk through the party in 3D before it exists.</p>
+            </div>
+            <Link to="/platform/studio" className="btn">
+              View in Studio
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </section>
         </div>
-      </section>
 
-      <h2 className="section-heading">Features</h2>
+        <section className="card guardian-card" aria-labelledby="guardian-title">
+          <h2 id="guardian-title" ref={guardianHeading} tabIndex={-1}>
+            Your named Guardian
+          </h2>
+          <p className="guardian-name">
+            <span className="avatar" aria-hidden="true">
+              {GUARDIAN_INITIALS}
+            </span>
+            <strong>{GUARDIAN.name}</strong>
+            <InfoPopover term="Named Guardian" />
+          </p>
+          <GuardianTip />
+          <div className="button-row">
+            <button type="button" className="btn-small" disabled>
+              <MessageCircle size={16} aria-hidden="true" />
+              Chat (coming soon)
+            </button>
+            <button type="button" className="btn-small" disabled>
+              <Phone size={16} aria-hidden="true" />
+              Call (coming soon)
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <h2 ref={featuresHeading} tabIndex={-1} className="section-heading features-heading">
+        Features
+      </h2>
       <div className="table-scroll">
         <table className="data-table features">
           <thead>
@@ -113,7 +107,7 @@ export default function EventOverview() {
               <th>Feature status</th>
               <th>Payment status</th>
               <th>
-                <span className="visually-hidden">Next step</span>
+                <span className="visually-hidden">Booking action</span>
               </th>
             </tr>
           </thead>
@@ -139,7 +133,7 @@ export default function EventOverview() {
                   <PaymentStatusBadge status={feature.paymentStatus} />
                 </td>
                 <td>
-                  <NextStep feature={feature} />
+                  <BookingAction feature={feature} />
                 </td>
               </tr>
             ))}
@@ -147,6 +141,74 @@ export default function EventOverview() {
         </table>
       </div>
     </>
+  );
+}
+
+/** The numbers that matter first: countdown, readiness, plan against budget, Payment mode. */
+function Vitals() {
+  const state = useEventState();
+  const days = daysToParty(state);
+  const { ready, total } = readyCount(state);
+  const gap = budgetGap(state);
+  return (
+    <dl className="vitals">
+      <div>
+        <dt>Countdown</dt>
+        <dd>
+          <span className="vital-value">
+            {days > 0 ? (
+              <>
+                <span className="numbers">{days}</span> days to go
+              </>
+            ) : days === 0 ? (
+              "Tonight"
+            ) : (
+              "The party is over"
+            )}
+          </span>
+          <span className="vital-note">
+            {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>Readiness</dt>
+        <dd>
+          <span className="vital-value">
+            <span className="numbers">{ready}</span> of <span className="numbers">{total}</span> Ready
+          </span>
+          <span className="vital-note">{isEventReady(state) ? "The event is ready" : "Event not ready yet"}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Plan against budget</dt>
+        <dd>
+          <span className="vital-value numbers">{formatMoney(planTotal(state))}</span>
+          <span className="vital-note">
+            {gap >= 0 ? (
+              <>
+                <span className="numbers">{formatMoney(gap)}</span> under <span className="numbers">{formatMoney(ACTIVE_EVENT.budget)}</span>
+              </>
+            ) : (
+              <BudgetGap amount={gap} />
+            )}
+          </span>
+        </dd>
+      </div>
+      <div>
+        <dt>
+          Payment mode <InfoPopover term="Payment mode" />
+        </dt>
+        <dd>
+          <span className="vital-value">{getPaymentMode(state) ?? "Not chosen yet"}</span>
+          <span className="vital-note">{getPaymentMode(state)
+              ? "Change it in the Wallet"
+              : isEventReady(state)
+                ? "Choose it in the Wallet"
+                : "Chosen once every feature is Ready"}</span>
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -199,7 +261,7 @@ function GuardianTip() {
       {status === "Open" && (
         <button
           type="button"
-          className={`btn-primary${ring}`}
+          className={ring.trim() || undefined}
           onClick={() => {
             act(applyGuardianTip);
             announce("Tip applied. Pick the smaller sound system.");
@@ -210,7 +272,7 @@ function GuardianTip() {
         </button>
       )}
       {status === "Applied" && (
-        <Link to={marketplace} className={`btn btn-primary${ring}`}>
+        <Link to={marketplace} className={`btn${ring}`}>
           Pick the smaller sound system
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
@@ -225,8 +287,8 @@ function GuardianTip() {
   );
 }
 
-/** The one booking step Ana can take on a feature right now. */
-function NextStep({ feature }: { feature: Feature }) {
+/** The one booking step Ana can take on a feature right now (its row action). */
+function BookingAction({ feature }: { feature: Feature }) {
   const state = useEventState();
   switch (feature.status) {
     case "Not booked":
