@@ -10,10 +10,12 @@ The Now pill's outline style (F23) is not here: it is in ticket 36.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (code done; only the browser walkthrough is left for Antonio)
 
-- [ ] The Event phases read follows the Next step, with tests in the glossary's words: "the Event phase now is the Next step's phase, and only one phase is now"; "while sinais are due, Pay is now"; "on party night only Run is now"; "after All done every phase is done"; "under Ask me first, a payment due makes Pay now again"
-- [ ] The old phase tests are removed or rewritten; the 14-step Tour tests still pass
-- [ ] The sidebar (desktop and the phone sheet) shows the new markers; checked through the whole Tour in a browser, including Ask me first
-- [ ] Anything else showing the current phase reads the same rule
-- [ ] `npm test` and `npm run build` pass
+- [x] The Event phases read follows the Next step, with tests in the glossary's words: "the Event phase now is the Next step's phase, and only one phase is now"; "while sinais are due, Pay is now"; "on party night only Run is now"; "after All done every phase is done"; "under Ask me first, a payment due makes Pay now again"
+- [x] The old phase tests are removed or rewritten; the 14-step Tour tests still pass
+- [ ] The sidebar (desktop and the phone sheet) shows the new markers; checked through the whole Tour in a browser, including Ask me first (not done in the agent session: no drivable browser. The opening state was checked in a headless screenshot, and a test checks the one Now against the Next step at every Tour step under every Payment mode)
+- [x] Anything else showing the current phase reads the same rule
+- [x] `npm test` and `npm run build` pass
+
+**Note for ticket 34:** the Workspace home card's current Event phase (story 162) should read `nextStepPhase` or `eventPhases`, not a rule of its own.

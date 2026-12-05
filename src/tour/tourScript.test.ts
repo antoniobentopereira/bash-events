@@ -20,6 +20,9 @@ import {
   isFinalised,
   PAYMENT_MODES,
   requestFeature,
+  eventPhases,
+  nextStep,
+  nextStepPhase,
   type EventState,
 } from "../event-state/eventState";
 import {
@@ -37,6 +40,17 @@ import {
 const ALL_DONE = { signAll: "yes", fund: "yes", paySinais: "yes", approvePayments: "yes" };
 
 describe("Tour script", () => {
+  it("at every step, under every Payment mode, the one Event phase now is the Next step's phase", () => {
+    for (const paymentMode of PAYMENT_MODES) {
+      for (let n = 1; n <= TOUR_STEPS.length; n++) {
+        const state = replayTo(n, { ...ALL_DONE, paymentMode });
+        const nows = eventPhases(state).filter((p) => p.marker === "now").map((p) => p.phase);
+        const phase = nextStepPhase(nextStep(state));
+        expect(nows).toEqual(phase === null ? [] : [phase]);
+      }
+    }
+  });
+
   it("has 14 steps: Choice points at 4, 5 and 11, Action points at 7, 9, 10 and 12", () => {
     expect(TOUR_STEPS).toHaveLength(14);
     const choicePoints = TOUR_STEPS.flatMap((step, i) => (step.choice ? [i + 1] : []));

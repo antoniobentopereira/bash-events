@@ -440,30 +440,36 @@ export type EventPhase = "Plan" | "Book" | "Pay" | "Run" | "Wrap up";
 export const EVENT_PHASES: EventPhase[] = ["Plan", "Book", "Pay", "Run", "Wrap up"];
 export type PhaseMarker = "done" | "now" | "later";
 
+const NEXT_STEP_PHASE: Record<Exclude<NextStep, "All done">, EventPhase> = {
+  "Review your Agent's draft": "Plan",
+  "Review and sign all": "Book",
+  "Waiting for suppliers": "Book",
+  "Fund the Wallet": "Pay",
+  "Pay sinais": "Pay",
+  "Choose a Payment mode": "Pay",
+  "Approve payments": "Pay",
+  "The party is on": "Run",
+  Finalise: "Wrap up",
+  "Withdraw what's left": "Wrap up",
+};
+
+/** The Event phase a Next step belongs to, or null for All done. */
+export function nextStepPhase(step: NextStep): EventPhase | null {
+  return step === "All done" ? null : NEXT_STEP_PHASE[step];
+}
+
 /**
- * Each Event phase, marked done, now or later. Plan is done once every feature is requested, Book
- * once the event is ready, Pay once every feature with a price is Paid in full, Run once the party
- * is over, Wrap up once the event is finalised (withdrawing what is left is optional). Before party day "now" is
- * the earliest phase not done (Pay can be done before Run). On party day Run is now, and after it
- * Wrap up; a phase still open before them (Pay, with payments to come) stays now too.
+ * Each Event phase, marked done, now or later. The sidebar follows the Next step: its phase is
+ * now, earlier phases are done, later ones later, so exactly one phase is now (none after All
+ * done, when every phase is done). Under Ask me first a payment falling due brings back Approve
+ * payments, so Pay is now again until Ana approves.
  */
 export function eventPhases(state: EventState): { phase: EventPhase; marker: PhaseMarker }[] {
-  const features = getFeatures(state);
-  const done: Record<EventPhase, boolean> = {
-    Plan: features.every((f) => f.status !== "Not booked"),
-    Book: isEventReady(state),
-    Pay: features.filter((f) => f.price > 0).every((f) => f.paymentStatus === "Paid in full"),
-    Run: state.today > ACTIVE_EVENT.date,
-    "Wrap up": state.finalised,
-  };
-  const days = daysToParty(state);
-  const lastNow =
-    days > 0
-      ? EVENT_PHASES.findIndex((phase) => !done[phase])
-      : EVENT_PHASES.indexOf(days === 0 ? "Run" : "Wrap up");
+  const current = nextStepPhase(nextStep(state));
+  const nowIndex = current === null ? EVENT_PHASES.length : EVENT_PHASES.indexOf(current);
   return EVENT_PHASES.map((phase, index) => ({
     phase,
-    marker: done[phase] ? "done" : index <= lastNow ? "now" : "later",
+    marker: index < nowIndex ? "done" : index === nowIndex ? "now" : "later",
   }));
 }
 
