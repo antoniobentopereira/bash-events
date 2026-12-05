@@ -8,13 +8,22 @@ import { formatMoney } from "../format";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
 import { continueTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
-/** Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing. */
+/**
+ * Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing; when
+ * the Tour ends or is left, focus comes back here (the caption that had it is gone).
+ */
 export function TourButton() {
   const tour = useTour();
+  const button = useRef<HTMLButtonElement>(null);
+  const wasOn = useRef(tour.mode === "on");
+  useEffect(() => {
+    if (wasOn.current && tour.mode !== "on") button.current?.focus();
+    wasOn.current = tour.mode === "on";
+  }, [tour.mode]);
   if (tour.mode === "on") return null;
   const exited = tour.mode === "exited";
   return (
-    <button type="button" className="btn-on-dark" onClick={exited ? continueTour : startTour}>
+    <button ref={button} type="button" className="btn-on-dark" onClick={exited ? continueTour : startTour}>
       <Compass size={16} aria-hidden="true" />
       {exited ? "Continue tour" : "Take the tour"}
     </button>
@@ -27,6 +36,7 @@ export function TourController() {
   const state = useEventState();
   const navigate = useNavigate();
   const handledVisit = useRef(tour.visit);
+  const caption = useRef<HTMLElement>(null);
 
   const on = tour.mode === "on";
   const step = tourStep(tour.step);
@@ -40,6 +50,11 @@ export function TourController() {
     navigate(step.screen);
   }, [on, tour.visit, step.screen, navigate]);
 
+  // Starting or continuing the Tour removes the button that had focus: the caption takes it.
+  useEffect(() => {
+    if (on) caption.current?.focus({ preventScroll: true });
+  }, [on]);
+
   // → and ← work as Next and Back, except while typing in a field or inside a dialog (and → never
   // ends the Tour: "Explore Bash yourself" is a button press).
   useEffect(() => {
@@ -50,6 +65,8 @@ export function TourController() {
       const focused = event.target instanceof Element ? event.target : null;
       if (focused?.closest("input, textarea, select, [contenteditable], dialog, [role='dialog']")) return;
       if (document.querySelector("dialog[open]")) return;
+      // Handled here, so the key does not also scroll the page or a table.
+      event.preventDefault();
       if (event.key === "ArrowLeft") previousStep();
       else if (!isLast) nextStep();
     }
@@ -86,7 +103,7 @@ export function TourController() {
     <>
       {step.intro && <IntroClip />}
       {step.timeJump && <TimeJump key={tour.visit} />}
-      <aside className="tour-caption" aria-label="Tour">
+      <aside ref={caption} tabIndex={-1} className="tour-caption" aria-label="Tour">
         {/* Read out when the step changes or the Tour starts waiting on a choice. */}
         <div className="tour-text" aria-live="polite">
           <p className="tour-progress">

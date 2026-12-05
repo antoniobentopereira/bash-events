@@ -332,6 +332,11 @@ export function getPaymentsDue(state: EventState): Payment[] {
   return FEATURES.flatMap((data) => paymentsDue(state, data));
 }
 
+/** What approving payments would send out now: the sum of the payments due. */
+export function amountDueNow(state: EventState): number {
+  return getPaymentsDue(state).reduce((sum, payment) => sum + payment.amount, 0);
+}
+
 /** The sinal can be paid once the supplier asks for it and the Wallet covers it. */
 export function canPaySinal(state: EventState, id: string): boolean {
   return state.features[id].status === "Sinal needed" && walletBalance(state) >= getFeature(state, id).sinal;

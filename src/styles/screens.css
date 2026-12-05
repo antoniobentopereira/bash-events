@@ -55,8 +55,11 @@
   margin: var(--space-4) 0;
 }
 
-/* Wide tables scroll sideways on narrow screens instead of breaking the page. */
+/* Wide tables scroll sideways on narrow screens instead of breaking the page. Positioned, so the
+   visually hidden labels inside a table (position: absolute) stay inside the scroll frame instead of
+   widening the page. */
 .table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -111,8 +114,8 @@
   color: var(--ink);
 }
 
-/* Outside the Tour's Choice point the current mode cannot be picked again, but it still reads as selected. */
-.segmented button[aria-pressed="true"]:disabled {
+/* Outside the Tour's Choice point, pressing the current mode again does nothing. */
+.segmented:not(.choice-target) button[aria-pressed="true"] {
   cursor: default;
 }
 
@@ -522,6 +525,11 @@
 .withdraw-short .withdraw-amount {
   border-color: var(--peach);
   background: var(--tint-peach);
+}
+
+/* The focus border wins over the warning border, so the field always shows it has focus. */
+.withdraw-short .withdraw-amount:focus-within {
+  border-color: var(--focus);
 }
 
 .withdraw-slider {

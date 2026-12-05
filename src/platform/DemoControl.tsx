@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { DAYS_BEFORE_PARTY } from "../data";
 import { formatLongDate } from "../dates";
 import {
@@ -13,6 +13,34 @@ import {
 import { act, useEventState } from "../event-state/store";
 import { announce } from "../ui/Announcer";
 import { DemoButton } from "../ui/DemoButton";
+import { scrollToAndFocus } from "../ui/useArrivalFocus";
+
+/** The Demo control's panel and the phone Menu sheet, so other screens can open them (openDemoControl). */
+export const DEMO_PANEL_ID = "demo-control-panel";
+export const MENU_SHEET_ID = "platform-menu";
+/** The idPrefix of the helpers in the top bar panel and in the phone Menu sheet. */
+export const TOP_BAR_HELPERS = "top-bar";
+export const SHEET_HELPERS = "sheet-demo";
+const confirmHeadingId = (idPrefix: string) => `${idPrefix}-confirm`;
+
+/**
+ * Opens the demo's helpers where they live and moves focus to Supplier confirms: the top bar panel
+ * on desktop, the Menu sheet on phones (where the pill is hidden).
+ */
+export function openDemoControl(): void {
+  const panel = document.getElementById(DEMO_PANEL_ID);
+  const pill = document.querySelector<HTMLElement>(".demo-control > button");
+  if (panel && pill && pill.offsetParent !== null) {
+    panel.showPopover();
+    document.getElementById(confirmHeadingId(TOP_BAR_HELPERS))?.focus();
+    return;
+  }
+  const sheet = document.getElementById(MENU_SHEET_ID);
+  if (sheet instanceof HTMLDialogElement) {
+    sheet.showModal();
+    scrollToAndFocus(document.getElementById(confirmHeadingId(SHEET_HELPERS)));
+  }
+}
 
 /** The dates "today" can jump to, until the Tour's time jump drives time (4c). */
 const JUMP_DATES = [
@@ -26,7 +54,6 @@ const JUMP_DATES = [
  * anywhere else closes it. Hidden on phones, where the same helpers sit at the bottom of the Menu.
  */
 export function DemoControl() {
-  const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -61,16 +88,17 @@ export function DemoControl() {
         ref={button}
         type="button"
         className="btn-demo btn-demo-on-dark"
-        popoverTarget={id}
+        popoverTarget={DEMO_PANEL_ID}
         aria-expanded={open}
-        aria-controls={id}
+        aria-controls={DEMO_PANEL_ID}
+        aria-label="Demo control"
       >
         <span className="demo-tag">demo</span>
         Demo
         <ChevronDown size={14} aria-hidden="true" />
       </button>
-      <div ref={panel} id={id} popover="auto" className="demo-popover" role="group" aria-label="Demo helpers">
-        <DemoHelpers idPrefix="top-bar" />
+      <div ref={panel} id={DEMO_PANEL_ID} popover="auto" className="demo-popover" role="group" aria-label="Demo helpers">
+        <DemoHelpers idPrefix={TOP_BAR_HELPERS} />
       </div>
     </div>
   );
@@ -120,8 +148,8 @@ export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
           ))}
         </div>
       </section>
-      <section aria-labelledby={`${idPrefix}-confirm`}>
-        <h2 id={`${idPrefix}-confirm`} ref={confirmHeading} tabIndex={-1} className="demo-helpers-heading">
+      <section aria-labelledby={confirmHeadingId(idPrefix)}>
+        <h2 id={confirmHeadingId(idPrefix)} ref={confirmHeading} tabIndex={-1} className="demo-helpers-heading">
           Supplier confirms
         </h2>
         {waiting.length === 0 ? (

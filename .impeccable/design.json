@@ -1,22 +1,22 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T10:37:38.254Z",
+  "generatedAt": "2026-12-05T22:15:08.912Z",
   "title": "Design System: Bash",
   "extensions": {
     "colorMeta": {
       "night-blue": {
         "role": "primary",
         "displayName": "Night Blue",
-        "canonical": "#1B2A57",
+        "canonical": "#0E1632",
         "tonalRamp": [
-          "#121B38",
-          "#152043",
-          "#18264E",
-          "#1B2A57",
-          "#5F6A89",
-          "#989FB3",
-          "#C6CAD5",
-          "#E8EAEE"
+          "#080C1C",
+          "#0A0F23",
+          "#0C132B",
+          "#0E1632",
+          "#62687A",
+          "#9FA2AD",
+          "#CFD0D6",
+          "#EEEFF1"
         ]
       },
       "deep-blue": {
@@ -258,6 +258,66 @@
         "role": "neutral",
         "displayName": "Tint Mist",
         "canonical": "#E7EEF8"
+      },
+      "focus-blue": {
+        "role": "secondary",
+        "displayName": "Focus Blue",
+        "canonical": "#3A7FD0",
+        "tonalRamp": [
+          "#204672",
+          "#295992",
+          "#316CB1",
+          "#3A7FD0",
+          "#7FACE0",
+          "#B0CCEC",
+          "#D8E5F6",
+          "#F1F6FC"
+        ]
+      },
+      "neon-coral": {
+        "role": "tertiary",
+        "displayName": "Neon Coral",
+        "canonical": "#FF5A78",
+        "tonalRamp": [
+          "#8C3242",
+          "#B33F54",
+          "#D94D66",
+          "#FF5A78",
+          "#FF94A7",
+          "#FFBDC9",
+          "#FFDEE4",
+          "#FFF3F6"
+        ]
+      },
+      "neon-coral-deep": {
+        "role": "tertiary",
+        "displayName": "Neon Coral Deep",
+        "canonical": "#FF2E5B",
+        "tonalRamp": [
+          "#8C1932",
+          "#B32040",
+          "#D9274D",
+          "#FF2E5B",
+          "#FF7794",
+          "#FFABBD",
+          "#FFD5DE",
+          "#FFF0F4"
+        ]
+      },
+      "neon-core": {
+        "role": "tertiary",
+        "displayName": "Neon Core",
+        "canonical": "#FFD0D9",
+        "tonalRamp": [
+          "#8C7277",
+          "#B39298",
+          "#D9B1B8",
+          "#FFD0D9",
+          "#FFE0E6",
+          "#FFECF0",
+          "#FFF6F7",
+          "#FFFCFC"
+        ]
       }
     },
     "typographyMeta": {
@@ -314,8 +374,8 @@
     ],
     "breakpoints": [],
     "focusRing": {
-      "value": "2px solid #4C97DE, offset 2px",
-      "purpose": "Every focusable element, light and dark surfaces."
+      "value": "2px solid #3A7FD0 (--focus), offset 2px",
+      "purpose": "Every focusable element, light and dark surfaces; at least 3:1 on paper, white, tint-mist and night blue."
     }
   },
   "components": [
@@ -323,9 +383,9 @@
       "name": "Wordmark",
       "kind": "custom",
       "refersTo": "wordmark",
-      "description": "The name as a sticker: Bagel Fat One, letters touching, red to violet gradient; white sticker outline on dark.",
-      "html": "<div class=\"ds-wm-row\"><span class=\"ds-wm\" data-text=\"bash\"><span class=\"ds-wm-fill\">bash</span></span><span class=\"ds-wm-dark\"><span class=\"ds-wm ds-wm-sticker\" data-text=\"bash\"><span class=\"ds-wm-fill\">bash</span></span></span></div>",
-      "css": ".ds-wm-row { display: flex; gap: 24px; align-items: center; } .ds-wm-dark { background: #1B2A57; padding: 16px 20px; border-radius: 16px; } .ds-wm { position: relative; display: inline-block; font-family: \"Bagel Fat One\", sans-serif; font-size: 40px; line-height: 1; letter-spacing: -0.06em; } .ds-wm-fill { position: relative; padding-inline-end: 0.06em; background: linear-gradient(90deg, #E0193F 0%, #9E1D59 55%, #8B3AA1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; } .ds-wm-sticker::before { content: attr(data-text); position: absolute; inset: 0; color: #fff; -webkit-text-stroke: 0.16em #fff; }"
+      "description": "The name as a neon sign: hollow M PLUS Rounded 1c ExtraBold, a light core and coral halos, on night blue only.",
+      "html": "<div class=\"ds-wm-stage\"><span class=\"ds-wm\">bash</span></div>",
+      "css": ".ds-wm-stage { background: #0E1632; padding: 20px 28px; border-radius: 16px; display: inline-block; } .ds-wm { font-family: \"M PLUS Rounded 1c\", system-ui, sans-serif; font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: 0.01em; color: transparent; -webkit-text-stroke: max(2px, 0.075em) #FFD0D9; filter: drop-shadow(0 0 0.02em #FF5A78) drop-shadow(0 0 0.08em #FF5A78); }"
     },
     {
       "name": "Primary Button",
@@ -333,7 +393,7 @@
       "refersTo": "button-primary",
       "description": "The one filled action per screen: Bash red pill.",
       "html": "<button class=\"ds-btn-primary\">Request every feature</button>",
-      "css": ".ds-btn-primary { background: #E0193F; color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; transition: background 120ms; } .ds-btn-primary:hover { background: #C4122F; } .ds-btn-primary:focus-visible { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; }"
+      "css": ".ds-btn-primary { background: #E0193F; color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; transition: background 120ms; } .ds-btn-primary:hover { background: #C4102F; } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
     },
     {
       "name": "Ghost Button",
@@ -341,7 +401,7 @@
       "refersTo": "button-ghost",
       "description": "Secondary actions beside the primary.",
       "html": "<button class=\"ds-btn-ghost\">View contract</button>",
-      "css": ".ds-btn-ghost { background: transparent; color: #1B2A57; border: 1px solid #D1D4DD; border-radius: 999px; padding: 7px 15px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; transition: background 120ms; } .ds-btn-ghost:hover { background: #EDEEF2; } .ds-btn-ghost:focus-visible { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; }"
+      "css": ".ds-btn-ghost { background: transparent; color: #0E1632; border: 1px solid #D1D4DD; border-radius: 999px; padding: 7px 15px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; transition: background 120ms; } .ds-btn-ghost:hover { background: #EDEEF2; } .ds-btn-ghost:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
     },
     {
       "name": "Demo Stand-in Button",
@@ -349,7 +409,7 @@
       "refersTo": "button-demo",
       "description": "Drives the demo, not the product: dashed outline and a demo tag.",
       "html": "<button class=\"ds-btn-demo\"><span class=\"ds-demo-tag\">demo</span>Supplier confirms</button>",
-      "css": ".ds-btn-demo { display: inline-flex; gap: 8px; align-items: center; background: transparent; color: #3D4A70; border: 1px dashed #AFB4C4; border-radius: 999px; padding: 5px 13px 5px 6px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-btn-demo:hover { background: #EDEEF2; } .ds-btn-demo:focus-visible { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; } .ds-demo-tag { background: #EDEEF2; border-radius: 999px; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }"
+      "css": ".ds-btn-demo { display: inline-flex; gap: 8px; align-items: center; background: transparent; color: #3D4A70; border: 1px dashed #AFB4C4; border-radius: 999px; padding: 5px 13px 5px 6px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-btn-demo:hover { background: #EDEEF2; } .ds-btn-demo:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; } .ds-demo-tag { background: #EDEEF2; border-radius: 999px; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }"
     },
     {
       "name": "Status Badges",
@@ -357,7 +417,7 @@
       "refersTo": "badge-ready",
       "description": "Tinted pill, icon and label; night blue text.",
       "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-b-none\">Not booked</span><span class=\"ds-badge ds-b-await\">Awaiting confirmation</span><span class=\"ds-badge ds-b-red\">Sinal needed</span><span class=\"ds-badge ds-b-ready\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Ready</span><span class=\"ds-badge ds-b-mist\">Up to date</span></div>",
-      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; } .ds-badge { display: inline-flex; gap: 4px; align-items: center; border-radius: 999px; padding: 2px 10px; font: 500 13px/1.4 \"Clash Grotesk\", system-ui, sans-serif; color: #1B2A57; } .ds-b-none { border: 1px solid #AFB4C4; padding: 1px 9px; } .ds-b-await { background: #FCF4CA; } .ds-b-red { background: #FBD9DF; } .ds-b-ready { background: #D5F3F0; } .ds-b-mist { background: #E7EEF8; }"
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; } .ds-badge { display: inline-flex; gap: 4px; align-items: center; border-radius: 999px; padding: 2px 10px; font: 500 13px/1.4 \"Clash Grotesk\", system-ui, sans-serif; color: #0E1632; } .ds-b-none { border: 1px solid #AFB4C4; padding: 1px 9px; } .ds-b-await { background: #FCF4CA; } .ds-b-red { background: #FBD9DF; } .ds-b-ready { background: #D5F3F0; } .ds-b-mist { background: #E7EEF8; }"
     },
     {
       "name": "Card",
@@ -365,7 +425,7 @@
       "refersTo": "card",
       "description": "White card on paper, 16px corners, flat.",
       "html": "<div class=\"ds-paper\"><div class=\"ds-card\"><h3>Buffet</h3><p>Sabor Carioca, R$ 32.000</p></div><div class=\"ds-card ds-card-party\"><h3>Sofia's festa de 15 anos</h3><p>Saturday 21 April 2035, 45 days to go</p></div></div>",
-      "css": ".ds-paper { background: #F6F8FC; padding: 16px; display: grid; gap: 16px; } .ds-card { background: #fff; color: #1B2A57; border-radius: 16px; padding: 24px; font: 400 14px/1.45 \"Clash Grotesk\", system-ui, sans-serif; } .ds-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; } .ds-card p { margin: 0; color: #5F6A89; } .ds-card-party { background: #1B2A57; color: #fff; } .ds-card-party p { color: #C3D3EC; }"
+      "css": ".ds-paper { background: #F6F8FC; padding: 16px; display: grid; gap: 16px; } .ds-card { background: #fff; color: #0E1632; border-radius: 16px; padding: 24px; font: 400 14px/1.45 \"Clash Grotesk\", system-ui, sans-serif; } .ds-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; } .ds-card p { margin: 0; color: #5F6A89; } .ds-card-party { background: #0E1632; color: #fff; } .ds-card-party p { color: #C3D3EC; }"
     },
     {
       "name": "Search Input",
@@ -373,7 +433,7 @@
       "refersTo": "input-search",
       "description": "Specified for stage 4: white, 8px corners, search icon.",
       "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search suppliers\" aria-label=\"Search suppliers\"></label>",
-      "css": ".ds-search { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: #fff; border: 1px solid #D1D4DD; border-radius: 8px; color: #828AA3; } .ds-search:focus-within { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; } .ds-search input { border: none; outline: none; background: transparent; font: 400 14px \"Clash Grotesk\", system-ui, sans-serif; color: #1B2A57; } .ds-search input::placeholder { color: #5F6A89; }"
+      "css": ".ds-search { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; background: #fff; border: 1px solid #D1D4DD; border-radius: 8px; color: #828AA3; } .ds-search:focus-within { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; } .ds-search input { border: none; outline: none; background: transparent; font: 400 14px \"Clash Grotesk\", system-ui, sans-serif; color: #0E1632; } .ds-search input::placeholder { color: #5F6A89; }"
     },
     {
       "name": "Filter Pill",
@@ -381,31 +441,39 @@
       "refersTo": "filter-pill",
       "description": "Specified for stage 4: mist pill with a trailing X to remove.",
       "html": "<span class=\"ds-filter\">Barra da Tijuca<button aria-label=\"Remove filter: Barra da Tijuca\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span>",
-      "css": ".ds-filter { display: inline-flex; align-items: center; gap: 4px; background: #E7EEF8; color: #1B2A57; border-radius: 999px; padding: 4px 4px 4px 12px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; } .ds-filter button { display: inline-flex; border: none; background: transparent; color: #3D4A70; border-radius: 999px; padding: 2px; cursor: pointer; } .ds-filter button:hover { background: #C3D3EC; } .ds-filter button:focus-visible { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; }"
+      "css": ".ds-filter { display: inline-flex; align-items: center; gap: 4px; background: #E7EEF8; color: #0E1632; border-radius: 999px; padding: 4px 4px 4px 12px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; } .ds-filter button { display: inline-flex; border: none; background: transparent; color: #3D4A70; border-radius: 999px; padding: 2px; cursor: pointer; } .ds-filter button:hover { background: #C3D3EC; } .ds-filter button:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
     },
     {
-      "name": "Module Bar",
+      "name": "Sidebar Journey Rail",
       "kind": "nav",
-      "refersTo": "module-bar-item",
-      "description": "Cycle sidebar-item style: 13px/500, mist wash on hover and active.",
-      "html": "<nav class=\"ds-modules\"><a href=\"#\" class=\"active\">Event overview</a><a href=\"#\">Contracts</a><a href=\"#\">Wallet</a><a href=\"#\">Financials</a></nav>",
-      "css": ".ds-modules { display: flex; gap: 4px; background: #fff; padding: 8px; } .ds-modules a { padding: 6px 12px; border-radius: 999px; color: #3D4A70; text-decoration: none; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; transition: background 120ms; } .ds-modules a:hover, .ds-modules a.active { background: #E7EEF8; color: #1B2A57; } .ds-modules a:focus-visible { outline: 2px solid var(--world-blue, #4C97DE); outline-offset: 2px; }"
+      "refersTo": "sidebar",
+      "description": "The event's Event phases, done / now / later, with the module items indented under each; mist wash on the current page.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Event\"><div class=\"ds-phase ds-done\"><span class=\"ds-dot\"></span>Plan</div><a href=\"#\" class=\"ds-item\" aria-current=\"page\">Event overview</a><div class=\"ds-phase ds-now\"><span class=\"ds-dot\"></span>Book<span class=\"ds-now-pill\">Now</span></div><a href=\"#\" class=\"ds-item\">Contracts</a><div class=\"ds-phase\"><span class=\"ds-dot\"></span>Pay</div><a href=\"#\" class=\"ds-item\">Wallet</a></nav>",
+      "css": ".ds-rail { display: grid; gap: 4px; width: 220px; padding: 12px; background: #fff; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; color: #3D4A70; } .ds-phase { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #0E1632; } .ds-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #AFB4C4; box-sizing: border-box; } .ds-done .ds-dot { background: #2EC4B6; border-color: #2EC4B6; } .ds-now .ds-dot { border-color: #255191; box-shadow: inset 0 0 0 3px #fff; background: #255191; } .ds-now-pill { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: #E7EEF8; color: #255191; font-weight: 500; } .ds-item { margin-left: 22px; padding: 6px 12px; border-radius: 999px; color: #3D4A70; text-decoration: none; } .ds-item:hover, .ds-item[aria-current=\"page\"] { background: #E7EEF8; color: #0E1632; } .ds-item:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
+    },
+    {
+      "name": "Next Step Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The one action Bash suggests now, read from the event state; mist frame, the screen's one filled action, and outside the Tour a dashed demo pointer while suppliers confirm.",
+      "html": "<section class=\"ds-next\"><h3><span class=\"ds-next-label\">Next step</span>Waiting for suppliers</h3><p>12 suppliers confirming on Bash, countersigning their contracts.</p><p class=\"ds-next-wait\">Expected by Wednesday 14 March 2035</p><p class=\"ds-demo-pointer\"><span class=\"ds-tag\">demo</span>In this demo, you confirm for the suppliers.<button>Open the Demo control</button></p></section>",
+      "css": ".ds-next { display: grid; justify-items: start; gap: 12px; padding: 24px; background: #fff; border: 1px solid #C3D3EC; border-radius: 16px; font: 400 14px/1.45 \"Clash Grotesk\", system-ui, sans-serif; color: #0E1632; } .ds-next h3 { display: flex; gap: 12px; align-items: center; margin: 0; font-size: 20px; font-weight: 600; } .ds-next-label { padding: 2px 12px 2px 8px; border-radius: 999px; background: #E7EEF8; color: #255191; font-size: 13px; font-weight: 500; } .ds-next p { margin: 0; color: #3D4A70; } .ds-next-wait { font-weight: 500; color: #0E1632; } .ds-demo-pointer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 8px 8px 12px; border: 1px dashed #AFB4C4; border-radius: 8px; } .ds-tag { padding: 1px 8px; border-radius: 999px; background: #E4E5EB; color: #3D4A70; font-size: 11px; font-weight: 500; } .ds-demo-pointer button { padding: 4px 12px; border: 1px dashed #AFB4C4; border-radius: 999px; background: transparent; color: #3D4A70; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-demo-pointer button:hover { background: #EDEEF2; border-color: #828AA3; } .ds-demo-pointer button:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
     }
   ],
   "narrative": {
     "northStar": "The Backstage Pass",
-    "overview": "Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the gradient wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.\n\nThe Site leads with the party (bold, playful, on our blue, not dark neon; Tanker headlines, full-bleed bands). The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients, except the wordmark and favicon. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.",
+    "overview": "Bash is the calm, organised backstage of a real party. Most of the time the visitor is backstage: paper, night blue ink, white cards, tidy tables, one clear action per screen. That is where Ana trusts Bash with R$130k and her daughter's festa. Through the door, the party glows: night blue surfaces, the neon wordmark, Bash red calls to action, the Choice point ring and party night. The pass is the privilege of seeing both.\n\nThe Site is elegant and professional (Editorial direction, 2026-12-04): deep navy, large sentence-case Clash Grotesk headlines, a fine-line blueprint stage, full-bleed bands; the party shows in restraint, not cartoons. The Platform is trust first and party as an accent, dense like Linear and Stripe, with Cycle's component patterns. Both are light only. Surfaces are flat: no shadows, glass or gradients; the neon wordmark and favicon are the one glow. Components are confident and friendly: pills and round cards, flat colour, one bold red action per screen, precise but warm.",
     "keyCharacteristics": [
       "Night blue ink on cool paper; white cards; greys tinted from night blue.",
       "Night blue is the party surface (top bar, active event card, Choice points, party night, Tour).",
       "Bash red is rare and loud: the brand, the one filled action, an exclamation.",
       "Pills for navigation, buttons and badges; 16px cards; 8px inputs and table frames.",
-      "Four fonts, each with one job: Clash Grotesk text, Switzer numbers, Tanker Site display, Bagel Fat One wordmark."
+      "Fonts, each with one job: Clash Grotesk for all text including Site display, Switzer numbers, M PLUS Rounded 1c ExtraBold for the wordmark. Tanker and Bagel Fat One were retired on 2026-12-04."
     ],
     "rules": [
       {
         "name": "The Red Is Rare Rule",
-        "body": "One filled red action per screen; red otherwise only for the brand, a key word, or danger with icon and label. At most one red band per Site page.",
+        "body": "One filled red action per screen (the Tour caption's Next is the exception: it belongs to the narrator, not the screen); red otherwise only for the brand, a key word, or danger with icon and label. At most one red band per Site page.",
         "section": "colors"
       },
       {
@@ -415,12 +483,12 @@
       },
       {
         "name": "The Status Palette Rule",
-        "body": "Feature status: Not booked grey outline, Awaiting confirmation yellow, Sinal needed red, Ready teal. Payment status: Payment due red, Up to date mist, Paid in full teal. Violet and magenta never mean status.",
+        "body": "Feature status: Not booked grey outline, Awaiting confirmation yellow, Sinal needed red, Ready teal. Payment status: Payment due red, Up to date mist, Paid in full teal, Included grey; before the request, no badge (a quiet dash). Violet and magenta never mean status.",
         "section": "colors"
       },
       {
         "name": "The One Job Per Font Rule",
-        "body": "Tanker never enters the Platform; Bagel Fat One is only ever the wordmark; Switzer only sets numbers.",
+        "body": "Site display sizes never enter the Platform; the wordmark font is only ever the wordmark; Switzer only sets numbers.",
         "section": "typography"
       },
       {
@@ -430,7 +498,7 @@
       },
       {
         "name": "The Flat Backstage Rule",
-        "body": "No box-shadows and no gradients on surfaces. The only gradient in the system is the wordmark and favicon (red to magenta to violet, left to right).",
+        "body": "No box-shadows and no gradients on surfaces. The one glow in the system is the neon wordmark (and its favicon).",
         "section": "elevation"
       }
     ],
@@ -443,11 +511,11 @@
       "Do use Lucide icons, imported one by one."
     ],
     "donts": [
-      "Don't use shadows, glass, blur or gradients on surfaces; the wordmark and favicon are the only gradient.",
-      "Don't use Tanker in the Platform, or Bagel Fat One for anything but the wordmark.",
+      "Don't use shadows, glass, blur or gradients on surfaces; the neon wordmark and favicon are the only glow.",
+      "Don't use Site display sizes in the Platform, or the wordmark font for anything but the wordmark.",
       "Don't set teal or yellow text on light surfaces.",
       "Don't use violet or magenta for status.",
-      "Don't add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface.",
+      "Don't add a dark theme or dark neon party looks; the system is light only, with night blue as the party surface. The neon wordmark is the one sanctioned exception (Antonio, 2026-12-04): it never spreads to other elements.",
       "Don't load fonts or icons from outside the repo."
     ]
   }

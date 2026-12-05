@@ -24,6 +24,7 @@ import {
   choosePaymentMode,
   getPaymentMode,
   getPaymentsDue,
+  amountDueNow,
   finalise,
   isFinalised,
   totalPaid,
@@ -443,6 +444,15 @@ describe("Payment modes", () => {
     const approved = approvePayments(due);
     expect(getFeature(approved, "lighting").paymentStatus).toBe("Paid in full");
     expect(getPaymentsDue(approved)).toEqual([]);
+  });
+
+  it("the amount due now is the sum of the payments approving would pay, and the Wallet pays exactly that", () => {
+    const due = advanceTo(choosePaymentMode(allReady(), "Ask me first"), "2035-04-15");
+    const total = getPaymentsDue(due).reduce((sum, p) => sum + p.amount, 0);
+    expect(total).toBeGreaterThan(0);
+    expect(amountDueNow(due)).toBe(total);
+    expect(walletBalance(due) - walletBalance(approvePayments(due))).toBe(total);
+    expect(amountDueNow(approvePayments(due))).toBe(0);
   });
 
   it("Pay everything now leaves every feature Paid in full", () => {

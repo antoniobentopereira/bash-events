@@ -1,8 +1,10 @@
 import { Check, CircleCheck, CircleExclamationPoint, Clock, type LucideIcon } from "lucide-react";
+import { useRef } from "react";
 import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
+  amountDueNow,
   amountToFund,
   approvePayments,
   choosePaymentMode,
@@ -39,6 +41,7 @@ export default function Wallet() {
   const balance = walletBalance(state);
   const mode = getPaymentMode(state);
   const due = getPaymentsDue(state);
+  const dueNow = formatMoney(amountDueNow(state));
   const unfunded = amountToFund(state);
   const sinais = sinaisDue(state);
   const sinalCount = getFeatures(state).filter((f) => f.status === "Sinal needed").length;
@@ -54,6 +57,13 @@ export default function Wallet() {
   // The Event overview's Next step card can land on the Payment mode picker or on Withdraw.
   const paymentModeHeading = useArrivalFocus<HTMLHeadingElement>("payment-mode");
   const withdrawHeading = useArrivalFocus<HTMLHeadingElement>("withdraw");
+  // A money action removes or disables its own button, so focus moves to the screen's heading.
+  const title = useRef<HTMLHeadingElement>(null);
+  function run(action: () => void, message: string) {
+    action();
+    announce(message);
+    title.current?.focus();
+  }
 
   // One filled action per screen: the most pressing money step right now.
   const primary =
@@ -72,6 +82,9 @@ export default function Wallet() {
     [primary === action && "btn-primary", ring && "choice-target"].filter(Boolean).join(" ") || undefined;
 
   function pickMode(option: PaymentMode) {
+    // The current mode stays in the tab order (aria-pressed says it is chosen); pressing it again
+    // does nothing, except at the Tour's Choice point, where it counts as the pick.
+    if (option === mode && !atChoicePoint) return;
     act(choosePaymentMode, option);
     announce(`Payment mode: ${option}.`);
     tourChosePaymentMode(option);
@@ -80,7 +93,9 @@ export default function Wallet() {
   return (
     <>
       <BackLink />
-      <h1>Wallet</h1>
+      <h1 ref={title} tabIndex={-1}>
+        Wallet
+      </h1>
 
       <div className="stat-grid">
         <Stat label="Balance" amount={balance} large />
@@ -90,10 +105,9 @@ export default function Wallet() {
 
       {unfunded > 0 && (
         <p className="action-line">
-          <button type="button" className={primaryClass("fund", ringFund)} onClick={() => {
-              act(fundWallet);
-              announce(`Wallet funded with ${formatMoney(unfunded)}.`);
-            }}>
+          <button type="button" className={primaryClass("fund", ringFund)} onClick={() =>
+              run(() => act(fundWallet), `Wallet funded with ${formatMoney(unfunded)}.`)
+            }>
             <span>
               Fund the Wallet with <span className="numbers">{formatMoney(unfunded)}</span> (Pix)
             </span>
@@ -112,10 +126,12 @@ export default function Wallet() {
             type="button"
             className={primaryClass("sinais", ringSinais)}
             disabled={sinaisShortfall(state) > 0}
-            onClick={() => {
-              act(paySinais);
-              announce(`${sinalCount === 1 ? "Sinal" : "Sinais"} paid: ${formatMoney(sinais)}. Those features are Ready.`);
-            }}
+            onClick={() =>
+              run(
+                () => act(paySinais),
+                `${sinalCount === 1 ? "Sinal" : "Sinais"} paid: ${formatMoney(sinais)}. Those features are Ready.`,
+              )
+            }
           >
             Pay sinais
           </button>
@@ -137,7 +153,6 @@ export default function Wallet() {
             key={option}
             type="button"
             aria-pressed={option === mode}
-            disabled={option === mode && !atChoicePoint}
             onClick={() => pickMode(option)}
           >
             {option === mode && <Check size={14} aria-hidden="true" />}
@@ -149,13 +164,15 @@ export default function Wallet() {
       {due.length > 0 && (
         <p className="action-line">
           <span>
-            <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now.
+            <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now,{" "}
+            <span className="numbers">{dueNow}</span> in all.
           </span>
-          <button type="button" className={primaryClass("approve", ringApprove)} onClick={() => {
-              act(approvePayments);
-              announce("Payments approved.");
-            }}>
-            Approve payments
+          <button type="button" className={primaryClass("approve", ringApprove)} onClick={() =>
+              run(() => act(approvePayments), `Payments approved: ${dueNow}.`)
+            }>
+            <span>
+              Approve <span className="numbers">{dueNow}</span>
+            </span>
           </button>
         </p>
       )}
@@ -199,10 +216,9 @@ export default function Wallet() {
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
         <p className="action-line">
-          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() => {
-              act(finalise);
-              announce("Event finalised: every final payment is paid.");
-            }}>
+          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() =>
+              run(() => act(finalise), "Event finalised: every final payment is paid.")
+            }>
             Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
           </button>
           {!isEventReady(state) && <span className="muted-text">Available once every feature is Ready.</span>}

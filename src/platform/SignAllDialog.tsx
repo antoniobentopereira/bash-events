@@ -58,7 +58,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
         <div className="sign-all-panel">
           <header className="sign-all-header">
             <div>
-              <h2 id={titleId}>Prepared by Ana's agent, signed by Ana</h2>
+              <h2 id={titleId}>Prepared by Ana's agent, for Ana to sign</h2>
               <p id={summaryId} className="sign-all-summary">
                 <span className="numbers">{count}</span> Standard {plural} ·{" "}
                 <span className="numbers">{formatMoney(total)}</span> in all · sinais{" "}
@@ -101,7 +101,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
             <p className="sign-all-signature">
               <PenLine size={16} aria-hidden="true" />
               <span>
-                Signed by <strong>{ORGANISER_NAME}</strong> via Ana's agent mandate, {formatLongDate(getToday(state))}. Each
+                You sign as <strong>{ORGANISER_NAME}</strong> via Ana's agent mandate, {formatLongDate(getToday(state))}. Each
                 request goes to its supplier, who countersigns on confirming.
               </span>
             </p>

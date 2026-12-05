@@ -5,6 +5,7 @@ import { ACTIVE_EVENT } from "../data";
 import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
+  amountDueNow,
   amountToFund,
   approvePayments,
   daysToParty,
@@ -24,16 +25,19 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { useActionPointTarget } from "../tour/tourStore";
+import { useActionPointTarget, useChoicePointTarget, useTour } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
+import { DemoButton } from "../ui/DemoButton";
 import { InfoPopover } from "../ui/InfoPopover";
+import { openDemoControl } from "./DemoControl";
 import { SignAllButton } from "./SignAllDialog";
 
 /**
  * The Next step card: the one action Bash suggests Ana does now, read from the event state. It holds
  * the Event overview's one filled action. Most actions happen in place (Review and sign all opens its
  * summary here); a few link to the screen where they happen, and while Ana waits on suppliers it shows
- * a waiting note instead. After an action the card's heading takes focus, so the new step is heard.
+ * a waiting note instead (outside the Tour, with a demo pointer to the Demo control, where the visitor
+ * answers for the suppliers). After an action the card's heading takes focus, so the new step is heard.
  */
 export function NextStepCard() {
   const state = useEventState();
@@ -47,31 +51,49 @@ export function NextStepCard() {
   const ringSinais = useActionPointTarget("paySinais");
   const ringApprove = useActionPointTarget("approvePayments");
   const primary = (ring: boolean) => (ring ? "btn-primary choice-target" : "btn-primary");
-
+  const inTour = useTour().mode === "on";
+  // While the Tour waits on a Choice point, the card's action steps back so the ringed choice leads.
+  const choiceWaiting = useChoicePointTarget() !== null;
+  /** Runs a state action, says what happened and moves focus to the card's (new) heading. */
+  function run(action: () => void, message: string) {
+    action();
+    announce(message);
+    heading.current?.focus();
+  }
+  const dueCount = getPaymentsDue(state).length;
+  const dueNow = formatMoney(amountDueNow(state));
 
   const body: Record<NextStep, { text: ReactNode; action: ReactNode }> = {
     "Review your Agent's draft": {
       text: "Your Agent drafted every feature within the budget. Check the venue and suppliers below, then tell Bash.",
       action: (
-        <button type="button" className="btn-primary" onClick={() => {
-            act(looksGood);
-            announce("Draft reviewed. Next step: review and sign all.");
-          }}>
+        <button type="button" className={choiceWaiting ? undefined : "btn-primary"} onClick={() =>
+            run(() => act(looksGood), "Draft reviewed. Next step: review and sign all.")
+          }>
           Looks good
         </button>
       ),
     },
     "Review and sign all": {
       text: `${plural(count("Not booked"), "feature")} to request. Signing sends each one to its supplier under Bash's Standard contract.`,
-      action: <SignAllButton primary afterSign={() => heading.current?.focus()} />,
+      action: <SignAllButton primary={!choiceWaiting} afterSign={() => heading.current?.focus()} />,
     },
     "Waiting for suppliers": {
       text: `${plural(count("Awaiting confirmation"), "supplier")} confirming on Bash, countersigning their contracts.`,
       action: (
-        <p className="next-step-wait">
-          <Clock size={16} aria-hidden="true" />
-          Expected by {formatLongDate(expectedConfirmation(state))}
-        </p>
+        <>
+          <p className="next-step-wait">
+            <Clock size={16} aria-hidden="true" />
+            Expected by {formatLongDate(expectedConfirmation(state))}
+          </p>
+          {!inTour && (
+            <p className="demo-pointer">
+              <span className="demo-tag">demo</span>
+              <span>In this demo, you confirm for the suppliers.</span>
+              <DemoButton onClick={openDemoControl}>Open the Demo control</DemoButton>
+            </p>
+          )}
+        </>
       ),
     },
     "Fund the Wallet": {
@@ -82,11 +104,9 @@ export function NextStepCard() {
         </>
       ),
       action: (
-        <button type="button" className={primary(ringFund)} onClick={() => {
-            const amount = amountToFund(state);
-            act(fundWallet);
-            announce(`Wallet funded with ${formatMoney(amount)}.`);
-          }}>
+        <button type="button" className={primary(ringFund)} onClick={() =>
+            run(() => act(fundWallet), `Wallet funded with ${formatMoney(amountToFund(state))}.`)
+          }>
           <span>
             Fund the Wallet with <span className="numbers">{formatMoney(amountToFund(state))}</span> (Pix)
           </span>
@@ -133,13 +153,19 @@ export function NextStepCard() {
       ),
     },
     "Approve payments": {
-      text: `${plural(getPaymentsDue(state).length, "payment")} due now. Under Ask me first, nothing leaves the Wallet until you approve.`,
+      text: (
+        <>
+          {plural(dueCount, "payment")} due now, <span className="numbers">{dueNow}</span> in all.
+          Under Ask me first, nothing leaves the Wallet until you approve.
+        </>
+      ),
       action: (
-        <button type="button" className={primary(ringApprove)} onClick={() => {
-            act(approvePayments);
-            announce("Payments approved.");
-          }}>
-          Approve payments
+        <button type="button" className={primary(ringApprove)} onClick={() =>
+            run(() => act(approvePayments), `Payments approved: ${dueNow}.`)
+          }>
+          <span>
+            Approve <span className="numbers">{dueNow}</span>
+          </span>
         </button>
       ),
     },
@@ -158,10 +184,9 @@ export function NextStepCard() {
     Finalise: {
       text: "The party is over. Finalise to send the final payments and close the event.",
       action: (
-        <button type="button" className="btn-primary" onClick={() => {
-            act(finalise);
-            announce("Event finalised: every final payment is paid.");
-          }}>
+        <button type="button" className="btn-primary" onClick={() =>
+            run(() => act(finalise), "Event finalised: every final payment is paid.")
+          }>
           Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
         </button>
       ),

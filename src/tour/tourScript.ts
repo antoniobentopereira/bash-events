@@ -127,14 +127,14 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/event",
-    caption: "Choice point: the venue is yours to choose. Click the venue's supplier to open the marketplace and pick Venue A, B or C.",
+    caption: "The venue is yours to choose. Click the venue's supplier to open the marketplace and pick Venue A, B or C.",
     // The visitor's click chooses the venue, which also ends the draft review; replaying reuses that choice.
     actions: (state, choices) => (choices.venue ? looksGood(choosePackage(state, "venue", choices.venue)) : state),
     choice: { kind: "supplier", featureId: "venue" },
   },
   {
     screen: "/platform/event",
-    caption: "Choice point: Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card and pick the sound supplier's smaller Package.",
+    caption: "Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card and pick the sound supplier's smaller Package.",
     actions: (state, choices) =>
       choices.sound ? choosePackage(applyGuardianTip(state), "sound", choices.sound) : state,
     choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.packageId] },
@@ -172,7 +172,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/wallet",
     caption:
-      "Choice point: how should payments leave the Wallet? Pick a Payment mode in the Wallet: Automatic, Ask me first or Pay everything now.",
+      "How should payments leave the Wallet? Pick a Payment mode in the Wallet: Automatic, Ask me first or Pay everything now.",
     actions: (state, choices) => {
       const mode = paymentModeChoice(choices);
       return mode ? choosePaymentMode(state, mode) : state;

@@ -1,5 +1,5 @@
 import { CalendarDays, Menu, Users, X } from "lucide-react";
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Wordmark } from "../brand/Wordmark";
@@ -9,7 +9,7 @@ import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { TourButton, TourController } from "../tour/Tour";
 import { Announcer } from "../ui/Announcer";
-import { DemoControl, DemoHelpers } from "./DemoControl";
+import { DemoControl, DemoHelpers, MENU_SHEET_ID, SHEET_HELPERS } from "./DemoControl";
 import { Sidebar } from "./Sidebar";
 
 export default function PlatformShell() {
@@ -21,6 +21,12 @@ export default function PlatformShell() {
   // Choosing a screen in the phone sheet closes it; the dialog then returns focus to the menu button.
   useEffect(() => {
     sheet.current?.close();
+  }, [pathname]);
+
+  // A new screen opens at its top. A layout effect, so it runs before a screen's own arrival focus
+  // (useArrivalFocus) and the Tour's ring scroll, which land on a part of the screen afterwards.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
   }, [pathname]);
 
   /**
@@ -80,6 +86,7 @@ export default function PlatformShell() {
       </div>
       <dialog
         ref={sheet}
+        id={MENU_SHEET_ID}
         className="sidebar-sheet"
         aria-label="Menu"
         // A click on the backdrop (the dialog itself, outside its panel) closes the sheet.
@@ -92,7 +99,7 @@ export default function PlatformShell() {
           </button>
           <Sidebar idPrefix="sheet" />
           <div className="sidebar-sheet-demo">
-            <DemoHelpers idPrefix="sheet-demo" />
+            <DemoHelpers idPrefix={SHEET_HELPERS} />
           </div>
         </div>
       </dialog>
