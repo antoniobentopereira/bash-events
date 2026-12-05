@@ -384,6 +384,37 @@ export function walletBalance(state: EventState): number {
   return state.deposited - totalPaid(state) - state.withdrawn;
 }
 
+export type EventPhase = "Plan" | "Book" | "Pay" | "Run" | "Wrap up";
+export const EVENT_PHASES: EventPhase[] = ["Plan", "Book", "Pay", "Run", "Wrap up"];
+export type PhaseMarker = "done" | "now" | "later";
+
+/**
+ * Each Event phase, marked done, now or later. Plan is done once every feature is requested, Book
+ * once the event is ready, Pay once every feature with a price is Paid in full, Run once the party
+ * is over, Wrap up once the event is finalised and the Wallet withdrawn. Before party day "now" is
+ * the earliest phase not done (Pay can be done before Run). On party day Run is now, and after it
+ * Wrap up; a phase still open before them (Pay, with payments to come) stays now too.
+ */
+export function eventPhases(state: EventState): { phase: EventPhase; marker: PhaseMarker }[] {
+  const features = getFeatures(state);
+  const done: Record<EventPhase, boolean> = {
+    Plan: features.every((f) => f.status !== "Not booked"),
+    Book: isEventReady(state),
+    Pay: features.filter((f) => f.price > 0).every((f) => f.paymentStatus === "Paid in full"),
+    Run: state.today > ACTIVE_EVENT.date,
+    "Wrap up": state.finalised && walletBalance(state) <= 0,
+  };
+  const days = daysToParty(state);
+  const lastNow =
+    days > 0
+      ? EVENT_PHASES.findIndex((phase) => !done[phase])
+      : EVENT_PHASES.indexOf(days === 0 ? "Run" : "Wrap up");
+  return EVENT_PHASES.map((phase, index) => ({
+    phase,
+    marker: done[phase] ? "done" : index <= lastNow ? "now" : "later",
+  }));
+}
+
 /** Done as soon as the sound supplier's smaller Package is the chosen one, however Ana got there. */
 export function guardianTipStatus(state: EventState): GuardianTipStatus {
   if (state.features[GUARDIAN_TIP.featureId].packageId === GUARDIAN_TIP.packageId) return "Done";

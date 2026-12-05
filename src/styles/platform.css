@@ -1,5 +1,5 @@
 /*
- * Platform shell and screens (ticket 09): top bar, module bar, sign-in, Workspace home, Event overview.
+ * Platform shell and screens (ticket 09): top bar, sidebar (ticket 17), sign-in, Workspace home, Event overview.
  * Layout and content are stage 2's; stage 4 redesigns them.
  */
 
@@ -51,18 +51,40 @@
   text-underline-offset: 0.25em;
 }
 
-/* Module bar: icon and 13px/500 label, mist wash on hover and on the active module. */
-.platform-modules {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-5);
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
+/*
+ * Sidebar (ticket 17): a white column scoped to the active event. "All events", the event and its
+ * countdown, the modules grouped by Event phase on a journey rail (done / now / later), then Agents,
+ * Ticketing and the Guardian. Items keep the Cycle style: icon, 13px/500, mist wash on hover and current.
+ */
+.platform {
+  --top-bar-height: 56px;
+  --sidebar-width: 15.5rem;
 }
 
-.platform-modules a {
-  display: inline-flex;
+.platform-body {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+}
+
+.platform-sidebar {
+  position: sticky;
+  top: var(--top-bar-height);
+  height: calc(100dvh - var(--top-bar-height));
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--card);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+}
+
+.sidebar-item {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: 6px var(--space-3);
@@ -76,27 +98,315 @@
     color var(--duration-fast) var(--ease);
 }
 
-.platform-modules a svg {
+.sidebar-item svg {
+  flex: none;
   color: var(--grey-500);
 }
 
-.platform-modules a:hover {
+.sidebar-item:hover,
+.sidebar-item[aria-current="page"] {
   background: var(--tint-mist);
   color: var(--ink);
 }
 
-.platform-modules a.active {
-  background: var(--tint-mist);
-  color: var(--ink);
-}
-
-.platform-modules a.active svg,
-.platform-modules a:hover svg {
+.sidebar-item:hover svg,
+.sidebar-item[aria-current="page"] svg {
   color: var(--deep-blue);
+}
+
+.sidebar-all {
+  align-self: flex-start;
+  color: var(--grey-600);
+}
+
+.sidebar-event {
+  padding: 0 var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.sidebar-event-name {
+  margin: 0;
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.sidebar-countdown {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+.sidebar-countdown strong {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+/* The journey rail: one dot per phase, joined by a line that turns teal below a done phase. */
+.phase-rail {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase {
+  --dot: 14px;
+  position: relative;
+  padding-bottom: var(--space-3);
+}
+
+.phase:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-1) + var(--dot));
+  bottom: 0;
+  left: calc(var(--space-3) + var(--dot) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--grey-100);
+}
+
+.phase-done:not(:last-child)::before {
+  background: var(--teal);
+}
+
+.phase-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.phase-now .phase-name {
+  color: var(--ink);
+}
+
+.phase-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border: 2px solid var(--grey-300);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--night-blue);
+}
+
+.phase-done .phase-dot {
+  border-color: var(--teal);
+  background: var(--teal);
+}
+
+.phase-now .phase-dot {
+  border-color: var(--deep-blue);
+}
+
+.phase-now .phase-dot::after {
+  content: "";
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: 50%;
+  background: var(--deep-blue);
+}
+
+.phase-now-tag {
+  margin-left: auto;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  color: var(--deep-blue);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+}
+
+.phase-items {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0 calc(var(--dot, 14px) + var(--space-2));
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-foot {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.sidebar-foot .phase-items {
+  margin: 0;
+}
+
+.sidebar-guardian {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.sidebar-guardian:hover {
+  background: var(--tint-mist);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background: var(--deep-blue);
+  color: var(--white);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.sidebar-guardian-name,
+.sidebar-guardian-role {
+  display: block;
+}
+
+.sidebar-guardian-name {
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.sidebar-guardian-role {
+  color: var(--text-muted);
+  font-size: var(--p-text-xs);
+}
+
+/* Phones: the menu button opens the same sidebar as a sheet from the left (a native modal dialog). */
+.sidebar-menu-button {
+  display: none;
+}
+
+.sidebar-sheet {
+  width: min(20rem, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.sidebar-sheet::backdrop {
+  background: color-mix(in srgb, var(--night-blue) 55%, transparent);
+}
+
+.sidebar-sheet[open] {
+  animation: sheet-in var(--duration-base) var(--ease);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.sidebar-sheet-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.sidebar-sheet-close {
+  align-self: flex-end;
+  margin: var(--space-3) var(--space-3) 0;
+}
+
+.sidebar-sheet .sidebar {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 56.25rem) {
+  .platform-top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-wrap: nowrap;
+    height: var(--top-bar-height);
+  }
+}
+
+@media (max-width: 56.24rem) {
+  .platform-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-sidebar {
+    display: none;
+  }
+
+  .sidebar-menu-button {
+    display: inline-flex;
+  }
+}
+
+/*
+ * Screen changes: a native View Transition (started in PlatformShell). The sidebar and top bar
+ * hold still; only the page content swaps, the old one fading out and the new one easing in.
+ */
+.platform-main {
+  view-transition-name: platform-main;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(platform-main) {
+  animation: none;
+}
+
+::view-transition-old(platform-main) {
+  animation: content-out var(--duration-fast) var(--ease) both;
+}
+
+::view-transition-new(platform-main) {
+  animation: content-in var(--duration-base) var(--ease) both;
+}
+
+@keyframes content-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-sheet[open],
+  ::view-transition-old(platform-main),
+  ::view-transition-new(platform-main) {
+    animation: none;
+  }
 }
 
 /* Page frame. */
 .platform-main {
+  width: 100%; /* a grid item with auto margins would otherwise grow to its widest table */
   max-width: 72rem;
   margin: 0 auto;
   padding: var(--space-6) var(--space-5) var(--space-8);

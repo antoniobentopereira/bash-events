@@ -1,5 +1,6 @@
 import { ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import {
@@ -35,6 +36,15 @@ export default function EventOverview() {
   // At the venue Choice point the venue's supplier link gets the ring; the Guardian's tip has its own.
   const ringedFeature = useRingedFeature();
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
+  // The sidebar's Guardian avatar lands here (until the Guardian panel exists in 4b): show and focus her card.
+  const { state: arrival } = useLocation();
+  const guardianHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (arrival?.focus !== "guardian") return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    guardianHeading.current?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    guardianHeading.current?.focus({ preventScroll: true });
+  }, [arrival]);
 
   return (
     <>
@@ -73,7 +83,9 @@ export default function EventOverview() {
       </section>
 
       <section className="card guardian-card">
-        <h2>Your named Guardian</h2>
+        <h2 ref={guardianHeading} tabIndex={-1}>
+          Your named Guardian
+        </h2>
         <p>
           <strong>{GUARDIAN.name}</strong>
         </p>

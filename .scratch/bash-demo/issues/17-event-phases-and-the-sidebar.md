@@ -19,14 +19,14 @@ Design with Impeccable: `/impeccable shape` for the sidebar before building, `la
 
 **Blocked by:** 15 (Payment status from the request on, and Included)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Event phase reads with tests (e.g. "Plan is done once every feature is requested", "Pay can be done before Run with Pay everything now", "Wrap up is done once finalised and withdrawn")
-- [ ] The sidebar replaces the module bar on every Platform screen, with the phase markers, current page, "All events", event name and countdown, and the bottom items
-- [ ] No dead ends: Marketplace and the Guardian avatar go somewhere real until their 4b screens exist
-- [ ] Phones: the menu button opens the sidebar as a sheet (focus stays inside, Escape closes, focus returns)
-- [ ] View Transitions between Platform screens; instant under reduced motion
-- [ ] Keyboard and screen reader: the sidebar is a labelled navigation, the current page is marked, phase markers have text, not only colour
-- [ ] Impeccable `shape` ran first; DESIGN.md records the sidebar
-- [ ] The Tour still runs (its targets may move; fix any that break)
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390 wide
+- [x] Event phase reads with tests (e.g. "Plan is done once every feature is requested", "Pay can be done before Run with Pay everything now", "Wrap up is done once finalised and withdrawn")
+- [x] The sidebar replaces the module bar on every Platform screen, with the phase markers, current page, "All events", event name and countdown, and the bottom items
+- [x] No dead ends: Marketplace and the Guardian avatar go somewhere real until their 4b screens exist
+- [x] Phones: the menu button opens the sidebar as a sheet (focus stays inside, Escape closes, focus returns)
+- [x] View Transitions between Platform screens; instant under reduced motion
+- [x] Keyboard and screen reader: the sidebar is a labelled navigation, the current page is marked, phase markers have text, not only colour
+- [x] Impeccable `shape` ran first; DESIGN.md records the sidebar
+- [x] The Tour still runs (its targets may move; fix any that break)
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390 wide

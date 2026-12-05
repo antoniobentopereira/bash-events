@@ -14,9 +14,11 @@ import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
 import ModuleComingSoon from "./platform/ModuleComingSoon";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
+// Route changes render synchronously (no React transition), so the Platform can wrap them in a
+// native View Transition.
 export default function App() {
   return (
-    <HashRouter>
+    <HashRouter useTransitions={false}>
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<SiteHome />} />

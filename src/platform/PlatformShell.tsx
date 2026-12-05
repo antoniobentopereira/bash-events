@@ -1,16 +1,7 @@
-import {
-  Bot,
-  CalendarDays,
-  ChartColumn,
-  FilePenLine,
-  LayoutDashboard,
-  ListChecks,
-  Ticket,
-  Users,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { CalendarDays, Menu, Users, X } from "lucide-react";
+import { useEffect, useRef, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Wordmark } from "../brand/Wordmark";
 import { ORGANISER_LABEL } from "../data";
 import { formatLongDate } from "../dates";
@@ -18,25 +9,49 @@ import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { TourButton, TourController } from "../tour/Tour";
 import { Announcer } from "../ui/Announcer";
-
-/** The event's modules; layout and navigation are designed in stage 4. */
-const MODULES: { path: string; label: string; Icon: LucideIcon; alsoCurrentOn?: string[] }[] = [
-  // The marketplaces and the 3D Studio open from the Event overview, so it stays the current module there.
-  { path: "/platform/event", label: "Event overview", Icon: LayoutDashboard, alsoCurrentOn: ["/platform/marketplace/", "/platform/studio"] },
-  { path: "/platform/contracts", label: "Contracts", Icon: FilePenLine },
-  { path: "/platform/wallet", label: "Wallet", Icon: Wallet },
-  { path: "/platform/guests", label: "Guests and run sheet", Icon: ListChecks },
-  { path: "/platform/financials", label: "Financials", Icon: ChartColumn },
-  { path: "/platform/ticketing", label: "Ticketing", Icon: Ticket },
-  { path: "/platform/agents", label: "Agents", Icon: Bot },
-];
+import { Sidebar } from "./Sidebar";
 
 export default function PlatformShell() {
   const today = getToday(useEventState());
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const sheet = useRef<HTMLDialogElement>(null);
+
+  // Choosing a screen in the phone sheet closes it; the dialog then returns focus to the menu button.
+  useEffect(() => {
+    sheet.current?.close();
+  }, [pathname]);
+
+  /**
+   * Screen changes inside the Platform use the browser's native View Transitions: a click on a
+   * Platform link starts one and renders the new screen inside it. Instant under reduced motion,
+   * in browsers without View Transitions, and for modified clicks (new tab and the like).
+   */
+  function onClick(event: MouseEvent) {
+    const link = (event.target as HTMLElement).closest("a");
+    const href = link?.getAttribute("href");
+    if (!href?.startsWith("#/platform") || event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    const to = href.slice(1);
+    const state = link?.dataset.focus ? { focus: link.dataset.focus } : undefined;
+    // A click on the current page replaces it, as a plain link would, instead of stacking history.
+    document.startViewTransition(() => flushSync(() => navigate(to, { state, replace: to === pathname })));
+  }
+
   return (
-    <div className="platform">
+    <div className="platform" onClick={onClick}>
       <header className="platform-top-bar">
+        <button
+          type="button"
+          className="btn btn-on-dark sidebar-menu-button"
+          onClick={() => sheet.current?.showModal()}
+          aria-haspopup="dialog"
+        >
+          <Menu size={16} aria-hidden="true" />
+          Menu
+        </button>
         <Link to="/platform">
           <Wordmark onDark small />
         </Link>
@@ -53,24 +68,29 @@ export default function PlatformShell() {
           Sign out
         </Link>
       </header>
-      <nav className="platform-modules" aria-label="Modules">
-        {MODULES.map(({ path, label, Icon, alsoCurrentOn }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end
-            className={({ isActive }) =>
-              isActive || alsoCurrentOn?.some((prefix) => pathname.startsWith(prefix)) ? "active" : undefined
-            }
-          >
-            <Icon size={16} aria-hidden="true" />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      <main className="platform-main">
-        <Outlet />
-      </main>
+      <div className="platform-body">
+        <aside className="platform-sidebar">
+          <Sidebar idPrefix="sidebar" />
+        </aside>
+        <main className="platform-main">
+          <Outlet />
+        </main>
+      </div>
+      <dialog
+        ref={sheet}
+        className="sidebar-sheet"
+        aria-label="Menu"
+        // A click on the backdrop (the dialog itself, outside its panel) closes the sheet.
+        onClick={(event) => event.target === event.currentTarget && sheet.current?.close()}
+      >
+        <div className="sidebar-sheet-panel">
+          <button type="button" className="btn btn-small sidebar-sheet-close" onClick={() => sheet.current?.close()}>
+            <X size={16} aria-hidden="true" />
+            Close
+          </button>
+          <Sidebar idPrefix="sheet" />
+        </div>
+      </dialog>
       <TourController />
       <Announcer />
     </div>

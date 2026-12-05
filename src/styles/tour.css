@@ -195,3 +195,11 @@ a.choice-target:not(.btn) {
     animation: none;
   }
 }
+
+/* Beside the Platform sidebar, the caption centres on the page content. */
+@media (min-width: 56.25rem) {
+  .platform .tour-caption {
+    left: calc(50% + var(--sidebar-width) / 2);
+    width: min(64rem, calc(100vw - var(--sidebar-width) - 2 * var(--space-4)));
+  }
+}

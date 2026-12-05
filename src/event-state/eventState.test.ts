@@ -32,6 +32,7 @@ import {
   withdraw,
   withdrawn,
   walletBalance,
+  eventPhases,
   type EventState,
 } from "./eventState";
 
@@ -479,3 +480,45 @@ describe("today and the countdown", () => {
     expect(daysToParty(agentsDraft())).toBe(45);
   });
 });
+
+describe("Event phases", () => {
+  it("in the Agent's draft, Plan is now and every other phase is later", () => {
+    expect(markers(agentsDraft())).toEqual({ Plan: "now", Book: "later", Pay: "later", Run: "later", "Wrap up": "later" });
+  });
+
+  it("Plan is done once every feature is requested, and Book is now", () => {
+    const state = getFeatures(agentsDraft()).reduce((s, f) => requestFeature(s, f.id), agentsDraft());
+    expect(markers(state)).toMatchObject({ Plan: "done", Book: "now", Pay: "later" });
+  });
+
+  it("Book is done once the event is ready, and Pay is now", () => {
+    expect(markers(allReady())).toMatchObject({ Plan: "done", Book: "done", Pay: "now", Run: "later" });
+  });
+
+  it("Pay can be done before Run with Pay everything now, and Run is then now", () => {
+    const state = choosePaymentMode(allReady(), "Pay everything now");
+    expect(daysToParty(state)).toBeGreaterThan(0);
+    expect(markers(state)).toMatchObject({ Pay: "done", Run: "now", "Wrap up": "later" });
+  });
+
+  it("on party day Run is now, and Pay stays now while payments are still to come", () => {
+    const state = approvePayments(advanceTo(choosePaymentMode(allReady(), "Ask me first"), "2035-04-21"));
+    expect(markers(state)).toEqual({ Plan: "done", Book: "done", Pay: "now", Run: "now", "Wrap up": "later" });
+  });
+
+  it("after the party Run is done and Wrap up is now", () => {
+    const state = advanceTo(choosePaymentMode(allReady(), "Automatic"), "2035-04-22");
+    expect(markers(state)).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "now" });
+  });
+
+  it("Wrap up is done once finalised and withdrawn, not before", () => {
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
+    const finalised = finalise(getFeatures(funded).map((f) => f.id).reduce(bookFully, funded));
+    expect(markers(finalised)["Wrap up"]).toBe("now");
+    expect(markers(withdraw(finalised))).toEqual({ Plan: "done", Book: "done", Pay: "done", Run: "done", "Wrap up": "done" });
+  });
+});
+
+function markers(state: EventState): Record<string, string> {
+  return Object.fromEntries(eventPhases(state).map(({ phase, marker }) => [phase, marker]));
+}

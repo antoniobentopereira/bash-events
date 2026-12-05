@@ -242,7 +242,7 @@ All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside the
 - **Headline** (Clash Grotesk 600, 24px Platform / 40px Site, 1.2): page headings.
 - **Title** (Clash Grotesk 600, 16px, 1.2): card titles and section headings in the Platform (20px for larger sections).
 - **Body** (Clash Grotesk 400, 14px Platform / 18px Site): Platform text is compact like Linear (line-height 1.45); Site text is roomy (1.5), lead paragraphs 22px.
-- **Label** (Clash Grotesk 500, 13px): module bar, badges, buttons; table headers at 12px.
+- **Label** (Clash Grotesk 500, 13px): sidebar items, badges, buttons; table headers and sidebar phase names at 12px.
 - **Numbers** (Switzer 400, tabular): money in tables and the Wallet balance (32px), right-aligned in table cells.
 
 ### Named Rules
@@ -252,7 +252,7 @@ All four are self-hosted woff2 files in `src/assets/fonts/` (licences beside the
 
 ## Layout
 
-Spacing runs on 4px steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 (tokens `--space-1` to `--space-9`). The Platform is desktop-first and dense: a night blue top bar, a module bar below it, white cards on paper, tables in white frames. The Site is responsive: a floating pill nav, a full-viewport night blue hero, then full-bleed bands about one viewport tall. On mobile the Site nav collapses to the wordmark, Open Bash and a menu pill that opens a full-screen night blue sheet; the Platform and Tour only need to stay usable.
+Spacing runs on 4px steps: 4, 8, 12, 16, 24, 32, 48, 64, 96 (tokens `--space-1` to `--space-9`). The Platform is desktop-first and dense: a night blue top bar, a white sidebar on the left (248px), white cards on paper, tables in white frames. The Site is responsive: a floating pill nav, a full-viewport night blue hero, then full-bleed bands about one viewport tall. On mobile the Site nav collapses to the wordmark, Open Bash and a menu pill that opens a full-screen night blue sheet; the Platform and Tour only need to stay usable.
 
 ## Elevation & Depth
 
@@ -307,7 +307,8 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Party night** (Guests and run sheet): the Live section is a night blue party card with the check-in count in Switzer and a teal progress bar; the live alert is a white panel with a solid red "Alert" pill (Siren icon, white label) and the resolution below.
 - **Ratings:** small white cards, five Lucide stars (filled night blue, empty grey-500 outline) with an accessible "n of 5 stars" label.
 - **Coming soon / not used:** the shared back link to the Event overview above one white card with an icon in a mist tile, an outline pill label ("Coming soon" or "Not used for this event") and the text; never a dead end.
-- **Current module:** the module bar marks Event overview as current on the marketplaces and the 3D Studio, which open from it.
+- **Current page:** the sidebar marks the current item with `aria-current="page"` (mist wash); every marketplace counts as Marketplace, Workspace home as All events.
+- **Sidebar landmark:** a `<nav>` labelled by the event name; each phase marker carries hidden text (", done", ", now", ", later"), so state never rests on colour alone.
 - **Announcements:** one visually hidden `role="status"` region in the Platform shell (`src/ui/Announcer.tsx`); every action that changes the event state (request, confirm, pay sinal, choose, apply, fund, approve, finalise, withdraw, move today) says one short sentence there. The Tour caption text is `aria-live="polite"`, so a new step is read out.
 - **Sign-in:** the door into the Platform, on night blue like the Site: the glowing wordmark (3rem), a white heading, the red "Sign in as Ana" pill and a mist back link.
 
@@ -318,7 +319,15 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 
 ### Navigation
 - **Platform top bar** (built; ticket 09): night blue, the neon wordmark (steady glow) on the left, today's date, Take the tour and Sign out.
-- **Module bar** (built; ticket 09): restyled in place with Cycle's sidebar-item style: Lucide icon, 13px/500 label, mist wash on hover and on the active module.
+- **Sidebar** (built; ticket 17, replaces the module bar): a 248px white column under the top bar, sticky and full height, scoped to the active event (`src/platform/Sidebar.tsx`).
+  - Top: "All events" (back arrow, to Workspace home), the event name (16px/600) and the countdown ("45 days to go" and the party date; "Party day: tonight at 20:00"; "Party was ...").
+  - Middle: the **journey rail**. The five Event phases in order (Plan, Book, Pay, Run, Wrap up), each a 12px/600 name with a 14px dot, joined by a 2px line: done is a teal disc with a night blue check and the line below it turns teal; now is a deep blue ring with a centre dot, an ink name and a "Now" mist pill; later is a hollow grey-300 ring. On party day Run is now and Pay can stay now beside it. Module items sit indented under their phase: Event overview, Marketplace, 3D Studio; Contracts; Wallet; Guests and run sheet; Financials.
+  - Bottom, pinned below a divider: Agents, Ticketing, then the Guardian (a 32px deep blue initials avatar, her name and "Your Guardian").
+  - Items keep Cycle's sidebar-item style: Lucide icon, 13px/500 label, pill shape, mist wash on hover and on the current page. No red anywhere in the sidebar.
+  - Until their 4b screens exist, Marketplace opens the venue marketplace and the Guardian opens the Event overview, scrolled to her card with its heading focused.
+  - Phones (under 900px): the sidebar column is hidden; a Menu pill in the top bar opens the same sidebar as a sheet from the left (a native modal `<dialog>`, night blue backdrop at 55%): focus stays inside, Escape or the backdrop closes it, choosing an item closes it, focus returns to Menu. It slides in over 200ms, instantly under reduced motion.
+  - On desktop the top bar is sticky (56px) and the Tour caption centres on the content beside the sidebar.
+- **Screen changes:** native View Transitions (no library), started by a click on any Platform link: the top bar and sidebar hold still, the old content fades out (120ms) and the new one eases in (200ms, 6px rise). Instant under reduced motion and in browsers without View Transitions; the Tour's own moves are instant until 4c.
 - **Site nav** (built; ticket 12, Editorial direction 2026-12-04; `src/site/Site.tsx`, `src/styles/site.css`): fixed while scrolling, 16px from the top, on a three-column grid so the links stay truly centred. Wordmark left (2.25rem); plain mist page links centred (15px/500, no pill behind them; hover and the current page sit on a `--wash-on-dark` pill in white); the red "Open Bash" pill right. Site pills are 44px tall with 15px labels (`.site-pill`). Below 60rem the links give way to an outlined "Menu" pill (Lucide Menu icon, `--border-on-dark`) beside Open Bash.
 - **Site menu sheet** (built; ticket 12): a native modal `<dialog>`, full screen, night blue: the wordmark and a ghost "Close" pill on top, then the page links stacked in Clash Grotesk 500 (36 to 52px), mist, white on hover; the current page is white with a pink underline. The dialog keeps focus inside, closes on Escape, a link or a page change, and returns focus to the Menu pill. The page behind does not scroll while it is open.
 
