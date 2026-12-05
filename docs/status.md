@@ -1,7 +1,9 @@
 # Status
 
-**Last updated:** 2026-12-05 (ticket 23 done in code: Event phases follow the Next step; Antonio to check the rail through the Tour in a browser; next: `implement` ticket 24)
+**Last updated:** 2026-12-05 (ticket 24 done: supplier research in `docs/research/suppliers.md`; ticket 23 still waits for Antonio's browser check; next: `implement` ticket 25)
 ## Now
+
+**Ticket 24 is done (2026-12-05).** `docs/research/suppliers.md` maps how Rio event suppliers work for a 250-guest private party: all 19 categories (offer, how sold, included vs extra, price range with arithmetic, sinal and payment, venue needs, a "For the catalogue" line on how its 2 or 3 Packages differ), the venue types (corporate and hotel rooms, rooftop, beach clubs, Barra party halls, Santa Teresa mansion, sitios, a museum as the unusual space) and cross-cutting rules (CBMERJ NT 5-04, event permits, noise, ISS, service charge, private security law). 50 cited sources, graded primary / supplier listings / secondary guides. Thin evidence (flagged as assumptions in the note): hostesses, cleaning, transport, furniture unit prices, sound and lighting rental, generator, security, valet, tents, ECAD fee formula. Real business names appear only in the Sources list as publishers; the body is generic. Next step: `implement` ticket 25 (the catalogue in the event state), now unblocked.
 
 **Ticket 23 is done in code (2026-12-05).** `eventPhases` now reads the Next step: each Next step maps to a phase (`nextStepPhase` in `src/event-state/eventState.ts`), that phase is now, earlier ones done, later ones later, All done marks all done. Once a Payment mode is chosen Run is now (weeks before the party too); under Ask me first a payment due brings Pay back. The ticket 17 phase tests are replaced by the glossary-worded ones, plus a Tour test checking the one Now at every step under every Payment mode. 130 tests and the build pass. Left for Antonio: click through the Tour in a browser (desktop and phone sheet, including Ask me first) and check the rail; ticket 23 stays ready-for-human until then. Next step: `implement` ticket 24 (supplier research).
 

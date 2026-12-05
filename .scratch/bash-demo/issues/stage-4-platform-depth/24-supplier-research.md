@@ -10,8 +10,8 @@ Use the `research` skill: primary and trustworthy sources, cited. No real suppli
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `docs/research/suppliers.md` covers every category above and the venue types, with sources
-- [ ] Each category ends with a short "for the catalogue" line: how its 2 or 3 Packages should differ
-- [ ] Written in English, no em dashes
+- [x] `docs/research/suppliers.md` covers every category above and the venue types, with sources
+- [x] Each category ends with a short "for the catalogue" line: how its 2 or 3 Packages should differ
+- [x] Written in English, no em dashes
