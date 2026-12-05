@@ -75,21 +75,27 @@ Interfaces: organiser app, supplier app, guest pages, agent API + MCP server, Wh
 
 Wallet states for every payment: **Funded** (deposit or ticket sales) → **Committed** (assigned to a signed contract) → **Milestone due** (e.g. 30% at booking, 50% at T−7) → **Released** (paid to the supplier) → **Closed** (event finalised). Side paths: **Withdraw** (uncommitted balance back to the organiser), **Dispute** (Guardian mediates under contract rules; money stays protected), **Advance** (supplier gets committed money early, for a fee).
 
-Revenue: organiser service fee 5% to 8% of supplier spend, supplier commission 3% to 5%, ticket fee 0% to 5%, advances, optional supplier subscription (R$200 to R$800 a month), insurance commission, custom Bash Major contracts. Blended around 8% to 10% of bookings.
+Bash plans: every organiser uses Bash on one.
 
-- **Private event.** A R$30k party: the organiser pays R$31,800 (R$1,800 buyer fee at 6%); suppliers receive R$28,800 after a 4% commission (R$1,200). Bash earns R$3,000.
-- **Ticketed event.** 1,000 tickets × R$80 put R$80,000 in the wallet (plus a 3% ticket fee, R$2,400). Suppliers receive R$43,200, Bash fees R$4,050, and the producer withdraws a R$32,750 margin after the event.
+- **Personal** (free): no service fee; the Guardian is included (see the human layer).
+- **Business** (monthly subscription by seats, from about R$1,500 a month): negotiated supplier discounts, seats and approvals, company agents with spending limits, invoicing and exports, a priority Guardian team.
+- **Enterprise** (custom: retainer plus a share of the budget): big events and large companies, with a dedicated team.
 
-Unit economics (Bash revenue per event, before human cost): kid's birthday R$880, festa de 15 anos R$3,000, ticketed party R$6,450, wedding R$12,000, 300-person corporate event R$50,000.
+Revenue: supplier commission (12% of the price; 10% for verified or high-volume suppliers; about 5% on a supplier's own repeat clients), already inside the prices the organiser sees, so there is no organiser fee on Personal; plus Business and Enterprise subscriptions, ticket fee 0% to 5%, advances and insurance commission. Blended around 9% to 10% of bookings.
+
+- **Private event.** A R$30k party on Personal: the organiser pays R$30,000 and no fee; suppliers receive R$26,400 after a 12% commission (R$3,600). Bash earns R$3,600.
+- **Ticketed event.** 1,000 tickets × R$80 put R$80,000 in the wallet (plus a 3% ticket fee, R$2,400, from buyers). The producer books R$45,000 of suppliers, who receive R$39,600 after a 12% commission (R$5,400). Bash earns R$7,800; the producer withdraws a R$35,000 margin after the event.
+
+Unit economics (Bash revenue per event, before human cost): kid's birthday R$960, festa de 15 anos (R$30k) R$3,600, ticketed party R$7,800, Ana's festa de 15 anos in the Demo (R$124k) R$13,640, wedding R$14,400, 300-person corporate event on Business R$50,000 (10% on verified suppliers) plus the subscription.
 
 ## The human layer
 
-AI does the work; humans own the outcome. Every event has a named Guardian, and the team grows with the budget:
+AI does the work; humans own the outcome. Every event has a Guardian accountable for it, and who it is follows from the Bash plan and the event's size. The supplier commission pays for it, so Personal stays free:
 
-- **Essential** (up to R$100k): pooled virtual Guardian in business hours (about 25 to 40 events each a month) plus the 24/7 ops centre on event days.
-- **Dedicated** (R$100k to R$1M): one named Guardian, priority line, optional on-site visit.
-- **Team** (R$1M to R$40M): team of 3, including an on-site producer.
-- **Major** (above R$40M): 10+ people, including former big-event organisers, handling permits and authorities.
+- **Personal, under about R$50k:** pooled Guardian in business hours (about 25 to 40 events each a month) plus the 24/7 ops centre on event days.
+- **Personal, above about R$50k:** one named Guardian, priority line; an on-site producer above R$1M.
+- **Business:** a priority Guardian team that knows the company's rules and approvals.
+- **Enterprise:** a dedicated team of 3 to 10+, including former big-event organisers, handling permits and authorities.
 
 On a small event, agents do the planning, quoting, contracting and follow-ups; the Guardian reviews, decides exceptions and is the person the organiser calls. During event hours the ops centre handles monitoring, no-shows and emergency replacements. Afterwards the Guardian closes the event: payments, ratings, lessons.
 
@@ -112,7 +118,7 @@ Entry by event size, not type: small events of any type from day one in Rio (par
 - **Corporate offsite by agent (Fernanda).** Company agent sends a mandate (150 people, 2 days, budget, rules) → 7 venues match → requests 3, all confirm → venue agents counter-offer → agent accepts the best fit within mandate → contract signed, deposit in escrow → Guardian checks plan and transport → catering, AV, transport confirmed → headcount −12, plan adjusts → invoices, reconciliation, ratings. *Outcome: no human copies data between systems; the Guardian supervises exceptions only.*
 - **Ticketed party (Lucas).** Event page, batches, promoters → buyers pay into the wallet → books venue, sound, bar, security → suppliers accept, milestones set → live P&L → pays suppliers from the wallet → QR check-in with meia-entrada checks → automatic night-of settlement → withdraws margin next morning. *Outcome: one platform for tickets and suppliers, live margin, no second ticketing fee.*
 - **Supplier's view (Marcos).** Gear scanned and verified → connects calendar, sets price rules → organisers and agents find him by live availability → assistant answers quotes in minutes → holds and contracts → deposit committed → asks for and receives an advance → delivers → balance released, rating grows. *Outcome: fewer useless quotes, money he can count on, a reputation that grows only on Bash.*
-- **Big convention (promoter, Bash Major).** Brief and Major team assigned → venue twin and zoning in the 3D Studio (main stage, exhibitor hall, artist alley, food courts) → permits with city hall, fire department, police, minors' court → supplier plan for ~1,000 staff → exhibitors and sponsors sign → day passes and VIP tickets → milestone payments to hundreds of suppliers → inspections → on-site command centre → final P&L and post-mortem.
+- **Big convention (promoter, Bash Enterprise).** Brief and Enterprise team assigned → venue twin and zoning in the 3D Studio (main stage, exhibitor hall, artist alley, food courts) → permits with city hall, fire department, police, minors' court → supplier plan for ~1,000 staff → exhibitors and sponsors sign → day passes and VIP tickets → milestone payments to hundreds of suppliers → inspections → on-site command centre → final P&L and post-mortem.
 
 ## Market
 
@@ -120,7 +126,7 @@ Brazil event consumption R$141B (Abrape 2025 projection, reported). TAM Brazil (
 
 ## Path to 2035
 
-Rio 2027 (small events, escrow via a partner, WhatsApp assistant, first 3D scans, Planner v1) → São Paulo 2028 (ticketing, agent API + MCP) → trust layer 2029 (insurance, advances, photoreal renders) → agents become the main channel 2030 → Bash Major and own payment licence 2031 → Latin America 2032 to 2034 → global launch 2035 (Portugal, Spain, France and England first).
+Rio 2027 (small events, escrow via a partner, WhatsApp assistant, first 3D scans, Planner v1) → São Paulo 2028 (ticketing, agent API + MCP) → trust layer 2029 (insurance, advances, photoreal renders) → agents become the main channel 2030 → Bash Enterprise for big events and own payment licence 2031 → Latin America 2032 to 2034 → global launch 2035 (Portugal, Spain, France and England first).
 
 Go-to-market: supply first in Barra, Recreio and Jacarepaguá, with a free WhatsApp quote assistant and free 3D scans as the wedge; then cerimonialistas as power users, then small events of every type, then corporate.
 

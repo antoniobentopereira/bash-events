@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, RATINGS } from "../data";
 import {
   budgetGap,
+  commissionTotal,
   committedTotal,
   getFeature,
   getFeatures,
@@ -60,6 +61,10 @@ export default function Financials() {
         <Stat label="Wallet balance" amount={walletBalance(state)} />
         {withdrawn(state) > 0 && <Stat label="Withdrawn" amount={withdrawn(state)} />}
       </div>
+      <p>
+        You paid no fee. Suppliers paid Bash <span className="numbers">{formatMoney(commissionTotal(state))}</span> in
+        commission on what you have paid so far.
+      </p>
 
       <h2 className="section-heading">Cost by feature</h2>
       <div className="table-scroll">

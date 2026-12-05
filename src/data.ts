@@ -24,9 +24,9 @@ export const ACTIVE_EVENT = {
 
 export const PAST_EVENTS = ["Ana's 40th birthday (2031)", "Pedro's baptism (2033)"];
 
+/** Ana's event is over about R$50k on the Personal Bash plan, so her Guardian is a named person. */
 export const GUARDIAN = {
   name: "Juliana Costa",
-  tier: "Dedicated",
 };
 
 /** The Guardian's one tip in the Demo: keep the sound supplier, switch to its smaller Package. */
@@ -34,6 +34,16 @@ export const GUARDIAN_TIP = {
   text: "The sound system is too big; reducing it won't hurt the experience and frees budget for decoration.",
   featureId: "sound",
   packageId: "sound-a-small",
+};
+
+/**
+ * Supplier commission: Bash's share of a supplier's price, already inside the price Ana sees.
+ * The repeat-client rate applies only to a supplier's own returning clients, never to Ana.
+ */
+export const COMMISSION_RATES = {
+  standard: 0.12,
+  verifiedOrHighVolume: 0.1,
+  repeatClient: 0.05,
 };
 
 /** Share of the price a sinal costs, where a supplier requires one. */
@@ -102,6 +112,8 @@ export interface Supplier {
   name: string;
   /** Venues only. */
   capacity?: number;
+  /** Bash's Supplier commission on this supplier's price: one of COMMISSION_RATES, or 0 for Included with venue. */
+  commissionRate: number;
   packages: Package[];
 }
 
@@ -136,7 +148,7 @@ export const FEATURES: FeatureData[] = [
     includedWithVenue: false,
     draft: { supplierId: "venue-a", packageId: "venue-a-rental" },
     suppliers: [
-      venue("venue-a", "Venue A", 280, 30_000, "Split", VENUE_INCLUDES),
+      venue("venue-a", "Venue A", 280, 30_000, "Split", VENUE_INCLUDES, COMMISSION_RATES.verifiedOrHighVolume),
       venue("venue-b", "Venue B", 320, 36_000, "Split", [...VENUE_INCLUDES, "Garden"]),
       venue("venue-c", "Venue C", 250, 26_000, "Before", VENUE_INCLUDES),
     ],
@@ -147,7 +159,7 @@ export const FEATURES: FeatureData[] = [
       reason: "Room for 250 guests with 30 to spare, and the Split rule spreads the cost until after the party.",
     },
   },
-  single("buffet", "Buffet", 32_000, true, "Before"),
+  single("buffet", "Buffet", 32_000, true, "Before", COMMISSION_RATES.verifiedOrHighVolume),
   single("bar", "Bar", 12_000, false, "After"),
   single("dj-1", "DJ 1", 4_000, true, "At the start"),
   single("dj-2", "DJ 2", 3_000, false, "At the start"),
@@ -161,6 +173,7 @@ export const FEATURES: FeatureData[] = [
       {
         id: "sound-a",
         name: "Sound A",
+        commissionRate: COMMISSION_RATES.standard,
         packages: [
           { id: "sound-a-large", name: "Large system", price: 10_000, requiresSinal: false, paymentRule: "Before" },
           { id: "sound-a-small", name: "Small system", price: 6_000, requiresSinal: false, paymentRule: "Before" },
@@ -185,12 +198,27 @@ export const FEATURES: FeatureData[] = [
 ];
 
 /** A venue: one Rental package. */
-function venue(id: string, name: string, capacity: number, price: number, paymentRule: PaymentRule, includes: string[]): Supplier {
-  return { id, name, capacity, packages: [{ id: `${id}-rental`, name: "Rental", price, requiresSinal: true, paymentRule, includes }] };
+function venue(
+  id: string,
+  name: string,
+  capacity: number,
+  price: number,
+  paymentRule: PaymentRule,
+  includes: string[],
+  commissionRate = COMMISSION_RATES.standard,
+): Supplier {
+  return { id, name, capacity, commissionRate, packages: [{ id: `${id}-rental`, name: "Rental", price, requiresSinal: true, paymentRule, includes }] };
 }
 
 /** A feature with one supplier selling one Standard package. */
-function single(id: string, name: string, price: number, requiresSinal: boolean, paymentRule: PaymentRule): FeatureData {
+function single(
+  id: string,
+  name: string,
+  price: number,
+  requiresSinal: boolean,
+  paymentRule: PaymentRule,
+  commissionRate = COMMISSION_RATES.standard,
+): FeatureData {
   const supplierId = `${id}-a`;
   const packageId = `${supplierId}-standard`;
   return {
@@ -198,7 +226,7 @@ function single(id: string, name: string, price: number, requiresSinal: boolean,
     name,
     includedWithVenue: false,
     draft: { supplierId, packageId },
-    suppliers: [{ id: supplierId, name: `${name} A`, packages: [{ id: packageId, name: "Standard", price, requiresSinal, paymentRule }] }],
+    suppliers: [{ id: supplierId, name: `${name} A`, commissionRate, packages: [{ id: packageId, name: "Standard", price, requiresSinal, paymentRule }] }],
   };
 }
 
@@ -214,6 +242,8 @@ function included(id: string, name: string): FeatureData {
       {
         id: supplierId,
         name: "Included with venue",
+        // Part of the venue's price: no commission of its own.
+        commissionRate: 0,
         packages: [{ id: packageId, name: "Included", price: 0, requiresSinal: false, paymentRule: "Before" }],
       },
     ],

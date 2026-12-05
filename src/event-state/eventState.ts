@@ -370,6 +370,15 @@ export function totalPaid(state: EventState): number {
   return Object.values(state.features).reduce((sum, entry) => sum + entry.paid, 0);
 }
 
+/**
+ * Supplier commission on what has been paid so far: each supplier's rate times what the Wallet has
+ * paid it. Suppliers pay it out of their price, so nothing is added to Ana's plan or Wallet.
+ */
+export function commissionTotal(state: EventState): number {
+  const total = FEATURES.reduce((sum, data) => sum + chosenSupplier(state, data).commissionRate * state.features[data.id].paid, 0);
+  return Math.round(total);
+}
+
 /** What is in the Wallet now: deposits minus payments and withdrawals. */
 export function walletBalance(state: EventState): number {
   return state.deposited - totalPaid(state) - state.withdrawn;

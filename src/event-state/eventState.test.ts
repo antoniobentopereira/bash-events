@@ -28,6 +28,7 @@ import {
   isFinalised,
   totalPaid,
   committedTotal,
+  commissionTotal,
   withdraw,
   withdrawn,
   walletBalance,
@@ -401,6 +402,29 @@ describe("committed against paid", () => {
     const state = requestFeature(agentsDraft(), "buffet");
     expect(committedTotal(state)).toBe(32_000);
     expect(totalPaid(state)).toBe(0);
+  });
+});
+
+describe("Supplier commission", () => {
+  it("is nothing before anything is paid, and Ana pays no fee on top of the plan", () => {
+    const state = fundWallet(requestFeature(agentsDraft(), "buffet"));
+    expect(commissionTotal(state)).toBe(0);
+    expect(walletBalance(state)).toBe(planTotal(state));
+  });
+
+  it("is the paying supplier's rate times what has been paid so far", () => {
+    // Buffet A is verified (10%): its R$9.6k sinal earns Bash R$960.
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
+    expect(commissionTotal(state)).toBe(960);
+  });
+
+  it("the commission total equals the sum of each paid supplier's rate times its price", () => {
+    // Paid in full with the smaller sound Package (R$124k): Venue A R$30k and Buffet A R$32k at 10%
+    // (verified or high volume), the other R$62k at the standard 12%.
+    const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-a-small");
+    const ids = getFeatures(funded).map((f) => f.id);
+    const state = finalise(ids.reduce(bookFully, funded));
+    expect(commissionTotal(state)).toBe(3_000 + 3_200 + 7_440);
   });
 });
 

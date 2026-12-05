@@ -73,9 +73,9 @@ export default function EventOverview() {
       </section>
 
       <section className="card guardian-card">
-        <h2>Your Guardian</h2>
+        <h2>Your named Guardian</h2>
         <p>
-          <strong>{GUARDIAN.name}</strong>, {GUARDIAN.tier} tier
+          <strong>{GUARDIAN.name}</strong>
         </p>
         <GuardianTip />
         <div className="button-row">
