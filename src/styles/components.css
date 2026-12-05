@@ -118,6 +118,16 @@ button:disabled {
   background: var(--tint-mist);
 }
 
+/* Included with venue: never due, never paid. Quiet grey. */
+.badge-grey {
+  background: var(--grey-100);
+}
+
+/* No Payment status before the request: a quiet dash ("no payments yet" for screen readers). */
+.no-payment-status {
+  color: var(--text-muted);
+}
+
 /* Cards: white on paper, 16px corners, flat. The party card is night blue. */
 .card,
 .card-party {

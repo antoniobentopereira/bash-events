@@ -17,7 +17,7 @@ import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { BackLink } from "../ui/BackLink";
 import { Stat } from "../ui/Stat";
-import { StatusBadge } from "../ui/StatusBadge";
+import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 
 /** Financials: cost, committed against paid, budget against actual. */
 export default function Financials() {
@@ -83,7 +83,7 @@ export default function Financials() {
               </td>
               <td>{feature.contractSigned ? "Yes" : "No"}</td>
               <td>
-                <StatusBadge status={feature.paymentStatus} />
+                <PaymentStatusBadge status={feature.paymentStatus} />
               </td>
             </tr>
           ))}

@@ -366,9 +366,33 @@ describe("Payment modes", () => {
     expect(walletBalance(state)).toBe(128_000);
   });
 
-  it("Included with venue features have nothing to pay and stay Up to date", () => {
+  it("Included with venue features have nothing to pay and show Included", () => {
     const state = choosePaymentMode(allReady(), "Pay everything now");
-    expect(getFeature(state, "generator").paymentStatus).toBe("Up to date");
+    expect(getFeature(state, "generator").paymentStatus).toBe("Included");
+  });
+});
+
+describe("Payment status from the request on", () => {
+  it("a feature not yet requested has no Payment status", () => {
+    const state = agentsDraft();
+    const notBooked = getFeatures(state).filter((f) => f.status === "Not booked");
+    expect(notBooked.length).toBeGreaterThan(0);
+    expect(notBooked.every((f) => f.paymentStatus === null)).toBe(true);
+    expect(getFeature(requestFeature(state, "buffet"), "buffet").paymentStatus).toBe("Up to date");
+  });
+
+  it("Included features stay Included through finalising", () => {
+    expect(getFeature(agentsDraft(), "cleaning").paymentStatus).toBe("Included");
+    const state = finalise(choosePaymentMode(allReady(), "Ask me first"));
+    const included = getFeatures(state).filter((f) => f.includedWithVenue);
+    expect(included.length).toBeGreaterThan(0);
+    expect(included.every((f) => f.paymentStatus === "Included")).toBe(true);
+  });
+
+  it("every feature with a price ends Paid in full", () => {
+    const state = finalise(choosePaymentMode(allReady(), "Automatic"));
+    const priced = getFeatures(state).filter((f) => f.price > 0);
+    expect(priced.every((f) => f.paymentStatus === "Paid in full")).toBe(true);
   });
 });
 

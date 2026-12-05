@@ -34,7 +34,7 @@ import {
 import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
 import { Stat } from "../ui/Stat";
-import { StatusBadge } from "../ui/StatusBadge";
+import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 
 /** The Wallet: balance, the Payment mode picker and every payment with its due date and status. */
@@ -153,7 +153,7 @@ export default function Wallet() {
                     <RowStatus payment={payment} due={due} />
                   </td>
                   <td>
-                    <StatusBadge status={feature.paymentStatus} />
+                    <PaymentStatusBadge status={feature.paymentStatus} />
                   </td>
                 </tr>
               )),

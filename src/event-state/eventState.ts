@@ -19,7 +19,7 @@ import {
 } from "../data";
 
 export type FeatureStatus = "Not booked" | "Awaiting confirmation" | "Sinal needed" | "Ready";
-export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full";
+export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full" | "Included";
 export type PaymentMode = "Automatic" | "Ask me first" | "Pay everything now";
 export const PAYMENT_MODES: PaymentMode[] = ["Automatic", "Ask me first", "Pay everything now"];
 /** Open: shown with Apply. Applied: Ana pressed Apply but has not picked the smaller Package yet. Done: it is picked. */
@@ -65,7 +65,8 @@ export interface Feature {
   status: FeatureStatus;
   /** Ana signed the Standard contract (on request). */
   contractSigned: boolean;
-  paymentStatus: PaymentStatus;
+  /** Null before the feature is requested ("no payments yet"); Included for Included with venue features. */
+  paymentStatus: PaymentStatus | null;
 }
 
 /** One payment in a feature's schedule. */
@@ -418,9 +419,11 @@ function sinalOf(chosen: Package): number {
   return chosen.requiresSinal ? Math.round(chosen.price * SINAL_RATE) : 0;
 }
 
-function paymentStatus(state: EventState, data: FeatureData): PaymentStatus {
+function paymentStatus(state: EventState, data: FeatureData): PaymentStatus | null {
+  if (data.includedWithVenue) return "Included";
   const { price } = chosenPackage(state, data);
   const { paid, status } = state.features[data.id];
+  if (status === "Not booked") return null;
   if (price > 0 && paid >= price) return "Paid in full";
   return status === "Sinal needed" || paymentsDue(state, data).length > 0 ? "Payment due" : "Up to date";
 }

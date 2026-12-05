@@ -8,10 +8,10 @@
 
 **Blocked by:** 14 (Packages in the event state)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The event state gives no Payment status before a feature is requested, and Included for Included with venue features
-- [ ] Every screen that shows Payment status (Event overview, Contracts, Wallet, Financials) shows the dash or the Included badge; the dash has accessible text "no payments yet"
-- [ ] Up to date shows a clock icon; Paid in full keeps the check; DESIGN.md's status badge section updated
-- [ ] Tests: "a feature not yet requested has no Payment status"; "Included features stay Included through finalising"; "every feature with a price ends Paid in full"
-- [ ] `npm test` and `npm run build` pass
+- [x] The event state gives no Payment status before a feature is requested, and Included for Included with venue features
+- [x] Every screen that shows Payment status (Event overview, Contracts, Wallet, Financials) shows the dash or the Included badge; the dash has accessible text "no payments yet"
+- [x] Up to date shows a clock icon; Paid in full keeps the check; DESIGN.md's status badge section updated
+- [x] Tests: "a feature not yet requested has no Payment status"; "Included features stay Included through finalising"; "every feature with a price ends Paid in full"
+- [x] `npm test` and `npm run build` pass

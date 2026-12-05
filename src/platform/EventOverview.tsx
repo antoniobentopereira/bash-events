@@ -25,7 +25,7 @@ import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { DemoButton } from "../ui/DemoButton";
-import { StatusBadge } from "../ui/StatusBadge";
+import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 
 export default function EventOverview() {
@@ -124,7 +124,7 @@ export default function EventOverview() {
                   <StatusBadge status={feature.status} />
                 </td>
                 <td>
-                  <StatusBadge status={feature.paymentStatus} />
+                  <PaymentStatusBadge status={feature.paymentStatus} />
                 </td>
                 <td>
                   <NextStep feature={feature} />

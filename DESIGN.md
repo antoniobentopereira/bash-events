@@ -224,7 +224,7 @@ A blue world (night, deep, world, mist) with a hot brand trio (red, magenta, vio
 
 **The No Bright Text Rule.** Teal and yellow are never text on light surfaces; they appear only as tinted fills behind night blue text.
 
-**The Status Palette Rule.** Feature status: Not booked grey outline, Awaiting confirmation yellow, Sinal needed red, Ready teal. Payment status: Payment due red, Up to date mist, Paid in full teal. Violet and magenta never mean status.
+**The Status Palette Rule.** Feature status: Not booked grey outline, Awaiting confirmation yellow, Sinal needed red, Ready teal. Payment status: Payment due red, Up to date mist, Paid in full teal, Included grey; before the request, no badge (a quiet dash). Violet and magenta never mean status.
 
 ## Typography
 
@@ -283,7 +283,7 @@ A neon-tube "b" (a straight stem and a round bowl as one monoline tube: a light 
 - **On night blue (Tour):** Next is the red filled pill; Back, Play / Pause and Exit are ghost pills with white labels.
 
 ### Status badges (built in ticket 09; `src/ui/StatusBadge.tsx`)
-Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: grey outline, no fill. Awaiting confirmation: tint-yellow. Sinal needed and Payment due: tint-red. Ready and Paid in full: tint-teal. Up to date: tint-mist.
+Pill, tinted fill, an icon (Lucide) and a label, night blue text. Not booked: grey outline, no fill. Awaiting confirmation: tint-yellow. Sinal needed and Payment due: tint-red. Ready and Paid in full: tint-teal. Up to date: tint-mist with a clock icon (a check is reserved for Ready and Paid in full, so on money a check always means money has moved). Included (Included with venue: never due, never paid): grey-100 fill, building icon. A feature not yet requested has no Payment status: a muted dash, with the hidden text "no payments yet" for screen readers.
 
 ### Cards / Containers (built in ticket 09; `.card`, `.card-party`)
 - **Corner Style:** 16px.

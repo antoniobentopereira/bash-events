@@ -134,7 +134,7 @@ describe("Tour script", () => {
     expect(isFinalised(state)).toBe(true);
     expect(getToday(state)).toBe("2035-04-22");
     for (const feature of getFeatures(state)) {
-      expect(feature.paymentStatus).toBe(feature.includedWithVenue ? "Up to date" : "Paid in full");
+      expect(feature.paymentStatus).toBe(feature.includedWithVenue ? "Included" : "Paid in full");
     }
     // The deposit was the plan total, so nothing is left once everything is paid.
     expect(walletBalance(state)).toBe(0);

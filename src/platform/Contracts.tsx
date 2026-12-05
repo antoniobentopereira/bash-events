@@ -4,7 +4,7 @@ import { PAYMENT_DATES, getFeatures, getPaymentMode, type Feature } from "../eve
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { BackLink } from "../ui/BackLink";
-import { StatusBadge } from "../ui/StatusBadge";
+import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 
 /** Bare contracts page: each feature's Standard contract and its terms. */
 export default function Contracts() {
@@ -29,6 +29,7 @@ export default function Contracts() {
               <th>Supplier</th>
               <th className="number">Price</th>
               <th>Feature status</th>
+              <th>Payment status</th>
               <th>Signed</th>
               <th className="number">Sinal</th>
               <th>Payment rule</th>
@@ -45,6 +46,9 @@ export default function Contracts() {
                 </td>
                 <td>
                   <StatusBadge status={feature.status} />
+                </td>
+                <td>
+                  <PaymentStatusBadge status={feature.paymentStatus} />
                 </td>
                 <td>{signedText(feature)}</td>
                 <td className="number">
