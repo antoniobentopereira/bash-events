@@ -10,11 +10,11 @@ The docs follow the new business model: Bash plans (Personal, Business, Enterpri
 
 **Blocked by:** 14 (Packages in the event state)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Each supplier has a commission rate in the data; a new read gives the commission total on what has been paid (or committed; say which in the Financials wording)
-- [ ] Financials shows the "You paid no fee. Suppliers paid Bash R$X in commission" line
-- [ ] The Guardian card reads "Your named Guardian"; no "Dedicated tier" left in the Platform
-- [ ] Test: "the commission total equals the sum of each paid supplier's rate times its price"
-- [ ] `docs/bash-summary.md` and `docs/founding-document.html` describe Bash plans, the Guardian by plan and event size, and the new revenue model with reworked examples and unit economics; no organiser service fee on Personal
-- [ ] `npm test` and `npm run build` pass
+- [x] Each supplier has a commission rate in the data; a new read gives the commission total on what has been paid (or committed; say which in the Financials wording)
+- [x] Financials shows the "You paid no fee. Suppliers paid Bash R$X in commission" line
+- [x] The Guardian card reads "Your named Guardian"; no "Dedicated tier" left in the Platform
+- [x] Test: "the commission total equals the sum of each paid supplier's rate times its price"
+- [x] `docs/bash-summary.md` and `docs/founding-document.html` describe Bash plans, the Guardian by plan and event size, and the new revenue model with reworked examples and unit economics; no organiser service fee on Personal
+- [x] `npm test` and `npm run build` pass
