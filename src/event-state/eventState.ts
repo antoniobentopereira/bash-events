@@ -158,6 +158,16 @@ export function confirmFeature(state: EventState, id: string): EventState {
   return applyPaymentMode(moveFeature(state, id, "Awaiting confirmation", next));
 }
 
+/** The features whose supplier has not confirmed yet, in the plan's order. */
+export function awaitingConfirmation(state: EventState): Feature[] {
+  return getFeatures(state).filter((f) => f.status === "Awaiting confirmation");
+}
+
+/** A demo stand-in: every supplier with a contract waiting confirms at once (the Demo control). */
+export function everySupplierConfirms(state: EventState): EventState {
+  return awaitingConfirmation(state).reduce((next, f) => confirmFeature(next, f.id), state);
+}
+
 /**
  * Ana pays the sinal from the Wallet, reserving the feature. Skipped while the Wallet cannot
  * cover it. The sinal counts toward the price, so it lowers the first payment due.

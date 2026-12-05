@@ -5,7 +5,6 @@ import { formatLongDate } from "../dates";
 import {
   applyGuardianTip,
   canChoose,
-  confirmFeature,
   daysToParty,
   getFeatures,
   getPaymentMode,
@@ -24,7 +23,6 @@ import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
-import { DemoButton } from "../ui/DemoButton";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 import { InfoPopover } from "../ui/InfoPopover";
@@ -299,11 +297,8 @@ function BookingAction({ feature }: { feature: Feature }) {
         </button>
       );
     case "Awaiting confirmation":
-      // A stand-in for the supplier confirming on their side of the Platform.
-      return <DemoButton onClick={() => {
-            act(confirmFeature, feature.id);
-            announce(`${feature.name}: the supplier confirmed.`);
-          }}>Supplier confirms</DemoButton>;
+      // The supplier answers on their side of the Platform (in the Demo, from the Demo control).
+      return <span className="muted-text">Waiting for the supplier</span>;
     case "Sinal needed":
       if (!canPaySinal(state, feature.id)) {
         return (

@@ -279,7 +279,11 @@ A neon-tube "b" (a straight stem and a round bowl as one monoline tube: a light 
 - **On night blue (top bar):** `.btn-on-dark`, white label, `--border-on-dark` (#5A6A95) outline, `--wash-on-dark` (#2B3B6B) hover.
 - **Disabled:** grey-300 outline, grey-600 label.
 - **Ghost:** transparent with a grey-200 outline and night blue label; hover a grey-50 wash. Sits beside the primary.
-- **Demo stand-in:** dashed grey-300 outline with a small "demo" tag, for buttons that drive the demo rather than the product ("Supplier confirms", "move today to"). Never the filled action.
+- **Demo stand-in:** dashed grey-300 outline with a small "demo" tag, for buttons that drive the demo rather than the product. Never the filled action. Every stand-in lives in the **Demo control** (`src/platform/DemoControl.tsx`, ticket 20), never on a product screen:
+  - **Top bar (desktop):** a dashed "demo" pill reading "Demo" with a chevron, after Today's date; on night blue it uses the on-dark outline and a mist tag, and its outline brightens while open. It opens a small white panel under it (native `popover`, right edge lined up with the pill, dashed grey-300 border, no shadow) that closes on Escape, a second press or a press outside, focus returning to the pill.
+  - **Panel:** a note line ("demo" tag, "Stand-ins that drive the demo, not part of Bash.") then two groups. **Jump to date:** "7 days before: <date>" and "Party day: <date>", disabled once today has passed them. **Supplier confirms:** "All N confirm" (when more than one waits), then one row per feature awaiting confirmation (feature, supplier, a "confirms" button), or "No contract is awaiting confirmation." Buttons inside carry the dashed outline but not the tag (the note carries it once). After a confirm, focus moves to the group heading, since the pressed row leaves.
+  - **Phones (under 900px):** the pill is hidden; the same panel content ends the Menu sheet, above a dashed rule. The sheet scrolls inside itself.
+  - Rows awaiting confirmation on the Event overview show "Waiting for the supplier" in muted text instead of a button.
 - **On night blue (Tour):** Next is the red filled pill; Back, Play / Pause and Exit are ghost pills with white labels.
 
 ### Status badges (built in ticket 09; `src/ui/StatusBadge.tsx`)
@@ -317,7 +321,7 @@ Following Linear and Stripe: a white frame with 8px corners and a 1px grey-200 b
 - **Coming soon / not used:** the shared back link to the Event overview above one white card with an icon in a mist tile, an outline pill label ("Coming soon" or "Not used for this event") and the text; never a dead end.
 - **Current page:** the sidebar marks the current item with `aria-current="page"` (mist wash); every marketplace counts as Marketplace, Workspace home as All events.
 - **Sidebar landmark:** a `<nav>` labelled by the event name; each phase marker carries hidden text (", done", ", now", ", later"), so state never rests on colour alone.
-- **Announcements:** one visually hidden `role="status"` region in the Platform shell (`src/ui/Announcer.tsx`); every action that changes the event state (request, confirm, pay sinal, choose, apply, fund, approve, finalise, withdraw, move today) says one short sentence there. The Tour caption text is `aria-live="polite"`, so a new step is read out.
+- **Announcements:** one visually hidden `role="status"` region in the Platform shell (`src/ui/Announcer.tsx`); every action that changes the event state (request, confirm, pay sinal, choose, apply, fund, approve, finalise, withdraw, jump to date) says one short sentence there. The Tour caption text is `aria-live="polite"`, so a new step is read out.
 - **Sign-in:** the door into the Platform, on night blue like the Site: the glowing wordmark (3rem), a white heading, the red "Sign in as Ana" pill and a mist back link.
 
 ### Inputs / Fields (specified, not built until stage 4)

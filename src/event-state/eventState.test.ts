@@ -44,6 +44,8 @@ import {
   contractsToSign,
   reviewAndSignAll,
   paySinais,
+  awaitingConfirmation,
+  everySupplierConfirms,
   type EventState,
 } from "./eventState";
 
@@ -105,6 +107,27 @@ describe("a supplier confirming", () => {
   it("does nothing to a feature not requested yet", () => {
     const state = confirmFeature(agentsDraft(), "bar");
     expect(getFeature(state, "bar").status).toBe("Not booked");
+  });
+});
+
+describe("every supplier confirming (the Demo control)", () => {
+  it("lists the features awaiting confirmation", () => {
+    const state = requestFeature(requestFeature(agentsDraft(), "bar"), "buffet");
+    expect(awaitingConfirmation(state).map((f) => f.id).sort()).toEqual(["bar", "buffet"]);
+  });
+
+  it("confirms every feature awaiting confirmation, and nothing else", () => {
+    const state = requestFeature(requestFeature(agentsDraft(), "bar"), "buffet");
+    const confirmed = everySupplierConfirms(state);
+    expect(getFeature(confirmed, "bar").status).toBe("Ready");
+    expect(getFeature(confirmed, "buffet").status).toBe("Sinal needed");
+    expect(getFeature(confirmed, "venue").status).toBe("Not booked");
+    expect(awaitingConfirmation(confirmed)).toEqual([]);
+  });
+
+  it("does nothing when no feature is awaiting confirmation", () => {
+    const draft = agentsDraft();
+    expect(everySupplierConfirms(draft)).toBe(draft);
   });
 });
 

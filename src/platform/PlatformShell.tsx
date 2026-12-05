@@ -9,6 +9,7 @@ import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { TourButton, TourController } from "../tour/Tour";
 import { Announcer } from "../ui/Announcer";
+import { DemoControl, DemoHelpers } from "./DemoControl";
 import { Sidebar } from "./Sidebar";
 
 export default function PlatformShell() {
@@ -63,6 +64,7 @@ export default function PlatformShell() {
           <CalendarDays size={16} aria-hidden="true" />
           Today: <time dateTime={today}>{formatLongDate(today)}</time>
         </span>
+        <DemoControl />
         <TourButton />
         <Link to="/" className="top-bar-link">
           Sign out
@@ -89,6 +91,9 @@ export default function PlatformShell() {
             Close
           </button>
           <Sidebar idPrefix="sheet" />
+          <div className="sidebar-sheet-demo">
+            <DemoHelpers idPrefix="sheet-demo" />
+          </div>
         </div>
       </dialog>
       <TourController />

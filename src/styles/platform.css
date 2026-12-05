@@ -302,6 +302,7 @@
   max-height: none;
   margin: 0;
   padding: 0;
+  overflow-y: auto; /* the Demo helpers at its foot can run past a short phone screen */
   border: 0;
   background: var(--card);
   color: var(--ink);
@@ -337,6 +338,83 @@
   min-height: 0;
 }
 
+/* Demo control: the pill in the top bar and its panel; on phones the helpers end the Menu sheet. */
+.demo-popover {
+  position: fixed;
+  inset: auto;
+  width: min(22rem, calc(100vw - var(--space-4)));
+  max-height: calc(100dvh - var(--top-bar-height) - var(--space-4));
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--grey-300);
+  border-radius: var(--radius-input);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.demo-helpers {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--p-text-sm);
+}
+
+.demo-helpers section,
+.demo-helpers-row {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.demo-helpers-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.demo-helpers-note,
+.demo-helpers-empty,
+.demo-helpers-supplier {
+  color: var(--text-muted);
+}
+
+.demo-helpers-heading {
+  margin: 0;
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.demo-helpers-list {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-helpers-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.demo-helpers-list li > span {
+  display: grid;
+  min-width: 0;
+}
+
+.demo-helpers-feature {
+  font-weight: var(--weight-medium);
+}
+
+.sidebar-sheet-demo {
+  padding: var(--space-4);
+  border-top: 1px dashed var(--grey-300);
+}
+
 @media (min-width: 56.25rem) {
   .platform-top-bar {
     position: sticky;
@@ -358,6 +436,10 @@
 
   .sidebar-menu-button {
     display: inline-flex;
+  }
+
+  .demo-control {
+    display: none;
   }
 }
 

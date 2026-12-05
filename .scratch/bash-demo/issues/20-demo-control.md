@@ -10,10 +10,10 @@ Design with Impeccable: `/impeccable shape` (quick) for the control.
 
 **Blocked by:** 17 (Event phases and the sidebar)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The Demo control in the top bar offers Jump to date and Supplier confirms, with the same effects as before
-- [ ] The old demo buttons are gone from the Wallet and the Event overview
-- [ ] On phones it is reachable from the menu
-- [ ] Keyboard and screen reader usable; DESIGN.md's demo stand-in section updated
-- [ ] The Tour still runs; `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] The Demo control in the top bar offers Jump to date and Supplier confirms, with the same effects as before
+- [x] The old demo buttons are gone from the Wallet and the Event overview
+- [x] On phones it is reachable from the menu
+- [x] Keyboard and screen reader usable; DESIGN.md's demo stand-in section updated
+- [x] The Tour still runs; `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

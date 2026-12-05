@@ -28,6 +28,10 @@ _Avoid_: Simulation, hero animation, 3D world (the 3D Studio is the only 3D)
 A moment where the Tour waits for the visitor to make their own decision before it continues (the venue, the Guardian's tip, the Payment mode).
 _Avoid_: Interaction, step, checkpoint
 
+**Demo control**:
+The small "Demo" pill in the Platform's top bar (inside the Menu on phones) holding the stand-ins that drive the demo rather than the product: Jump to date and Supplier confirms.
+_Avoid_: Debug menu, dev tools, admin panel
+
 **Action point**:
 A moment where the Tour waits for the visitor to do a step themselves, with no decision to make (sign, fund, approve payments).
 _Avoid_: Choice point (when nothing is being decided), task

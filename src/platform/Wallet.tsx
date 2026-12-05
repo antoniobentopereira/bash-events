@@ -3,7 +3,6 @@ import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
-  advanceTo,
   amountToFund,
   choosePaymentMode,
   finalise,
@@ -12,7 +11,6 @@ import {
   getPaymentMode,
   getPayments,
   getPaymentsDue,
-  getToday,
   isEventReady,
   isFinalised,
   paySinais,
@@ -35,7 +33,6 @@ import {
 } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
-import { DemoButton } from "../ui/DemoButton";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
 import { Stat } from "../ui/Stat";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
@@ -50,7 +47,6 @@ export default function Wallet() {
   const unfunded = amountToFund(state);
   const sinais = sinaisDue(state);
   const sinalCount = getFeatures(state).filter((f) => f.status === "Sinal needed").length;
-  const today = getToday(state);
   const finalised = isFinalised(state);
   const canFinalise = !finalised && isEventReady(state);
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
@@ -199,20 +195,6 @@ export default function Wallet() {
           </tbody>
         </table>
       </div>
-
-      {/* Stand-ins for time passing, until the Tour's time jump drives it. */}
-      <h2 className="section-heading">Time</h2>
-      <p className="action-line">
-        <span>Move "today" to:</span>
-        {[PAYMENT_DATES.beforeParty, PAYMENT_DATES.partyDay].map((date) => (
-          <DemoButton key={date} disabled={date <= today} onClick={() => {
-              act(advanceTo, date);
-              announce(`Today is now ${formatLongDate(date)}.`);
-            }}>
-            {formatLongDate(date)}
-          </DemoButton>
-        ))}
-      </p>
 
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
