@@ -47,7 +47,7 @@ The event as the organiser's Agent prepared it, before the organiser reviews it;
 _Avoid_: Draft (alone), template, proposal
 
 **Event phase**:
-One of the five stretches of an event's life, shown in the Platform's sidebar as done, now or later: **Plan**, **Book**, **Pay**, **Run** and **Wrap up**.
+One of the five stretches of an event's life, shown in the Platform's sidebar as done, now or later: **Plan**, **Book**, **Pay**, **Run** and **Wrap up**. The phase now is the one the Next step belongs to; a phase is done when the organiser has nothing left to do in it, even while scheduled payments still go out on their own.
 _Avoid_: Stage, step, lifecycle step
 
 **Next step**:
