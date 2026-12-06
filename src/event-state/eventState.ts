@@ -11,6 +11,7 @@ import {
   DRAFT_FEATURES,
   GUARDIAN_TIP,
   OPENING_DATE,
+  RATINGS,
   SINAL_RATE,
   SPLIT_FIRST_SHARE,
   type BashsChoice,
@@ -409,6 +410,16 @@ export function planTotal(state: EventState): number {
 /** The budget minus the plan total: positive is money saved, negative is over budget. */
 export function budgetGap(state: EventState): number {
   return ACTIVE_EVENT.budget - planTotal(state);
+}
+
+/** The party in numbers, for the Tour's closing card: read from the event state, so they match Financials. */
+export function partyInNumbers(state: EventState): { guests: number; suppliersPaid: number; under: number; ratings: number } {
+  return {
+    guests: ACTIVE_EVENT.guests,
+    suppliersPaid: getFeatures(state).filter((f) => f.paymentStatus === "Paid in full").length,
+    under: budgetGap(state),
+    ratings: isFinalised(state) ? RATINGS.length : 0,
+  };
 }
 
 /**

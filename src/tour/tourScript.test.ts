@@ -24,6 +24,8 @@ import {
   eventPhases,
   nextStep,
   nextStepPhase,
+  partyInNumbers,
+  budgetGap,
   type EventState,
 } from "../event-state/eventState";
 import {
@@ -99,6 +101,18 @@ describe("Tour script", () => {
       expect(replayTo(n, choices)).toEqual(forward);
     }
     expect(isFinalised(forward)).toBe(true);
+  });
+
+  it.each(PAYMENT_MODES)("the closing card's numbers match the finalised event (%s)", (paymentMode) => {
+    for (const sound of ["sound-onda-small", "sound-onda-large"]) {
+      const state = replayTo(14, { venue: "venue-galpao-recreio-rental", sound, paymentMode, ...ALL_DONE });
+      const numbers = partyInNumbers(state);
+      expect(numbers.guests).toBe(250);
+      expect(numbers.under).toBe(budgetGap(state));
+      expect(numbers.suppliersPaid).toBe(getFeatures(state).filter((f) => f.price > 0 && !f.includedWithVenue).length);
+      expect(numbers.ratings).toBeGreaterThan(0);
+    }
+    expect(partyInNumbers(replayTo(13, { venue: "venue-galpao-recreio-rental", paymentMode, ...ALL_DONE })).ratings).toBe(0);
   });
 
   it("running the script after manual changes (venue changed by hand) never errors", () => {

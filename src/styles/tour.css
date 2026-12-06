@@ -203,3 +203,69 @@ a.choice-target:not(.btn) {
     width: min(64rem, calc(100vw - var(--sidebar-width) - 2 * var(--space-4)));
   }
 }
+
+/* The closing card: the caption box's surface, taller, scrolling inside itself on a short screen. */
+.tour-caption.tour-closing {
+  display: block;
+  max-height: calc(100svh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+
+.tour-caption .tour-closing-title {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--white);
+  font-size: var(--p-text-xl);
+}
+
+.tour-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-5);
+}
+
+.tour-numbers dt {
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-xs);
+}
+
+.tour-numbers dd {
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.tour-caption .tour-try-title {
+  margin: 0 0 var(--space-2);
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.tour-try {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+/* A plain link on night blue: mist text, underlined on hover, the same focus ring as the rest. */
+.tour-caption button.tour-try-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tour-caption button.tour-try-link:hover {
+  text-decoration: underline;
+}

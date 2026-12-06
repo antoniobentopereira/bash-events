@@ -31,12 +31,14 @@ export interface TourState {
   visit: number;
   /** The short confirmation shown after the visitor acted ("Contracts signed"), before the Tour moves on. */
   confirmation: string | null;
+  /** True once Next was pressed on the last step: the caption is the closing card (not a 15th step). */
+  closing: boolean;
 }
 
 /** How long the confirmation shows before the Tour moves on by itself. */
 const CONFIRMATION_MS = 600;
 
-let tour: TourState = { mode: "off", step: 1, choices: {}, visit: 0, confirmation: null };
+let tour: TourState = { mode: "off", step: 1, choices: {}, visit: 0, confirmation: null, closing: false };
 const listeners = new Set<() => void>();
 
 function update(changes: Partial<TourState>): void {
@@ -57,7 +59,7 @@ function setTourEventState(state: EventState): void {
 }
 
 function goTo(step: number, choices: TourChoices): void {
-  update({ step, choices, visit: tour.visit + 1, confirmation: null });
+  update({ step, choices, visit: tour.visit + 1, confirmation: null, closing: false });
   watchActionPoint();
 }
 
@@ -73,7 +75,7 @@ export function nextStep(): void {
   const { step } = tour;
   let { choices } = tour;
   const state = getEventState();
-  if (tour.mode !== "on" || !canLeaveStep(state, step, choices)) return;
+  if (tour.mode !== "on" || tour.closing || !canLeaveStep(state, step, choices)) return;
 
   // Where a Choice point lists the Packages it accepts, one already chosen by hand counts as the
   // visitor's answer (the smaller sound Package). The venue lists none, so it always needs a pick.
@@ -87,7 +89,7 @@ export function nextStep(): void {
   if (actionPoint && !choices[actionPoint]) choices = { ...choices, [actionPoint]: "yes" };
 
   if (step === TOUR_STEPS.length) {
-    update({ mode: "off", confirmation: null });
+    update({ closing: true });
     return;
   }
   setTourEventState(runStep(state, step + 1, choices));
@@ -96,14 +98,23 @@ export function nextStep(): void {
 
 /** Back: rebuilds the previous step from the Agent's draft, reusing the choices already made. */
 export function previousStep(): void {
+  if (tour.mode === "on" && tour.closing) {
+    update({ closing: false });
+    return;
+  }
   if (tour.mode !== "on" || tour.step === 1) return;
   setTourEventState(replayTo(tour.step - 1, tour.choices));
   goTo(tour.step - 1, tour.choices);
 }
 
+/** Ends the Tour from the closing card (Explore Bash yourself, or one of its links): the event state stays as it is. */
+export function endTour(): void {
+  update({ mode: "off", closing: false, confirmation: null });
+}
+
 /** Exit: the event state stays as it is; the top bar offers Continue tour. */
 export function exitTour(): void {
-  update({ mode: "exited", confirmation: null });
+  update({ mode: "exited", closing: false, confirmation: null });
 }
 
 /** Continue tour: back to the current step, re-running its actions over any changes made by hand. */

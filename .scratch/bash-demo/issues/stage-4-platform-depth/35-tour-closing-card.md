@@ -10,11 +10,11 @@ Design with Impeccable: `/impeccable shape` for the card.
 
 **Blocked by:** 30 (Financials redesign), 32 (Agents), 33 (Guardian panel and the tip's Kept status)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] After step 14, Next (and →) shows the closing card; Back returns to step 14
-- [ ] Numbers come from the event state and match Financials for every Choice point answer
-- [ ] The three links work (take the tour again restarts from the Agent's draft; the panel opens; Agents opens) and close the Tour
-- [ ] Focus moves to the card; keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] After step 14, Next (and →) shows the closing card; Back returns to step 14
+- [x] Numbers come from the event state and match Financials for every Choice point answer
+- [x] The three links work (take the tour again restarts from the Agent's draft; the panel opens; Agents opens) and close the Tour
+- [x] Focus moves to the card; keyboard and screen reader usable; usable at 390
+- [x] DESIGN.md updated by hand (`/impeccable document` and the sidecar refresh wait for ticket 36)
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

@@ -1,12 +1,14 @@
-import { ArrowLeft, ArrowRight, Check, Compass, Hourglass, MousePointerClick, RotateCcw, Smartphone, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, Hourglass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
+import { partyInNumbers } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+import { useOpenGuardianPanel } from "../platform/GuardianPanel";
 import { formatMoney } from "../format";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
-import { continueTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
+import { continueTour, endTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
 /**
  * Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing; when
@@ -41,7 +43,6 @@ export function TourController() {
   const on = tour.mode === "on";
   const step = tourStep(tour.step);
   const canLeave = canLeaveStep(state, tour.step, tour.choices);
-  const isLast = tour.step === TOUR_STEPS.length;
 
   // Arriving at a step shows its screen.
   useEffect(() => {
@@ -50,10 +51,10 @@ export function TourController() {
     navigate(step.screen);
   }, [on, tour.visit, step.screen, navigate]);
 
-  // Starting or continuing the Tour removes the button that had focus: the caption takes it.
+  // Starting or continuing the Tour removes the button that had focus: the caption takes it. So does the closing card when it appears (and the caption when Back returns to step 14).
   useEffect(() => {
     if (on) caption.current?.focus({ preventScroll: true });
-  }, [on]);
+  }, [on, tour.closing]);
 
   // → and ← work as Next and Back, except while typing in a field or inside a dialog (and → never
   // ends the Tour: "Explore Bash yourself" is a button press).
@@ -68,17 +69,17 @@ export function TourController() {
       // Handled here, so the key does not also scroll the page or a table.
       event.preventDefault();
       if (event.key === "ArrowLeft") previousStep();
-      else if (!isLast) nextStep();
+      else if (!tour.closing) nextStep();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [on, isLast]);
+  }, [on, tour.closing]);
 
   // A Choice point's ring must be seen: if its target is off screen or behind the caption, bring it
   // to the middle of the screen (after the screen has rendered).
   const { pathname } = useLocation();
   useEffect(() => {
-    if (!on) return;
+    if (!on || tour.closing) return;
     const frame = requestAnimationFrame(() => {
       const target = document.querySelector(".choice-target");
       const caption = document.querySelector(".tour-caption");
@@ -90,7 +91,7 @@ export function TourController() {
       target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [on, tour.visit, pathname]);
+  }, [on, tour.closing, tour.visit, pathname]);
 
   if (!on) return null;
 
@@ -98,6 +99,8 @@ export function TourController() {
   const actionPointKind = actionPointAt(state, tour.step);
   const actionPoint = actionPointKind ? ACTION_POINTS[actionPointKind] : null;
   const awaiting = awaitsAction(state, tour.step);
+
+  if (tour.closing) return <ClosingCard ref={caption} />;
 
   return (
     <>
@@ -137,7 +140,7 @@ export function TourController() {
             Back
           </button>
           <button type="button" className="btn-primary" onClick={nextStep} disabled={!canLeave}>
-            {isLast ? "Explore Bash yourself" : "Next"}
+            Next
             <ArrowRight size={16} aria-hidden="true" />
           </button>
           <button type="button" className="btn-on-dark" onClick={exitTour}>
@@ -149,6 +152,96 @@ export function TourController() {
     </>
   );
 }
+
+/**
+ * The closing card (not a 15th step): the party in numbers read from the event state, three things
+ * to try, and how to leave. Every way out ends the Tour and leaves the event state as it is.
+ */
+const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
+  const state = useEventState();
+  const navigate = useNavigate();
+  const openGuardianPanel = useOpenGuardianPanel();
+  const { guests, suppliersPaid, under, ratings } = partyInNumbers(state);
+
+  function leaveTo(path: string) {
+    endTour();
+    navigate(path);
+  }
+
+  return (
+    <aside ref={ref} tabIndex={-1} className="tour-caption tour-closing" aria-labelledby="tour-closing-title">
+      <p className="tour-progress">Tour · the end</p>
+      <h2 id="tour-closing-title" className="tour-closing-title">
+        Sofia's party happened.
+      </h2>
+      <dl className="tour-numbers">
+        <div>
+          <dt>Guests</dt>
+          <dd className="numbers">{guests}</dd>
+        </div>
+        <div>
+          <dt>Suppliers paid</dt>
+          <dd className="numbers">{suppliersPaid}</dd>
+        </div>
+        <div>
+          <dt>{under >= 0 ? "Under budget" : "Over budget"}</dt>
+          <dd className="numbers">{formatMoney(Math.abs(under))}</dd>
+        </div>
+        <div>
+          <dt>Ratings given</dt>
+          <dd className="numbers">{ratings}</dd>
+        </div>
+      </dl>
+      <h3 className="tour-try-title">Three things to try</h3>
+      <ul className="tour-try">
+        <li>
+          <button
+            type="button"
+            className="tour-try-link"
+            onClick={() => {
+              startTour();
+            }}
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            Take the tour again and choose differently
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            className="tour-try-link"
+            onClick={() => {
+              endTour();
+              openGuardianPanel(null);
+            }}
+          >
+            <MessageCircle size={16} aria-hidden="true" />
+            Talk to Juliana in the Guardian panel
+          </button>
+        </li>
+        <li>
+          <button type="button" className="tour-try-link" onClick={() => leaveTo("/platform/agents")}>
+            <Bot size={16} aria-hidden="true" />
+            See what Ana's agent did in Agents
+          </button>
+        </li>
+      </ul>
+      <div className="tour-controls">
+        <button type="button" className="btn-on-dark" onClick={previousStep}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back
+        </button>
+        <button type="button" className="btn-primary" onClick={endTour}>
+          Explore Bash yourself
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+        <button type="button" className="btn-on-dark" onClick={() => leaveTo("/")}>
+          Back to the Site
+        </button>
+      </div>
+    </aside>
+  );
+});
 
 /** Stand-in for the time jump animation (stage 4): a plain message, closed to see the Wallet. */
 function TimeJump() {
