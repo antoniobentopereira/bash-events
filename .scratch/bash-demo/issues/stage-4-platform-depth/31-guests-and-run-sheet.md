@@ -10,11 +10,11 @@ Design with Impeccable: `/impeccable shape` before building.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Guest list with search and filter pills (trailing X), fast with 250 rows
-- [ ] Party night view: check-in progress, run sheet with "now" marker, alert timeline naming the chosen suppliers
-- [ ] Copy right before, on and after party day
-- [ ] Tour step 13 runs; keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] Guest list with search and filter pills (trailing X), fast with 250 rows
+- [x] Party night view: check-in progress, run sheet with "now" marker, alert timeline naming the chosen suppliers
+- [x] Copy right before, on and after party day
+- [x] Tour step 13 runs; keyboard and screen reader usable; usable at 390
+- [x] `/impeccable document` updates DESIGN.md
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

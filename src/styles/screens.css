@@ -458,7 +458,7 @@
   background: var(--teal);
 }
 
-/* The live alert: a white panel on the night blue card with a red "Alert" label and its icon. */
+/* The live alert: a white panel on the night blue card, a red "Alert" label, then the alert as a timeline. */
 .live-alert {
   max-width: 48rem;
   padding: var(--space-4) var(--space-5);
@@ -467,19 +467,18 @@
   color: var(--ink);
 }
 
-.platform-main .live-alert p {
-  margin: 0 0 var(--space-2);
-}
-
-.platform-main .live-alert p:last-child {
-  margin-bottom: 0;
-}
-
-.live-alert-head {
+.platform-main .live-alert-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--p-text-sm);
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-4);
+  font-size: var(--p-text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.live-alert-status {
+  margin-left: auto;
 }
 
 .alert-label {
@@ -490,22 +489,76 @@
   border-radius: var(--radius-pill);
   background: var(--bash-red);
   color: var(--white);
+  font-size: var(--p-text-sm);
   font-weight: var(--weight-semibold);
 }
 
-.live-alert-resolved {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--divider);
+/* Reported, ops centre acts, solved, you're told: time, a dot on one line, the step. */
+.alert-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1.5rem 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  padding-bottom: var(--space-3);
+}
+
+.alert-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+/* The line that joins the dots, from under one dot to the next. */
+.alert-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  left: calc(3rem + var(--space-3) + 0.75rem - 1px);
+  width: 2px;
+  background: var(--divider);
+}
+
+.alert-time {
+  padding-top: 2px;
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.alert-dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--tint-mist);
+  color: var(--deep-blue);
+}
+
+.alert-dot-red {
+  background: var(--tint-red);
+  color: var(--action-hover);
+}
+
+.alert-dot-teal {
+  background: var(--tint-teal);
+  color: var(--ink);
+}
+
+.alert-text {
+  max-width: 60ch;
+  padding-top: 2px;
   color: var(--grey-700);
 }
 
-.live-alert-resolved svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--deep-blue);
+.alert-text strong {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
 }
 
 .platform-main .live-ops {
@@ -520,9 +573,181 @@
   margin-top: 2px;
 }
 
+.checkin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .run-sheet .run-time {
   width: 5rem;
   color: var(--grey-700);
+}
+
+/* Lines that have happened go quiet; "now" is a deep blue rule with a pill on it. */
+.run-sheet .run-done td {
+  color: var(--grey-600);
+}
+
+.run-sheet .run-done td.strong {
+  font-weight: var(--weight-regular);
+}
+
+.data-table .run-now td {
+  position: relative;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 1.75rem;
+}
+
+.data-table .run-now td::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--deep-blue);
+}
+
+.now-pill {
+  position: relative;
+  margin-left: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--deep-blue);
+  color: var(--white);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* Guests: search and the RSVP filter pills on one line, then the table in its own scroller. */
+.guest-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.search-input {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(100%, 20rem);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  color: var(--grey-500);
+}
+
+.search-input svg {
+  flex: none;
+}
+
+.search-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--p-text-sm);
+  outline: none;
+}
+
+.search-input input::placeholder {
+  color: var(--grey-600);
+}
+
+.search-input:focus-within {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-gap);
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-choice,
+.filter-pill {
+  min-height: 32px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  font-size: var(--p-text-sm);
+}
+
+.filter-choice .numbers,
+.filter-pill .numbers {
+  color: var(--grey-700);
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  padding-right: var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.filter-pill-remove {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+}
+
+.filter-pill-remove:hover:not(:disabled) {
+  background: var(--mist);
+}
+
+.platform-main .guest-count {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+/* 250 rows scroll inside their frame, under a header that stays, so the run sheet is never far. */
+.guest-scroll {
+  position: relative;
+  max-height: 30rem;
+  overflow: auto;
+  border-radius: var(--radius-input);
+}
+
+.guest-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--white);
+}
+
+.guest-table td {
+  white-space: nowrap;
+}
+
+.guest-table th.number,
+.guest-table td.number {
+  width: 5rem;
+}
+
+.guest-table .guest-empty {
+  padding: var(--space-5) var(--space-3);
+  color: var(--grey-700);
+  white-space: normal;
 }
 
 /*

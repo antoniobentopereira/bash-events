@@ -94,15 +94,24 @@ export const RUN_SHEET: { time: string; text: string; featureId: string }[] = [
   { time: "03:00", text: "Party ends", featureId: "cleaning" },
 ];
 
-/** What the party night shows once it arrives. Static placeholder text, not event state. */
+/**
+ * What the party night shows once it arrives. Static, not event state: the demo has no clock, so the
+ * night is always seen at `now`, after the ice alert is solved.
+ */
 export const PARTY_NIGHT = {
   checkedIn: 231,
-  alert: {
-    time: "22:40",
-    text: "The bar reports it will run out of ice before midnight.",
-    handledBy: "the Ops centre called the Bar supplier's backup and kept Juliana posted; a delivery arrived at 23:05. Ana was told once it was solved.",
-  },
+  /** Where the run sheet's "now" marker sits on the party night. */
+  now: "23:20",
+  /** The ice alert as a timeline; the screen puts the chosen Bar supplier in place of {bar}. */
+  alert: [
+    { time: "22:40", step: "Reported", text: "{bar} reports the ice will run out before midnight." },
+    { time: "22:42", step: "Ops centre acts", text: `Bash's Ops centre orders a backup ice delivery and keeps ${GUARDIAN.name} posted.` },
+    { time: "23:05", step: "Solved", text: "The delivery arrives; {bar} never runs dry." },
+    { time: "23:06", step: "You're told", text: `${GUARDIAN.name} lets you know it happened and that it is solved: nothing for you to do.` },
+  ] as { time: string; step: AlertStep; text: string }[],
 };
+
+export type AlertStep = "Reported" | "Ops centre acts" | "Solved" | "You're told";
 
 /** Ana's ratings after the party, by feature id (out of 5). Static placeholder text. */
 export const RATINGS: { featureId: string; stars: number; comment: string }[] = [
