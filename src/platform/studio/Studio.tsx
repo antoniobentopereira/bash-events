@@ -1,11 +1,13 @@
-import { Component, lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from "react";
-import { Box, ChevronDown, Moon, MonitorX, Sun, Users } from "lucide-react";
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Box, ChevronDown, Moon, MonitorX, Sun, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT } from "../../data";
 import type { Feature } from "../../event-state/eventState";
 import { useEventState } from "../../event-state/store";
 import { studioScene } from "../../event-state/studioScene";
 import { BackLink } from "../../ui/BackLink";
+import { StatusBadge } from "../../ui/StatusBadge";
+import { ContractButton } from "../ContractDrawer";
 import { AiPicture } from "../../visuals/SupplierPicture";
 import type { StudioTime } from "./studioPeople";
 import type { ViewRequest } from "./StudioCanvas";
@@ -34,6 +36,43 @@ export default function Studio() {
   const [people, setPeople] = useState(true);
   const onOrbit = useCallback(() => setAtView(null), []);
   const show3D = scene.venueTwin !== null && webgl;
+  /** The selected feature's id (ticket 45): picked in the scene or in "In this scene"; nothing at first. */
+  const [selected, setSelected] = useState<string | null>(null);
+  const inScene = scene.inScene.map((item) => item.feature);
+  const in3D = new Set(scene.inScene.map((item) => item.feature.id));
+  const selectedFeature = [...inScene, ...scene.notIn3D].find((f) => f.id === selected) ?? null;
+
+  /** Clears the selection; focus that was on the card goes back to the feature's row, so it is never lost. */
+  const clear = useCallback(() => {
+    const card = document.getElementById(CARD_ID);
+    if (selected && card?.contains(document.activeElement)) document.getElementById(rowId(selected))?.focus();
+    setSelected(null);
+  }, [selected]);
+
+  // A selected feature that leaves the plan (the Demo control's Start over) leaves no selection behind.
+  useEffect(() => {
+    if (selected && !selectedFeature) setSelected(null);
+  }, [selected, selectedFeature]);
+
+  // Escape clears the selection wherever focus is (after a click in the scene it is on the page), except in a dialog
+  // or a popover (the contract drawer, the Demo control), where Escape closes that.
+  useEffect(() => {
+    if (!selected) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !(event.target instanceof Element && event.target.closest("dialog, [popover]"))) clear();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selected, clear]);
+
+  const list = (features: Feature[]) => (
+    <FeatureList
+      features={features}
+      selected={selectedFeature}
+      onSelect={(id) => (id === selected ? clear() : setSelected(id))}
+      card={selectedFeature && <SelectionCard feature={selectedFeature} inScene={in3D.has(selectedFeature.id)} floating={show3D} close={clear} />}
+    />
+  );
 
   return (
     <div className="studio">
@@ -97,18 +136,27 @@ export default function Studio() {
           ) : (
             <CanvasBoundary fallback={<No3D />}>
               <Suspense fallback={<div className="studio-canvas studio-loading" aria-label={label} role="img" />}>
-                <StudioCanvas scene={scene} label={label} view={view} time={time} people={people} onOrbit={onOrbit} />
+                <StudioCanvas
+                  scene={scene}
+                  label={label}
+                  view={view}
+                  time={time}
+                  people={people}
+                  onOrbit={onOrbit}
+                  selected={selected}
+                  onSelect={setSelected}
+                />
               </Suspense>
             </CanvasBoundary>
           )}
         </div>
         <aside className="studio-side" aria-labelledby="studio-list-title">
           <h2 id="studio-list-title">In this scene</h2>
-          {scene.inScene.length > 0 && <FeatureList features={scene.inScene.map((item) => item.feature)} />}
+          {inScene.length > 0 && list(inScene)}
           {scene.notIn3D.length > 0 && (
             <>
               <h3>Not in 3D</h3>
-              <FeatureList features={scene.notIn3D} />
+              {list(scene.notIn3D)}
             </>
           )}
           <Moodboard />
@@ -123,16 +171,74 @@ const TIMES: { id: StudioTime; label: string; Icon: typeof Sun }[] = [
   { id: "night", label: "Night", Icon: Moon },
 ];
 
-function FeatureList({ features }: { features: Feature[] }) {
+const rowId = (featureId: string) => `studio-row-${featureId}`;
+const CARD_ID = "studio-card";
+
+/**
+ * The features as rows that select them: the keyboard and screen reader way into the scene. A row works like a
+ * disclosure: pressing it selects its feature (and highlights the object) and the selection card follows it in the
+ * reading order; pressing it again clears the selection.
+ */
+function FeatureList({
+  features,
+  selected,
+  onSelect,
+  card,
+}: {
+  features: Feature[];
+  selected: Feature | null;
+  onSelect: (featureId: string) => void;
+  card: ReactNode;
+}) {
   return (
     <ul className="studio-list">
-      {features.map((f) => (
-        <li key={f.id}>
-          <span className="studio-list-name">{f.name}</span>
-          <span className="studio-list-choice">{f.choiceName}</span>
-        </li>
-      ))}
+      {features.map((f) => {
+        const isSelected = selected?.id === f.id;
+        return (
+          <li key={f.id}>
+            <button
+              id={rowId(f.id)}
+              type="button"
+              className="studio-row"
+              aria-expanded={isSelected}
+              aria-controls={isSelected ? CARD_ID : undefined}
+              onClick={() => onSelect(f.id)}
+            >
+              <span className="studio-list-name">{f.name}</span>
+              <span className="studio-list-choice">{f.choiceName}</span>
+            </button>
+            {isSelected && card}
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+/**
+ * The selected feature's card, over the canvas's top left corner (a sheet at the bottom of the screen on phones):
+ * the feature, its supplier and Package, its Feature status and "Open contract", which opens the contract drawer
+ * (closing it brings focus back to the button). A feature not in 3D gets the same card, with a line saying so.
+ * Without a canvas (not scanned yet, no WebGL) the card opens in the list under its row, so it never covers the
+ * stage's message.
+ */
+function SelectionCard({ feature, inScene, floating, close }: { feature: Feature; inScene: boolean; floating: boolean; close: () => void }) {
+  return (
+    <section id={CARD_ID} className={floating ? "studio-card is-floating" : "studio-card"} aria-labelledby={`${CARD_ID}-title`}>
+      <header className="studio-card-header">
+        <h3 id={`${CARD_ID}-title`}>{feature.name}</h3>
+        <button type="button" className="studio-card-close" onClick={close}>
+          <X size={16} aria-hidden="true" />
+          <span className="visually-hidden">Clear the selection</span>
+        </button>
+      </header>
+      <p className="studio-card-choice">{feature.choiceName}</p>
+      {!inScene && <p className="studio-card-note">Not in 3D</p>}
+      <div className="studio-card-footer">
+        <StatusBadge status={feature.status} />
+        <ContractButton feature={feature} label="Open contract" className="btn-small" />
+      </div>
+    </section>
   );
 }
 

@@ -5,13 +5,13 @@
 // TwinModel; where the event's objects stand in it comes from twinLayout, the preset views from studioViews
 // and the people from studioPeople (all three tested).
 
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Color, Matrix4, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
 import type { SceneObject, SpeakerSize, StudioScene } from "../../event-state/studioScene";
 import { GUESTS } from "../../guests";
-import { Block, COLOURS, Matte, PARTY_COLOURS } from "./modelParts";
+import { Block, COLOURS, Highlighted, Matte, PARTY_COLOURS, SELECTED_COLOUR } from "./modelParts";
 import { CHAIR_RADIUS, studioPeople, type Person, type StudioTime } from "./studioPeople";
 import { ORBIT, studioView, type Pose, type StudioViewId } from "./studioViews";
 import { TwinModel } from "./TwinModel";
@@ -31,6 +31,10 @@ export interface StudioCanvasProps {
   people: boolean;
   /** The visitor started turning the camera themselves, so it has left the preset view. */
   onOrbit: () => void;
+  /** The selected feature's id (its objects show in the selection colour), or null. */
+  selected: string | null;
+  /** Clicking a feature's object selects it; clicking empty space clears the selection (null). */
+  onSelect: (featureId: string | null) => void;
 }
 
 /** How long the camera takes to glide to a preset view (instant under reduced motion). */
@@ -40,7 +44,7 @@ const COLOUR_SECONDS = 3;
 /** A chair's seat height, where a seated token sits. */
 const SEAT_HEIGHT = 0.48;
 
-export default function StudioCanvas({ scene, label, view, time, people, onOrbit }: StudioCanvasProps) {
+export default function StudioCanvas({ scene, label, view, time, people, onOrbit, selected, onSelect }: StudioCanvasProps) {
   const layout = useMemo(() => twinLayout(scene), [scene]);
   const reduced = usePrefersReducedMotion();
   const night = time === "night";
@@ -48,13 +52,24 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
   const has = (kind: SceneObject["kind"]) => objects.some((o) => o.kind === kind);
   const venue = objects.find((o): o is Extract<SceneObject, { kind: "venue" }> => o.kind === "venue");
   const speakers = objects.find((o): o is Extract<SceneObject, { kind: "speakers" }> => o.kind === "speakers");
-  const decorated = has("decoration");
   const crowd = useMemo(() => (venue ? studioPeople(layout, GUESTS, time) : []), [layout, time, venue]);
+  /** The ids of the features that put this kind of object in the scene, in the plan's order. */
+  const ids = (kind: SceneObject["kind"]) => scene.inScene.filter((item) => item.object.kind === kind).map((item) => item.feature.id);
+  const selection = useMemo(() => ({ selected, onSelect }), [selected, onSelect]);
+  // Leaving the Studio while over an object must not leave the page's pointer a hand.
+  useEffect(() => () => void (document.body.style.cursor = ""), []);
 
   return (
     <div className={night ? "studio-canvas" : "studio-canvas is-day"} role="img" aria-label={label}>
       {/* At night the lights move, so frames run all the time; otherwise only when something changes. */}
-      <Canvas camera={{ fov: 38, position: studioView("overview", layout, 16 / 9).position }} dpr={[1, 2]} frameloop={night && !reduced ? "always" : "demand"}>
+      <Canvas
+        camera={{ fov: 38, position: studioView("overview", layout, 16 / 9).position }}
+        dpr={[1, 2]}
+        frameloop={night && !reduced ? "always" : "demand"}
+        // A click (not a drag) that hits no feature's object clears the selection.
+        onPointerMissed={() => onSelect(null)}
+      >
+        <Selection.Provider value={selection}>
         <OrbitControls makeDefault enableDamping {...ORBIT} />
         <CameraRig layout={layout} view={view} reduced={reduced} onOrbit={onOrbit} />
         {night ? (
@@ -72,24 +87,113 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
           </>
         )}
 
-        <TwinModel layout={layout} />
-        {venue && <DanceFloor rect={layout.danceFloor} night={night} moving={!reduced} />}
-        {venue && layout.tables.map(([x, z], i) => <RoundTable key={i} x={x} z={z} seats={venue.seatsPerTable} decorated={decorated} />)}
-        {layout.booth && <DjBooth rect={layout.booth} />}
-        {speakers && layout.speakers.map((rect) => <SpeakerStack key={rect.x0} rect={rect} size={speakers.size} />)}
-        {layout.bars.map((rect) => <Bar key={rect.z0} rect={rect} />)}
-        {layout.buffets.map((rect) => <Buffet key={rect.z0} rect={rect} />)}
-        {layout.cake && <CakeTable rect={layout.cake} />}
-        {has("light-rigs") && <LightRigs rect={layout.danceFloor} night={night} moving={!reduced} />}
-        {decorated && (
-          <group>
+        {/* The room itself is not a feature: clicking it is a click on empty space, and it hides what is behind it. */}
+        <Room layout={layout} />
+        {venue && (
+          // The venue's feature is its room's furniture: the dance floor and the round tables.
+          <Selectable ids={ids("venue")}>
+            <DanceFloor rect={layout.danceFloor} night={night} moving={!reduced} />
+            {layout.tables.map(([x, z], i) => (
+              <RoundTable key={i} x={x} z={z} seats={venue.seatsPerTable} />
+            ))}
+          </Selectable>
+        )}
+        {layout.booth && (
+          <Selectable ids={ids("dj-booth")}>
+            <DjBooth rect={layout.booth} />
+          </Selectable>
+        )}
+        {speakers && (
+          <Selectable ids={ids("speakers")}>
+            {layout.speakers.map((rect) => (
+              <SpeakerStack key={rect.x0} rect={rect} size={speakers.size} />
+            ))}
+          </Selectable>
+        )}
+        {/* Each bar and buffet feature has its own stretch of wall, in the plan's order. */}
+        {layout.bars.map((rect, i) => (
+          <Selectable key={rect.z0} ids={ids("bar").slice(i, i + 1)}>
+            <Bar rect={rect} />
+          </Selectable>
+        ))}
+        {layout.buffets.map((rect, i) => (
+          <Selectable key={rect.z0} ids={ids("buffet").slice(i, i + 1)}>
+            <Buffet rect={rect} />
+          </Selectable>
+        ))}
+        {layout.cake && (
+          <Selectable ids={ids("cake-table")}>
+            <CakeTable rect={layout.cake} />
+          </Selectable>
+        )}
+        {has("light-rigs") && (
+          <Selectable ids={ids("light-rigs")}>
+            <LightRigs rect={layout.danceFloor} night={night} moving={!reduced} />
+          </Selectable>
+        )}
+        {has("decoration") && (
+          <Selectable ids={ids("decoration")}>
             <Arch x={0} z={layout.floor.z1 - 0.6} width={5} />
             <Arch x={middle(layout.danceFloor)[0]} z={layout.danceFloor.z1 + 0.3} width={4} />
-          </group>
+            {venue && layout.tables.map(([x, z], i) => <Centrepiece key={i} x={x} z={z} />)}
+          </Selectable>
         )}
         {people && <People crowd={crowd} />}
+        </Selection.Provider>
       </Canvas>
     </div>
+  );
+}
+
+const Selection = createContext<{ selected: string | null; onSelect: (featureId: string | null) => void }>({
+  selected: null,
+  onSelect: () => {},
+});
+
+/** A drag that ends where it started still counts as turning the camera, not as a click. */
+const isDrag = (event: ThreeEvent<MouseEvent>) => event.delta > 2;
+
+/** The venue twin. A click on it is like a click on empty space (it clears the selection), and it stops at the wall. */
+function Room({ layout }: { layout: TwinLayout }) {
+  const { onSelect } = useContext(Selection);
+  return (
+    <group
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!isDrag(event)) onSelect(null);
+      }}
+    >
+      <TwinModel layout={layout} />
+    </group>
+  );
+}
+
+/**
+ * The objects a feature puts in the scene: clicking any of them selects the feature (the pointer turns into a hand
+ * over them), and while it is selected its parts take the selection colour (Highlighted). Features can share
+ * objects (DJ 1 and DJ 2 share the booth): selecting any of them highlights the objects, and a click on them keeps
+ * the one already selected, else picks the first.
+ */
+function Selectable({ ids, children }: { ids: string[]; children: ReactNode }) {
+  const { selected, onSelect } = useContext(Selection);
+  if (ids.length === 0) return <>{children}</>;
+  const isSelected = selected !== null && ids.includes(selected);
+  return (
+    <group
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!isDrag(event)) onSelect(isSelected ? selected : ids[0]);
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "";
+      }}
+    >
+      <Highlighted.Provider value={isSelected}>{children}</Highlighted.Provider>
+    </group>
   );
 }
 
@@ -180,6 +284,8 @@ function partyColour(target: Color, seconds: number, offset: number): Color {
 function DanceFloor({ rect, night, moving }: { rect: Rect; night: boolean; moving: boolean }) {
   const [x, z] = middle(rect);
   const material = useRef<MeshStandardMaterial>(null);
+  const highlighted = useContext(Highlighted);
+  const colour = highlighted ? SELECTED_COLOUR : COLOURS.mist;
   useFrame(({ clock }) => {
     if (material.current && night) material.current.emissiveIntensity = moving ? 0.45 + 0.15 * Math.sin(clock.elapsedTime * 1.1) : 0.45;
   });
@@ -188,17 +294,17 @@ function DanceFloor({ rect, night, moving }: { rect: Rect; night: boolean; movin
       <boxGeometry args={[rect.x1 - rect.x0, 0.08, rect.z1 - rect.z0]} />
       <meshStandardMaterial
         ref={material}
-        color={COLOURS.mist}
+        color={colour}
         roughness={0.95}
         metalness={0}
-        emissive={night ? COLOURS.mist : "#000000"}
-        emissiveIntensity={night ? 0.45 : 0}
+        emissive={night || highlighted ? colour : "#000000"}
+        emissiveIntensity={night ? 0.45 : highlighted ? 0.35 : 0}
       />
     </mesh>
   );
 }
 
-function RoundTable({ x, z, seats, decorated }: { x: number; z: number; seats: number; decorated: boolean }) {
+function RoundTable({ x, z, seats }: { x: number; z: number; seats: number }) {
   return (
     <group position={[x, 0, z]}>
       <mesh position={[0, 0.38, 0]}>
@@ -214,13 +320,17 @@ function RoundTable({ x, z, seats, decorated }: { x: number; z: number; seats: n
           </mesh>
         );
       })}
-      {decorated && (
-        <mesh position={[0, 0.92, 0]}>
-          <sphereGeometry args={[0.2, 16, 12]} />
-          <Matte color={COLOURS.blush} />
-        </mesh>
-      )}
     </group>
+  );
+}
+
+/** The decoration's blush flowers in the middle of a round table. */
+function Centrepiece({ x, z }: { x: number; z: number }) {
+  return (
+    <mesh position={[x, 0.92, z]}>
+      <sphereGeometry args={[0.2, 16, 12]} />
+      <Matte color={COLOURS.blush} />
+    </mesh>
   );
 }
 

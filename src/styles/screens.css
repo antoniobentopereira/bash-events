@@ -2170,6 +2170,7 @@
 }
 
 .studio-layout {
+  position: relative; /* the selection card sits over the canvas's top left corner */
   display: grid;
   grid-template-columns: minmax(0, 1fr) 17rem;
   gap: var(--space-4);
@@ -2279,13 +2280,110 @@
 }
 
 .studio-list li {
-  display: grid;
-  padding: var(--space-2) 0;
   border-top: 1px solid var(--divider);
 }
 
 .studio-list li:first-child {
   border-top: 0;
+}
+
+/* Each row selects its feature (ticket 45); the selected row takes the pressed look of the toolbar's pills. */
+.studio-row {
+  display: grid;
+  width: calc(100% + 2 * var(--space-2));
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  background: none;
+  color: inherit;
+  font: inherit;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 0;
+  text-align: start;
+  white-space: normal;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease);
+}
+
+.studio-row[aria-expanded="true"],
+.studio-row[aria-expanded="true"]:hover {
+  border-color: var(--deep-blue);
+  background: var(--tint-mist);
+}
+
+/*
+ * The selected feature's card: over the canvas's top left corner on desktop, its tab order right after its row.
+ * A white card like the list, the feature name over its supplier and Package, then the Feature status and
+ * "Open contract". On phones it is a sheet at the bottom of the screen, so it shows from the canvas and the list.
+ */
+.studio-card {
+  margin: var(--space-1) 0 var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+
+.studio-card.is-floating {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  width: min(20rem, calc(100% - 17rem - 3 * var(--space-4)));
+  margin: 0;
+}
+
+.studio-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.platform-main .studio-card h3 {
+  margin: var(--space-1) 0 0;
+  color: var(--ink);
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.studio-card-close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-right: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--grey-700);
+  cursor: pointer;
+}
+
+.platform-main .studio-card p {
+  margin: 0;
+  font-size: var(--p-text-sm);
+}
+
+.studio-card-choice {
+  color: var(--text-muted);
+}
+
+.platform-main .studio-card .studio-card-note {
+  margin-top: var(--space-1);
+  color: var(--grey-700);
+}
+
+.studio-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .studio-list-name {
@@ -2356,6 +2454,20 @@
     min-height: 20rem;
   }
 
+  .studio-card.is-floating {
+    position: fixed;
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+  }
+
+  /* Room under the page's end, so the sheet never hides the Moodboard. */
+  .studio:has(.studio-card.is-floating) {
+    padding-bottom: 10rem;
+  }
+
   .platform-main .studio-header .studio-hint {
     margin-left: 0;
     flex-basis: 100%;
@@ -2363,7 +2475,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .studio-moodboard summary svg {
+  .studio-moodboard summary svg,
+  .studio-row {
     transition: none;
   }
 }

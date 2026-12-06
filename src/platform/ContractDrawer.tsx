@@ -27,10 +27,11 @@ import { featureMarketplacePath } from "./marketplace/links";
  * (parties, supplier and Package, price, sinal, Payment rule, clauses) and its signature block,
  * with the one booking step this contract allows now (Sign this contract, Pay sinal, or Fund the
  * Wallet first). A native modal dialog sliding in from the right: focus stays inside, Escape or the
- * backdrop closes it, and closing returns focus to the name. The drawer stays open after an action,
+ * backdrop closes it, and closing returns focus to the name. The 3D Studio's selection card shows it as
+ * an "Open contract" button instead (`label`, `className`). The drawer stays open after an action,
  * so its signature block shows what changed.
  */
-export function ContractButton({ feature }: { feature: Feature }) {
+export function ContractButton({ feature, label, className = "contract-open" }: { feature: Feature; label?: string; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const titleId = useId();
@@ -40,7 +41,7 @@ export function ContractButton({ feature }: { feature: Feature }) {
       <button
         ref={opener}
         type="button"
-        className="contract-open"
+        className={className}
         aria-haspopup="dialog"
         onClick={() => {
           setOpen(true);
@@ -51,8 +52,17 @@ export function ContractButton({ feature }: { feature: Feature }) {
           });
         }}
       >
-        {feature.name}
-        <span className="visually-hidden">: read its contract</span>
+        {label ? (
+          <>
+            {label}
+            <span className="visually-hidden"> for {feature.name}</span>
+          </>
+        ) : (
+          <>
+            {feature.name}
+            <span className="visually-hidden">: read its contract</span>
+          </>
+        )}
       </button>
       <dialog
         ref={dialog}
