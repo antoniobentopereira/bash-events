@@ -14,6 +14,8 @@ import Financials from "./platform/Financials";
 import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
 import Ticketing from "./platform/Ticketing";
 import Agents from "./platform/Agents";
+import { Announcer } from "./ui/Announcer";
+import { ScreenTitle } from "./ui/ScreenTitle";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -41,13 +43,12 @@ export default function App() {
           <Route path="financials" element={<Financials />} />
           <Route path="guests" element={<GuestsAndRunSheet />} />
           <Route path="ticketing" element={<Ticketing />} />
-          <Route
-            path="agents"
-            element={<Agents />}
-          />
+          <Route path="agents" element={<Agents />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <ScreenTitle />
+      <Announcer />
     </HashRouter>
   );
 }

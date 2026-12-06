@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Compass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { withViewTransition } from "../platform/viewTransition";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
@@ -13,7 +13,7 @@ import { visualFor } from "../visuals/visuals";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, replayTo, tourStep, TOUR_STEPS } from "./tourScript";
 import { TimeJump } from "./TimeJump";
 import { TourGuide } from "./TourGuide";
-import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, startTour, useTour } from "./tourStore";
+import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, startTour, startWouldReplaceProgress, useTour } from "./tourStore";
 
 /**
  * Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing; when
@@ -22,18 +22,64 @@ import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, st
 export function TourButton() {
   const tour = useTour();
   const button = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
   const wasOn = useRef(tour.mode === "on");
   useEffect(() => {
     if (wasOn.current && tour.mode !== "on") button.current?.focus();
     wasOn.current = tour.mode === "on";
   }, [tour.mode]);
-  if (tour.mode === "on") return null;
   const exited = tour.mode === "exited";
+
+  // Take the tour starts from the Agent's draft, so it asks before replacing what was done by hand (critique F13).
+  function onStart() {
+    if (!startWouldReplaceProgress()) return startTour();
+    dialog.current?.showModal();
+    cancel.current?.focus();
+  }
+
   return (
-    <button ref={button} type="button" className="btn-on-dark" onClick={exited ? continueTour : startTour}>
-      <Compass size={16} aria-hidden="true" />
-      {exited ? "Continue tour" : "Take the tour"}
-    </button>
+    <>
+      {tour.mode !== "on" && (
+        <button ref={button} type="button" className="btn-on-dark" onClick={exited ? continueTour : onStart} aria-haspopup={exited ? undefined : "dialog"}>
+          <Compass size={16} aria-hidden="true" />
+          {exited ? "Continue tour" : "Take the tour"}
+        </button>
+      )}
+      <dialog
+        ref={dialog}
+        className="sign-all confirm-dialog"
+        aria-labelledby="tour-restart-title"
+        aria-describedby="tour-restart-text"
+        onClick={(event) => event.target === event.currentTarget && dialog.current?.close()}
+      >
+        <div className="sign-all-panel">
+          <header className="sign-all-header">
+            <h2 id="tour-restart-title">Start the tour from the Agent's draft?</h2>
+          </header>
+          <div className="confirm-body" id="tour-restart-text">
+            <p>The tour starts where Ana's Agent left the event. What you changed by hand is replaced.</p>
+          </div>
+          <footer className="sign-all-footer">
+            <div className="sign-all-actions">
+              <button ref={cancel} type="button" onClick={() => dialog.current?.close()}>
+                Keep my changes
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => {
+                  dialog.current?.close();
+                  startTour();
+                }}
+              >
+                Start the tour
+              </button>
+            </div>
+          </footer>
+        </div>
+      </dialog>
+    </>
   );
 }
 
@@ -70,8 +116,13 @@ export function TourController() {
   }, [on, tour.visit, step.screen, pathname, navigate]);
 
   // Starting or continuing the Tour removes the button that had focus: the caption takes it. So does the closing card when it appears (and the caption when Back returns to step 14).
+  // On step 1 the intro clip takes focus instead (it gives it to the caption when it closes).
+  // Runs only when the Tour starts or the closing card toggles, so leaving step 1 never moves focus again.
+  const introShowing = on && !tour.closing && !!step.intro;
+  const introShowingNow = useRef(introShowing);
+  introShowingNow.current = introShowing;
   useEffect(() => {
-    if (on) caption.current?.focus({ preventScroll: true });
+    if (on && !introShowingNow.current) caption.current?.focus({ preventScroll: true });
   }, [on, tour.closing]);
 
   // → and ← work as Next and Back, except while typing in a field or inside a dialog (and → never
@@ -114,7 +165,7 @@ export function TourController() {
   return (
     <>
       {guide}
-      {step.intro && <IntroClip />}
+      {step.intro && <IntroClip fallbackFocus={caption} />}
       {jump && jumpRoute && (
         <TimeJump key={jump.id} run={jump} start={jumpRoute.start} stops={jumpRoute.stops} dueToday={amountDueNow(state)} onLanded={() => jumpLanded(jump.id)} fallbackFocus={caption} />
       )}
@@ -289,8 +340,21 @@ const INTRO_LINES = [
 ];
 const INTRO_LINE_MS = 1500;
 
-function IntroClip() {
+/**
+ * A non-modal dialog beside the caption (its Next stays reachable): focus moves in when it opens and,
+ * if it was still inside when it closes, on to the caption. Its lines are live text, read as they appear.
+ */
+function IntroClip({ fallbackFocus }: { fallbackFocus: RefObject<HTMLElement | null> }) {
+  const dialog = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
+
+  useEffect(() => {
+    dialog.current?.focus({ preventScroll: true });
+    return () => {
+      // The dialog is gone by now: if it had focus, focus fell to the page, so it goes to the caption.
+      if (document.activeElement === document.body || document.activeElement === null) fallbackFocus.current?.focus({ preventScroll: true });
+    };
+  }, [fallbackFocus]);
   /** Bumped by Replay so the lines play again even if none had shown yet. */
   const [replays, setReplays] = useState(0);
 
@@ -301,12 +365,12 @@ function IntroClip() {
   }, [shown, replays]);
 
   return (
-    <div className="tour-popup intro-clip" role="dialog" aria-label="Intro clip">
+    <div ref={dialog} tabIndex={-1} className="tour-popup intro-clip" role="dialog" aria-label="Intro clip: Ana's phone">
       <p className="tour-popup-label">
         <Smartphone size={16} aria-hidden="true" />
         Ana's phone
       </p>
-      <div className="intro-lines">
+      <div className="intro-lines" aria-live="polite">
         {INTRO_LINES.slice(0, shown).map((line) => (
           <p key={line}>{line}</p>
         ))}

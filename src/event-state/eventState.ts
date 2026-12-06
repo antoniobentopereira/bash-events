@@ -426,6 +426,14 @@ export function timeJumpStops(state: EventState): string[] {
   return [...new Set(dates)].sort();
 }
 
+/**
+ * The Demo control's "Party day" jump makes sense only once something is booked (a contract requested,
+ * beyond what is Included with venue): never a party with nothing planned (critique F12).
+ */
+export function canJumpToPartyDay(state: EventState): boolean {
+  return featureIds(state).some((id) => !state.features[id].includedWithVenue && state.features[id].status !== "Not booked");
+}
+
 /** Whole days from "today" to the party day (0 on the day itself). */
 export function daysToParty(state: EventState): number {
   const ms = Date.parse(`${ACTIVE_EVENT.date}T00:00:00Z`) - Date.parse(`${state.today}T00:00:00Z`);

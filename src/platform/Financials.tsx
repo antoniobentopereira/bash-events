@@ -26,6 +26,7 @@ import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { announce } from "../ui/Announcer";
 import { BackLink } from "../ui/BackLink";
+import { TableScroll } from "../ui/TableScroll";
 
 /** Notas fiscais shown before "Show all". */
 const LATEST_NOTAS = 5;
@@ -297,8 +298,9 @@ function NotasFiscais() {
               Export for your accountant
             </button>
           </p>
-          <div className="table-scroll">
+          <TableScroll label="Notas fiscais">
             <table className="data-table notas-table">
+              <caption className="visually-hidden">Notas fiscais, latest first</caption>
               <thead>
                 <tr>
                   <th>Date</th>
@@ -324,7 +326,7 @@ function NotasFiscais() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroll>
           {notas.length > LATEST_NOTAS && (
             <button type="button" className="btn-small notas-toggle" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
               <ChevronDown size={14} aria-hidden="true" className={showAll ? "chevron-open" : undefined} />

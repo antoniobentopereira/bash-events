@@ -22,7 +22,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** The hidden live region; rendered once, in the Platform shell. */
+/** The hidden live region; rendered once, at the root of the app (the Site and the Platform share it). */
 export function Announcer() {
   const text = useSyncExternalStore(subscribe, () => message);
   return (

@@ -8,6 +8,7 @@ import { StatusBadge } from "../ui/StatusBadge";
 import { ContractButton } from "./ContractDrawer";
 import { signedText } from "./contractTerms";
 import { SignAllButton } from "./SignAllDialog";
+import { TableScroll } from "../ui/TableScroll";
 
 /** Contracts: each feature's Standard contract and its terms, and Review and sign all while any is unsigned. */
 export default function Contracts() {
@@ -37,8 +38,9 @@ export default function Contracts() {
           <SignAllButton primary afterSign={() => heading.current?.focus()} />
         </div>
       )}
-      <div className="table-scroll">
+      <TableScroll label="Contracts">
         <table className="data-table compact-table">
+          <caption className="visually-hidden">Contracts, with their status and who signed</caption>
           <thead>
             <tr>
               <th>Standard contract</th>
@@ -72,7 +74,7 @@ export default function Contracts() {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </>
   );
 }

@@ -210,14 +210,15 @@ a.choice-target:not(.btn) {
   animation: choice-pulse 1.6s var(--ease) infinite;
 }
 
+/* The ring breathes outward with transform and opacity only, so the pulse never re-lays out the page. */
 @keyframes choice-pulse {
   0%,
   100% {
-    inset: -5px;
+    transform: scale(1);
     opacity: 1;
   }
   50% {
-    inset: -9px;
+    transform: scale(1.06);
     opacity: 0.35;
   }
 }

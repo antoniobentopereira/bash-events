@@ -41,20 +41,24 @@ export function InfoPopover({ term }: { term: InfoTerm }) {
       popover.style.left = `${left}px`;
       popover.style.top = `${fitsBelow ? below : Math.max(8, anchor.top - popover.offsetHeight - 6)}px`;
     }
+    // Scroll and resize are listened to only while it is open: a page has many of these buttons.
+    function stopFollowing() {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    }
     function onToggle(event: Event) {
       const isOpen = (event as ToggleEvent).newState === "open";
       setOpen(isOpen);
-      if (!isOpen) return;
+      if (!isOpen) return stopFollowing();
       place();
+      window.addEventListener("scroll", place, true);
+      window.addEventListener("resize", place);
       announce(`${term}: ${TERM_INFO[term]}`);
     }
     popover.addEventListener("toggle", onToggle);
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
     return () => {
       popover.removeEventListener("toggle", onToggle);
-      window.removeEventListener("scroll", place, true);
-      window.removeEventListener("resize", place);
+      stopFollowing();
     };
   }, [term]);
 

@@ -23,6 +23,7 @@ import {
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { PaymentStatusBadge } from "../ui/StatusBadge";
+import { TableScroll } from "../ui/TableScroll";
 
 /**
  * The Wallet's payment schedule: one line per feature (its next payment, what is paid of its price,
@@ -33,8 +34,9 @@ import { PaymentStatusBadge } from "../ui/StatusBadge";
 export function PaymentsTable() {
   const state = useEventState();
   return (
-    <div className="table-scroll">
+    <TableScroll label="Payments">
       <table className="data-table payments-table">
+        <caption className="visually-hidden">Payments by supplier, with what is due and when</caption>
         <thead>
           <tr>
             <th>Feature</th>
@@ -50,7 +52,7 @@ export function PaymentsTable() {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }
 

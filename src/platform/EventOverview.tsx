@@ -26,6 +26,7 @@ import { useOpenGuardianPanel } from "./GuardianPanel";
 import { BudgetGap } from "./BudgetGap";
 import { ContractButton } from "./ContractDrawer";
 import { NextStepCard } from "./NextStepCard";
+import { TableScroll } from "../ui/TableScroll";
 
 export default function EventOverview() {
   const state = useEventState();
@@ -101,8 +102,9 @@ export default function EventOverview() {
       <h2 className="section-heading features-heading">
         Features
       </h2>
-      <div className="table-scroll">
+      <TableScroll label="Features">
         <table className="data-table features">
+          <caption className="visually-hidden">Event features, with their supplier, status and payments</caption>
           <thead>
             <tr>
               <th>Feature</th>
@@ -144,7 +146,7 @@ export default function EventOverview() {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </>
   );
 }

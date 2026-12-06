@@ -8,7 +8,6 @@ import { formatLongDate } from "../dates";
 import { getToday } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { TourButton, TourController } from "../tour/Tour";
-import { Announcer } from "../ui/Announcer";
 import { DemoControl, DemoHelpers, MENU_SHEET_ID, SHEET_HELPERS } from "./DemoControl";
 import { GuardianPanelProvider } from "./GuardianPanel";
 import { Sidebar } from "./Sidebar";
@@ -120,7 +119,6 @@ function Shell() {
         </div>
       </dialog>
       <TourController />
-      <Announcer />
     </div>
   );
 }

@@ -65,7 +65,7 @@ button:disabled {
 /* Demo stand-in: dashed outline and a "demo" tag, never filled. */
 .btn-demo {
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
-  border: 1px dashed var(--grey-300);
+  border: 1px dashed var(--demo-border);
   color: var(--grey-700);
 }
 
@@ -75,13 +75,13 @@ button:disabled {
 }
 
 .btn-demo:hover:not(:disabled) {
-  border-color: var(--grey-500);
+  border-color: var(--grey-700);
   background: var(--grey-50);
 }
 
 /* The Demo control's pill on the night blue top bar. */
 .btn-demo-on-dark {
-  border-color: var(--border-on-dark);
+  border-color: var(--demo-border-on-dark);
   color: var(--text-on-dark);
 }
 

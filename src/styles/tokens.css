@@ -53,6 +53,9 @@
   --link: var(--deep-blue);
   --border-on-dark: color-mix(in srgb, var(--mist) 38%, var(--night-blue)); /* outlines on night blue */
   --wash-on-dark: color-mix(in srgb, var(--mist) 10%, var(--night-blue)); /* hover wash on night blue */
+  /* Dashed demo stand-in borders: at least 3:1, as a control's outline must be (audit B9) */
+  --demo-border: var(--grey-500); /* 4:1 on white, 3.8:1 on paper */
+  --demo-border-on-dark: color-mix(in srgb, var(--mist) 50%, var(--night-blue)); /* 3.8:1 on night blue */
   --focus: #3a7fd0; /* world blue one step darker: at least 3:1 on paper, white, the mist tint and night blue */
 
   /* Status tints (pill badges: tinted fill, dark text, icon and label) */

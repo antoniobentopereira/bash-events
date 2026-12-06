@@ -29,7 +29,7 @@ A moment where the Tour waits for the visitor to make their own decision before 
 _Avoid_: Interaction, step, checkpoint
 
 **Demo control**:
-The small "Demo" pill in the Platform's top bar (inside the Menu on phones) holding the stand-ins that drive the demo rather than the product: Jump to date and Supplier confirms.
+The small "Demo" pill in the Platform's top bar (inside the Menu on phones) holding the stand-ins that drive the demo rather than the product: Jump to date, Supplier confirms and Start over (back to the Agent's draft). Disabled while the Tour is on.
 _Avoid_: Debug menu, dev tools, admin panel
 
 **Action point**:

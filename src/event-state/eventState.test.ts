@@ -73,6 +73,7 @@ import {
   PAYMENT_DATES,
   type EventState,
   timeJumpStops,
+  canJumpToPartyDay,
 } from "./eventState";
 
 describe("the Agent's draft", () => {
@@ -478,6 +479,11 @@ describe("the time jump's stops", () => {
 });
 
 describe("advancing time", () => {
+  it("allows the Demo control's Party day only once something is booked", () => {
+    expect(canJumpToPartyDay(agentsDraft())).toBe(false);
+    expect(canJumpToPartyDay(requestFeature(agentsDraft(), "venue"))).toBe(true);
+  });
+
   it("moves today forward", () => {
     expect(getToday(advanceTo(agentsDraft(), "2035-03-14"))).toBe("2035-03-14");
   });

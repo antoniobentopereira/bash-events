@@ -2,7 +2,7 @@
 // Continue tour). Every move changes the event state only through the Tour script.
 
 import { useSyncExternalStore } from "react";
-import { getFeature, getToday, type EventState, type PaymentMode } from "../event-state/eventState";
+import { agentsDraft, getFeature, getToday, type EventState, type PaymentMode } from "../event-state/eventState";
 import { getEventState, setEventState, subscribe as subscribeToEventState, useEventState } from "../event-state/store";
 import {
   ACTION_POINTS,
@@ -100,8 +100,30 @@ function goTo(step: number, choices: TourChoices, jumpFrom?: string): void {
 /** Take the tour: always from the Agent's draft, at step 1. */
 export function startTour(): void {
   setTourEventState(replayTo(1, {}));
+  changedByHand = false;
   update({ mode: "on" });
   goTo(1, {});
+}
+
+/**
+ * Whether Take the tour would replace progress made by hand (critique F13): the visitor changed the
+ * event outside the Tour (a finished Tour's own result does not count). Continue tour never asks.
+ */
+export function startWouldReplaceProgress(): boolean {
+  return changedByHand;
+}
+
+/** True once the visitor changed the event outside the Tour; cleared whenever the event restarts from the draft. */
+let changedByHand = false;
+subscribeToEventState(() => {
+  if (!moving && tour.mode !== "on") changedByHand = true;
+});
+
+/** Start over (the Demo control): the event returns to the Agent's draft and any Tour in progress is forgotten. */
+export function startOver(): void {
+  setTourEventState(agentsDraft());
+  changedByHand = false;
+  update({ mode: "off", step: 1, choices: {}, visit: tour.visit + 1, confirmation: null, closing: false, jump: null });
 }
 
 /** Next: moves on unless a Choice point or Action point is still waiting; past the last step, the Tour ends. */

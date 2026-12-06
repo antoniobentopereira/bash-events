@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { DAYS_BEFORE_PARTY } from "../data";
 import { formatLongDate } from "../dates";
@@ -6,11 +6,13 @@ import {
   PAYMENT_DATES,
   advanceTo,
   awaitingConfirmation,
+  canJumpToPartyDay,
   confirmFeature,
   everySupplierConfirms,
   getToday,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
+import { startOver, useTour } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { DemoButton } from "../ui/DemoButton";
 import { scrollToAndFocus } from "../ui/useArrivalFocus";
@@ -42,11 +44,12 @@ export function openDemoControl(): void {
   }
 }
 
-/** The dates "today" can jump to, until the Tour's time jump drives time (4c). */
+/** The dates "today" can jump to by hand (the Tour's time jump drives time on its own). */
 const JUMP_DATES = [
   { date: PAYMENT_DATES.beforeParty, label: `${DAYS_BEFORE_PARTY} days before` },
   { date: PAYMENT_DATES.partyDay, label: "Party day" },
 ];
+const startOverHeadingId = (idPrefix: string) => `${idPrefix}-start-over`;
 
 /**
  * The Demo control in the top bar: a dashed "demo" pill that opens a small panel with the demo's
@@ -110,8 +113,12 @@ export function DemoControl() {
  */
 export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
   const state = useEventState();
+  const touring = useTour().mode === "on";
   const today = getToday(state);
   const waiting = awaitingConfirmation(state);
+  // Never a party with nothing planned (critique F12): Party day waits, with its reason under the buttons.
+  const partyDayBlocked = today < PAYMENT_DATES.partyDay && !canJumpToPartyDay(state);
+  const partyDayReasonId = `${idPrefix}-party-day-reason`;
   const jumpHeading = useRef<HTMLHeadingElement>(null);
   const confirmHeading = useRef<HTMLHeadingElement>(null);
 
@@ -127,15 +134,21 @@ export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
         <span className="demo-tag">demo</span>
         Stand-ins that drive the demo, not part of Bash.
       </p>
+      {/* The Tour and the visitor never pull the event in two directions (critique F14). */}
+      {touring && <p className="demo-helpers-locked">The Tour is driving; exit it to use the Demo control.</p>}
+      <fieldset className="demo-helpers-fields" disabled={touring}>
       <section aria-labelledby={`${idPrefix}-jump`}>
         <h2 id={`${idPrefix}-jump`} ref={jumpHeading} tabIndex={-1} className="demo-helpers-heading">
           Jump to date
         </h2>
         <div className="demo-helpers-row">
-          {JUMP_DATES.map(({ date, label }) => (
-            <DemoButton
+          {JUMP_DATES.map(({ date, label }) => {
+            const blocked = date === PAYMENT_DATES.partyDay && partyDayBlocked;
+            return (
+              <DemoButton
               key={date}
-              disabled={date <= today}
+              disabled={date <= today || blocked}
+              aria-describedby={blocked ? partyDayReasonId : undefined}
               onClick={() => {
                 act(advanceTo, date);
                 announceAndRefocus(`Today is now ${formatLongDate(date)}.`, jumpHeading);
@@ -145,8 +158,14 @@ export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
                 {label}: {formatLongDate(date)}
               </span>
             </DemoButton>
-          ))}
+            );
+          })}
         </div>
+        {partyDayBlocked && (
+          <p id={partyDayReasonId} className="demo-helpers-empty">
+            Party day opens once something is booked.
+          </p>
+        )}
       </section>
       <section aria-labelledby={confirmHeadingId(idPrefix)}>
         <h2 id={confirmHeadingId(idPrefix)} ref={confirmHeading} tabIndex={-1} className="demo-helpers-heading">
@@ -190,6 +209,62 @@ export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
           </>
         )}
       </section>
+      <StartOver idPrefix={idPrefix} />
+      </fieldset>
     </div>
+  );
+}
+
+/**
+ * Start over (critique F12): back to the Agent's draft without reloading. One inline confirm in the
+ * panel itself (a dialog would close the popover under it); focus moves to the confirm and back.
+ */
+function StartOver({ idPrefix }: { idPrefix: string }) {
+  const [asking, setAsking] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (asking) cancelButton.current?.focus();
+  }, [asking]);
+
+  /** Back to the plain button, focus on it once it is rendered again. */
+  function cancel() {
+    setAsking(false);
+    requestAnimationFrame(() => startButton.current?.focus());
+  }
+
+  return (
+    <section aria-labelledby={startOverHeadingId(idPrefix)}>
+      <h2 id={startOverHeadingId(idPrefix)} ref={heading} tabIndex={-1} className="demo-helpers-heading">
+        Start over
+      </h2>
+      {asking ? (
+        <div className="demo-helpers-confirm" role="group" aria-labelledby={`${idPrefix}-start-over-question`}>
+          <p id={`${idPrefix}-start-over-question`}>Go back to the Agent's draft? Everything done since is undone.</p>
+          <div className="demo-helpers-row demo-helpers-actions">
+            <button ref={cancelButton} type="button" className="btn-small" onClick={cancel}>
+              Cancel
+            </button>
+            <DemoButton
+              onClick={() => {
+                startOver();
+                setAsking(false);
+                announce("Back to the Agent's draft.");
+                heading.current?.focus();
+              }}
+            >
+              Start over
+            </DemoButton>
+          </div>
+        </div>
+      ) : (
+        <DemoButton ref={startButton} onClick={() => setAsking(true)}>
+          <RotateCcw size={14} aria-hidden="true" />
+          Back to the Agent's draft
+        </DemoButton>
+      )}
+    </section>
   );
 }

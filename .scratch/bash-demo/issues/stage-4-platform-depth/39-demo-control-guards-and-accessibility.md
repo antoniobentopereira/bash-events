@@ -12,12 +12,12 @@ Accessibility: the intro clip is a real dialog (focus moved in and returned, its
 
 **Blocked by:** 37 (Tour as a guide)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test (event state): "Party day" is possible only once something is booked
-- [ ] Start over (with confirm), Party day disabled with its reason, Demo control disabled during the Tour, Take the tour asks before replacing manual progress
-- [ ] Intro clip: focus in and back, live text
-- [ ] Each screen has its own title and the change is announced
-- [ ] Table scrollers focusable, tables captioned; targets at least 24px; demo borders at 3:1
-- [ ] Pulse via transform; popover listens only while open; stragglers fixed; no full-width focus box on focused headings
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390, keyboard only
+- [x] Test (event state): "Party day" is possible only once something is booked
+- [x] Start over (with confirm), Party day disabled with its reason, Demo control disabled during the Tour, Take the tour asks before replacing manual progress
+- [x] Intro clip: focus in and back, live text
+- [x] Each screen has its own title and the change is announced
+- [x] Table scrollers focusable, tables captioned; targets at least 24px; demo borders at 3:1
+- [x] Pulse via transform; popover listens only while open; stragglers fixed; no full-width focus box on focused headings
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390, keyboard only

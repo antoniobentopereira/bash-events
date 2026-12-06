@@ -75,6 +75,12 @@ th.number {
   outline-offset: var(--focus-gap);
 }
 
+/* A heading or region focused by script (arrival focus, after an action) shows no box when the
+   visitor did not arrive by keyboard; the browser decides with :focus-visible (critique 4b F23). */
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Reduced motion: no transitions or animations anywhere. */
 @media (prefers-reduced-motion: reduce) {
   *,

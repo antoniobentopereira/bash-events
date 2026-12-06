@@ -25,6 +25,7 @@ import { downloadGuestDocx, downloadGuestPdf, guestDocument } from "../guestExpo
 import { GUESTS, RSVPS, filterGuests, rsvpCounts, type Guest, type Rsvp } from "../guests";
 import { announce } from "../ui/Announcer";
 import { BackLink } from "../ui/BackLink";
+import { TableScroll } from "../ui/TableScroll";
 
 /** Check-in counts against the guests who said yes, not everyone invited (critique F28). */
 const CONFIRMED = rsvpCounts(GUESTS).Confirmed;
@@ -181,7 +182,7 @@ function RunSheet({ moment }: { moment: Moment }) {
           The plan for the night. On the party night, check-in, live alerts and a "now" marker show here.
         </p>
       )}
-      <div className="table-scroll">
+      <TableScroll label="Run sheet">
         <table className="data-table run-sheet">
           <caption className="visually-hidden">
             Run sheet{moment === "night" ? `, now ${PARTY_NIGHT.now}` : ""}
@@ -214,7 +215,7 @@ function RunSheet({ moment }: { moment: Moment }) {
             {nowAfter === RUN_SHEET.length && <NowRow />}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }
