@@ -28,12 +28,12 @@ const T = {
   travel: 0.2,
   dwell: 0.42,
   crowdFor: 2.1,
-  hold: 1,
+  hold: 2,
 };
 
 /**
  * The beats after the build, timed from when the scene's last piece is built (so a scene with more pieces
- * simply runs longer). Scene 1's seven pieces make a cycle of about 11.8 s.
+ * simply runs longer). Scene 1's seven pieces make a cycle of about 12.8 s.
  */
 function cycle(pieceCount: number) {
   const built = T.build + pieceCount * (T.travel + T.dwell);
