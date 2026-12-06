@@ -207,14 +207,29 @@
 
 /*
  * The Hero world slot. Stage 3 holds the empty stage; stage 4 drops the Hero world in here.
- * Right of centre on desktop, its front corner cut by the hero's bottom edge.
+ * Right of centre on desktop, its front corner cut by the hero's bottom edge. `--hw-bleed` is how far it runs
+ * past the right edge (the caption is pulled back in by as much). Its left corner stays 44vw from the left
+ * (100vw + bleed - width), whatever its size.
  */
 .hero-world {
+  --hw-bleed: 10vw;
   position: absolute;
   z-index: -1;
-  right: -10vw;
+  right: calc(-1 * var(--hw-bleed));
   bottom: -8vw;
   width: 66vw;
+}
+
+/*
+ * Wide screens: larger and higher, to fill the hero's empty top (ticket 61). Below 80rem the lead's fixed 22px
+ * lines reach past 44vw, so the world stays low there: its left corner sits below the lead, not beside it.
+ */
+@media (min-width: 80rem) {
+  .hero-world {
+    --hw-bleed: 14vw;
+    bottom: -3vw;
+    width: 70vw;
+  }
 }
 
 .hero-stage {
@@ -252,13 +267,15 @@
     gap: var(--space-5);
   }
 
+  /* 120vw wide, from 6vw off the left edge: the scenes' middle is framed, not cut at the right (ticket 61). */
   .hero-world {
+    --hw-bleed: 14vw;
     position: relative;
     right: auto;
     bottom: auto;
-    width: 130vw;
+    width: 120vw;
     align-self: flex-end;
-    margin-right: calc(-30vw - var(--site-gutter));
+    margin-right: calc(-1 * var(--hw-bleed) - var(--site-gutter));
   }
 }
 

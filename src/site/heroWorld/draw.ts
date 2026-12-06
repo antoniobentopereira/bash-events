@@ -10,14 +10,20 @@ import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Scene
 
 export type Cursor = { x: number; y: number; opacity: number; press: number };
 
+/** An Agent carrying the brief: its cursor sits on a corner of the card, `hx` and `hy` (-1 or 1) across and down. */
+export type AgentCursor = Cursor & { hx: number; hy: number };
+
 export type WorldState = {
   /** The brief card: its centre while carried upright, how flat it lies on the floor (0 to 1), its opacity. */
   card: { x: number; y: number; flat: number; opacity: number };
-  agents: Cursor[];
+  agents: AgentCursor[];
   /** Which stop on the swarm's route it is working at (see `stepSwarm`), and its opacity. */
   swarm: { stop: number; opacity: number };
-  /** The Guardian's cursor, plus its tick badge: how far the check is drawn and the badge's opacity. */
-  guardian: Cursor & { tick: number; badge: number };
+  /**
+   * The Guardian's cursor, plus its tick badge (how far the check is drawn, the badge's opacity) and the ring the
+   * tick sends across the floor: 0 to 1 as it spreads, out to `reach` metres from the tick point.
+   */
+  guardian: Cursor & { tick: number; badge: number; ring: number; reach: number };
   /** The crowd: 0 before the first dot moves, 1 when the last one has found its spot. */
   crowd: { t: number; opacity: number };
 };
@@ -25,7 +31,7 @@ export type WorldState = {
 export type SwarmCursor = { x: number; y: number; ox: number; oy: number; phase: number; follow: number };
 
 export type Dot = {
-  path: [number, number][]; // outside, gate, spot (floor metres)
+  path: [number, number][]; // outside, gate, any waypoints, spot (floor metres)
   delay: number; // 0 to 1, share of the crowd beat before this dot starts
   dances: boolean;
   /** How far above the floor its spot is (a grandstand's tier), in metres: it climbs there as it walks in. */
@@ -65,6 +71,8 @@ export function readPalette(el: Element): Palette {
 }
 
 const CROWD_COLOUR_COUNT = 6;
+/** Deep blue, the last crowd colour, all but vanishes on the night ground, so those dots appear once on the floor. */
+const DEEP_BLUE_DOT = CROWD_COLOUR_COUNT - 1;
 
 /** A small seeded random generator, so the crowd and the swarm lay out the same way every visit. */
 export function seeded(seed: number) {
@@ -82,7 +90,7 @@ export function makeSwarm(count: number): SwarmCursor[] {
   return Array.from({ length: count }, (_, i) => {
     const angle = (i / count) * Math.PI * 2 + rand() * 0.6;
     const radius = i === 0 ? 0 : 0.35 + rand() * 0.65;
-    return { x: 0, y: 0, ox: Math.cos(angle) * radius, oy: Math.sin(angle) * radius, phase: rand() * Math.PI * 2, follow: 3.5 + rand() * 4 };
+    return { x: 0, y: 0, ox: Math.cos(angle) * radius, oy: Math.sin(angle) * radius, phase: rand() * Math.PI * 2, follow: 5 + rand() * 3.5 };
   });
 }
 
@@ -104,12 +112,15 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
         spot = [area.x0 + rand() * (area.x1 - area.x0), area.y0 + rand() * (area.y1 - area.y0)];
         if (!keepClear.some((c) => Math.hypot(c.x - spot[0], c.y - spot[1]) < c.r)) break;
       }
-      const gate = gates.reduce((best, g) => (Math.hypot(g.x - spot[0], g.y - spot[1]) < Math.hypot(best.x - spot[0], best.y - spot[1]) ? g : best));
+      const gate =
+        area.gate !== undefined
+          ? gates[area.gate]
+          : gates.reduce((best, g) => (Math.hypot(g.x - spot[0], g.y - spot[1]) < Math.hypot(best.x - spot[0], best.y - spot[1]) ? g : best));
       const spread = (rand() - 0.5) * gateWidth;
       const atGate: [number, number] = [gate.x + spread * Math.abs(gate.dy), gate.y + spread * Math.abs(gate.dx)];
       const outside: [number, number] = [atGate[0] + gate.dx * approach, atGate[1] + gate.dy * approach];
       dots.push({
-        path: [outside, atGate, spot],
+        path: [outside, atGate, ...(area.via ?? []), spot],
         delay: rand() * 0.6,
         dances: area.dance ?? false,
         rise: (area.z ?? FLOOR_TOP) - FLOOR_TOP,
@@ -171,6 +182,7 @@ export function drawWorld(view: View, colours: Palette, scene: Scene, state: Wor
   ctx.setTransform(k, 0, 0, k, unit * cx * (1 - zoom), unit * (STAGE.headroom + cy * (1 - zoom)));
 
   drawCrowd(ctx, colours, scene, state, dots, clock, pxPerUnit);
+  drawRing(ctx, colours, scene, state, pxPerUnit);
   drawCard(ctx, colours, scene, state, pxPerUnit);
 
   // Cursors on top, the swarm first (its leader carries the one "Bash" label), then the Agents and the Guardian.
@@ -179,9 +191,11 @@ export function drawWorld(view: View, colours: Palette, scene: Scene, state: Wor
       drawCursor(ctx, colours, pxPerUnit, swarm[i].x, swarm[i].y, colours.bash, state.swarm.opacity, 0, i === 0 ? "Bash" : undefined);
     }
   }
+  // The Agents hold the card by its corners, so their labels sit off the paper.
+  const [cardW, cardH] = cardSize(pxPerUnit);
   state.agents.forEach((a, i) => {
     const role: AgentRole = scene.agents[i];
-    if (a.opacity > 0) drawCursor(ctx, colours, pxPerUnit, a.x, a.y, colours[role], a.opacity, a.press, role);
+    if (a.opacity > 0) drawCursor(ctx, colours, pxPerUnit, a.x + (a.hx * cardW) / 2, a.y + (a.hy * cardH) / 2, colours[role], a.opacity, a.press, role);
   });
   const g = state.guardian;
   if (g.badge > 0) drawTick(ctx, colours, pxPerUnit, g.x, g.y, g.badge, g.tick);
@@ -227,6 +241,12 @@ function drawCursor(ctx: CanvasRenderingContext2D, colours: Palette, pxPerUnit: 
       ctx.roundRect(px, py, w, h, h / 2);
       ctx.fillStyle = colour;
       ctx.fill();
+      // The Guardian's white pill gets the cursor's night blue edge, so it holds on the paper-white floor.
+      if (colour === colours.guardian) {
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = colours.night;
+        ctx.stroke();
+      }
       ctx.fillStyle = colour === colours.bash ? colours.guardian : colours.night;
       ctx.textBaseline = "middle";
       ctx.fillText(label, px + 7, py + h / 2 + 0.5);
@@ -274,13 +294,41 @@ function drawTick(ctx: CanvasRenderingContext2D, colours: Palette, pxPerUnit: nu
   });
 }
 
+/** The ring's radius as it sets off, in metres, and its opacity then (it fades as it spreads). */
+const RING_START = 0.5;
+const RING_OPACITY = 0.85;
+
+/**
+ * The Guardian's tick going out across the floor: a white ring from the tick point, as wide as the scene by the
+ * time it fades, ahead of the pieces turning solid (they turn in order of distance from the tick).
+ */
+function drawRing(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, pxPerUnit: number) {
+  const { ring, reach } = state.guardian;
+  if (ring <= 0 || ring >= 1) return;
+  const [x, y] = project(scene.floor, scene.tick.x, scene.tick.y, FLOOR_TOP);
+  // A circle on the floor is an ellipse twice as wide as tall; its half-width is √2 floor units per metre.
+  const rx = lerp(RING_START, reach, ease(ring)) * floorUnit(scene.floor) * Math.SQRT2;
+  ctx.save();
+  ctx.globalAlpha = RING_OPACITY * (1 - ring);
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, rx / 2, 0, 0, Math.PI * 2);
+  ctx.lineWidth = 1.5 / pxPerUnit;
+  ctx.strokeStyle = colours.guardian;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** The brief card's size in stage units: 128 by 84 CSS pixels, but never wider than 190 units (keeping its shape). */
+export function cardSize(pxPerUnit: number): [number, number] {
+  const w = Math.min(128 / pxPerUnit, 190);
+  return [w, (w * 84) / 128];
+}
+
 /** The brief: an upright paper card while the Agents carry it, laid flat on the floor as `flat` reaches 1. */
 function drawCard(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, pxPerUnit: number) {
   const { card } = state;
   if (card.opacity <= 0) return;
-  // 128 by 84 CSS pixels, but never wider than 190 stage units (keeping its shape).
-  const w = Math.min(128 / pxPerUnit, 190);
-  const h = (w * 84) / 128;
+  const [w, h] = cardSize(pxPerUnit);
   const upright: [number, number][] = [
     [card.x - w / 2, card.y - h / 2],
     [card.x + w / 2, card.y - h / 2],
@@ -332,6 +380,20 @@ function drawCard(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene,
   ctx.restore();
 }
 
+/** The point a share `t` (0 to 1) of the way along a path of floor points, by length. */
+function along(points: [number, number][], t: number): [number, number] {
+  const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+  let left = t * lengths.reduce((sum, n) => sum + n, 0);
+  for (let i = 0; i < lengths.length; i++) {
+    if (left <= lengths[i] || i === lengths.length - 1) {
+      const u = lengths[i] ? Math.min(1, left / lengths[i]) : 1;
+      return [lerp(points[i][0], points[i + 1][0], u), lerp(points[i][1], points[i + 1][1], u)];
+    }
+    left -= lengths[i];
+  }
+  return points[points.length - 1];
+}
+
 /** The smallest a dot gets, in CSS pixels: on a phone the convention's dots would otherwise all but vanish. */
 const MIN_DOT_RADIUS = 1.1;
 
@@ -348,8 +410,9 @@ function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
   for (const d of dots) {
     const p = clamp01((crowd.t - d.delay) / 0.4);
     if (p <= 0) continue;
-    // The first third of the walk reaches the gate, the rest finds the spot (climbing to it), slowing as it arrives.
-    const [a, g, s] = d.path;
+    // The first 30% of the walk reaches the gate, the rest finds the spot (through any waypoints, climbing to
+    // it), slowing as it arrives.
+    const [a, g] = d.path;
     let x: number;
     let y: number;
     let z = 0.1;
@@ -358,12 +421,13 @@ function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
       [x, y] = [lerp(a[0], g[0], t), lerp(a[1], g[1], t)];
     } else {
       const t = ease((p - 0.3) / 0.7);
-      [x, y] = [lerp(g[0], s[0], t), lerp(g[1], s[1], t)];
+      [x, y] = along(d.path.slice(1), t);
       z += d.rise * t;
     }
     if (d.dances && p >= 1) z += Math.max(0, Math.sin(clock * 5 + d.phase)) * 0.25;
     const [px, py] = project(scene.floor, x, y, FLOOR_TOP + z);
-    const fadeIn = clamp01(p / 0.15);
+    const fadeIn = d.colour === DEEP_BLUE_DOT ? clamp01((p - 0.3) / 0.15) : clamp01(p / 0.15);
+    if (fadeIn <= 0) continue;
     if (fadeIn >= 1) {
       const path = settled[d.colour];
       path.moveTo(px + r, py - r);

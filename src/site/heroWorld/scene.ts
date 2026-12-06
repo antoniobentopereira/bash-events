@@ -21,7 +21,19 @@ export type Piece = { name: string; shapes: Shape[] };
  * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
  * height the dots stand at (a grandstand's tier), in metres; the floor (`FLOOR_TOP`) when left out.
  */
-export type CrowdArea = { x0: number; x1: number; y0: number; y1: number; share: number; dance?: boolean; z?: number };
+export type CrowdArea = {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  share: number;
+  dance?: boolean;
+  z?: number;
+  /** Which gate its dots come in by (an index into `gates`); the nearest gate when left out. */
+  gate?: number;
+  /** Floor points (metres) its dots walk through after the gate, so they keep to the walkways (off the courts). */
+  via?: [number, number][];
+};
 
 /**
  * Where the crowd stands unless an area says otherwise, in metres: the top of the festa's, the tennis open's and
@@ -80,6 +92,21 @@ export function zoomAbout(sceneFloor: number, cameraFloor: number) {
   const z = sceneFloor / cameraFloor;
   const [cx, cy] = FLOOR_CENTRE;
   return `matrix(${z} 0 0 ${z} ${cx * (1 - z)} ${cy * (1 - z)})`;
+}
+
+/**
+ * How far a piece is from a floor point, in metres: from the point to the nearest edge of the piece's footprint
+ * (0 when the point is inside it). The scene turns solid outward from the Guardian's tick by this distance.
+ */
+export function pieceDistance(piece: Piece, x: number, y: number): number {
+  const extents = piece.shapes.map((s) => (s.kind === "box" ? [s.x0, s.x1, s.y0, s.y1] : [s.x - s.r, s.x + s.r, s.y - s.r, s.y + s.r]));
+  const [x0, x1, y0, y1] = [
+    Math.min(...extents.map((e) => e[0])),
+    Math.max(...extents.map((e) => e[1])),
+    Math.min(...extents.map((e) => e[2])),
+    Math.max(...extents.map((e) => e[3])),
+  ];
+  return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
 }
 
 /** A spot the swarm's cursors gather on: a point on screen and the half-size of the area they spread over. */
@@ -416,12 +443,13 @@ export const TENNIS: Scene = {
       { x: 60, y: 52, dx: 1, dy: 0 },
     ],
     areas: [
-      // Spectators on the tiers, the food court, the walk between the courts, the outer court's side.
-      ...TIERS.map((t) => ({ x0: 29, x1: 57, y0: 29 - t.to + 0.6, y1: 29 - t.from - 0.6, z: t.z, share: 0.13 })),
-      ...TIERS.map((t) => ({ x0: 26 - t.to + 0.6, x1: 26 - t.from - 0.6, y0: 32, y1: 46, z: t.z, share: 0.08 })),
-      { x0: 11.5, x1: 21, y0: 53, y1: 79, share: 0.2 },
-      { x0: 27, x1: 59, y0: 49, y1: 55.5, share: 0.1 },
-      { x0: 27, x1: 59, y0: 74.5, y1: 81, share: 0.07 },
+      // Spectators on the tiers, the food court, the walk between the courts, the outer court's side. Nobody
+      // crosses a court: the back tiers' crowd walks up the right-hand wall, the left tiers' along the walk.
+      ...TIERS.map((t) => ({ x0: 29, x1: 57, y0: 29 - t.to + 0.6, y1: 29 - t.from - 0.6, z: t.z, share: 0.13, gate: 1, via: [[59.4, 29.5]] as [number, number][] })),
+      ...TIERS.map((t) => ({ x0: 26 - t.to + 0.6, x1: 26 - t.from - 0.6, y0: 32, y1: 46, z: t.z, share: 0.08, gate: 1, via: [[24, 52]] as [number, number][] })),
+      { x0: 11.5, x1: 21, y0: 53, y1: 79, share: 0.2, gate: 0 },
+      { x0: 27, x1: 59, y0: 49, y1: 55.5, share: 0.1, gate: 1 },
+      { x0: 27, x1: 59, y0: 74.5, y1: 81, share: 0.07, gate: 0 },
     ],
     keepClear: FOOD_TABLES.map(([x, y]) => ({ x, y, r: 1.3 })),
   },

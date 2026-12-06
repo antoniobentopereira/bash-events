@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { HeroStage, STAGE } from "../HeroStage";
 import { drawWorld, makeCrowd, makeSwarm, readPalette, stepSwarm, type View, type WorldState } from "./draw";
-import { pieceSpots, project, SCENES, zoomAbout, type Scene, type Spot } from "./scene";
+import { pieceDistance, pieceSpots, project, SCENES, zoomAbout, type Scene, type Spot } from "./scene";
 import { fineGridOpacity, FloorGrid, gridTransform } from "./FloorGrid";
 import { ScenePieces } from "./ScenePieces";
 
@@ -29,25 +29,57 @@ const T = {
   build: 1.85,
   travel: 0.2,
   dwell: 0.42,
-  crowdFor: 2.1,
-  hold: 2,
+  crowdFor: 1.7,
+  // Shortened in ticket 61 (critique F8) from 2 s; with the crowd's last steps, the finished scene still holds
+  // about 2 s, as Antonio's feel review asked (ticket 58).
+  hold: 1.6,
 };
 
 /**
  * The beats after the build, timed from when the scene's last piece is built (so a scene with more pieces
- * simply runs longer). Seven pieces (the festa, the tennis open) make a cycle of about 13.2 s, six (the wedding,
- * the convention) about 12.6 s.
+ * simply runs longer). Seven pieces (the festa, the tennis open) make a cycle of about 12.4 s, six (the wedding,
+ * the convention) about 11.8 s.
  */
 function cycle(pieceCount: number) {
   const built = T.build + pieceCount * (T.travel + T.dwell);
   const guardianIn = built + 0.05;
+  const press = guardianIn + 0.7;
   const crowd = guardianIn + 1.55;
   const clear = crowd + T.crowdFor + T.hold;
   // The clear takes 1.3 s: the scene fades back to wireframe and away while the camera moves (CAMERA).
-  return { built, guardianIn, press: guardianIn + 0.7, solid: guardianIn + 1, confirmed: guardianIn + 1.35, crowd, clear, end: clear + 1.3 };
+  const ring = press + SOLID.ringAfterPress;
+  return { built, guardianIn, press, ring, solid: ring + SOLID.afterRing, confirmed: guardianIn + 1.35, crowd, clear, end: clear + 1.3 };
 }
 
+/**
+ * Turning solid, from the tick outward: a piece starts as the Guardian's ring reaches it (up to `spread` s after
+ * the first), fades in over `fade` s, and its wireframe fades out once the solid has mostly arrived, so a piece
+ * "pours" solid rather than the whole scene ghosting. The clear runs the other way, far pieces first.
+ */
+const SOLID = {
+  /** The ring goes out just after the press, runs `ring` s, and reaches `reachPast` metres beyond the farthest piece. */
+  ringAfterPress: 0.1,
+  ring: 0.9,
+  reachPast: 2,
+  /** The first piece turns solid just after the ring sets off. */
+  afterRing: 0.05,
+  spread: 0.5,
+  fade: 0.45,
+  wireAfter: 0.3,
+  wireFade: 0.35,
+  clearSpread: 0.3,
+};
+
 const SWARM = { desktop: 10, phone: 5 };
+
+/** Which corners of the brief card the Agents carry it by: bottom left, top right (their labels fall off the paper). */
+const HOLDS = [
+  { hx: -1, hy: 1 },
+  { hx: 1, hy: -1 },
+];
+
+/** How far below the canvas's top edge the carried card's centre stays, in stage units (half a card and a margin). */
+const CARD_CLEARANCE = 80;
 
 /** Between scenes: the camera pulls back while the scene clears; after the last scene, a soft fade to the first. */
 const CAMERA = { pull: 1.1, fadeOut: 0.5, fadeIn: 0.6 };
@@ -81,7 +113,8 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     let fade: gsap.core.Timeline | undefined;
     const setCaption = (event: string, text: string, instant = false) => {
       fade?.kill();
-      const newScene = eventLine.textContent !== event;
+      // A new scene, or a caption that faded out whole as the last scene cleared (see `clearCaption`).
+      const newScene = eventLine.textContent !== event || Number(gsap.getProperty(caption, "opacity")) < 1;
       if (instant || (!newScene && beat.textContent === text)) {
         eventLine.textContent = event;
         beat.textContent = text;
@@ -96,8 +129,17 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
         .call(() => {
           eventLine.textContent = event;
           beat.textContent = text;
+          // The beat line faded out as the last scene cleared; it comes back with the caption.
+          if (newScene) gsap.set(beat, { opacity: 1, y: 0 });
         })
         .fromTo(target, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" });
+    };
+    // As a scene clears: the beat line fades out (the whole caption after the last scene), so "Confirmed" never
+    // sits over an empty floor. Outside the main timeline, like `setCaption`: a tween inside it would be rewound
+    // when the loop repeats, flashing the old caption back.
+    const clearCaption = (whole: boolean) => {
+      fade?.kill();
+      fade = gsap.timeline().to(whole ? caption : beat, { opacity: 0, duration: 0.4, ease: "power1.in" });
     };
 
     const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "power2.inOut" } });
@@ -121,14 +163,20 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       const solids = pieces.map((p) => p.solid);
       const dots = makeCrowd(scene, phone ? Math.round(scene.crowd.count / 2) : scene.crowd.count);
 
-      // Where things come from and go to, in stage units. The swarm's route: in from the upper right, one stop
-      // per piece, out to the upper right.
-      const offStage: Spot[] = [{ x: STAGE.width * 0.82, y: -STAGE.headroom - 80, rx: 90, ry: 40 }];
+      // Where things come from and go to, in stage units. The swarm's route: in from off the right edge at
+      // mid-height (clear of the caption above the back corner), one stop per piece, out the same way.
+      const offStage: Spot[] = [{ x: STAGE.width + 100, y: STAGE.height * 0.35, rx: 90, ry: 40 }];
       const route: Spot[][] = [offStage, ...scene.pieces.map((piece) => pieceSpots(scene, piece)), offStage];
       const brief = scene.brief;
       const [briefX, briefY] = project(scene.floor, (brief.x0 + brief.x1) / 2, (brief.y0 + brief.y1) / 2);
-      const carryTo = { x: briefX, y: briefY - 150 };
-      const carryFrom = { x: carryTo.x - 260, y: carryTo.y - 140 };
+      // The card is carried in from the upper left, but never from above the canvas's top edge (a brief near
+      // the back of the floor, as in the convention, is carried in level instead).
+      const carryTop = -STAGE.headroom + CARD_CLEARANCE;
+      const carryTo = { x: briefX, y: Math.max(briefY - 150, carryTop) };
+      const carryFrom = { x: carryTo.x - 260, y: Math.max(carryTo.y - 140, carryTop) };
+      // How far each piece is from the tick, for the solid turn; the ring goes a little past the farthest.
+      const distances = scene.pieces.map((piece) => pieceDistance(piece, scene.tick.x, scene.tick.y));
+      const farthest = Math.max(...distances, 1);
       const [tickX, tickY] = project(scene.floor, scene.tick.x, scene.tick.y, 0.4);
       const C = cycle(pieces.length);
       const start = offset;
@@ -136,34 +184,31 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
 
       const state: WorldState = {
         card: { x: 0, y: 0, flat: 0, opacity: 0 },
-        agents: scene.agents.map(() => ({ x: 0, y: 0, opacity: 0, press: 0 })),
+        agents: scene.agents.map((_, i) => ({ x: 0, y: 0, opacity: 0, press: 0, ...HOLDS[i % HOLDS.length] })),
         swarm: { stop: 0, opacity: 0 },
-        guardian: { x: 0, y: 0, opacity: 0, press: 0, tick: 0, badge: 0 },
+        guardian: { x: 0, y: 0, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: 0 },
         crowd: { t: 0, opacity: 0 },
       };
 
-      // Reset at the start of the loop: an empty floor, every piece unbuilt. Then, at the scene's own start,
-      // everyone off stage and the camera on this scene.
+      // Reset at the start of the loop: an empty floor, every piece unbuilt and hidden (a dash at offset 1 still
+      // leaves a sliver, so an unbuilt piece's wires stay at opacity 0 until the swarm draws it). Then, at the
+      // scene's own start, everyone off stage and the camera on this scene.
       tl.set(allLines, { attr: { "stroke-dashoffset": 1 } }, 0)
-        .set(wires, { opacity: 1 }, 0)
+        .set(wires, { opacity: 0 }, 0)
         .set(solids, { opacity: 0 }, 0)
         .set(camera, { scene: index }, start)
         .set(state.card, { ...carryFrom, flat: 0, opacity: 0 }, start)
         .set(state.swarm, { stop: 0, opacity: 0 }, start)
-        .set(state.guardian, { x: tickX + 240, y: tickY - 200, opacity: 0, press: 0, tick: 0, badge: 0 }, start)
+        .set(state.guardian, { x: tickX + 240, y: tickY - 200, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: farthest + SOLID.reachPast }, start)
         .set(state.crowd, { t: 0, opacity: 1 }, start)
         .call(() => setCaption(scene.event, scene.beats.brief), [], start + 0.01);
 
-      // Brief: the Agents carry the card in from the upper left, then it settles flat on the floor.
-      const holds = [
-        { dx: -58, dy: -36 },
-        { dx: 50, dy: 30 },
-      ];
+      // Brief: the Agents carry the card in from the upper left (each by a corner, see HOLDS), then it settles
+      // flat on the floor.
       state.agents.forEach((agent, i) => {
-        const hold = holds[i % holds.length];
-        tl.set(agent, { x: carryFrom.x + hold.dx, y: carryFrom.y + hold.dy, opacity: 0, press: 0 }, start)
+        tl.set(agent, { x: carryFrom.x, y: carryFrom.y, opacity: 0, press: 0 }, start)
           .to(agent, { opacity: 1, duration: 0.3, ease: "none" }, start + T.agentsIn)
-          .to(agent, { x: carryTo.x + hold.dx, y: carryTo.y + hold.dy, duration: T.carry, ease: "power3.out" }, start + T.agentsIn)
+          .to(agent, { x: carryTo.x, y: carryTo.y, duration: T.carry, ease: "power3.out" }, start + T.agentsIn)
           .to(agent, { press: 1, duration: 0.12, yoyo: true, repeat: 1 }, start + T.settle)
           .to(agent, { x: `-=${i ? -120 : 140}`, y: "-=120", opacity: 0, duration: 0.7, ease: "power2.in" }, start + T.agentsOut);
       });
@@ -181,7 +226,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       );
       pieces.forEach((piece, i) => {
         const at = start + T.build + i * (T.travel + T.dwell);
-        tl.set(state.swarm, { stop: i + 1 }, i ? at : start + T.swarmIn).to(
+        tl.set(state.swarm, { stop: i + 1 }, i ? at : start + T.swarmIn).set(piece.wire, { opacity: 1 }, at + T.travel).to(
           piece.lines,
           { attr: { "stroke-dashoffset": 0 }, duration: T.dwell + 0.1, ease: "power1.inOut", stagger: Math.min(0.05, (T.dwell * 0.6) / piece.lines.length) },
           at + T.travel,
@@ -189,24 +234,36 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       });
       tl.set(state.swarm, { stop: route.length - 1 }, start + C.built).to(state.swarm, { opacity: 0, duration: 0.5, ease: "power1.in" }, start + C.built + 0.1);
 
-      // Tick: the Guardian arrives, presses, the check draws in; the scene turns solid.
+      // Tick: the Guardian arrives, presses, the check draws in and a ring goes out across the floor; the scene
+      // turns solid from the tick outward, each piece as the ring reaches it.
       tl.call(() => setCaption(scene.event, scene.beats.tick), [], start + C.guardianIn)
         .to(state.guardian, { opacity: 1, duration: 0.3, ease: "none" }, start + C.guardianIn)
         .to(state.guardian, { x: tickX, y: tickY, duration: 0.7, ease: "power3.out" }, start + C.guardianIn)
         .to(state.guardian, { press: 1, duration: 0.1, yoyo: true, repeat: 1 }, start + C.press)
         .to(state.guardian, { badge: 1, duration: 0.15, ease: "none" }, start + C.press + 0.05)
         .to(state.guardian, { tick: 1, duration: 0.35, ease: "power2.out" }, start + C.press + 0.1)
-        .to(solids, { opacity: 1, duration: 0.7, stagger: 0.04, ease: "power1.out" }, start + C.solid)
-        .to(wires, { opacity: 0, duration: 0.7, ease: "power1.out" }, start + C.solid)
-        .call(() => setCaption(scene.event, scene.beats.confirmed), [], start + C.confirmed)
+        .to(state.guardian, { ring: 1, duration: SOLID.ring, ease: "none" }, start + C.ring);
+      pieces.forEach((piece, i) => {
+        const at = start + C.solid + SOLID.spread * (distances[i] / farthest);
+        tl.to(piece.solid, { opacity: 1, duration: SOLID.fade, ease: "power1.out" }, at).to(
+          piece.wire,
+          { opacity: 0, duration: SOLID.wireFade, ease: "power1.out" },
+          at + SOLID.wireAfter,
+        );
+      });
+      tl.call(() => setCaption(scene.event, scene.beats.confirmed), [], start + C.confirmed)
         .to(state.guardian, { x: "+=180", y: "-=160", opacity: 0, badge: 0, duration: 0.7, ease: "power2.in" }, start + C.confirmed + 0.2);
 
-      // Crowd: the dots come in through the gates and fill the floor; hold; then the scene clears.
+      // Crowd: the dots come in through the gates and fill the floor; hold; then the scene clears (the solids far
+      // pieces first) and the caption's beat line fades.
       tl.to(state.crowd, { t: 1, duration: T.crowdFor, ease: "none" }, start + C.crowd)
         .to(state.crowd, { opacity: 0, duration: 0.5, ease: "none" }, start + C.clear)
         .to(wires, { opacity: 1, duration: 0.4, ease: "none" }, start + C.clear)
-        .to(solids, { opacity: 0, duration: 0.5, ease: "power1.in" }, start + C.clear)
-        .to(wires, { opacity: 0, duration: 0.45, ease: "none" }, start + C.clear + 0.5);
+        .call(() => clearCaption(index === scenes.length - 1), [], start + C.clear);
+      pieces.forEach((piece, i) => {
+        tl.to(piece.solid, { opacity: 0, duration: 0.4, ease: "power1.in" }, start + C.clear + SOLID.clearSpread * (1 - distances[i] / farthest));
+      });
+      tl.to(wires, { opacity: 0, duration: 0.45, ease: "none" }, start + C.clear + 0.5);
 
       // The camera, while the scene clears: it pulls back to the next scene's bigger floor, or, after the last
       // scene, the floor grid fades out and back in at the first scene's scale.
@@ -214,13 +271,15 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       if (next) {
         tl.to(camera, { floor: next.floor, duration: CAMERA.pull, ease: "power2.inOut" }, start + C.clear + 0.1);
       } else {
-        tl.to(grid, { opacity: 0, duration: CAMERA.fadeOut, ease: "power1.in" }, start + C.clear)
+        // The scene fades with the grid, so nothing of it is left when the camera jumps (6 times closer).
+        tl.set(group, { opacity: 1 }, 0)
+          .to([grid, group], { opacity: 0, duration: CAMERA.fadeOut, ease: "power1.in" }, start + C.clear)
           .set(camera, { floor: scenes[0].floor }, start + C.clear + CAMERA.fadeOut)
           .to(grid, { opacity: 1, duration: CAMERA.fadeIn, ease: "power1.out" }, start + C.clear + CAMERA.fadeOut);
       }
       tl.set({}, {}, start + C.end);
 
-      return { scene, group, state, dots, route, C };
+      return { scene, group, state, dots, route, C, tickPoint: { x: tickX, y: tickY } };
     });
 
     // The SVG follows the camera: the floor grid and every scene, zoomed about the floor's centre.
@@ -252,10 +311,12 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     sizes.observe(canvas);
 
     if (reduce) {
-      // The first scene finished, still: solid, with its crowd, "Confirmed".
+      // The first scene finished, still: solid, with its crowd, and the Guardian's tick on it, so the still
+      // shows who answers for it.
       const first = worlds[0];
       tl.seek(first.C.crowd + T.crowdFor + 0.1, true);
-      setCaption(first.scene.event, first.scene.beats.confirmed, true);
+      Object.assign(first.state.guardian, { ...first.tickPoint, opacity: 1, press: 0, badge: 1, tick: 1, ring: 0 });
+      setCaption(first.scene.event, first.scene.beats.tick, true);
       resize();
       return () => {
         sizes.disconnect();

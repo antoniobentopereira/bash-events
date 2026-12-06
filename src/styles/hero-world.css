@@ -103,7 +103,7 @@
 .hw-caption {
   position: absolute;
   top: 0;
-  right: calc(10vw + var(--site-gutter));
+  right: calc(var(--hw-bleed) + var(--site-gutter));
   text-align: right;
   color: var(--mist);
   font-size: var(--s-text-sm);
@@ -126,7 +126,6 @@
 /* Phones and tablets: the world is in the flow above the copy, so the caption sits just above it, clear of the hall. */
 @media (max-width: 59.99rem) {
   .hw-caption {
-    right: calc(30vw + var(--site-gutter));
     transform: translateY(-100%);
   }
 }
