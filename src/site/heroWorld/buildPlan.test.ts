@@ -12,7 +12,7 @@ const HOME = { x: 900, y: 150 };
 
 describe("planBuild", () => {
   it("draws every line exactly once, one at a time per cursor, within the build budget", () => {
-    const plan = planBuild(LINES, 3, HOME, { budget: [2, 3] });
+    const plan = planBuild(LINES, [HOME, HOME, HOME], { budget: [2, 3] });
 
     expect(plan.strokes.map((s) => s.line).sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     for (const strokes of plan.byCursor) {
@@ -28,17 +28,25 @@ describe("planBuild", () => {
     // Six short lines at the left of the floor, then six at the right, in build order.
     const cluster = (x: number) => Array.from({ length: 6 }, (_, i) => line(x + i * 6, 0, x + i * 6, 20));
     const lines = [...cluster(0), ...cluster(500)];
-    const plan = planBuild(lines, 2, { x: 250, y: 300 }, { budget: [1, 3] });
+    const plan = planBuild(lines, [{ x: 250, y: 300 }, { x: 250, y: 300 }], { budget: [1, 3] });
 
     const firstAt = plan.byCursor.map((strokes) => lines[strokes[0].line].points[0][0]);
     expect(Math.abs(firstAt[0] - firstAt[1])).toBeGreaterThan(300);
+  });
+
+  it("lets a cursor work at a slower pace: it moves and draws slower and so takes fewer lines", () => {
+    const plan = planBuild(LINES, [HOME, HOME, HOME], { budget: [2, 3], pace: [3, 1, 1] });
+
+    const drawTime = (c: number) => plan.byCursor[c].reduce((sum, s) => sum + s.drawEnd - s.drawStart, 0) / plan.byCursor[c].length;
+    expect(plan.byCursor[0].length).toBeLessThan(plan.byCursor[1].length);
+    expect(drawTime(0)).toBeGreaterThan(2 * drawTime(1));
   });
 });
 
 describe("cursorAt", () => {
   it("waits off stage, then its tip follows the line it is drawing", () => {
     const lines = [line(0, 0, 200, 0)];
-    const plan = planBuild(lines, 1, HOME, { budget: [1, 1] });
+    const plan = planBuild(lines, [HOME], { budget: [1, 1] });
     const [stroke] = plan.byCursor[0];
 
     expect(cursorAt(plan, lines, 0, HOME, 0)).toEqual(HOME);

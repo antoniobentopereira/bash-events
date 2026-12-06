@@ -72,10 +72,12 @@ const SOLID = {
 const SWARM = { desktop: 10, phone: 5 };
 
 /**
- * The build: each Bash cursor draws whole lines on its own (`buildPlan.ts`), the plan fitted to 4.2 to 5.2 s
- * whatever the scene's line count. Each line is sampled at `samples` points for the cursor's tip to follow.
+ * The build: each Bash cursor draws whole lines on its own (`buildPlan.ts`), the plan fitted to 5.2 to 6.2 s
+ * whatever the scene's line count (Antonio: 4.2 to 5.2 s was too fast). The cursor with the "Bash" label moves
+ * and draws at a third of the others' pace, so its label can be read. Each line is sampled at `samples` points
+ * for the cursor's tip to follow.
  */
-const BUILD = { budget: [4.2, 5.2] as [number, number], samples: 32 };
+const BUILD = { budget: [5.2, 6.2] as [number, number], leaderPace: 3, samples: 32 };
 
 /** Where the swarm waits off stage: off the right edge at mid-height, clear of the caption above the back corner. */
 const SWARM_HOME: Point = { x: STAGE.width + 100, y: STAGE.height * 0.35 };
@@ -185,11 +187,15 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       const solids = pieces.map((p) => p.solid);
       const dots = makeCrowd(scene, phone ? Math.round(scene.crowd.count / 2) : scene.crowd.count);
 
-      // The swarm's work plan: every line of the scene, in build order (pieces back to front), shared out.
-      const lines = allLines.map((el) => sampleLine(el as SVGGeometryElement, BUILD.samples));
-      const plan = planBuild(lines, swarmCount, SWARM_HOME, { budget: BUILD.budget });
       const brief = scene.brief;
       const [briefX, briefY] = project(scene.floor, (brief.x0 + brief.x1) / 2, (brief.y0 + brief.y1) / 2);
+      // The swarm's work plan: every line of the scene, in build order (pieces back to front), shared out.
+      const lines = allLines.map((el) => sampleLine(el as SVGGeometryElement, BUILD.samples));
+      const pace = Array.from({ length: swarmCount }, (_, i) => (i === 0 ? BUILD.leaderPace : 1));
+      // The cursor with the "Bash" label starts on the brief, where the Agents left it (at its slow pace it
+      // would otherwise spend its first second flying in from off stage); the others come in from off stage.
+      const sceneHomes = homes.map((h, i) => (i === 0 ? { x: briefX, y: briefY } : h));
+      const plan = planBuild(lines, sceneHomes, { budget: BUILD.budget, pace });
       // The card is carried in from the upper left, but never from above the canvas's top edge (a brief near
       // the back of the floor, as in the convention, is carried in level instead).
       const carryTop = -STAGE.headroom + CARD_CLEARANCE;
@@ -296,7 +302,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       }
       tl.set({}, {}, start + C.end);
 
-      return { scene, group, state, dots, lines, plan, start, C, tickPoint: { x: tickX, y: tickY } };
+      return { scene, group, state, dots, lines, plan, homes: sceneHomes, start, C, tickPoint: { x: tickX, y: tickY } };
     });
 
     // The SVG follows the camera: the floor grid and every scene, zoomed about the floor's centre.
@@ -317,7 +323,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       const w = worlds[camera.scene];
       // The swarm's cursors, from the plan at the timeline's time (they move only while it plays).
       const t = tl.time() - w.start - T.swarmIn;
-      swarm.forEach((c, i) => Object.assign(c, cursorAt(w.plan, w.lines, i, homes[i], t)));
+      swarm.forEach((c, i) => Object.assign(c, cursorAt(w.plan, w.lines, i, w.homes[i], t)));
       drawWorld(view, colours, w.scene, w.state, swarm, w.dots, clock, w.scene.floor / camera.floor);
     };
     const resize = () => {

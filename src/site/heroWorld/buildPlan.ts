@@ -27,6 +27,8 @@ export type BuildPlan = {
 export type PlanOptions = {
   /** The build's length is kept within [min, max] seconds: the plan is sped up or slowed down to fit. */
   budget: [number, number];
+  /** Each cursor's pace: how many times longer its moves and lines take (1 when left out). */
+  pace?: number[];
 };
 
 /** Stage units per second, and the shortest and longest a single move takes before the plan is fitted. */
@@ -50,8 +52,10 @@ export function lineLength(line: PlanLine) {
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
-export function planBuild(lines: PlanLine[], cursorCount: number, home: Point, options: PlanOptions): BuildPlan {
-  const cursors = Array.from({ length: cursorCount }, () => ({ free: 0, at: [home.x, home.y] as [number, number] }));
+/** Plans the build for one cursor per entry in `homes`: where each starts, and comes back to after its last line. */
+export function planBuild(lines: PlanLine[], homes: Point[], options: PlanOptions): BuildPlan {
+  const cursorCount = homes.length;
+  const cursors = homes.map((home) => ({ free: 0, at: [home.x, home.y] as [number, number] }));
   const waiting = lines.map((_, i) => i);
   const strokes: Stroke[] = [];
   while (waiting.length) {
@@ -64,8 +68,9 @@ export function planBuild(lines: PlanLine[], cursorCount: number, home: Point, o
     const apart = window.filter((i) => busy.every(([x, y]) => Math.hypot(lines[i].points[0][0] - x, lines[i].points[0][1] - y) >= SPACING));
     const pick = (apart.length ? apart : window).reduce((best, i) => (distance(i) < distance(best) ? i : best));
     waiting.splice(waiting.indexOf(pick), 1);
-    const travel = clamp(distance(pick) / TRAVEL.speed, TRAVEL.min, TRAVEL.max);
-    const draw = clamp(lineLength(lines[pick]) / DRAW.speed, DRAW.min, DRAW.max);
+    const pace = options.pace?.[c] ?? 1;
+    const travel = pace * clamp(distance(pick) / TRAVEL.speed, TRAVEL.min, TRAVEL.max);
+    const draw = pace * clamp(lineLength(lines[pick]) / DRAW.speed, DRAW.min, DRAW.max);
     const stroke = { line: pick, cursor: c, travelFrom: cursor.free, drawStart: cursor.free + travel, drawEnd: cursor.free + travel + draw };
     strokes.push(stroke);
     cursor.free = stroke.drawEnd;
