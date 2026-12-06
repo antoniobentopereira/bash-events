@@ -300,17 +300,17 @@ describe("Sound and Bash's Choice", () => {
 });
 
 describe("the plan total and the budget gap", () => {
-  it("adds up to R$128k in the Agent's draft, R$2k under the R$130k budget", () => {
+  it("adds up to R$126.5k in the Agent's draft, R$3.5k under the R$130k budget", () => {
     const state = agentsDraft();
-    expect(planTotal(state)).toBe(128_000);
-    expect(budgetGap(state)).toBe(2_000);
+    expect(planTotal(state)).toBe(126_500);
+    expect(budgetGap(state)).toBe(3_500);
   });
 
   it("follows the chosen venue", () => {
     // Terraço da Lagoa (R$42k) instead of Casa Amendoeira (R$30k).
     const state = choosePackage(agentsDraft(), "venue", "venue-terraco-lagoa-rental");
-    expect(planTotal(state)).toBe(140_000);
-    expect(budgetGap(state)).toBe(-10_000);
+    expect(planTotal(state)).toBe(138_500);
+    expect(budgetGap(state)).toBe(-8_500);
   });
 });
 
@@ -333,8 +333,8 @@ describe("the Guardian's tip", () => {
 
     expect(getFeature(state, "sound").supplier).toEqual(getFeature(draft, "sound").supplier);
     expect(getFeature(state, "sound").package.name).toBe("Small system");
-    expect(planTotal(state)).toBe(124_000); // R$10k Large system → R$6k Small system
-    expect(budgetGap(state)).toBe(6_000);
+    expect(planTotal(state)).toBe(122_500); // R$10k Large system → R$6k Small system
+    expect(budgetGap(state)).toBe(7_500);
     expect(guardianTipStatus(state)).toBe("Done");
 
     const others = (s: EventState) => getFeatures(s).filter((f) => f.id !== "sound");
@@ -349,13 +349,13 @@ describe("the Wallet", () => {
 
   it("funding it deposits the plan total once", () => {
     const state = fundWallet(fundWallet(agentsDraft()));
-    expect(walletBalance(state)).toBe(128_000);
+    expect(walletBalance(state)).toBe(126_500);
   });
 
   it("paying a sinal draws it from the balance", () => {
     // Buffet: R$32k, sinal 30% = R$9.6k.
     const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
-    expect(walletBalance(state)).toBe(128_000 - 9_600);
+    expect(walletBalance(state)).toBe(126_500 - 9_600);
   });
 
   it("a sinal cannot be paid from an empty Wallet", () => {
@@ -408,7 +408,7 @@ function allReady(): EventState {
   return getFeatures(agentsDraft()).map((f) => f.id).reduce(bookFully, agentsDraft());
 }
 
-// Due on 14 April besides Lighting (R$6k), in the Agent's draft: Venue A first half R$15k − R$9k
+// Due on 14 April besides Lighting (R$6k), in the Agent's draft: the venue's first half R$15k − R$9k
 // sinal, Buffet R$32k − R$9.6k, Sound R$10k, Decoration R$6k − R$3.6k, Cake R$6k − R$1.8k,
 // Ceremonialist R$2.5k − R$1.5k.
 const paidOn14AprilExceptLighting = 6_000 + 22_400 + 10_000 + 2_400 + 4_200 + 1_000;
@@ -482,7 +482,7 @@ describe("Payment modes", () => {
     const automatic = choosePaymentMode(fundWallet(requestFeature(agentsDraft(), "buffet")), "Automatic");
     const state = confirmFeature(automatic, "buffet");
     expect(getFeature(state, "buffet").status).toBe("Sinal needed");
-    expect(walletBalance(state)).toBe(128_000);
+    expect(walletBalance(state)).toBe(126_500);
   });
 
   it("Included with venue features have nothing to pay and show Included", () => {
@@ -531,18 +531,18 @@ describe("Supplier commission", () => {
   });
 
   it("is the paying supplier's rate times what has been paid so far", () => {
-    // Buffet A is verified (10%): its R$9.6k sinal earns Bash R$960.
+    // The buffet is verified (10%): its R$9.6k sinal earns Bash R$960.
     const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
     expect(commissionTotal(state)).toBe(960);
   });
 
   it("the commission total equals the sum of each paid supplier's rate times its price", () => {
-    // Paid in full with the smaller sound Package (R$124k): Venue A R$30k and Buffet A R$32k at 10%
-    // (verified or high volume), the other R$62k at the standard 12%.
+    // Paid in full with the smaller sound Package (R$122.5k): the venue R$30k and the buffet R$32k at 10%
+    // (verified or high volume), the other R$60.5k at the standard 12%.
     const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-onda-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = finalise(ids.reduce(bookFully, funded));
-    expect(commissionTotal(state)).toBe(3_000 + 3_200 + 7_440);
+    expect(commissionTotal(state)).toBe(3_000 + 3_200 + 7_260);
   });
 });
 
@@ -560,12 +560,12 @@ describe("finalising and withdrawing", () => {
   });
 
   it("the Wallet balance after finalising equals the deposit minus everything paid", () => {
-    // Funded with the draft's R$128k, then the R$4k smaller sound Package is picked before booking.
+    // Funded with the draft's R$126.5k, then the R$4k smaller sound Package is picked before booking.
     const funded = choosePackage(fundWallet(agentsDraft()), "sound", "sound-onda-small");
     const ids = getFeatures(funded).map((f) => f.id);
     const state = finalise(ids.reduce(bookFully, funded));
-    expect(totalPaid(state)).toBe(124_000);
-    expect(walletBalance(state)).toBe(128_000 - 124_000);
+    expect(totalPaid(state)).toBe(122_500);
+    expect(walletBalance(state)).toBe(126_500 - 122_500);
   });
 
   it("withdrawing the whole balance after finalising empties the Wallet", () => {
@@ -587,28 +587,28 @@ describe("finalising and withdrawing", () => {
 describe("withdrawing any amount", () => {
   it("can take part of the balance out before finalising", () => {
     const state = withdraw(fundWallet(agentsDraft()), 3_000);
-    expect(walletBalance(state)).toBe(125_000);
+    expect(walletBalance(state)).toBe(123_500);
     expect(withdrawn(state)).toBe(3_000);
   });
 
   it("never takes out more than the balance, nor a negative amount", () => {
     expect(walletBalance(withdraw(fundWallet(agentsDraft()), 500_000))).toBe(0);
-    expect(walletBalance(withdraw(fundWallet(agentsDraft()), -10))).toBe(128_000);
+    expect(walletBalance(withdraw(fundWallet(agentsDraft()), -10))).toBe(126_500);
   });
 
   it("can leave less than is still to pay on signed contracts", () => {
-    // Buffet A signed (R$32k), nothing paid yet; the Wallet holds R$128k.
+    // The buffet signed (R$32k), nothing paid yet; the Wallet holds R$126.5k.
     const signed = fundWallet(requestFeature(agentsDraft(), "buffet"));
     expect(stillToPay(signed)).toBe(32_000);
     const state = withdraw(signed, 100_000);
-    expect(walletBalance(state)).toBe(28_000);
+    expect(walletBalance(state)).toBe(26_500);
     expect(walletBalance(state)).toBeLessThan(stillToPay(state));
   });
 
   it("funding the Wallet again tops back up what was withdrawn", () => {
     const state = withdraw(fundWallet(agentsDraft()), 20_000);
     expect(amountToFund(state)).toBe(20_000);
-    expect(walletBalance(fundWallet(state))).toBe(128_000);
+    expect(walletBalance(fundWallet(state))).toBe(126_500);
   });
 });
 
@@ -618,7 +618,7 @@ describe("Still to pay", () => {
   });
 
   it("is the signed contracts' prices minus what has been paid", () => {
-    // Buffet A (R$32k) signed and its R$9.6k sinal paid.
+    // The buffet (R$32k) signed and its R$9.6k sinal paid.
     const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
     expect(stillToPay(state)).toBe(22_400);
   });
@@ -936,7 +936,7 @@ describe("adding features from the Marketplace", () => {
   it("adds its price to the plan and brings back Review and sign all", () => {
     const signed = reviewAndSignAll(agentsDraft());
     const state = addFeature(signed, "valet-chave-five");
-    expect(planTotal(state)).toBe(128_000 + 2_000);
+    expect(planTotal(state)).toBe(126_500 + 2_000);
     expect(nextStep(state)).toBe("Review and sign all");
   });
 

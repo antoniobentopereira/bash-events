@@ -397,25 +397,25 @@ export const SUPPLIERS: Supplier[] = [
 
   // Security and fire brigade: per guard per shift.
   supplier("security", "security-leal", "Guarda Leal Segurança", {}, [
-    ["two", "2 guards", 1_500, false, "After", 4.6, 150, ["2 guards at the door", "6 hours"]],
-    ["three", "3 guards", 3_000, false, "After", 4.9, 300, ["3 guards", "9 hours, setup to close", "Supervisor on call", "Guest-list control"]],
-    ["four", "4 guards and brigade", 5_500, false, "After", 4.8, 600, ["4 guards and a supervisor", "Parking watch", "2 civil firefighters"]],
+    ["two", "2 guards", 900, false, "After", 4.6, 150, ["2 guards at the door", "6 hours"]],
+    ["three", "3 guards", 1_500, false, "After", 4.9, 300, ["3 guards", "9 hours, setup to close", "Supervisor on call", "Guest-list control"]],
+    ["four", "4 guards and brigade", 3_000, false, "After", 4.8, 600, ["4 guards and a supervisor", "Parking watch", "2 civil firefighters"]],
   ]),
   supplier("security", "security-vigilia", "Vigília Eventos", {}, [
-    ["two", "2 guards", 1_200, false, "After", 4.7, 150, ["2 guards", "6 hours"]],
-    ["three", "3 guards", 2_600, false, "After", 4.8, 300, ["3 guards", "Guest-list controller"]],
+    ["two", "2 guards", 800, false, "After", 4.7, 150, ["2 guards", "6 hours"]],
+    ["three", "3 guards", 1_300, false, "After", 4.8, 300, ["3 guards", "Guest-list controller"]],
   ]),
   supplier("security", "security-escudo", "Escudo Rio", {}, [
-    ["three", "3 guards", 2_200, false, "After", 4.5, 300, ["3 guards", "7 hours"]],
-    ["five", "5 guards", 3_800, false, "After", 4.6, 600, ["5 guards", "Supervisor"]],
+    ["three", "3 guards", 1_100, false, "After", 4.5, 300, ["3 guards", "7 hours"]],
+    ["five", "5 guards", 2_000, false, "After", 4.6, 600, ["5 guards", "Supervisor"]],
   ]),
   supplier("security", "security-brigada", "Brigada Alerta", {}, [
     ["brigade", "Fire brigade", 1_400, false, "After", 4.8, 300, ["2 civil firefighters", "Extinguisher check"]],
-    ["brigade-first-aid", "Brigade and first aid", 2_800, false, "After", 4.7, 600, ["2 civil firefighters", "First-aid post", "Nurse"]],
+    ["brigade-first-aid", "Brigade and first aid", 2_200, false, "After", 4.7, 600, ["2 civil firefighters", "First-aid post", "Nurse"]],
   ]),
   supplier("security", "security-sentinela", "Sentinela Segurança Patrimonial", { booked: true }, [
-    ["three", "3 guards", 2_400, false, "After", 4.9, 300, ["3 guards", "8 hours"]],
-    ["four", "4 guards", 3_200, false, "After", 4.8, 500, ["4 guards", "Supervisor"]],
+    ["three", "3 guards", 1_200, false, "After", 4.9, 300, ["3 guards", "8 hours"]],
+    ["four", "4 guards", 1_800, false, "After", 4.8, 500, ["4 guards", "Supervisor"]],
   ]),
 
   // Ceremonialists: day-of coordination or full planning.
