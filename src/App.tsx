@@ -5,6 +5,7 @@ import { SiteHome } from "./site/Home";
 import { HowItWorks } from "./site/HowItWorks";
 import { Pricing } from "./site/Pricing";
 import { OurStory } from "./site/OurStory";
+import { ForAgents } from "./site/ForAgents";
 import SignIn from "./signin/SignIn";
 import { Announcer } from "./ui/Announcer";
 import { ScreenTitle } from "./ui/ScreenTitle";
@@ -13,7 +14,7 @@ import { ScreenTitle } from "./ui/ScreenTitle";
 const PlatformRoutes = lazy(() => import("./platform/PlatformRoutes"));
 
 // Site pages built so far; the rest show the coming-soon page.
-const BUILT_PAGES = new Set(["/", "/how-it-works", "/pricing", "/our-story"]);
+const BUILT_PAGES = new Set(["/", "/how-it-works", "/pricing", "/our-story", "/for-agents"]);
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/our-story" element={<OurStory />} />
+          <Route path="/for-agents" element={<ForAgents />} />
           {SITE_PAGES.filter((page) => !BUILT_PAGES.has(page.path)).map((page) => (
             <Route key={page.path} path={page.path} element={<ComingSoon title={page.label} />} />
           ))}

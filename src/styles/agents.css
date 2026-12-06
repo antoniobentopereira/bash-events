@@ -1,0 +1,632 @@
+/*
+ * For agents (ticket 55; src/site/ForAgents.tsx). DESIGN.md "Site For agents".
+ * A night hero with the example MCP session beside the words, the seven capabilities with their tools (paper),
+ * the Mandate (mist), the venue twin and its JSON (paper) and the agent share of bookings as the page's one red band.
+ * Code and data are set in --font-code; nothing else on the page is.
+ */
+
+/* --- Hero: the words on the left, the example session on the right, on night blue --- */
+.agents-hero {
+  display: flex;
+  align-items: center;
+  min-height: 88svh;
+  padding: 8rem var(--site-gutter) var(--space-9);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.agents-hero-inner {
+  display: grid;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 64rem) {
+  .agents-hero-inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    column-gap: var(--space-8);
+  }
+}
+
+.agents-title {
+  max-width: 13ch;
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(2.75rem, 5.4vw, 5.25rem);
+  text-wrap: balance;
+}
+
+.agents-lead {
+  max-width: 34rem;
+  margin: var(--space-5) 0 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.agents-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
+
+.agents-hero .soon-note-button:hover {
+  background: var(--wash-on-dark);
+}
+
+/* --- The example session: a code panel outlined on night blue, its turns landing once --- */
+.session {
+  min-width: 0;
+  margin: 0;
+}
+
+.session-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border-on-dark);
+  border-bottom: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.session-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+.session-label svg {
+  flex-shrink: 0;
+}
+
+.session-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.session-replay:hover {
+  background: var(--wash-on-dark);
+  color: var(--white);
+}
+
+/* Nothing to replay when nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .session-replay {
+    display: none;
+  }
+}
+
+.session-turns {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border-on-dark);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  list-style: none;
+  font-family: var(--font-code);
+  font-size: var(--p-text-sm);
+  line-height: 1.6;
+}
+
+@media (min-width: 40rem) {
+  .session-turns {
+    padding: var(--space-6);
+    font-size: 0.875rem;
+  }
+}
+
+/* A turn: the speaker over the body on phones, beside it from 40rem. */
+.session-turn {
+  display: grid;
+  gap: 0 var(--space-4);
+  animation: session-turn-in 600ms var(--ease-reveal) both;
+  animation-delay: calc(400ms + var(--i) * 550ms);
+}
+
+.session-turn + .session-turn {
+  margin-top: var(--space-4);
+}
+
+/* A new exchange (each agent call after the first) sits a step further from the answer before it. */
+.session-agent + .session-bash {
+  margin-top: var(--space-2);
+}
+
+@media (min-width: 40rem) {
+  .session-turn {
+    grid-template-columns: 7ch minmax(0, 1fr);
+  }
+}
+
+@keyframes session-turn-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+.session-who {
+  white-space: pre;
+}
+
+.session-agent .session-who {
+  color: var(--pink);
+}
+
+.session-bash .session-who {
+  color: var(--teal);
+}
+
+.session-body {
+  min-width: 0;
+  color: var(--mist);
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.session-tool,
+.session-result {
+  color: var(--white);
+  font-weight: var(--weight-semibold);
+}
+
+.session-caption {
+  max-width: 36rem;
+  margin-top: var(--space-4);
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+/* Syntax colours, on night blue only: keys world blue, strings peach, numbers and booleans white. */
+.session .code-key,
+.twin-json .code-key {
+  color: var(--world-blue);
+}
+
+.session .code-string,
+.twin-json .code-string {
+  color: var(--peach);
+}
+
+.session .code-number,
+.twin-json .code-number {
+  color: var(--white);
+}
+
+/* --- Capabilities: seven rows on hairlines, the name, the line and the tool --- */
+.capabilities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capabilities li {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--grey-200);
+}
+
+.capabilities li:last-child {
+  border-bottom: 1px solid var(--grey-200);
+}
+
+@media (min-width: 48rem) {
+  .capabilities li {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+    align-items: baseline;
+  }
+}
+
+.capabilities h3 {
+  margin: 0;
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.capabilities p {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.capabilities code {
+  justify-self: start;
+  color: var(--deep-blue);
+  font-family: var(--font-code);
+  font-size: var(--s-text-sm);
+}
+
+@media (min-width: 48rem) {
+  .capabilities code {
+    justify-self: end;
+  }
+}
+
+/* --- Mandate card: words on the left, the card on the right (the shared split band) --- */
+.mandate {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.mandate-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--grey-200);
+}
+
+.mandate-head p {
+  margin: 0;
+}
+
+.mandate-name {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.mandate-id {
+  justify-self: end;
+  color: var(--grey-700);
+  font-family: var(--font-code);
+  font-size: var(--p-text-sm);
+}
+
+.mandate-for {
+  grid-column: 1 / -1;
+  color: var(--grey-600);
+  font-size: var(--p-text-sm);
+}
+
+.mandate-rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.mandate-rows > div {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+}
+
+@container (min-width: 30rem) {
+  .mandate-rows > div {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.mandate-rows dt {
+  color: var(--grey-600);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.mandate-rows dd {
+  margin: 0;
+}
+
+.mandate-limit {
+  display: block;
+  font-family: var(--font-numbers);
+  font-size: var(--p-text-xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.mandate-meter {
+  display: block;
+  height: 8px;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+}
+
+.mandate-meter span {
+  display: block;
+  width: calc(var(--share) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--night-blue);
+  transform-origin: left;
+}
+
+.mandate-used {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--grey-600);
+  font-family: var(--font-numbers);
+  font-size: var(--p-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.mandate-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mandate-pills span {
+  padding: 2px var(--space-3);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius-pill);
+  font-size: var(--p-text-sm);
+}
+
+.mandate-asks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mandate-log-head {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grey-200);
+  color: var(--grey-600);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.mandate-log {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mandate-log li {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--grey-50);
+  font-size: var(--p-text-sm);
+}
+
+.mandate-log li.is-waiting {
+  background: var(--tint-yellow);
+}
+
+.mandate-time {
+  color: var(--grey-600);
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.mandate-status {
+  display: inline-flex;
+  grid-column: 2;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+}
+
+.mandate-status svg {
+  color: var(--deep-blue);
+}
+
+.mandate-status-waiting {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.mandate-status-waiting svg {
+  color: var(--ink);
+}
+
+@container (min-width: 30rem) {
+  .mandate-log li {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  }
+
+  .mandate-status {
+    grid-column: auto;
+  }
+}
+
+/* The build, once, as the card scrolls into view: the limit fills, then the log lands entry by entry. */
+.mandate-visual.reveal .mandate-meter span {
+  scale: 0 1;
+}
+
+.mandate-visual.reveal .mandate-log li {
+  opacity: 0;
+  translate: 0 var(--space-3);
+}
+
+.mandate-visual.reveal.is-revealed .mandate-meter span {
+  scale: 1 1;
+  transition: scale 900ms var(--ease-reveal) 300ms;
+}
+
+.mandate-visual.reveal.is-revealed .mandate-log li {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 500ms var(--ease-reveal),
+    translate 500ms var(--ease-reveal);
+  transition-delay: calc(700ms + var(--i) * 220ms);
+}
+
+/* --- Venue twin: the hall drawn on the left, its JSON on night blue on the right --- */
+.twin-visual .visual-card-frame {
+  padding: 0;
+}
+
+.twin {
+  --model-floor: #eef2f8;
+  display: grid;
+}
+
+@container (min-width: 56rem) {
+  .twin {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.twin-stage {
+  position: relative;
+  align-self: center;
+  margin: var(--space-5);
+  aspect-ratio: 840 / 580;
+}
+
+.twin-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.twin-tags {
+  position: absolute;
+  inset: 0;
+}
+
+.twin-tag {
+  position: absolute;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--p-text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+.twin-tag-measure,
+.twin-tag-power {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.twin-tag-power,
+.twin-tag-exit {
+  border-color: var(--deep-blue);
+  background: var(--deep-blue);
+  color: var(--white);
+}
+
+.twin-tag-area {
+  border-color: transparent;
+  background: none;
+  font-weight: var(--weight-medium);
+}
+
+.twin-visual .visual-card-caption {
+  max-width: 48rem;
+  text-wrap: pretty;
+}
+
+.twin-json {
+  margin: 0;
+  padding: var(--space-6);
+  overflow-x: auto;
+  background: var(--night-blue);
+  color: var(--mist);
+  font-family: var(--font-code);
+  font-size: var(--p-text-sm);
+  line-height: 1.6;
+}
+
+.twin-json code {
+  font-family: inherit;
+}
+
+/* Under 26rem a phone shows the tags too crowded: keep the measures and power, drop the rest. */
+@container (max-width: 26rem) {
+  .twin-tag:not(.twin-tag-measure, .twin-tag-power) {
+    display: none;
+  }
+}
+
+/* The build: the tags land on the drawing once as it comes into view. */
+.twin-visual.reveal .twin-tag {
+  opacity: 0;
+  translate: -50% -20%;
+}
+
+.twin-visual.reveal.is-revealed .twin-tag {
+  opacity: 1;
+  translate: -50% -50%;
+  transition:
+    opacity 500ms var(--ease-reveal) 500ms,
+    translate 500ms var(--ease-reveal) 500ms;
+}
+
+/* --- Why agents choose Bash (red): three figures on white-tint hairlines, then the ways in --- */
+.agents-figures {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .agents-figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.agents-figures li {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid color-mix(in srgb, var(--white) 45%, var(--bash-red));
+}
+
+.agents-figures strong {
+  font-family: var(--font-numbers);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.agents-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.band-why-agents .soon-note-button:hover {
+  background: var(--action-hover);
+}

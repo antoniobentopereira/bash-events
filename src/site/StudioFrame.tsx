@@ -41,7 +41,7 @@ const pts = (...points: [number, number, number][]) =>
 
 /** The drawing's frame: the stage keeps this aspect ratio, so overlay tags can sit at percentages. */
 const VIEW = { x: -350, y: -110, width: 840, height: 580 };
-const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
+export const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 
 /** Where a point in the venue lands on the stage, in percent: for the HTML tags over the drawing (How it works uses it too). */
 export function at(x: number, y: number, z = 0): CSSProperties {
@@ -249,7 +249,7 @@ function StudioChecks() {
 
 type Tone = "white" | "floor" | "mist" | "deep" | "night" | "blue" | "pink" | "gold";
 
-function Box({ x0, x1, y0, y1, z0 = 0, z1, tone = "white" }: { x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone }) {
+export function Box({ x0, x1, y0, y1, z0 = 0, z1, tone = "white" }: { x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone }) {
   return (
     <g className={`iso-box tone-${tone}`}>
       <polygon className="iso-right" points={pts([x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [x1, y0, z0])} />

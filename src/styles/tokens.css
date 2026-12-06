@@ -69,6 +69,7 @@
   /* Fonts */
   --font-text: "Clash Grotesk", system-ui, sans-serif;
   --font-numbers: "Switzer", system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; /* code and data only (For agents) */
   --font-wordmark: "M PLUS Rounded 1c", "Clash Grotesk", system-ui, sans-serif; /* wordmark only */
 
   /* Platform type scale (base 14px, compact like Linear) */
