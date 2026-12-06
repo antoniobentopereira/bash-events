@@ -2,16 +2,18 @@
 // Continue tour). Every move changes the event state only through the Tour script.
 
 import { useSyncExternalStore } from "react";
-import { getFeature, type EventState, type PaymentMode } from "../event-state/eventState";
+import { getFeature, getToday, type EventState, type PaymentMode } from "../event-state/eventState";
 import { getEventState, setEventState, subscribe as subscribeToEventState, useEventState } from "../event-state/store";
 import {
   ACTION_POINTS,
   actionPointAt,
+  actionRecorded,
   answersChoice,
   awaitsAction,
   canLeaveStep,
   choiceKey,
   PAYMENT_MODE_CHOICE,
+  recordAction,
   replayTo,
   runStep,
   tourStep,
@@ -33,12 +35,42 @@ export interface TourState {
   confirmation: string | null;
   /** True once Next was pressed on the last step: the caption is the closing card (not a 15th step). */
   closing: boolean;
+  /** The time jump the overlay plays (step 12), null when none is playing. */
+  jump: TimeJumpRun | null;
+}
+
+/**
+ * One run of the time jump overlay, from one moment to the next: a date, and whether it is a stop (the
+ * morning payments fall due, under Ask me first) or else the plain day (from) or the party night (to).
+ * The event state is already at `to`; the overlay only shows the time passing.
+ */
+export interface TimeJumpRun {
+  id: number;
+  from: string;
+  fromStop: boolean;
+  to: string;
+  toStop: boolean;
 }
 
 /** How long the confirmation shows before the Tour moves on by itself. */
 const CONFIRMATION_MS = 600;
 
-let tour: TourState = { mode: "off", step: 1, choices: {}, visit: 0, confirmation: null, closing: false };
+let tour: TourState = { mode: "off", step: 1, choices: {}, visit: 0, confirmation: null, closing: false, jump: null };
+let jumpRuns = 0;
+
+/**
+ * The time jump to show after a time jump step ran from `from`: none when time did not move (e.g. Continue
+ * tour on a step already played, or the Tour not on such a step).
+ */
+function jumpRun(step: number, from: string, fromStop: boolean): TimeJumpRun | null {
+  if (!tourStep(step).timeJump) return null;
+  const state = getEventState();
+  const to = getToday(state);
+  const toStop = awaitsAction(state, step);
+  // Time did not move: nothing to play (also Continue tour while it holds on a stop, which is already landed).
+  if (to === from && (toStop || toStop === fromStop)) return null;
+  return { id: ++jumpRuns, from, fromStop, to, toStop };
+}
 const listeners = new Set<() => void>();
 
 function update(changes: Partial<TourState>): void {
@@ -58,8 +90,10 @@ function setTourEventState(state: EventState): void {
   }
 }
 
-function goTo(step: number, choices: TourChoices): void {
-  update({ step, choices, visit: tour.visit + 1, confirmation: null, closing: false });
+/** Moves to a step whose actions already ran; `jumpFrom` is "today" before they did (for the time jump). */
+function goTo(step: number, choices: TourChoices, jumpFrom?: string): void {
+  const jump = jumpFrom ? jumpRun(step, jumpFrom, false) : null;
+  update({ step, choices, visit: tour.visit + 1, confirmation: null, closing: false, jump });
   watchActionPoint();
 }
 
@@ -86,14 +120,14 @@ export function nextStep(): void {
     if (answersChoice(step, choice.featureId, packageId)) choices = { ...choices, [choice.featureId]: packageId };
   }
   // An Action point the state already shows done (e.g. done by hand) counts as done, so Back keeps it.
-  if (actionPoint && !choices[actionPoint]) choices = { ...choices, [actionPoint]: "yes" };
+  if (actionPoint && !actionRecorded(state, actionPoint, choices)) choices = recordAction(state, actionPoint, choices);
 
   if (step === TOUR_STEPS.length) {
     update({ closing: true });
     return;
   }
   setTourEventState(runStep(state, step + 1, choices));
-  goTo(step + 1, choices);
+  goTo(step + 1, choices, getToday(state));
 }
 
 /** Back: rebuilds the previous step from the Agent's draft, reusing the choices already made. */
@@ -103,26 +137,29 @@ export function previousStep(): void {
     return;
   }
   if (tour.mode !== "on" || tour.step === 1) return;
+  // Back onto the time jump plays it again from the step before (the approvals are kept, so it never stops).
+  const before = tourStep(tour.step - 1).timeJump ? getToday(replayTo(tour.step - 2, tour.choices)) : undefined;
   setTourEventState(replayTo(tour.step - 1, tour.choices));
-  goTo(tour.step - 1, tour.choices);
+  goTo(tour.step - 1, tour.choices, before);
 }
 
 /** Ends the Tour from the closing card (Explore Bash yourself, or one of its links): the event state stays as it is. */
 export function endTour(): void {
-  update({ mode: "off", closing: false, confirmation: null });
+  update({ mode: "off", closing: false, confirmation: null, jump: null });
 }
 
 /** Exit: the event state stays as it is; the top bar offers Continue tour. */
 export function exitTour(): void {
-  update({ mode: "exited", closing: false, confirmation: null });
+  update({ mode: "exited", closing: false, confirmation: null, jump: null });
 }
 
 /** Continue tour: back to the current step, re-running its actions over any changes made by hand. */
 export function continueTour(): void {
   if (tour.mode !== "exited") return;
+  const before = getToday(getEventState());
   setTourEventState(runStep(getEventState(), tour.step, tour.choices));
   update({ mode: "on" });
-  goTo(tour.step, tour.choices);
+  goTo(tour.step, tour.choices, before);
 }
 
 /** Shows the confirmation, then moves on by itself (unless the visitor already moved, e.g. with Next). */
@@ -132,6 +169,27 @@ function confirmAndMoveOn(confirmation: string): void {
   setTimeout(() => {
     if (tour.mode === "on" && tour.visit === visit) nextStep();
   }, CONFIRMATION_MS);
+}
+
+/**
+ * On the time jump, an approval does not move the Tour on: after the confirmation the jump resumes from
+ * the stop, to the next stop or the party night (the step runs again with the approval recorded).
+ */
+function confirmAndResumeJump(confirmation: string): void {
+  const visit = tour.visit;
+  update({ confirmation });
+  setTimeout(() => {
+    if (tour.mode !== "on" || tour.visit !== visit) return;
+    const from = getToday(getEventState());
+    setTourEventState(runStep(getEventState(), tour.step, tour.choices));
+    update({ confirmation: null, jump: jumpRun(tour.step, from, true) });
+    watchActionPoint();
+  }, CONFIRMATION_MS);
+}
+
+/** The time jump overlay finished playing (or was skipped): it closes. */
+export function jumpLanded(id: number): void {
+  if (tour.jump?.id === id) update({ jump: null });
 }
 
 /**
@@ -172,15 +230,17 @@ let pendingVisit = -1;
  */
 function watchActionPoint(): void {
   if (moving || tour.mode !== "on" || tour.confirmation) return;
-  const kind = actionPointAt(getEventState(), tour.step);
-  if (!kind || tour.choices[kind]) return;
-  if (awaitsAction(getEventState(), tour.step)) {
+  const state = getEventState();
+  const kind = actionPointAt(state, tour.step);
+  if (!kind || actionRecorded(state, kind, tour.choices)) return;
+  if (awaitsAction(state, tour.step)) {
     pendingVisit = tour.visit;
     return;
   }
   if (pendingVisit !== tour.visit) return;
-  update({ choices: { ...tour.choices, [kind]: "yes" } });
-  confirmAndMoveOn(ACTION_POINTS[kind].confirmation);
+  update({ choices: recordAction(state, kind, tour.choices) });
+  if (tourStep(tour.step).timeJump) confirmAndResumeJump(ACTION_POINTS[kind].confirmation);
+  else confirmAndMoveOn(ACTION_POINTS[kind].confirmation);
 }
 
 subscribeToEventState(watchActionPoint);

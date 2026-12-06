@@ -72,6 +72,7 @@ import {
   ratings,
   PAYMENT_DATES,
   type EventState,
+  timeJumpStops,
 } from "./eventState";
 
 describe("the Agent's draft", () => {
@@ -465,6 +466,16 @@ function allReady(): EventState {
 // sinal, Buffet R$32k − R$9.6k, Sound R$10k, Decoration R$6k − R$3.6k, Cake R$6k − R$1.8k,
 // Ceremonialist R$2.5k − R$1.5k.
 const paidOn14AprilExceptLighting = 6_000 + 22_400 + 10_000 + 2_400 + 4_200 + 1_000;
+
+describe("the time jump's stops", () => {
+  it("under Ask me first are 14 April and 21 April, the days payments fall due before the party; none under the other modes", () => {
+    const ready = looksGood(allReady());
+    expect(timeJumpStops(choosePaymentMode(ready, "Ask me first"))).toEqual(["2035-04-14", "2035-04-21"]);
+    expect(timeJumpStops(advanceTo(choosePaymentMode(ready, "Ask me first"), "2035-04-14"))).toEqual(["2035-04-21"]);
+    expect(timeJumpStops(choosePaymentMode(ready, "Automatic"))).toEqual([]);
+    expect(timeJumpStops(choosePaymentMode(ready, "Pay everything now"))).toEqual([]);
+  });
+});
 
 describe("advancing time", () => {
   it("moves today forward", () => {

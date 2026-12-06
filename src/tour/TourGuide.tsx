@@ -10,7 +10,6 @@ const SELECTORS: Record<TourTarget, string> = {
   guardianCard: ".guardian-card",
   studioCard: ".coming-soon",
   featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
-  timeJump: ".tour-popup.time-jump",
   walletBalance: ".stat-grid",
   checkIn: ".live-card",
   commission: ".commission",
@@ -19,7 +18,7 @@ const SELECTORS: Record<TourTarget, string> = {
 /** Room between the target and the edge of the spotlight's hole (outside the ring's 9px pulse). None
     around the Tour's own night blue pop-ups, which would otherwise sit in a frame of undimmed page. */
 const HOLE_PADDING = 12;
-const UNPADDED: TourTarget[] = ["introClip", "timeJump"];
+const UNPADDED: TourTarget[] = ["introClip"];
 const HOLE_RADIUS = 20;
 /** Room between the hole and the callout, and between the callout and the screen's edges. */
 const GAP = 16;

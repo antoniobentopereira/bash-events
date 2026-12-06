@@ -11,6 +11,7 @@ import {
   contractsToSign,
   looksGood,
   sinaisDue,
+  timeJumpStops,
   agentsDraft,
   applyGuardianTip,
   approvePayments,
@@ -22,6 +23,7 @@ import {
   fundWallet,
   getFeature,
   getPaymentMode,
+  getToday,
   paySinais,
   reviewAndSignAll,
   type EventState,
@@ -47,8 +49,8 @@ export type TourChoice = { kind: "supplier"; featureId: string; accepts?: string
 export type ActionPointKind = "signAll" | "fund" | "paySinais" | "approvePayments";
 
 interface ActionPoint {
-  /** The event state action the visitor does (replayed from the Tour's choices). */
-  act: (state: EventState) => EventState;
+  /** The event state action the visitor does (replayed from the Tour's choices, once recorded there). */
+  act: (state: EventState, choices: TourChoices) => EventState;
   /** Whether the state already shows it done (by the visitor, by hand, or because nothing is left to do). */
   isDone: (state: EventState) => boolean;
   /** Whether it is the visitor's turn at all (approving payments is, only under Ask me first). Always when left out. */
@@ -57,6 +59,10 @@ interface ActionPoint {
   waiting: string;
   /** The short confirmation shown once it is done. */
   confirmation: string;
+  /** What the Tour's choices keep once the visitor did it ("yes" when left out). */
+  record?: (state: EventState) => string;
+  /** Whether the choices already hold it as done in this state (any record when left out). */
+  recorded?: (state: EventState, choices: TourChoices) => boolean;
 }
 
 export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
@@ -79,15 +85,42 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
     confirmation: "Sinais paid",
   },
   approvePayments: {
-    act: approvePayments,
+    // Approving happens at each stop of the time jump: the choices keep the last stop approved.
+    act: (state, choices) => (approvedBy(choices, getToday(state)) ? approvePayments(state) : state),
+    record: (state) => getToday(state),
+    recorded: (state, choices) => approvedBy(choices, getToday(state)),
     // Asks the action itself, which returns the same state when it pays nothing, so a payment the
     // Wallet cannot cover never holds the Tour.
     isDone: (state) => approvePayments(state) === state,
     appliesTo: (state) => getPaymentMode(state) === "Ask me first",
-    waiting: "Your turn: press Approve, with the amount due, in the Wallet above.",
+    waiting: "Your turn: press Approve, with the amount due today, in the Wallet above.",
     confirmation: "Payments approved",
   },
 };
+
+/** Whether the visitor approved the payments due on this date (the choices keep the last stop approved). */
+function approvedBy(choices: TourChoices, date: string): boolean {
+  const last = choices.approvePayments;
+  return !!last && last >= date;
+}
+
+/**
+ * The time jump to the party night. Time moves through each date payments fall due, so each goes out
+ * on its day under Automatic. Under Ask me first it holds on each stop (14 April, then the morning of
+ * 21 April) until the visitor approves there; replaying approves the stops already approved.
+ */
+function jumpToParty(state: EventState, choices: TourChoices): EventState {
+  // Today first, when the jump already holds on a stop (Continue tour), then each stop after it.
+  const stops = getPaymentMode(state) === "Ask me first" ? [getToday(state), ...timeJumpStops(state)] : [];
+  let next = state;
+  for (const stop of stops) {
+    next = advanceTo(next, stop);
+    if (approvePayments(next) === next) continue; // nothing the Wallet can pay waits here
+    if (!approvedBy(choices, stop)) return next;
+    next = approvePayments(next);
+  }
+  return advanceTo(advanceTo(next, PAYMENT_DATES.beforeParty), PAYMENT_DATES.partyDay);
+}
 
 /**
  * What a Tour step points at (the Tour's spotlight and callout find it on screen; TourGuide.tsx maps each name
@@ -100,7 +133,6 @@ export type TourTarget =
   | "guardianCard"
   | "studioCard"
   | "featureStatus"
-  | "timeJump"
   | "walletBalance"
   | "checkIn"
   | "commission";
@@ -116,7 +148,7 @@ export interface TourStep {
   actionPoint?: ActionPointKind;
   /** Step 1 shows the intro clip pop-up over its screen. */
   intro?: boolean;
-  /** Step 12 shows the "6 weeks later" message (stand-in for the time jump animation). */
+  /** Step 12 plays the time jump overlay; under Ask me first it resumes after each approval. */
   timeJump?: boolean;
   /**
    * What the step points at, in order of preference: the first one on screen gets the spotlight and the
@@ -212,11 +244,11 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/wallet",
     caption:
-      "6 weeks later: it is the party night. The payments due by today follow Ana's Payment mode; with Ask me first, approve them here in the Wallet.",
-    actions: (state) => advanceTo(state, PAYMENT_DATES.partyDay),
+      "The weeks pass to the party night. Each payment leaves the Wallet on the day it falls due, as Ana's Payment mode says; with Ask me first, time stops on each of those days for Ana to approve them here.",
+    actions: jumpToParty,
     actionPoint: "approvePayments",
     timeJump: true,
-    target: ["timeJump", "ring", "walletBalance"],
+    target: ["ring", "walletBalance"],
   },
   {
     screen: "/platform/guests",
@@ -248,7 +280,18 @@ export function tourStep(n: number): TourStep {
 export function runStep(state: EventState, n: number, choices: TourChoices): EventState {
   const step = tourStep(n);
   const next = step.actions(state, choices);
-  return step.actionPoint && choices[step.actionPoint] ? ACTION_POINTS[step.actionPoint].act(next) : next;
+  return step.actionPoint && choices[step.actionPoint] ? ACTION_POINTS[step.actionPoint].act(next, choices) : next;
+}
+
+/** The Tour's choices once the visitor did this Action point in this state. */
+export function recordAction(state: EventState, kind: ActionPointKind, choices: TourChoices): TourChoices {
+  return { ...choices, [kind]: ACTION_POINTS[kind].record?.(state) ?? "yes" };
+}
+
+/** Whether the Tour's choices already hold this Action point as done in this state. */
+export function actionRecorded(state: EventState, kind: ActionPointKind, choices: TourChoices): boolean {
+  const recorded = ACTION_POINTS[kind].recorded;
+  return recorded ? recorded(state, choices) : !!choices[kind];
 }
 
 /** Rebuilds the state at step n from the Agent's draft, reusing the choices already made (Back). */

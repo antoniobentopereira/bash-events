@@ -13,6 +13,7 @@ import {
   getFeatures,
   getPaymentMode,
   getPaymentsDue,
+  getToday,
   isEventReady,
   isFinalised,
   nextStep,
@@ -183,7 +184,7 @@ export default function Wallet() {
       {due.length > 0 && (
         <p className="action-line">
           <span>
-            <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due now,{" "}
+            <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due {due.every((p) => p.dueDate === getToday(state)) ? "today" : "now"},{" "}
             <span className="numbers">{dueNow}</span> in all.
           </span>
           <button type="button" className={primaryClass("approve", ringApprove)} onClick={() =>

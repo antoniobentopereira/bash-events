@@ -411,6 +411,21 @@ export function getToday(state: EventState): string {
   return state.today;
 }
 
+/**
+ * Where the time jump to the party stops: under Ask me first, each day after today, up to the party
+ * day, on which a payment falls due for Ana to approve (14 April and the morning of 21 April). None
+ * under the other modes, which pay on their own.
+ */
+export function timeJumpStops(state: EventState): string[] {
+  if (state.paymentMode !== "Ask me first") return [];
+  const dates = featureIds(state)
+    .filter((id) => state.features[id].status === "Ready")
+    .flatMap((id) => schedule(state, id))
+    .filter((p) => !p.paid && p.dueDate !== null && p.dueDate > state.today && p.dueDate <= PAYMENT_DATES.partyDay)
+    .map((p) => p.dueDate as string);
+  return [...new Set(dates)].sort();
+}
+
 /** Whole days from "today" to the party day (0 on the day itself). */
 export function daysToParty(state: EventState): number {
   const ms = Date.parse(`${ACTIVE_EVENT.date}T00:00:00Z`) - Date.parse(`${state.today}T00:00:00Z`);

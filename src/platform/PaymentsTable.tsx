@@ -12,6 +12,7 @@ import { formatLongDate } from "../dates";
 import {
   getFeatures,
   getPayments,
+  getToday,
   nextPayment,
   paymentState,
   type EventState,
@@ -102,7 +103,7 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
       {payments.map((payment, index) => (
         <tr key={rowIds[index]} id={rowIds[index]} className="payments-line" hidden={!open}>
           <td colSpan={2}>{payment.label}</td>
-          <td>{dueText(payment, "At booking")}</td>
+          <td>{dueText(state, payment, "At booking")}</td>
           <td className="number">{formatMoney(payment.amount)}</td>
           <td>
             <LineState state={paymentState(state, payment)} />
@@ -113,9 +114,10 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
   );
 }
 
-/** When a payment is due: its date, or (for a sinal) at booking. */
-function dueText(payment: Payment, atBooking: string): string {
-  return payment.dueDate ? formatLongDate(payment.dueDate) : atBooking;
+/** When a payment is due: its date ("Today" first when that is today), or (for a sinal) at booking. */
+function dueText(state: EventState, payment: Payment, atBooking: string): string {
+  if (!payment.dueDate) return atBooking;
+  return payment.dueDate === getToday(state) ? `Today, ${formatLongDate(payment.dueDate)}` : formatLongDate(payment.dueDate);
 }
 
 function NextPayment({ state, feature }: { state: EventState; feature: Feature }) {
@@ -124,7 +126,7 @@ function NextPayment({ state, feature }: { state: EventState; feature: Feature }
   if (!next) return <span className="muted-text">All paid</span>;
   return (
     <span className="payments-next">
-      {next.label}, {dueText(next, "at booking")}{" "}
+      {next.label}, {dueText(state, next, "at booking")}{" "}
       <span className="numbers">{formatMoney(next.amount)}</span>
     </span>
   );

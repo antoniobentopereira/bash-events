@@ -1,18 +1,19 @@
-import { ArrowLeft, ArrowRight, Check, Compass, Hourglass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { withViewTransition } from "../platform/viewTransition";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
-import { getFeature, partyInNumbers, venueName } from "../event-state/eventState";
+import { amountDueNow, getFeature, getToday, partyInNumbers, timeJumpStops, venueName } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { useOpenGuardianPanel } from "../platform/GuardianPanel";
 import { formatMoney } from "../format";
 import { PhotoView } from "../visuals/SupplierPicture";
 import { visualFor } from "../visuals/visuals";
-import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
+import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, replayTo, tourStep, TOUR_STEPS } from "./tourScript";
+import { TimeJump } from "./TimeJump";
 import { TourGuide } from "./TourGuide";
-import { continueTour, endTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
+import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
 /**
  * Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing; when
@@ -51,6 +52,13 @@ export function TourController() {
   const on = tour.mode === "on";
   const step = tourStep(tour.step);
   const canLeave = canLeaveStep(state, tour.step, tour.choices);
+  // The whole time jump, for its timeline: where it starts (the step before) and the days it stops on.
+  const { jump } = tour;
+  const jumpRoute = useMemo(() => {
+    if (!jump) return null;
+    const before = replayTo(tour.step - 1, tour.choices);
+    return { start: getToday(before), stops: timeJumpStops(before) };
+  }, [jump, tour.step, tour.choices]);
 
   // Arriving at a step shows its screen, with the same View Transition as a click, so the callout's
   // glide and the new screen read as one motion.
@@ -107,7 +115,9 @@ export function TourController() {
     <>
       {guide}
       {step.intro && <IntroClip />}
-      {step.timeJump && <TimeJump key={tour.visit} />}
+      {jump && jumpRoute && (
+        <TimeJump key={jump.id} run={jump} start={jumpRoute.start} stops={jumpRoute.stops} dueToday={amountDueNow(state)} onLanded={() => jumpLanded(jump.id)} fallbackFocus={caption} />
+      )}
       <aside ref={caption} tabIndex={-1} className="tour-caption" aria-label="Tour">
         {/* Read out when the step changes or the Tour starts waiting on a choice. */}
         <div className="tour-text" aria-live="polite">
@@ -269,28 +279,6 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
     </aside>
   );
 });
-
-/** Stand-in for the time jump animation (stage 4): a plain message, closed to see the Wallet. */
-function TimeJump() {
-  const [open, setOpen] = useState(true);
-  if (!open) return null;
-  return (
-    <div className="tour-popup time-jump" role="dialog" aria-label="Time jump">
-      <p className="tour-popup-label">
-        <Hourglass size={16} aria-hidden="true" />
-        Time jump
-      </p>
-      <p className="tour-popup-title">6 weeks later</p>
-      <p>
-        {formatLongDate(ACTIVE_EVENT.date)}, {ACTIVE_EVENT.startTime}. The countdown reaches zero: the party is starting.
-      </p>
-      <button type="button" className="btn-on-dark" onClick={() => setOpen(false)}>
-        <X size={16} aria-hidden="true" />
-        Close
-      </button>
-    </div>
-  );
-}
 
 /** Stand-in for the intro clip (stage 4 decides how it is made): lines appear one by one. */
 const INTRO_LINES = [

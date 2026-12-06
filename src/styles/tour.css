@@ -2,7 +2,7 @@
  * The Tour (ticket 11; a guide since ticket 37): a narrator on night blue, distinct from the Platform
  * it talks over. On desktop the caption is a callout beside the step's target, which a spotlight
  * leaves undimmed (placed and glided by TourGuide.tsx); on phones it is a box fixed at the bottom.
- * Also the intro clip and "6 weeks later" pop-ups, and the red pill ring on whatever a Choice point
+ * Also the intro clip pop-up, the time jump overlay, and the red pill ring on whatever a Choice point
  * or Action point waits for. DESIGN.md "Tour" is the spec.
  */
 
@@ -136,7 +136,7 @@ html:has(.tour-caption) {
   color: var(--grey-500);
 }
 
-/* Intro clip and "6 weeks later": the same night blue surface, centred near the top. */
+/* Intro clip: the same night blue surface, centred near the top. */
 .tour-popup {
   position: fixed;
   top: 15%;
@@ -393,4 +393,203 @@ a.choice-target:not(.btn) {
 ::view-transition-old(tour-caption),
 ::view-transition-old(tour-popup) {
   display: none;
+}
+
+/*
+ * The time jump (step 12, TimeJump.tsx): a full-screen night blue dialog where the weeks pass. Flat: the
+ * sky never changes colour (no flashing), only the small sun and moon ride the arc. The date and the
+ * countdown are the focal text; a timeline below shows the start, the stops (Ask me first) and the party.
+ */
+.time-jump {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-5);
+  padding: var(--space-5) clamp(var(--space-4), 6vw, var(--space-8)) var(--space-7);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+  animation: time-jump-in 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.time-jump.is-leaving {
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+
+@keyframes time-jump-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.time-jump p {
+  margin: 0;
+}
+
+.time-jump-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.time-jump-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.time-jump-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 0;
+  text-align: center;
+}
+
+.time-jump-sky {
+  width: min(30rem, 100%);
+  max-height: 40vh;
+  margin-bottom: var(--space-4);
+  overflow: visible;
+}
+
+.time-jump-arc {
+  fill: none;
+  stroke: var(--border-on-dark);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+
+.time-jump-horizon {
+  stroke: var(--mist);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.time-jump-sun {
+  fill: var(--yellow);
+}
+
+.time-jump-moon {
+  fill: var(--mist);
+}
+
+.time-jump-moon-shade {
+  fill: var(--night-blue);
+}
+
+.time-jump-date {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.time-jump-hour {
+  color: var(--mist);
+}
+
+.time-jump-countdown {
+  max-width: 36rem;
+  color: var(--mist);
+  font-size: var(--p-text-lg);
+  text-wrap: balance;
+}
+
+.time-jump-countdown .numbers {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-jump-timeline {
+  width: min(44rem, 100%);
+  justify-self: center;
+}
+
+.time-jump-track {
+  position: relative;
+  height: 2px;
+  background: var(--border-on-dark);
+}
+
+.time-jump-passed {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--mist);
+}
+
+.time-jump-stop,
+.time-jump-marker {
+  position: absolute;
+  top: 50%;
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+}
+
+.time-jump-stop {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--mist);
+  background: var(--night-blue);
+}
+
+.time-jump-stop.is-passed {
+  background: var(--mist);
+}
+
+.time-jump-marker {
+  width: 14px;
+  height: 14px;
+  background: var(--white);
+}
+
+.time-jump-ticks {
+  position: relative;
+  height: 1.5rem;
+  margin-top: var(--space-3);
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-xs);
+  white-space: nowrap;
+}
+
+.time-jump-tick {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.time-jump-tick:first-child {
+  transform: none;
+}
+
+.time-jump-tick:last-child {
+  transform: translateX(-100%);
+}
+
+@media (max-width: 36rem) {
+  .time-jump-tick-note {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-jump,
+  .time-jump.is-leaving {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The page behind the time jump does not scroll (and shows no scrollbar through it). */
+html:has(.time-jump) {
+  overflow: hidden;
 }

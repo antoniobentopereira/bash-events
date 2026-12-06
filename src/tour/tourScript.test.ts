@@ -26,6 +26,9 @@ import {
   nextStepPhase,
   partyInNumbers,
   budgetGap,
+  getPayments,
+  paymentState,
+  timeJumpStops,
   type EventState,
 } from "../event-state/eventState";
 import {
@@ -33,14 +36,15 @@ import {
   awaitsAction,
   canLeaveStep,
   replayTo,
+  recordAction,
   runStep,
   tourStep,
   TOUR_STEPS,
   type TourChoices,
 } from "./tourScript";
 
-/** Every answer the visitor can give, with every Action point done. */
-const ALL_DONE = { signAll: "yes", fund: "yes", paySinais: "yes", approvePayments: "yes" };
+/** Every answer the visitor can give, with every Action point done (payments approved through the party day). */
+const ALL_DONE = { signAll: "yes", fund: "yes", paySinais: "yes", approvePayments: "2035-04-21" };
 
 describe("Tour script", () => {
   it("at every step, under every Payment mode, the one Event phase now is the Next step's phase", () => {
@@ -86,7 +90,6 @@ describe("Tour script", () => {
       9: { click: fundWallet, answer: { fund: "yes" } },
       10: { click: paySinais, answer: { paySinais: "yes" } },
       11: { click: (state) => choosePaymentMode(state, "Ask me first"), answer: { paymentMode: "Ask me first" } },
-      12: { click: approvePayments, answer: { approvePayments: "yes" } },
     };
     let forward = agentsDraft();
     let choices: TourChoices = {};
@@ -199,18 +202,34 @@ describe("Tour script", () => {
     expect(getToday(state)).toBe("2035-03-14");
   });
 
-  it("step 12 moves today to the party day and, with Ask me first, waits until the payments are approved", () => {
-    const choices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small", paymentMode: "Ask me first", signAll: "yes", fund: "yes", paySinais: "yes" };
-    const atParty = replayTo(12, choices);
-    expect(getToday(atParty)).toBe("2035-04-21");
-    expect(getFeature(atParty, "buffet").paymentStatus).toBe("Payment due");
-    expect(awaitsAction(atParty, 12)).toBe(true);
-    expect(canLeaveStep(atParty, 12, choices)).toBe(false);
-
-    const approved = approvePayments(atParty);
-    expect(getFeature(approved, "buffet").paymentStatus).toBe("Paid in full");
-    expect(canLeaveStep(approved, 12, choices)).toBe(true);
-    expect(replayTo(12, { ...choices, approvePayments: "yes" })).toEqual(approved);
+  it.each(PAYMENT_MODES)("the Tour runs to the end under %s, approving at each stop of the time jump under Ask me first", (paymentMode) => {
+    let choices: TourChoices = { venue: "venue-amendoeira-rental", sound: "sound-onda-small", paymentMode, signAll: "yes", fund: "yes", paySinais: "yes" };
+    let state = runStep(replayTo(11, choices), 12, choices);
+    const stopsSeen: string[] = [];
+    // As the visitor lives it: the jump holds at each stop until Approve, then resumes (the step runs again).
+    while (awaitsAction(state, 12)) {
+      stopsSeen.push(getToday(state));
+      // "Today" is the stop: Approve payments is the Next step, and every payment due is due today, never past-dated.
+      expect(nextStep(state)).toBe("Approve payments");
+      const due = getFeatures(state).flatMap((f) => getPayments(state, f.id)).filter((p) => paymentState(state, p) === "Due now");
+      expect(due.length).toBeGreaterThan(0);
+      for (const payment of due) expect(payment.dueDate).toBe(getToday(state));
+      expect(canLeaveStep(state, 12, choices)).toBe(false);
+      // Continue tour re-runs the step: it holds on the same stop until the visitor approves.
+      expect(runStep(state, 12, choices)).toEqual(state);
+      state = approvePayments(state);
+      choices = recordAction(state, "approvePayments", choices);
+      state = runStep(state, 12, choices);
+      expect(replayTo(12, choices)).toEqual(state);
+    }
+    expect(stopsSeen).toEqual(paymentMode === "Ask me first" ? ["2035-04-14", "2035-04-21"] : []);
+    expect(getToday(state)).toBe("2035-04-21");
+    expect(canLeaveStep(state, 12, choices)).toBe(true);
+    // Payments went out on the day they fell due (Pay everything now paid them all at once, earlier).
+    if (paymentMode !== "Pay everything now") expect(getPayments(state, "buffet").find((p) => p.dueDate)?.paidOn).toBe("2035-04-14");
+    for (let n = 13; n <= TOUR_STEPS.length; n++) state = runStep(state, n, choices);
+    expect(isFinalised(state)).toBe(true);
+    for (const feature of getFeatures(state)) expect(feature.paymentStatus).toBe(feature.includedWithVenue ? "Included" : "Paid in full");
   });
 
   it.each(["Automatic", "Pay everything now"])("step 12 never waits for an approval with %s", (paymentMode) => {

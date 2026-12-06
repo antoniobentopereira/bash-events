@@ -12,12 +12,12 @@ Design with Impeccable: `/impeccable shape` for the overlay, `animate` for the a
 
 **Blocked by:** 37 (Tour as a guide)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test (event state): the stop dates are 14 April and 21 April under Ask me first, none under Automatic and Pay everything now
-- [ ] Test (Tour script): the Tour runs to the end under each Payment mode, approving at each stop under Ask me first
-- [ ] At each stop the Wallet shows the payments as due today, the Next step is Approve payments, Pay is now; the jump resumes after approval
-- [ ] Skip, Escape and reduced motion work; focus moves in and back; date and stops are announced
-- [ ] Usable at 390 (nothing the visitor must tap is covered)
-- [ ] DESIGN.md updated
-- [ ] `npm test` and `npm run build` pass; checked in a browser with each Payment mode
+- [x] Test (event state): the stop dates are 14 April and 21 April under Ask me first, none under Automatic and Pay everything now
+- [x] Test (Tour script): the Tour runs to the end under each Payment mode, approving at each stop under Ask me first
+- [x] At each stop the Wallet shows the payments as due today, the Next step is Approve payments, Pay is now; the jump resumes after approval
+- [x] Skip, Escape and reduced motion work; focus moves in and back; date and stops are announced
+- [x] Usable at 390 (nothing the visitor must tap is covered)
+- [x] DESIGN.md updated
+- [x] `npm test` and `npm run build` pass; checked in a browser with each Payment mode
