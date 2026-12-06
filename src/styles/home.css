@@ -1821,20 +1821,20 @@
   line-height: 1.45;
 }
 
-/* --- Bash today: five figures in a row on hairlines (two columns on tablets, one on phones) --- */
-.numbers {
+/* --- Bash today: five figures in a row on hairlines; not .numbers, the global class for figures (two columns on tablets, one on phones) --- */
+.home-numbers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
   gap: var(--space-6) var(--space-5);
   margin: 0;
 }
 
-.numbers > div {
+.home-numbers > div {
   padding-top: var(--space-4);
   border-top: 1px solid var(--night-blue);
 }
 
-.numbers dt {
+.home-numbers dt {
   font-family: var(--font-numbers);
   font-size: clamp(2.5rem, 3.3vw, 3.5rem);
   font-variant-numeric: tabular-nums;
@@ -1843,12 +1843,12 @@
   line-height: 1;
 }
 
-.numbers .numbers-words dt {
+.home-numbers .numbers-words dt {
   font-family: var(--font-text);
   letter-spacing: -0.02em;
 }
 
-.numbers dd {
+.home-numbers dd {
   margin: var(--space-2) 0 0;
   color: var(--grey-700);
   font-size: var(--s-text-base);
@@ -1856,7 +1856,7 @@
 }
 
 @media (min-width: 75rem) {
-  .numbers {
+  .home-numbers {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

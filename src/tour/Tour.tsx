@@ -1,9 +1,7 @@
-import { ArrowLeft, ArrowRight, Check, Compass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
-import { forwardRef, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, MessageCircle, MousePointerClick, RotateCcw, Bot, X } from "lucide-react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { withViewTransition } from "../platform/viewTransition";
-import { ACTIVE_EVENT, OPENING_DATE } from "../data";
-import { formatLongDate } from "../dates";
 import { amountDueNow, getFeature, getToday, partyInNumbers, timeJumpStops, venueName } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { useOpenGuardianPanel } from "../platform/GuardianPanel";
@@ -11,6 +9,7 @@ import { formatMoney } from "../format";
 import { PhotoView } from "../visuals/SupplierPicture";
 import { visualFor } from "../visuals/visuals";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, replayTo, tourStep, TOUR_STEPS } from "./tourScript";
+import { IntroStrip } from "./IntroStrip";
 import { TimeJump } from "./TimeJump";
 import { TourGuide } from "./TourGuide";
 import { wantsTour } from "./siteEntry";
@@ -134,7 +133,10 @@ export function TourController() {
   // Starting or continuing the Tour removes the button that had focus: the caption takes it. So does the closing card when it appears (and the caption when Back returns to step 14).
   // On step 1 the intro clip takes focus instead (it gives it to the caption when it closes).
   // Runs only when the Tour starts or the closing card toggles, so leaving step 1 never moves focus again.
-  const introShowing = on && !tour.closing && !!step.intro;
+  // The intro strip closes itself when it has played (or is skipped); arriving at step 1 again plays it again.
+  const [introDoneVisit, setIntroDoneVisit] = useState<number | null>(null);
+  const introDone = useCallback(() => setIntroDoneVisit(tour.visit), [tour.visit]);
+  const introShowing = on && !tour.closing && !!step.intro && introDoneVisit !== tour.visit;
   const introShowingNow = useRef(introShowing);
   introShowingNow.current = introShowing;
   useEffect(() => {
@@ -183,7 +185,7 @@ export function TourController() {
   return (
     <>
       {guide}
-      {step.intro && <IntroClip fallbackFocus={caption} />}
+      {introShowing && <IntroStrip key={tour.visit} fallbackFocus={caption} onDone={introDone} />}
       {jump && jumpRoute && (
         <TimeJump key={jump.id} run={jump} start={jumpRoute.start} stops={jumpRoute.stops} dueToday={amountDueNow(state)} onLanded={() => jumpLanded(jump.id)} fallbackFocus={caption} />
       )}
@@ -214,6 +216,12 @@ export function TourController() {
                 {awaiting && actionPoint ? actionPoint.waiting : "Waiting for your choice on the screen."}
               </p>
             )
+          )}
+          {step.intro && !introShowing && (
+            <button type="button" className="tour-replay" onClick={() => setIntroDoneVisit(null)}>
+              <RotateCcw size={14} aria-hidden="true" />
+              Replay the story
+            </button>
           )}
         </div>
         <div className="tour-controls">
@@ -349,62 +357,3 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
     </aside>
   );
 });
-
-/** Stand-in for the intro clip (stage 4 decides how it is made): lines appear one by one. */
-const INTRO_LINES = [
-  `${formatLongDate(OPENING_DATE)}.`,
-  `Ana: "Sofia turns 15 soon. Can you plan her festa?"`,
-  `Ana's Agent: "On it. ${ACTIVE_EVENT.guests} guests in ${ACTIVE_EVENT.place}, budget ${formatMoney(ACTIVE_EVENT.budget)}, ${formatLongDate(ACTIVE_EVENT.date)}."`,
-  `Ana's Agent: "I've drafted the whole event on Bash. Please review it there."`,
-];
-const INTRO_LINE_MS = 1500;
-
-/**
- * A non-modal dialog beside the caption (its Next stays reachable): focus moves in when it opens and,
- * if it was still inside when it closes, on to the caption. Its lines are live text, read as they appear.
- */
-function IntroClip({ fallbackFocus }: { fallbackFocus: RefObject<HTMLElement | null> }) {
-  const dialog = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(0);
-
-  useEffect(() => {
-    dialog.current?.focus({ preventScroll: true });
-    return () => {
-      // The dialog is gone by now: if it had focus, focus fell to the page, so it goes to the caption.
-      if (document.activeElement === document.body || document.activeElement === null) fallbackFocus.current?.focus({ preventScroll: true });
-    };
-  }, [fallbackFocus]);
-  /** Bumped by Replay so the lines play again even if none had shown yet. */
-  const [replays, setReplays] = useState(0);
-
-  useEffect(() => {
-    if (shown >= INTRO_LINES.length) return;
-    const timer = setTimeout(() => setShown(shown + 1), shown === 0 ? 300 : INTRO_LINE_MS);
-    return () => clearTimeout(timer);
-  }, [shown, replays]);
-
-  return (
-    <div ref={dialog} tabIndex={-1} className="tour-popup intro-clip" role="dialog" aria-label="Intro clip: Ana's phone">
-      <p className="tour-popup-label">
-        <Smartphone size={16} aria-hidden="true" />
-        Ana's phone
-      </p>
-      <div className="intro-lines" aria-live="polite">
-        {INTRO_LINES.slice(0, shown).map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="btn-on-dark"
-        onClick={() => {
-          setShown(0);
-          setReplays(replays + 1);
-        }}
-      >
-        <RotateCcw size={16} aria-hidden="true" />
-        Replay
-      </button>
-    </div>
-  );
-}

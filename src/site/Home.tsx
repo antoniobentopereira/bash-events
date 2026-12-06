@@ -222,7 +222,7 @@ const FIGURES = [
 function NumbersBand() {
   return (
     <Band tone="mist" className="band-numbers" title="Bash today.">
-      <dl className="numbers">
+      <dl className="home-numbers">
         {FIGURES.map((item) => (
           <div key={item.figure} className={item.words ? "numbers-words" : undefined}>
             <dt>{item.figure}</dt>

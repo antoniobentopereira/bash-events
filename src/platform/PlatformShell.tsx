@@ -11,6 +11,7 @@ import { TourButton, TourController } from "../tour/Tour";
 import { DemoControl, DemoHelpers, MENU_SHEET_ID, SHEET_HELPERS } from "./DemoControl";
 import { GuardianPanelProvider } from "./GuardianPanel";
 import { Sidebar } from "./Sidebar";
+import { WelcomeCard } from "./WelcomeCard";
 import { PortraitAvatar } from "../visuals/SupplierPicture";
 
 /** The Guardian panel is available from every Platform screen, so its provider wraps the whole shell. */
@@ -86,7 +87,10 @@ function Shell() {
           Today: <time dateTime={today}>{formatLongDate(today)}</time>
         </span>
         <DemoControl />
-        <TourButton />
+        <span className="tour-button-anchor">
+          <TourButton />
+          <WelcomeCard />
+        </span>
         <Link to="/" className="top-bar-link">
           Sign out
         </Link>

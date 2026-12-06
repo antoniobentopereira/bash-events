@@ -41,6 +41,11 @@ html:has(.tour-caption) {
   opacity: 1;
 }
 
+/* It lights up quickly and fades out slowly, a couple of seconds after each step arrives (TourGuide SPOTLIGHT_MS). */
+.tour-spotlight[data-on="false"] {
+  transition-duration: 800ms;
+}
+
 .tour-caption {
   position: fixed;
   left: 50%;
@@ -179,12 +184,468 @@ html:has(.tour-caption) {
   line-height: 1.2;
 }
 
-.intro-lines {
+/*
+ * The intro strip (step 1, IntroStrip.tsx): Ana's story as four comic frames in a row on the night blue
+ * pop-up, played slowly, then folded away. Each frame draws in (a wipe), then its narration box or speech
+ * bubble pops in; frames already read stay, dimmed a little. On phones only the current frame shows.
+ */
+.tour-popup.intro-strip {
+  top: max(var(--space-4), 8vh);
+  width: min(62rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  align-items: stretch;
+  transform-origin: 50% 0;
+  animation: strip-open 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes strip-open {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+.intro-strip-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.intro-strip-controls {
+  display: flex;
   gap: var(--space-2);
-  min-height: 9rem; /* room for every line, so Replay does not jump as they appear */
-  font-size: var(--p-text-md);
+}
+
+.intro-frames {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 3px solid var(--white);
+  border-radius: 6px;
+  background: var(--wash-on-dark);
+  transition: opacity 600ms ease, filter 600ms ease;
+}
+
+.intro-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Waiting: an empty frame outline. Drawing: the art wipes in from the left. */
+.intro-frame.is-waiting {
+  border-color: var(--border-on-dark);
+  border-style: dashed;
+}
+
+.intro-frame.is-waiting .intro-art {
+  visibility: hidden;
+}
+
+.intro-frame.is-drawing .intro-art,
+.intro-frame.is-speaking .intro-art {
+  animation: frame-wipe 765ms cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+.intro-frame.is-read .intro-art {
+  animation: none;
+}
+
+.intro-frame.is-read {
+  opacity: 0.78;
+}
+
+@keyframes frame-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+/* The words: a narration box at the top (yellow), or a speech bubble with a tail. */
+.intro-words {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2);
+}
+
+.intro-frame-1 .intro-words {
+  inset: auto var(--space-2) var(--space-3);
+}
+
+.intro-frame-2 .intro-words {
+  inset: var(--space-2) var(--space-2) auto;
+}
+
+/* The Agent speaks from the phone, so its tail points up into the screen. */
+
+.intro-bubble {
+  position: relative;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--night-blue);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--p-text-base);
+  line-height: 1.35;
+  box-shadow: 3px 3px 0 var(--night-blue);
+  animation: bubble-pop 450ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transform-origin: 20% 100%;
+}
+
+.tour-popup .intro-bubble {
+  margin: 0;
+}
+
+.intro-bubble-narrator {
+  border-radius: 2px;
+  background: var(--yellow);
+  font-weight: var(--weight-semibold);
+  transform-origin: 50% 100%;
+}
+
+.intro-bubble-ana {
+  transform-origin: 70% 100%;
+}
+
+.intro-speaker {
+  display: block;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+/* The tails: Ana's points down to her, the Agent's up into the phone. */
+.intro-bubble-ana::after,
+.intro-bubble-agent::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--night-blue);
+  background: var(--white);
+  transform: rotate(45deg);
+}
+
+.intro-bubble-ana::after {
+  bottom: -9px;
+  left: 50%;
+  border-top: 0;
+  border-left: 0;
+}
+
+.intro-bubble-agent::after {
+  top: -9px;
+  left: 26px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Progress: one short bar per frame under the strip. */
+.intro-strip-progress {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.intro-strip-progress span {
+  width: 2rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-on-dark);
+}
+
+.intro-strip-progress .done,
+.intro-strip-progress .now {
+  background: var(--mist);
+}
+
+.intro-strip-progress .now {
+  background: var(--bash-red);
+}
+
+/* Paused: every animation inside holds where it is. */
+.intro-strip.is-paused *,
+.intro-strip.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* Folding away: the frames close one by one from the right, then the strip shrinks up and fades. */
+.intro-strip.is-folding {
+  animation: strip-close 900ms cubic-bezier(0.6, 0, 0.4, 1) both;
+}
+
+.intro-strip.is-folding .intro-frame {
+  animation: frame-fold 500ms cubic-bezier(0.6, 0, 0.4, 1) both;
+}
+
+.intro-strip.is-folding .intro-frame-3 {
+  animation-delay: 80ms;
+}
+
+.intro-strip.is-folding .intro-frame-2 {
+  animation-delay: 160ms;
+}
+
+.intro-strip.is-folding .intro-frame-1 {
+  animation-delay: 240ms;
+}
+
+@keyframes frame-fold {
+  to {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-70deg);
+  }
+}
+
+@keyframes strip-close {
+  0%,
+  45% {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-16px) scale(0.92);
+  }
+}
+
+/* The drawings' fills and lines. */
+.intro-art .s-night { fill: var(--night-blue); }
+.intro-art .s-night-soft { fill: var(--grey-500); }
+.intro-art .s-deep { fill: var(--deep-blue); }
+.intro-art .s-world { fill: var(--world-blue); }
+.intro-art .s-mist { fill: var(--mist); }
+.intro-art .s-white { fill: var(--white); }
+.intro-art .s-paper { fill: var(--paper); }
+.intro-art .s-grey { fill: var(--grey-100); }
+.intro-art .s-red { fill: var(--bash-red); }
+.intro-art .s-yellow { fill: var(--yellow); }
+.intro-art .s-teal { fill: var(--teal); }
+.intro-art .s-pink { fill: var(--pink); }
+.intro-art .s-skin { fill: #d9a27a; }
+.intro-art .s-wall { fill: color-mix(in srgb, var(--mist) 45%, white); }
+.intro-art .s-sky { fill: color-mix(in srgb, var(--peach) 55%, white); }
+.intro-art .s-glow { fill: var(--white); opacity: 0.35; }
+.intro-art .s-teal-tint { fill: color-mix(in srgb, var(--teal) 30%, white); }
+.intro-art .s-yellow-tint { fill: color-mix(in srgb, var(--yellow) 40%, white); }
+.intro-art .s-pink-tint { fill: color-mix(in srgb, var(--pink) 45%, white); }
+.intro-art .s-peach-tint { fill: color-mix(in srgb, var(--peach) 40%, white); }
+.intro-art .s-stroke { stroke: var(--night-blue); stroke-width: 1.5; }
+.intro-art .s-frame { fill: none; stroke: var(--white); stroke-width: 6; }
+.intro-art .s-mullion { fill: none; stroke: var(--white); stroke-width: 4; }
+.intro-art .s-arm { fill: none; stroke: var(--yellow); stroke-width: 12; stroke-linecap: round; }
+.intro-art [class*="s-line-"] { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.intro-art .s-line-night { stroke: var(--night-blue); }
+.intro-art .s-line-white { stroke: var(--white); }
+.intro-art .s-line-yellow { stroke: var(--yellow); }
+.intro-art .s-line-teal { stroke: var(--deep-blue); stroke-width: 3; }
+.intro-art text { font-family: var(--font-text); font-weight: var(--weight-semibold); }
+.intro-art .s-cal-month { fill: var(--white); font-size: 11px; }
+.intro-art .s-cal-day { fill: var(--night-blue); font-family: var(--font-numbers); font-size: 32px; }
+.intro-art .s-balloon-text { fill: var(--night-blue); font-family: var(--font-numbers); font-size: 22px; }
+.intro-art .s-card-title { fill: var(--white); font-family: var(--font-wordmark); font-size: 15px; }
+.intro-art .s-button-text { fill: var(--white); font-size: 11px; }
+
+/* The little motions inside the frames, while a frame is on screen. */
+.intro-art [class*="a-"] { transform-box: fill-box; transform-origin: center; }
+
+.is-drawing .a-sun,
+.is-speaking .a-sun {
+  animation: sun-rise 5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes sun-rise {
+  from { transform: translateY(40px); }
+  to { transform: translateY(-34px); }
+}
+
+.a-wave { animation: wave 3s ease-in-out infinite alternate; }
+
+@keyframes wave {
+  to { transform: translateX(8px); }
+}
+
+.is-drawing .a-calendar,
+.is-speaking .a-calendar {
+  transform-origin: 50% 0;
+  animation: calendar-swing 2.4s ease-out both;
+}
+
+@keyframes calendar-swing {
+  0% { transform: rotate(-8deg); }
+  30% { transform: rotate(6deg); }
+  60% { transform: rotate(-3deg); }
+  100% { transform: rotate(0); }
+}
+
+.a-bird { animation: bird 6s linear infinite; }
+
+@keyframes bird {
+  from { transform: translate(-40px, 10px); }
+  to { transform: translate(60px, -20px); }
+}
+
+.a-bob { animation: bob 2.6s ease-in-out infinite alternate; }
+
+@keyframes bob {
+  from { transform: translateY(4px) rotate(-3deg); }
+  to { transform: translateY(-6px) rotate(3deg); }
+}
+
+.a-blink { animation: blink 4s step-end infinite; }
+
+@keyframes blink {
+  0%, 92% { transform: scaleY(1); }
+  94% { transform: scaleY(0.1); }
+}
+
+.a-tap { animation: tap 1.2s ease-in-out infinite; }
+
+@keyframes tap {
+  50% { transform: translateY(2px) rotate(-2deg); }
+}
+
+.a-glow { animation: glow 1.8s ease-in-out infinite alternate; }
+
+@keyframes glow {
+  from { opacity: 0.15; }
+  to { opacity: 0.45; }
+}
+
+/* Frame 3: the Agent types, then the plan lands as four pills. */
+.a-dot { animation: dot 0.9s ease-in-out infinite; }
+.a-dot-2 { animation-delay: 0.15s; }
+.a-dot-3 { animation-delay: 0.3s; }
+
+@keyframes dot {
+  50% { transform: translateY(-4px); opacity: 0.4; }
+}
+
+.is-speaking .a-typing,
+.is-read .a-typing {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.a-pill { opacity: 0; }
+
+.is-speaking .a-pill,
+.is-read .a-pill {
+  animation: item-in 400ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.is-speaking .a-pill-2 { animation-delay: 0.5s; }
+.is-speaking .a-pill-3 { animation-delay: 1s; }
+.is-speaking .a-pill-4 { animation-delay: 1.5s; }
+
+@keyframes item-in {
+  from { opacity: 0; transform: translateX(-10px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Frame 4: the draft ticks in, item by item, then Review appears. */
+.a-item,
+.a-ready { opacity: 0; }
+
+.is-drawing .a-item,
+.is-speaking .a-item,
+.is-read .a-item,
+.is-speaking .a-ready,
+.is-read .a-ready {
+  animation: item-in 400ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.a-item-2 { animation-delay: 0.35s !important; }
+.a-item-3 { animation-delay: 0.7s !important; }
+.a-item-4 { animation-delay: 1.05s !important; }
+.a-item-5 { animation-delay: 1.4s !important; }
+.is-speaking .a-ready { animation-delay: 1.2s; }
+.a-sparkle { animation: glow 1.4s ease-in-out infinite alternate; }
+
+/* A small link under the step 1 caption to play the strip again. */
+.tour-caption .tour-replay {
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: 24px;
+  margin-top: var(--space-2);
+  padding: 0;
+  border: 0;
+  color: var(--mist);
+  font-size: var(--p-text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tour-caption .tour-replay:hover {
+  background: none;
+  color: var(--white);
+}
+
+/* Phones: one frame at a time, as large as fits. */
+@media (max-width: 56.24rem) {
+  .intro-frames {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro-frame.is-read,
+  .intro-frame.is-waiting {
+    display: none;
+  }
+
+  .intro-frame {
+    width: min(100%, 22rem);
+    max-height: 58svh;
+    margin-inline: auto;
+  }
+
+  .intro-strip.is-folding .intro-frame {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-strip,
+  .intro-strip *,
+  .intro-strip *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .intro-strip .a-pill,
+  .intro-strip .a-item,
+  .intro-strip .a-ready {
+    opacity: 1;
+  }
 }
 
 /*

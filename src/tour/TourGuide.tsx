@@ -44,6 +44,11 @@ const GAP = 16;
 const GLIDE_TAU_MS = 70;
 /** How long the guide keeps measuring after the last sign of change (a scroll, a resize, the page changing, a glide step). */
 const AWAKE_MS = 400;
+/**
+ * How long the spotlight stays on after arriving at a step (or when the step's target changes): long enough to
+ * show where to look, then it fades so the screen reads as itself (Antonio, 2026-12-06). The closing card keeps its dim.
+ */
+const SPOTLIGHT_MS = 2500;
 /** How long after arriving at a step a focus lost to the page goes to the caption (the Tour moved the screen under it). */
 const REFOCUS_MS = 2000;
 
@@ -133,6 +138,9 @@ export function TourGuide({
     /** Measuring runs only until then (critique 4c N5): anything that can move the target or the callout wakes it. */
     let awakeUntil = 0;
     let arrivedAt = performance.now();
+    /** When the spotlight last came on, and for which target: a new step or a new target lights it again. */
+    let litAt = performance.now();
+    let litFor = "";
     /** The visitor's last press: a focus they moved themselves (a click on the page) is theirs to keep. */
     let pressedAt = 0;
     const press = () => {
@@ -234,7 +242,15 @@ export function TourGuide({
         // The next hole fades in where it belongs, not gliding from the step before the card.
         hole = null;
       }
-      const dim = (!!holeTarget || dimAll) && !modalOpen;
+      const litKey = `${stepKey} ${target.name ?? ""}`;
+      if (target.name && litKey !== litFor) {
+        litFor = litKey;
+        litAt = now;
+      }
+      const lit = now - litAt < SPOTLIGHT_MS;
+      // Keep measuring while lit, so the spotlight turns off on time.
+      if (lit) wake();
+      const dim = (dimAll || (!!holeTarget && lit)) && !modalOpen;
       if (spot.dataset.on !== String(dim)) spot.dataset.on = String(dim);
 
       // The callout, on desktop: beside the target, clear of it and of whatever has focus; else centred.
