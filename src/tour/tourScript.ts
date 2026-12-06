@@ -89,6 +89,22 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
   },
 };
 
+/**
+ * What a Tour step points at (the Tour's spotlight and callout find it on screen; TourGuide.tsx maps each name
+ * to the screen's elements). "ring" is whatever carries the Choice point or Action point ring.
+ */
+export type TourTarget =
+  | "introClip"
+  | "nextStep"
+  | "ring"
+  | "guardianCard"
+  | "studioCard"
+  | "featureStatus"
+  | "timeJump"
+  | "walletBalance"
+  | "checkIn"
+  | "commission";
+
 export interface TourStep {
   /** The hash route the step shows, e.g. "/platform/event". */
   screen: string;
@@ -102,6 +118,11 @@ export interface TourStep {
   intro?: boolean;
   /** Step 12 shows the "6 weeks later" message (stand-in for the time jump animation). */
   timeJump?: boolean;
+  /**
+   * What the step points at, in order of preference: the first one on screen gets the spotlight and the
+   * callout beside it. None (left out): the caption shows centred, with no spotlight.
+   */
+  target?: TourTarget[];
 }
 
 const noActions = (state: EventState) => state;
@@ -112,6 +133,7 @@ export const TOUR_STEPS: TourStep[] = [
     caption: "It starts on Ana's phone: she asks her Agent to plan Sofia's festa de 15 anos.",
     actions: noActions,
     intro: true,
+    target: ["introClip"],
   },
   {
     screen: "/platform",
@@ -123,6 +145,7 @@ export const TOUR_STEPS: TourStep[] = [
     caption:
       "The Event overview. The Next step card always says what to do now, and the sidebar's Event phases show where the event is, from Plan to Wrap up.",
     actions: noActions,
+    target: ["nextStep"],
   },
   {
     screen: "/platform/event",
@@ -130,6 +153,7 @@ export const TOUR_STEPS: TourStep[] = [
     // The visitor's click chooses the venue, which also ends the draft review; replaying reuses that choice.
     actions: (state, choices) => (choices.venue ? looksGood(choosePackage(state, "venue", choices.venue)) : state),
     choice: { kind: "supplier", featureId: "venue" },
+    target: ["ring"],
   },
   {
     screen: "/platform/event",
@@ -137,11 +161,13 @@ export const TOUR_STEPS: TourStep[] = [
     actions: (state, choices) =>
       choices.sound ? choosePackage(applyGuardianTip(state), "sound", choices.sound) : state,
     choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.packageId] },
+    target: ["guardianCard", "ring"],
   },
   {
     screen: "/platform/studio",
     caption: "View in Studio: Ana walks through the party in 3D before it exists. (The 3D Studio is coming soon.)",
     actions: noActions,
+    target: ["studioCard"],
   },
   {
     screen: "/platform/contracts",
@@ -149,24 +175,28 @@ export const TOUR_STEPS: TourStep[] = [
       "Ana's agent prepared every contract. Review and sign all: one signature requests every feature from its supplier under Bash's Standard contract.",
     actions: noActions,
     actionPoint: "signAll",
+    target: ["ring"],
   },
   {
     screen: "/platform/event",
     caption:
       "Days pass, and the suppliers confirm on Bash, countersigning their contracts. Some features are Ready; those whose supplier requires a sinal show Sinal needed.",
     actions: (state) => everySupplierConfirms(advanceTo(state, CONFIRMATION_DATE)),
+    target: ["featureStatus"],
   },
   {
     screen: "/platform/wallet",
     caption: "Payments go through the Wallet. Fund it with the plan total by Pix.",
     actions: noActions,
     actionPoint: "fund",
+    target: ["ring"],
   },
   {
     screen: "/platform/wallet",
     caption: "Some suppliers ask for a sinal to reserve their feature. Pay every sinal from the Wallet in one go: the event is ready.",
     actions: noActions,
     actionPoint: "paySinais",
+    target: ["ring"],
   },
   {
     screen: "/platform/wallet",
@@ -177,6 +207,7 @@ export const TOUR_STEPS: TourStep[] = [
       return mode ? choosePaymentMode(state, mode) : state;
     },
     choice: { kind: "paymentMode" },
+    target: ["ring"],
   },
   {
     screen: "/platform/wallet",
@@ -185,18 +216,21 @@ export const TOUR_STEPS: TourStep[] = [
     actions: (state) => advanceTo(state, PAYMENT_DATES.partyDay),
     actionPoint: "approvePayments",
     timeJump: true,
+    target: ["timeJump", "ring", "walletBalance"],
   },
   {
     screen: "/platform/guests",
     caption:
       "Party night: guests check in with their QR codes, the run sheet keeps time, and when an alert comes in, Bash's Ops centre handles it with Juliana before Ana even notices.",
     actions: noActions,
+    target: ["checkIn"],
   },
   {
     screen: "/platform/financials",
     caption:
       "The day after, Ana finalises the event: the final payments go out, she rates her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission.",
     actions: (state) => finalise(state),
+    target: ["commission"],
   },
 ];
 

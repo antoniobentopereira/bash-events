@@ -1,6 +1,6 @@
 import { CalendarDays, Menu, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
-import { flushSync } from "react-dom";
+import { canTransition, withViewTransition } from "./viewTransition";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Wordmark } from "../brand/Wordmark";
 import { ORGANISER_LABEL } from "../data";
@@ -51,12 +51,12 @@ function Shell() {
     const href = link?.getAttribute("href");
     if (!href?.startsWith("#/platform") || event.defaultPrevented || event.button !== 0) return;
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canTransition()) return;
     event.preventDefault();
     const to = href.slice(1);
     const state = link?.dataset.focus ? { focus: link.dataset.focus } : undefined;
     // A click on the current page replaces it, as a plain link would, instead of stacking history.
-    document.startViewTransition(() => flushSync(() => navigate(to, { state, replace: to === pathname })));
+    withViewTransition(() => navigate(to, { state, replace: to === pathname }));
   }
 
   return (

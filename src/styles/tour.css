@@ -1,12 +1,44 @@
 /*
- * The Tour (ticket 11): a narrator on night blue, distinct from the Platform it talks over.
- * Caption box fixed at the bottom, the intro clip and "6 weeks later" pop-ups, and the red pill
- * ring on whatever a Choice point waits for. DESIGN.md "Tour" is the spec.
+ * The Tour (ticket 11; a guide since ticket 37): a narrator on night blue, distinct from the Platform
+ * it talks over. On desktop the caption is a callout beside the step's target, which a spotlight
+ * leaves undimmed (placed and glided by TourGuide.tsx); on phones it is a box fixed at the bottom.
+ * Also the intro clip and "6 weeks later" pop-ups, and the red pill ring on whatever a Choice point
+ * or Action point waits for. DESIGN.md "Tour" is the spec.
  */
 
-/* Room under the screen so the caption box never hides its last rows. */
+/* Room under the screen so the caption box never hides its last rows, and focus never lands behind it
+   (TourGuide keeps --tour-caption-space at the caption's height on phones, 0 on desktop). */
 .platform:has(.tour-caption) .platform-main {
   padding-bottom: 16rem;
+}
+
+html:has(.tour-caption) {
+  scroll-padding-bottom: var(--tour-caption-space, 0px);
+}
+
+@media (min-width: 56.25rem) {
+  html:has(.tour-caption) {
+    scroll-padding-top: calc(56px + var(--space-4)); /* the sticky top bar (--top-bar-height lives on .platform) */
+  }
+}
+
+/*
+ * The spotlight: a flat night blue dim over everything but a rounded hole around the step's target
+ * (clip-path drawn by TourGuide). It only dims: everything under it can still be clicked. It fades in
+ * and out between steps (it leaves with the Tour); the hole glides with the callout.
+ */
+.tour-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: color-mix(in srgb, var(--night-blue) 50%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.tour-spotlight[data-on="true"] {
+  opacity: 1;
 }
 
 .tour-caption {
@@ -196,11 +228,34 @@ a.choice-target:not(.btn) {
   }
 }
 
-/* Beside the Platform sidebar, the caption centres on the page content. */
+/*
+ * Desktop: the caption is a compact callout, its text above its controls, placed in screen pixels by
+ * TourGuide (a transform from the top left corner). Hidden until its first placement, so it never
+ * flashes in the corner.
+ */
 @media (min-width: 56.25rem) {
   .platform .tour-caption {
-    left: calc(50% + var(--sidebar-width) / 2);
-    width: min(64rem, calc(100vw - var(--sidebar-width) - 2 * var(--space-4)));
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: 23rem;
+    transform: none;
+    gap: var(--space-4);
+  }
+
+  .platform .tour-caption:not([data-placed]) {
+    visibility: hidden;
+  }
+
+  .platform .tour-caption.tour-closing {
+    width: min(60rem, calc(100vw - var(--sidebar-width) - 2 * var(--space-4)));
+    max-height: calc(100svh - var(--top-bar-height) - 2 * var(--space-4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight {
+    transition: none;
   }
 }
 
@@ -307,4 +362,35 @@ a.choice-target:not(.btn) {
   margin: calc(-1 * var(--space-2)) 0 var(--space-5);
   color: var(--text-on-dark-muted);
   text-wrap: pretty;
+}
+
+/*
+ * Screen changes (View Transitions): the Tour's own surfaces are named, so they stay on top of the
+ * content as it fades and keep drawing live (the callout keeps gliding through the change).
+ */
+.tour-spotlight {
+  view-transition-name: tour-spotlight;
+}
+
+.tour-caption {
+  view-transition-name: tour-caption;
+}
+
+.tour-popup {
+  view-transition-name: tour-popup;
+}
+
+::view-transition-group(tour-spotlight),
+::view-transition-group(tour-caption),
+::view-transition-group(tour-popup),
+::view-transition-new(tour-spotlight),
+::view-transition-new(tour-caption),
+::view-transition-new(tour-popup) {
+  animation: none;
+}
+
+::view-transition-old(tour-spotlight),
+::view-transition-old(tour-caption),
+::view-transition-old(tour-popup) {
+  display: none;
 }

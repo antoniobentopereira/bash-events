@@ -10,12 +10,12 @@ Design with Impeccable: `/impeccable shape` for the spotlight and callout first,
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every one of the 14 steps either spotlights a named target with the callout beside it, or shows a centred caption with no spotlight
-- [ ] The callout glides between targets on the same screen and across screen changes (View Transition for code-driven moves)
-- [ ] The caption never covers its target or the focused element at 1440 and 390; phones keep it at the bottom
-- [ ] Reduced motion: instant, the ring stays
-- [ ] The Action point and Choice point behaviour (wait, confirmation, auto-advance, arrow keys) is unchanged; existing tests pass
-- [ ] DESIGN.md updated (caption, spotlight, motion)
-- [ ] `npm test` and `npm run build` pass; whole Tour clicked through in a browser at 1440 and 390
+- [x] Every one of the 14 steps either spotlights a named target with the callout beside it, or shows a centred caption with no spotlight
+- [x] The callout glides between targets on the same screen and across screen changes (View Transition for code-driven moves)
+- [x] The caption never covers its target or the focused element at 1440 and 390; phones keep it at the bottom
+- [x] Reduced motion: instant, the ring stays
+- [x] The Action point and Choice point behaviour (wait, confirmation, auto-advance, arrow keys) is unchanged; existing tests pass
+- [x] DESIGN.md updated (caption, spotlight, motion)
+- [x] `npm test` and `npm run build` pass; whole Tour clicked through in a browser at 1440 and 390

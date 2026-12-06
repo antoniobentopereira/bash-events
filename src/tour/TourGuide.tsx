@@ -1,0 +1,222 @@
+import { useEffect, useRef, type RefObject } from "react";
+import { centre, inflate, placeCallout, spotlightPath, union, type Box } from "./guide";
+import type { TourTarget } from "./tourScript";
+
+/** Where each Tour target is on screen. A target can be several elements: the spotlight takes them all. */
+const SELECTORS: Record<TourTarget, string> = {
+  introClip: ".tour-popup.intro-clip",
+  nextStep: ".next-step",
+  ring: ".choice-target",
+  guardianCard: ".guardian-card",
+  studioCard: ".coming-soon",
+  featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
+  timeJump: ".tour-popup.time-jump",
+  walletBalance: ".stat-grid",
+  checkIn: ".live-card",
+  commission: ".commission",
+};
+
+/** Room between the target and the edge of the spotlight's hole (outside the ring's 9px pulse). None
+    around the Tour's own night blue pop-ups, which would otherwise sit in a frame of undimmed page. */
+const HOLE_PADDING = 12;
+const UNPADDED: TourTarget[] = ["introClip", "timeJump"];
+const HOLE_RADIUS = 20;
+/** Room between the hole and the callout, and between the callout and the screen's edges. */
+const GAP = 16;
+/** How fast the callout and the hole glide: the time constant of an exponential ease-out (about 0.3 s to settle). */
+const GLIDE_TAU_MS = 70;
+
+const PHONE = "(max-width: 56.24rem)";
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+function rectOf(element: Element): Box {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { left, top, width, height };
+}
+
+/** The first of the step's targets on screen, as its elements (a ring inside a dialog does not count). */
+function findTarget(targets: TourTarget[]): { name: TourTarget | null; elements: Element[] } {
+  for (const name of targets) {
+    const found = new Set<Element>();
+    for (const element of document.querySelectorAll(SELECTORS[name])) {
+      if (element.closest("dialog")) continue;
+      // A ringed button in an action line is shown with its sentence, which says what it does (the
+      // line's parts, not the full-width line, so the hole fits them).
+      const line = name === "ring" ? element.closest(".action-line") : null;
+      for (const shown of line ? line.children : [element]) {
+        const { width, height } = shown.getBoundingClientRect();
+        if (width > 0 && height > 0) found.add(shown);
+      }
+    }
+    if (found.size > 0) return { name, elements: [...found] };
+  }
+  return { name: null, elements: [] };
+}
+
+const sameElements = (a: Element[], b: Element[]) => a.length === b.length && a.every((element, i) => element === b[i]);
+
+const shift = (box: Box, dx: number, dy: number): Box => ({ ...box, left: box.left + dx, top: box.top + dy });
+
+/** One step of the exponential glide from `from` towards `to`; lands exactly once within half a pixel. */
+function glide(from: number, to: number, k: number): number {
+  const next = from + (to - from) * k;
+  return Math.abs(to - next) < 0.5 ? to : next;
+}
+
+/** The same glide for every number of a box or a point. */
+function glideAll<T extends { [K in keyof T]: number }>(from: T, to: T, k: number): T {
+  const next = { ...to };
+  for (const key in to) next[key] = glide(from[key], to[key], k) as T[typeof key];
+  return next;
+}
+
+/**
+ * The Tour as a guide (ticket 37): a spotlight that dims everything but the step's target, and the
+ * caption as a callout beside it that glides when the target moves or changes. Runs one animation
+ * frame loop while the Tour shows, measuring and drawing directly (no React render per frame). A step
+ * with no target shows the caption centred with no spotlight. On phones the caption stays at the bottom
+ * (CSS) and the page keeps room for it. Under reduced motion nothing glides or scrolls smoothly.
+ */
+export function TourGuide({
+  caption,
+  targets,
+  stepKey,
+}: {
+  caption: RefObject<HTMLElement | null>;
+  targets: TourTarget[];
+  /** Changes on every arrival at a step (and on the closing card), so the guide finds its target afresh. */
+  stepKey: string;
+}) {
+  const spotlight = useRef<HTMLDivElement>(null);
+  const current = useRef({ targets, stepKey });
+  current.current = { targets, stepKey };
+
+  useEffect(() => {
+    const phone = matchMedia(PHONE);
+    const reduced = matchMedia(REDUCED);
+    let frame = 0;
+    let lastTime = performance.now();
+    let elements: Element[] = [];
+    let elementsStep = "";
+    let padding = HOLE_PADDING;
+    /** The step, target and screen last scrolled to, so a re-rendered target is not scrolled to again. */
+    let scrolledFor = "";
+    let reserveWritten = "";
+    let clipWritten = "";
+    let lastTargetBox: Box | null = null;
+    let position: { left: number; top: number } | null = null;
+    let hole: Box | null = null;
+
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      const callout = caption.current;
+      const spot = spotlight.current;
+      if (!callout || !spot) return;
+      const k = reduced.matches ? 1 : 1 - Math.exp(-Math.min(now - lastTime, 100) / GLIDE_TAU_MS);
+      lastTime = now;
+
+      // The step's target. A ring that goes once the visitor acted keeps its spot until the step moves on.
+      const { targets, stepKey } = current.current;
+      const target = findTarget(targets);
+      let found = target.elements;
+      if (found.length === 0 && stepKey === elementsStep && elements.length > 0 && elements.every((e) => e.isConnected)) found = elements;
+      else padding = target.name && UNPADDED.includes(target.name) ? 0 : HOLE_PADDING;
+      const changed = stepKey !== elementsStep || !sameElements(found, elements);
+      const targetBoxes = found.map(rectOf);
+      const targetBox = union(targetBoxes);
+
+      // While the same target moves (the page scrolls), the callout and the hole move with it.
+      if (!changed && targetBox && lastTargetBox) {
+        const dx = targetBox.left - lastTargetBox.left;
+        const dy = targetBox.top - lastTargetBox.top;
+        if (position) position = { left: position.left + dx, top: position.top + dy };
+        if (hole) hole = shift(hole, dx, dy);
+      }
+      elements = found;
+      elementsStep = stepKey;
+      lastTargetBox = targetBox;
+
+      // The free area: below the sticky top bar and beside the sidebar on desktop; above the caption on phones.
+      const onPhone = phone.matches;
+      const reserve = onPhone ? callout.offsetHeight + 2 * GAP : 0;
+      if (reserveWritten !== `${reserve}px`) {
+        reserveWritten = `${reserve}px`;
+        document.documentElement.style.setProperty("--tour-caption-space", reserveWritten);
+      }
+      const topBar = onPhone ? 0 : (document.querySelector(".platform-top-bar")?.getBoundingClientRect().bottom ?? 0);
+      const sideEdge = onPhone ? 0 : (document.querySelector(".platform-main")?.getBoundingClientRect().left ?? 0);
+      const area: Box = {
+        left: sideEdge + GAP,
+        top: Math.max(0, topBar) + GAP,
+        width: innerWidth - sideEdge - 2 * GAP,
+        height: innerHeight - Math.max(0, topBar) - 2 * GAP - reserve,
+      };
+      const modalOpen = !!document.querySelector("dialog[open]");
+
+      // A new target is brought into the free area once per step, target and screen: centred, or its
+      // top first when it is taller.
+      const scrollKey = `${stepKey} ${target.name} ${location.hash}`;
+      if (changed && targetBox && !modalOpen && scrollKey !== scrolledFor) {
+        scrolledFor = scrollKey;
+        const above = targetBox.top < area.top;
+        const below = targetBox.top + targetBox.height > area.top + area.height;
+        if (above || below) {
+          const by =
+            targetBox.height <= area.height
+              ? targetBox.top + targetBox.height / 2 - (area.top + area.height / 2)
+              : targetBox.top - area.top;
+          window.scrollBy({ top: by, behavior: reduced.matches ? "auto" : "smooth" });
+        }
+      }
+
+      // The spotlight: dim everywhere but the hole, which glides from the last target to this one.
+      const holeTarget = targetBox && inflate(targetBox, padding);
+      if (holeTarget) {
+        // After a step with no spotlight the hole fades in where it belongs, not gliding from the last target.
+        hole = hole && spot.dataset.on === "true" ? glideAll(hole, holeTarget, k) : holeTarget;
+        const clip = spotlightPath({ width: spot.clientWidth, height: spot.clientHeight }, hole, HOLE_RADIUS);
+        if (clip !== clipWritten) spot.style.clipPath = clipWritten = clip;
+      }
+      const dim = !!holeTarget && !modalOpen;
+      if (spot.dataset.on !== String(dim)) spot.dataset.on = String(dim);
+
+      // The callout, on desktop: beside the target, clear of it and of whatever has focus; else centred.
+      if (onPhone) {
+        position = null;
+        callout.style.transform = "";
+      } else {
+        const size = { width: callout.offsetWidth, height: callout.offsetHeight };
+        let desired: { left: number; top: number };
+        if (holeTarget) {
+          // The target's own elements, not the box around them: a gap in a grid of venues can hold the callout.
+          const avoid = targetBoxes.map((b) => inflate(b, padding));
+          // Any ring on screen too (Approve, while the time jump still shows): the visitor's turn is never covered.
+          for (const ring of document.querySelectorAll(SELECTORS.ring)) {
+            const ringBox = rectOf(ring);
+            if (!ring.closest("dialog") && ringBox.width > 0) avoid.push(inflate(ringBox, HOLE_PADDING));
+          }
+          const focused = document.activeElement;
+          if (focused && focused !== document.body && !callout.contains(focused) && !found.some((e) => e.contains(focused))) {
+            const focusBox = rectOf(focused);
+            if (focusBox.width > 0 && focusBox.height > 0) avoid.push(inflate(focusBox, 4));
+          }
+          desired = placeCallout(holeTarget, size, area, avoid, GAP);
+        } else {
+          desired = centre(size, area);
+        }
+        position = position ? glideAll(position, desired, k) : desired;
+        const transform = `translate(${Math.round(position.left)}px, ${Math.round(position.top)}px)`;
+        if (callout.style.transform !== transform) callout.style.transform = transform;
+      }
+      if (!callout.hasAttribute("data-placed")) callout.setAttribute("data-placed", "");
+    }
+
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.documentElement.style.removeProperty("--tour-caption-space");
+    };
+  }, [caption]);
+
+  return <div ref={spotlight} className="tour-spotlight" aria-hidden="true" />;
+}

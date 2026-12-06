@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Compass, Hourglass, MessageCircle, MousePointerClick, RotateCcw, Smartphone, Bot, X } from "lucide-react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { withViewTransition } from "../platform/viewTransition";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
 import { getFeature, partyInNumbers, venueName } from "../event-state/eventState";
@@ -10,6 +11,7 @@ import { formatMoney } from "../format";
 import { PhotoView } from "../visuals/SupplierPicture";
 import { visualFor } from "../visuals/visuals";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
+import { TourGuide } from "./TourGuide";
 import { continueTour, endTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
 /**
@@ -34,11 +36,15 @@ export function TourButton() {
   );
 }
 
-/** Keeps the screen on the current step, answers the arrow keys, and shows the caption box and intro pop-up. */
+/**
+ * Keeps the screen on the current step, answers the arrow keys, and shows the caption (a callout beside
+ * the step's target, with the spotlight: TourGuide), the intro clip and the time jump.
+ */
 export function TourController() {
   const tour = useTour();
   const state = useEventState();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const handledVisit = useRef(tour.visit);
   const caption = useRef<HTMLElement>(null);
 
@@ -46,12 +52,14 @@ export function TourController() {
   const step = tourStep(tour.step);
   const canLeave = canLeaveStep(state, tour.step, tour.choices);
 
-  // Arriving at a step shows its screen.
+  // Arriving at a step shows its screen, with the same View Transition as a click, so the callout's
+  // glide and the new screen read as one motion.
   useEffect(() => {
     if (!on || handledVisit.current === tour.visit) return;
     handledVisit.current = tour.visit;
-    navigate(step.screen);
-  }, [on, tour.visit, step.screen, navigate]);
+    if (step.screen === pathname) navigate(step.screen);
+    else withViewTransition(() => navigate(step.screen));
+  }, [on, tour.visit, step.screen, pathname, navigate]);
 
   // Starting or continuing the Tour removes the button that had focus: the caption takes it. So does the closing card when it appears (and the caption when Back returns to step 14).
   useEffect(() => {
@@ -77,24 +85,6 @@ export function TourController() {
     return () => window.removeEventListener("keydown", onKey);
   }, [on, tour.closing]);
 
-  // A Choice point's ring must be seen: if its target is off screen or behind the caption, bring it
-  // to the middle of the screen (after the screen has rendered).
-  const { pathname } = useLocation();
-  useEffect(() => {
-    if (!on || tour.closing) return;
-    const frame = requestAnimationFrame(() => {
-      const target = document.querySelector(".choice-target");
-      const caption = document.querySelector(".tour-caption");
-      if (!target) return;
-      const { top, bottom } = target.getBoundingClientRect();
-      const visibleBottom = caption ? caption.getBoundingClientRect().top : window.innerHeight;
-      if (top >= 0 && bottom <= visibleBottom) return;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [on, tour.closing, tour.visit, pathname]);
-
   if (!on) return null;
 
   // An Action point says "Your turn" (approving payments is one only under Ask me first).
@@ -102,10 +92,20 @@ export function TourController() {
   const actionPoint = actionPointKind ? ACTION_POINTS[actionPointKind] : null;
   const awaiting = awaitsAction(state, tour.step);
 
-  if (tour.closing) return <ClosingCard ref={caption} />;
+  // The step's target, or none on the closing card: the guide centres it with no spotlight.
+  const guide = <TourGuide caption={caption} targets={tour.closing ? [] : (step.target ?? [])} stepKey={`${tour.visit}${tour.closing ? " closing" : ""}`} />;
+
+  if (tour.closing)
+    return (
+      <>
+        {guide}
+        <ClosingCard ref={caption} />
+      </>
+    );
 
   return (
     <>
+      {guide}
       {step.intro && <IntroClip />}
       {step.timeJump && <TimeJump key={tour.visit} />}
       <aside ref={caption} tabIndex={-1} className="tour-caption" aria-label="Tour">
@@ -170,7 +170,7 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
 
   function leaveTo(path: string) {
     endTour();
-    navigate(path);
+    withViewTransition(() => navigate(path));
   }
 
   return (
@@ -275,7 +275,7 @@ function TimeJump() {
   const [open, setOpen] = useState(true);
   if (!open) return null;
   return (
-    <div className="tour-popup" role="dialog" aria-label="Time jump">
+    <div className="tour-popup time-jump" role="dialog" aria-label="Time jump">
       <p className="tour-popup-label">
         <Hourglass size={16} aria-hidden="true" />
         Time jump
@@ -313,7 +313,7 @@ function IntroClip() {
   }, [shown, replays]);
 
   return (
-    <div className="tour-popup" role="dialog" aria-label="Intro clip">
+    <div className="tour-popup intro-clip" role="dialog" aria-label="Intro clip">
       <p className="tour-popup-label">
         <Smartphone size={16} aria-hidden="true" />
         Ana's phone
