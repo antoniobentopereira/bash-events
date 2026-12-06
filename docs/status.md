@@ -1,7 +1,9 @@
 # Status
 
-**Last updated:** 2026-12-06 (ticket 42 done: the 3D Studio tracer bullet; next: `implement` ticket 43)
+**Last updated:** 2026-12-06 (ticket 43 done: Venue twins; next: `implement` ticket 44 or 45)
 ## Now
+
+**Ticket 43 is done (2026-12-06): Venue twins.** Each of the 5 fitting venues now has its own twin from one parametric builder (`src/platform/studio/TwinModel.tsx`) with its signature: Amendoeira's glass roof and back open onto the lawn; Terraço's house, deck, pool, sand and sea; Galpão's brick walls, gable, trusses and mezzanine on columns; Bromélias' roof on posts on a hillside terrace with lawns, a pool and trees; Atlântico's plain hall on a business-centre floor with three empty halls and the lift core. One layout pattern places everything (`twinLayout.ts`, tested: 25 tables fit and nothing overlaps a wall, the pool, a column or another object, also with a second bar and buffet); recorded in DESIGN.md "3D Studio". Each twin checked by screenshot at 1440 after choosing it in the Marketplace. **Next step:** `implement` ticket 44 (Views, night and people) or 45 (Selection and Open contract) in a fresh session; 46 needs 43 and 44.
 
 **Ticket 42 is done (2026-12-06): the 3D Studio tracer bullet.** "View in Studio" opens a real 3D scene inside the Platform shell: a compact heading row (shaped with Antonio, recorded in DESIGN.md "3D Studio"), a night blue canvas with a generic hall and every object as simple shapes (orbit, zoom, pan), and the "In this scene" list (in 3D, then not in 3D) with the collapsible Moodboard; a not-scanned state and a no-WebGL line keep the list and Moodboard. The tested read is `studioScene(state)` (`src/event-state/studioScene.ts`); `hasVenueTwin` marks exactly the 5 fitting venues. react-three-fiber and drei sit in their own chunk (`StudioCanvas-*.js`, about 249 kB gzipped), loaded only on the Studio route. Tour step 6 points at the canvas area. **Next step:** `implement` ticket 43 (Venue twins) in a fresh session; 44 and 45 can follow in any order.
 
