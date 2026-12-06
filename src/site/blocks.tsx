@@ -116,11 +116,11 @@ export function ComingSoonNote({ label, note, className }: { label: string; note
 }
 
 /** Take the tour from the Site: opens the Platform signed in as Ana with the Tour running (ticket 49). */
-export function TakeTourLink({ className }: { className?: string }) {
+export function TakeTourLink({ className, label = "Take the tour" }: { className?: string; label?: string }) {
   return (
     <Link to="/platform" state={TAKE_TOUR_STATE} className={["btn site-pill site-tour-link", className].filter(Boolean).join(" ")}>
       <Compass size={18} aria-hidden="true" />
-      Take the tour
+      {label}
     </Link>
   );
 }

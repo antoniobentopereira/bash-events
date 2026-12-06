@@ -1,0 +1,529 @@
+/*
+ * Pricing (ticket 53; src/site/Pricing.tsx). DESIGN.md "Site Pricing".
+ * A night hero that carries the three plans, How Bash earns (paper) with one price split as a bar,
+ * Ana's party in reais as the page's one red band, the supplier price list (mist) and an open FAQ (paper).
+ * The split bar's Bash share is magenta, the brand's accent, never status.
+ */
+
+/* --- Hero: title and lead top-left, the three plans under them, all on night blue --- */
+.pricing-hero {
+  padding: 8rem var(--site-gutter) var(--space-9);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.pricing-hero-inner {
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.pricing-title {
+  max-width: 12ch;
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(3rem, 7vw, 6rem);
+  text-wrap: balance;
+}
+
+.pricing-lead {
+  max-width: 38rem;
+  margin: var(--space-5) 0 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.plans {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 60rem) {
+  .plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.plans > li {
+  display: flex;
+}
+
+/* A plan: outlined on night blue; Personal (featured) is a paper card, the one with the filled way in. */
+.plan {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-6);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-card);
+  color: var(--mist);
+}
+
+.plan-featured {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--grey-700);
+}
+
+@media (min-width: 60rem) {
+  .plan {
+    padding: var(--space-7) var(--space-6) var(--space-6);
+  }
+}
+
+.plan-name {
+  margin: 0;
+  color: var(--white);
+  font-size: var(--s-text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.plan-featured .plan-name,
+.plan-featured .plan-price {
+  color: var(--ink);
+}
+
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-height: 4.5rem;
+  margin: var(--space-4) 0 0;
+  color: var(--white);
+  line-height: 1;
+}
+
+.plan-price-word {
+  font-family: var(--font-text);
+  font-size: clamp(3rem, 4.4vw, 4rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.03em;
+}
+
+.plan-price-number {
+  font-family: var(--font-numbers);
+  font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+}
+
+.plan-price-from {
+  font-size: var(--s-text-base);
+}
+
+.plan-audience {
+  margin: var(--space-4) 0 0;
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-on-dark);
+  text-wrap: pretty;
+}
+
+.plan-featured .plan-audience {
+  border-bottom-color: var(--border);
+}
+
+.plan-includes {
+  margin: var(--space-5) 0 0;
+  color: var(--white);
+  font-weight: var(--weight-medium);
+}
+
+.plan-featured .plan-includes {
+  color: var(--ink);
+}
+
+.plan-points {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-includes + .plan-points {
+  margin-top: var(--space-3);
+}
+
+.plan-points li {
+  display: grid;
+  grid-template-columns: 1.125rem 1fr;
+  gap: var(--space-3);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.plan-points svg {
+  margin-top: 0.2em;
+  color: var(--mist);
+}
+
+.plan-featured .plan-points svg {
+  color: var(--deep-blue);
+}
+
+/* The way in sits at the foot of every card, so the three line up. */
+.plan-action {
+  margin-top: auto;
+  padding-top: var(--space-7);
+}
+
+.plan .soon-note-button {
+  border-color: var(--border-on-dark);
+  color: var(--white);
+}
+
+.plan .soon-note-button:hover {
+  background: var(--wash-on-dark);
+}
+
+.plan .soon-note-text {
+  color: var(--mist);
+}
+
+/* --- The split bar: one price, what the supplier keeps and Bash's share inside it --- */
+/* Switzer for money, set here: Home's "Bash in numbers" owns the .numbers class name as a grid. */
+.split-total,
+.split-key dd,
+.ana-value {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.split-total {
+  margin: 0;
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.split-bar {
+  display: flex;
+  gap: 3px;
+  height: 3.5rem;
+  margin-top: var(--space-4);
+}
+
+.split-bar > span {
+  min-width: 0.75rem;
+  flex-basis: 0;
+  border-radius: var(--radius-input);
+}
+
+.split-supplier {
+  background: var(--night-blue);
+}
+
+.split-bash {
+  background: var(--magenta);
+}
+
+.split-key {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0 0;
+}
+
+.split-key > div {
+  display: grid;
+  gap: 2px;
+}
+
+.split-key-bash {
+  text-align: right;
+}
+
+.split-key dt {
+  font-size: var(--s-text-sm);
+}
+
+.split-key dd {
+  margin: 0;
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+}
+
+.split-key-bash dd {
+  color: var(--magenta);
+}
+
+/* --- How Bash earns: the buffet bar beside the four ways Bash earns --- */
+.earns-visual .visual-card-frame {
+  padding: var(--space-6);
+}
+
+.earns-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-5);
+  color: var(--grey-600);
+  font-size: var(--s-text-sm);
+}
+
+.earns-visual-head span:first-child {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.earns-visual .split-key dt {
+  color: var(--grey-700);
+}
+
+/* Name in ink, the line in grey, on hairlines (as How it works' feature lists). */
+.price-rows {
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-rows li {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--grey-700);
+  text-wrap: pretty;
+}
+
+.price-rows strong {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.earns-note {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: var(--s-text-lg);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@media (min-width: 60rem) {
+  .band-earns .band-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .earns-visual {
+    grid-column: 1 / span 6;
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .earns-rows {
+    grid-column: 8 / -1;
+    margin-top: 0;
+  }
+
+  .earns-note {
+    grid-column: 8 / -1;
+  }
+}
+
+/* --- Ana's party in reais: a paper statement on red, the line and the way in beside it --- */
+.ana-statement {
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@media (min-width: 60rem) {
+  .ana-statement {
+    padding: var(--space-7);
+  }
+}
+
+.ana-statement .split-key dt {
+  color: var(--grey-700);
+}
+
+.ana-rows {
+  margin: var(--space-7) 0 0;
+}
+
+.ana-rows > div {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 36rem) {
+  .ana-rows > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: baseline;
+  }
+}
+
+.ana-rows dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--grey-700);
+}
+
+.ana-swatch {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.ana-rows dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  margin: 0;
+}
+
+/* A value that is a word, not a number, stays in Clash (One Job Per Font). */
+.ana-value-word {
+  font-family: var(--font-text);
+}
+
+.ana-value {
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+}
+
+.ana-note {
+  color: var(--grey-600);
+  font-size: var(--s-text-sm);
+  line-height: 1.35;
+}
+
+.ana-caption {
+  margin-top: var(--space-5);
+  color: var(--grey-600);
+  font-size: var(--s-text-sm);
+}
+
+.ana-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-top: var(--space-7);
+}
+
+.ana-line {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--white);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+@media (min-width: 60rem) {
+  .band-ana .band-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .ana-aside {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .ana-statement {
+    grid-column: 6 / -1;
+    grid-row: 1;
+  }
+}
+
+/* --- For suppliers: a price list, item left and price right; the free lines say so loudly --- */
+.tariff {
+  margin: 0;
+  border-bottom: 1px solid var(--grey-300);
+}
+
+.tariff > div {
+  display: grid;
+  gap: var(--space-1) var(--space-5);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--grey-300);
+}
+
+@media (min-width: 48rem) {
+  .tariff > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+  }
+}
+
+.tariff dt {
+  color: var(--ink);
+  font-size: var(--s-text-lg);
+  line-height: 1.3;
+}
+
+.tariff dd {
+  margin: 0;
+  color: var(--grey-700);
+  text-wrap: pretty;
+}
+
+.tariff-free dd {
+  color: var(--ink);
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+@media (min-width: 60rem) {
+  .band-supplier-prices .tariff {
+    max-width: 75rem;
+  }
+}
+
+/* --- FAQ: every answer open, in two columns on hairlines --- */
+.faq {
+  display: grid;
+  gap: 0 var(--space-7);
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.faq > div {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.faq dt {
+  color: var(--ink);
+  font-size: var(--s-text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+}
+
+.faq dd {
+  max-width: 34rem;
+  margin: var(--space-2) 0 0;
+  color: var(--grey-700);
+  text-wrap: pretty;
+}

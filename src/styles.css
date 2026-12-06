@@ -11,6 +11,7 @@
 @import "./styles/site.css";
 @import "./styles/home.css";
 @import "./styles/how.css";
+@import "./styles/pricing.css";
 
 *,
 *::before,
