@@ -1,5 +1,5 @@
 import { STAGE } from "../HeroStage";
-import { floorUnit, project, type AgentRole, type Scene, type Spot } from "./scene";
+import { FLOOR_CENTRE, floorUnit, project, type AgentRole, type Scene, type Spot } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
@@ -89,7 +89,7 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
   const rand = seeded(250);
   const { areas, gates, keepClear } = scene.crowd;
   const dots: Dot[] = [];
-  areas.forEach((area, areaIndex) => {
+  areas.forEach((area) => {
     const n = Math.round(count * area.share);
     for (let i = 0; i < n; i++) {
       let spot: [number, number] = [area.x0, area.y0];
@@ -104,7 +104,7 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
       dots.push({
         path: [outside, atGate, spot],
         delay: rand() * 0.6,
-        dances: areaIndex === 0,
+        dances: area.dance ?? false,
         colour: Math.floor(rand() * CROWD_COLOUR_COUNT),
         phase: rand() * Math.PI * 2,
       });
@@ -115,9 +115,12 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
 
 export type View = { ctx: CanvasRenderingContext2D; width: number; height: number; dpr: number };
 
-/** Device pixels per stage unit, and CSS pixels per stage unit. */
-function scaleOf(view: View) {
-  const k = view.width / STAGE.width;
+/**
+ * Device pixels per scene unit, and CSS pixels per scene unit. `zoom` is the camera: 1 when it frames the
+ * scene's own floor, below 1 while it pulls back to a bigger floor (the scene shrinks toward the floor's centre).
+ */
+function scaleOf(view: View, zoom: number) {
+  const k = (view.width / STAGE.width) * zoom;
   return { k, pxPerUnit: k / view.dpr };
 }
 
@@ -127,13 +130,14 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * Moves the swarm's cursors toward their spots at the swarm's current stop. A stop is a list of spots (one per
- * shape of a piece); cursor i takes spot i, wrapping round, so a piece with many shapes gets its cursors spread
- * over them. Each cursor eases toward its spot at its own pace, which makes the flock. `dt` in seconds.
+ * shape of a piece); cursor i takes spot i, wrapping round, or, when the piece has more shapes than cursors, a
+ * spot spread evenly through the list, so the whole piece gets worked on. Each cursor eases toward its spot at
+ * its own pace, which makes the flock. `dt` in seconds.
  */
 export function stepSwarm(swarm: SwarmCursor[], route: Spot[][], state: WorldState, clock: number, dt: number) {
   const stop = route[Math.round(state.swarm.stop)] ?? route[0];
   swarm.forEach((c, i) => {
-    const spot = stop[i % stop.length];
+    const spot = stop.length > swarm.length ? stop[Math.floor((i * stop.length) / swarm.length)] : stop[i % stop.length];
     const spread = stop.length > 1 ? 0.35 : 0.8;
     const gx = spot.x + c.ox * Math.min(spot.rx, 200) * spread + Math.sin(clock * 2.1 + c.phase) * 6;
     const gy = spot.y + c.oy * Math.min(spot.ry, 120) * spread + Math.cos(clock * 1.7 + c.phase) * 4;
@@ -148,12 +152,15 @@ export function stepSwarm(swarm: SwarmCursor[], route: Spot[][], state: WorldSta
   });
 }
 
-export function drawWorld(view: View, colours: Palette, scene: Scene, state: WorldState, swarm: SwarmCursor[], dots: Dot[], clock: number) {
+export function drawWorld(view: View, colours: Palette, scene: Scene, state: WorldState, swarm: SwarmCursor[], dots: Dot[], clock: number, zoom: number) {
   const { ctx } = view;
-  const { k, pxPerUnit } = scaleOf(view);
+  const { k, pxPerUnit } = scaleOf(view, zoom);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, view.width, view.height);
-  ctx.setTransform(k, 0, 0, k, 0, STAGE.headroom * k);
+  // The stage's floor centre stays put while the camera zooms (see `zoomAbout` in scene.ts).
+  const [cx, cy] = FLOOR_CENTRE;
+  const unit = view.width / STAGE.width;
+  ctx.setTransform(k, 0, 0, k, unit * cx * (1 - zoom), unit * (STAGE.headroom + cy * (1 - zoom)));
 
   drawCrowd(ctx, colours, scene, state, dots, clock);
   drawCard(ctx, colours, scene, state, pxPerUnit);

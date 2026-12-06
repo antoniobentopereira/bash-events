@@ -93,11 +93,11 @@ function PieceLayers({ piece, p, unit }: { piece: Piece; p: Projector; unit: num
   );
 }
 
-export function ScenePieces({ scene }: { scene: Scene }) {
+export function ScenePieces({ scene, index }: { scene: Scene; index: number }) {
   const p: Projector = (x, y, z) => project(scene.floor, x, y, z);
   const unit = floorUnit(scene.floor);
   return (
-    <g className="hw-scene">
+    <g className="hw-scene" data-scene={index}>
       {scene.pieces.map((piece) => (
         <PieceLayers key={piece.name} piece={piece} p={p} unit={unit} />
       ))}

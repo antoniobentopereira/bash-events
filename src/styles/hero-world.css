@@ -8,6 +8,9 @@
   --hw-floor: #eef2f8; /* the massing model's floor (as --model-floor on Home's Studio band) */
   --hw-blush: #e3aeb0;
   --hw-gold: #c9a45c;
+  /* The wedding's garden: a pale sage lawn and deeper hedges (not teal, the suppliers Agent's colour). */
+  --hw-lawn: #e5ebdf;
+  --hw-hedge: #b8c7ad;
 }
 
 /* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
@@ -64,6 +67,14 @@
 
 .hw-tone-gold {
   --c: var(--hw-gold);
+}
+
+.hw-tone-lawn {
+  --c: var(--hw-lawn);
+}
+
+.hw-tone-hedge {
+  --c: var(--hw-hedge);
 }
 
 /* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */

@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 /**
  * The isometric stage under the Site Home hero: a 2:1 slab drawn as a blueprint (fine mist lines for the
  * edges and the tile grid, no fills). On its own it is the hero's still picture while the Hero world loads;
- * the Hero world (heroWorld/HeroWorld.tsx) draws its scene inside it as `children`.
+ * the Hero world (heroWorld/HeroWorld.tsx) draws its scenes inside it as `children`, with its own floor grid
+ * that the camera can zoom (`grid={false}` leaves this fixed one out).
  */
 type Point = { x: number; y: number };
 
@@ -26,6 +27,9 @@ function floorPoint(u: number, v: number): Point {
 }
 
 const points = (...ps: Point[]) => ps.map((p) => `${p.x},${p.y}`).join(" ");
+
+/** The slab's top face as SVG polygon points (the Hero world clips its floor grid to it). */
+export const STAGE_FLOOR_POINTS = points(TOP, RIGHT, BOTTOM, LEFT);
 // The same point at the bottom of the slab's side.
 const lowered = (p: Point): Point => ({ x: p.x, y: p.y + STAGE.depth });
 
@@ -34,15 +38,14 @@ const gridLines = Array.from({ length: TILES - 1 }, (_, i) => (i + 1) / TILES).f
   [floorPoint(0, t), floorPoint(1, t)],
 ]);
 
-export function HeroStage({ children }: { children?: ReactNode }) {
+export function HeroStage({ children, grid = true }: { children?: ReactNode; grid?: boolean }) {
   return (
     <svg className="hero-stage" viewBox={STAGE_VIEW_BOX} focusable="false">
       <polygon className="hero-stage-side" points={points(LEFT, BOTTOM, lowered(BOTTOM), lowered(LEFT))} />
       <polygon className="hero-stage-side" points={points(BOTTOM, RIGHT, lowered(RIGHT), lowered(BOTTOM))} />
-      <polygon className="hero-stage-floor" points={points(TOP, RIGHT, BOTTOM, LEFT)} />
-      {gridLines.map(([a, b], i) => (
-        <line key={i} className="hero-stage-grid" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-      ))}
+      <polygon className="hero-stage-floor" points={STAGE_FLOOR_POINTS} />
+      {grid &&
+        gridLines.map(([a, b], i) => <line key={i} className="hero-stage-grid" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />)}
       {children}
     </svg>
   );
