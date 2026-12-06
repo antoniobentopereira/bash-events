@@ -1,9 +1,11 @@
 # Status
 
-**Last updated:** 2026-12-06 (ticket 49 done: Site shell; next: implement ticket 50, Home first half)
+**Last updated:** 2026-12-06 (ticket 50 done: Home first half; next: implement ticket 51, Home second half)
 
 **Side task (2026-12-06): Bash brand film.** 90 s brand film made with Higgsfield; decisions and script in `docs/film.md`. Next: Antonio approves the script, then key frames.
 ## Now
+
+**Ticket 50 done (2026-12-06): Home, first half.** Home's top half is real, with words from `docs/site-copy.md`: the hero (new lead, red Open Bash and Take the tour; the blueprint stage stays, in the flow above the copy on phones), the arched paper card (the problem line and the three beats) on mist, the film band (a night blue poster; "Film coming soon" until `src/assets/film/bash-film.mp4` and `bash-film.en.vtt` exist, then a play button that fetches the film only when pressed), the brand line in huge type on night blue, and "Your agent drafts it. You decide." with a coded 2035 plan that builds once on scroll. Code in `src/site/Home.tsx`, `FilmBand.tsx`, `AgentDraft.tsx`, `src/styles/home.css`; DESIGN.md "Site Home, first half". Eyebrows from the copy doc left out on purpose. **Antonio: when the film is final, drop the two files into `src/assets/film/` (under 25 MiB, captions required) and rebuild.** Next: implement ticket 51 (Home second half) in a fresh session; 52 to 55 are also unblocked.
 
 **Ticket 49 done (2026-12-06): Site shell.** Every Site page has the real footer (night blue: wordmark, Open Bash as a white pill and Take the tour, the five pages, the cities, the fiction note, ← antoniobento.me). Shared blocks for the pages in `src/site/blocks.tsx`: `Band` (paper, mist, night, red; asymmetric title via `align`), `ArchedCard`, `VisualCard`, `ComingSoonNote`, `TakeTourLink` and the reveal on scroll (`useReveal`); DESIGN.md "Site shell" documents them, and its hero entry now allows Take the tour on the Site (stage 6 decision). Take the tour opens the Platform as Ana and starts the Tour (asks first if it would replace changes made by hand; a Tour left early continues instead of restarting). Checked in headless Chrome. Next: implement ticket 50 (Home first half) in a fresh session; tickets 52 to 55 are also unblocked.
 

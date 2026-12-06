@@ -1,0 +1,638 @@
+/*
+ * Home (ticket 50, first half): the hero's ways in, the arched problem card, the film band, the brand line
+ * and "Your agent drafts it" with its coded 2035 plan. Built on the Site shell (src/styles/site.css).
+ */
+
+/* Hero: the two ways in under the lead. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/*
+ * The arched card: the problem in one line under the arch, then the three beats. The beats' titles read
+ * together as the brand line, so they sit side by side on a hairline from 48rem up.
+ */
+.problem-line {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.problem-line span {
+  color: var(--grey-600);
+}
+
+.problem-beats {
+  display: grid;
+  gap: var(--space-6);
+  margin: clamp(var(--space-7), 6vw, var(--space-9)) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.problem-beats li {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grey-300);
+}
+
+.problem-beats h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.problem-beats p {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+@media (min-width: 48rem) {
+  .problem-beats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+/* Film band: a 16:9 night blue poster across the band, the blueprint stage faint behind the wordmark. */
+.film-frame {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--night-blue);
+  aspect-ratio: 16 / 9;
+}
+
+.film-poster {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  height: 100%;
+  padding: var(--space-6);
+  color: var(--text-on-dark);
+  text-align: center;
+  --wordmark-size: clamp(3.5rem, 11vw, 9rem);
+}
+
+.film-poster-stage {
+  position: absolute;
+  z-index: -1;
+  inset: auto -8% -30% -8%;
+  opacity: 0.6;
+}
+
+.film-poster-line {
+  max-width: 30rem;
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Play: a round white disc and its label, one button. */
+.film-play {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--white);
+  font-size: var(--s-text-base);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.film-play-disc {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--night-blue);
+  transition: scale var(--duration-base) var(--ease);
+}
+
+.film-play-disc svg {
+  translate: 2px 0; /* the triangle's optical centre */
+  fill: currentColor;
+}
+
+.film-play:hover .film-play-disc {
+  scale: 1.06;
+}
+
+.film-soon {
+  margin: 0;
+}
+
+.film-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--night-blue);
+}
+
+/* Phones: the poster keeps its words, so it grows past 16:9 rather than crop them. */
+@media (max-width: 40rem) {
+  .film-frame {
+    aspect-ratio: auto;
+    min-height: 26rem;
+  }
+
+  .film-frame:has(.film-video) {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .film-poster {
+    min-height: 26rem;
+  }
+
+  .film-poster-line {
+    font-size: var(--s-text-base);
+  }
+}
+
+/*
+ * The brand line: the page's biggest type, full width. "AI plans." in mist, "Bash makes it real." in
+ * white; "And a person answers for it." answers from the right.
+ */
+.band-brandline .band-title {
+  grid-column: 1 / -1;
+  font-size: clamp(3rem, 8.4vw, 8.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.band-brandline .band-title > span {
+  display: block;
+}
+
+.band-brandline .band-title > span:first-child {
+  color: var(--mist);
+}
+
+.band-brandline .band-lead {
+  max-width: none;
+  margin-top: var(--space-7);
+  color: var(--white);
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+@media (min-width: 60rem) {
+  .band-brandline .band-lead {
+    grid-column: 7 / -1;
+  }
+}
+
+/*
+ * "Your agent drafts it": words on the left five columns, the plan on the right six from 60rem;
+ * one column below, the plan after the points.
+ */
+.band-agent .band-title {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.agent-points {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+}
+
+.agent-points li {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 60rem) {
+  .band-agent .band-inner {
+    align-items: start;
+  }
+
+  .band-agent .band-title,
+  .band-agent .band-lead {
+    grid-column: 1 / span 5;
+  }
+
+  .band-agent .band-title {
+    grid-row: 1;
+  }
+
+  .band-agent .band-lead {
+    grid-row: 2;
+  }
+
+  /* The body's two parts go straight onto the band's grid. */
+  .band-agent .band-body {
+    display: contents;
+  }
+
+  .agent-points {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+    margin-bottom: 0;
+  }
+
+  .agent-visual {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* The coded plan, at Platform size inside the card (it is a 2035 Bash screen). */
+.agent-visual .visual-card-frame {
+  padding: clamp(var(--space-4), 3cqi, var(--space-6));
+  background: var(--paper);
+}
+
+.agent-visual-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.agent-visual p {
+  margin: 0;
+}
+
+/* The voice note: a night blue chat bubble with its waveform and transcript. */
+.agent-voice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 26rem;
+}
+
+.agent-voice-label,
+.agent-sent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.agent-voice-bubble {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--space-1);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.agent-voice-play {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--night-blue);
+}
+
+.agent-voice-play svg {
+  translate: 1px 0;
+  fill: currentColor;
+}
+
+.agent-voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.75rem;
+}
+
+.agent-voice-wave span {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--mist);
+}
+
+.agent-voice-text {
+  grid-column: 1 / -1;
+  color: var(--mist);
+  font-size: var(--p-text-base);
+  line-height: 1.4;
+}
+
+.agent-sent {
+  padding-left: var(--space-4);
+}
+
+/* The plan card the agent sent back. */
+.agent-plan {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.agent-plan-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--tint-yellow);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.agent-plan-head {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.agent-plan-title {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+}
+
+.agent-plan-meta {
+  color: var(--grey-600);
+}
+
+.agent-venue {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) var(--space-4) 0;
+}
+
+.agent-venue img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-picture);
+}
+
+.agent-venue-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.agent-venue-name {
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.agent-venue-why {
+  color: var(--grey-600);
+  font-size: var(--p-text-sm);
+}
+
+.agent-free,
+.agent-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.agent-free {
+  background: var(--tint-teal);
+}
+
+.agent-choice {
+  margin-top: 0;
+  background: var(--tint-mist);
+}
+
+.agent-features {
+  margin: var(--space-4) var(--space-4) 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.agent-visual .agent-features-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.agent-feature-list {
+  display: grid;
+  column-gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 32rem) {
+  .agent-feature-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.agent-feature-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 5px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.agent-feature-mark {
+  color: var(--deep-blue);
+}
+
+.agent-feature-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.agent-feature-name {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.agent-feature-supplier {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-feature-price,
+.agent-number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.agent-feature-price {
+  font-size: var(--p-text-sm);
+}
+
+.agent-budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) var(--space-4) 0;
+}
+
+.agent-budget-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.agent-budget-line strong {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.agent-budget-left {
+  color: var(--grey-600);
+  font-size: var(--p-text-sm);
+}
+
+.agent-budget-track {
+  display: block;
+  overflow: hidden;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+}
+
+.agent-budget-fill {
+  display: block;
+  height: 100%;
+  background: var(--night-blue);
+  scale: var(--share) 1;
+  transform-origin: left;
+}
+
+/* Stand-ins for the plan's buttons: they look like the 2035 screen's, but are part of a picture. */
+.agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.agent-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-medium);
+}
+
+.agent-action-main {
+  border-color: var(--night-blue);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+/*
+ * The build, once, as the plan scrolls into view (useReveal marks it .reveal while below the fold).
+ * The voice note is there first; the plan opens from the top, its rows land one by one and the budget
+ * fills last. About 2.3 s in all. Never under reduced motion: the plan is simply there.
+ */
+.agent-visual.reveal .agent-voice,
+.agent-visual.reveal .agent-sent {
+  opacity: 0;
+  translate: 0 var(--space-3);
+}
+
+.agent-visual.reveal .agent-plan {
+  clip-path: inset(0 0 100% 0 round var(--radius-card));
+}
+
+.agent-visual.reveal .agent-feature-list li {
+  opacity: 0;
+  translate: 0 6px;
+}
+
+.agent-visual.reveal .agent-budget-fill {
+  scale: 0 1;
+}
+
+.agent-visual.reveal.is-revealed .agent-voice,
+.agent-visual.reveal.is-revealed .agent-sent {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 500ms var(--ease-reveal),
+    translate 600ms var(--ease-reveal);
+}
+
+.agent-visual.reveal.is-revealed .agent-sent {
+  transition-delay: 450ms;
+}
+
+.agent-visual.reveal.is-revealed .agent-plan {
+  clip-path: inset(0 0 0 0 round var(--radius-card));
+  transition: clip-path 900ms var(--ease-reveal) 700ms;
+}
+
+.agent-visual.reveal.is-revealed .agent-feature-list li {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 400ms var(--ease-reveal);
+  transition-delay: calc(1000ms + var(--i) * 50ms);
+}
+
+.agent-visual.reveal.is-revealed .agent-budget-fill {
+  scale: var(--share) 1;
+  transition: scale 900ms var(--ease-reveal) 1500ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-visual.reveal .agent-voice,
+  .agent-visual.reveal .agent-sent,
+  .agent-visual.reveal .agent-feature-list li {
+    opacity: 1;
+    translate: none;
+  }
+
+  .agent-visual.reveal .agent-plan {
+    clip-path: none;
+  }
+
+  .agent-visual.reveal .agent-budget-fill {
+    scale: var(--share) 1;
+  }
+}

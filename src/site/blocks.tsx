@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { Link } from "react-router-dom";
 import { Compass, Hourglass } from "lucide-react";
 import { TAKE_TOUR_STATE } from "../tour/siteEntry";
@@ -58,9 +58,19 @@ export function ArchedCard({ className, children }: { className?: string; childr
 }
 
 /** A contained card for a coded product visual (an idealised 2035 screen), with an optional caption. */
-export function VisualCard({ caption, className, children }: { caption?: ReactNode; className?: string; children: ReactNode }) {
+export function VisualCard({
+  caption,
+  className,
+  ref,
+  children,
+}: {
+  caption?: ReactNode;
+  className?: string;
+  ref?: Ref<HTMLElement>;
+  children: ReactNode;
+}) {
   return (
-    <figure className={["visual-card", className].filter(Boolean).join(" ")}>
+    <figure ref={ref} className={["visual-card", className].filter(Boolean).join(" ")}>
       <div className="visual-card-frame">{children}</div>
       {caption && <figcaption className="visual-card-caption">{caption}</figcaption>}
     </figure>

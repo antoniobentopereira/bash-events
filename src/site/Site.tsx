@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
-import { HeroStage } from "./HeroStage";
 import { TakeTourLink } from "./blocks";
 
 export const SITE_PAGES = [
@@ -152,23 +151,6 @@ function SiteNav() {
         </nav>
       </dialog>
     </header>
-  );
-}
-
-/** Static Site Home hero (stage 3). Placeholder copy until stage 6; stage 4 puts the Hero world in `.hero-world`. */
-export function SiteHome() {
-  return (
-    <section className="site-hero">
-      <div className="hero-world" aria-hidden="true">
-        <HeroStage />
-      </div>
-      <div className="hero-copy">
-        <h1 className="site-display hero-headline">
-          <span>Think of the event.</span> <span>Bash takes it from there.</span>
-        </h1>
-        <p className="hero-lead">Every venue, every supplier, everything connected. Powered by AI, backed by people.</p>
-      </div>
-    </section>
   );
 }
 

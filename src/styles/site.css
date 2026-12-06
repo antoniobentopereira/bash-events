@@ -240,12 +240,25 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* Phones and tablets: a wider stage, raised above the headline so lines never cross the text. */
+/*
+ * Phones and tablets: a wider stage in the flow above the copy (ticket 50: the hero's buttons made the copy
+ * taller), so its lines never cross the text whatever the screen's height.
+ */
 @media (max-width: 59.99rem) {
+  .site-hero {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: var(--space-5);
+  }
+
   .hero-world {
-    right: -30vw;
-    bottom: 38svh;
+    position: relative;
+    right: auto;
+    bottom: auto;
     width: 130vw;
+    align-self: flex-end;
+    margin-right: calc(-30vw - var(--site-gutter));
   }
 }
 
@@ -685,8 +698,8 @@
   clip-path: inset(-0.5em);
   translate: 0 0;
   transition:
-    clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    clip-path 900ms var(--ease-reveal),
+    translate 900ms var(--ease-reveal);
 }
 
 .reveal.is-revealed .band-lead,
@@ -694,8 +707,8 @@
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms,
-    translate 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms;
+    opacity 700ms var(--ease-reveal) 150ms,
+    translate 900ms var(--ease-reveal) 150ms;
 }
 
 .reveal.is-revealed .band-body {

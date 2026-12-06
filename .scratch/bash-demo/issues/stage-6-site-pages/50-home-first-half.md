@@ -8,12 +8,14 @@
 
 **Blocked by:** 48 (Site copy doc), 49 (Site shell)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Impeccable `shape` done for Home
-- [ ] Hero, arched card, film band (placeholder poster), brand line band and agent band built from the copy doc
-- [ ] Product visual is coded and on brand, no Demo screenshots or components
-- [ ] Responsive and reduced motion checked by looking
-- [ ] `npm run build` passes
+- [x] Impeccable `shape` done for Home
+- [x] Hero, arched card, film band (placeholder poster), brand line band and agent band built from the copy doc
+- [x] Product visual is coded and on brand, no Demo screenshots or components
+- [x] Responsive and reduced motion checked by looking
+- [x] `npm run build` passes
 
 ## Comments
+
+- 2026-12-06 (done): Shape for Home done with Antonio: hero Open Bash stays red (same action as the nav's, reads as one); band rhythm hero (night) → arched card (mist) → film (paper) → brand line (night) → agent (paper); the agent's plan builds once on scroll, static under reduced motion. Home is now `src/site/Home.tsx` (moved out of `Site.tsx`), with `FilmBand.tsx` and `AgentDraft.tsx`; styles in `src/styles/home.css`. The copy doc's eyebrows ("The film", "Plan") are left out on purpose (Impeccable bans eyebrows). Film: drop `bash-film.mp4` and `bash-film.en.vtt` into `src/assets/film/` (README there); the glob only knows their URLs, so the mp4 is fetched on play; until then a "Film coming soon" poster, no player (play path checked with a dummy file: nothing fetched before play, video takes focus, captions track on). The plan visual is coded (one `role="img"`), its total, spare and count derived from the 11 prices; it reuses the Demo's garden photo (`venue-jardins-palacete-1`) under the invented name Casa Paineira. On phones the hero's blueprint stage now sits in the flow above the copy (the buttons made the copy taller and it crossed the stage). New token `--ease-reveal`. Checked in headless Chrome at 1440, 1024, 390x844 and 390x667, and under reduced motion. Code review (standards and spec) applied: captions required in the README, load failure keeps the poster, Switzer only on numbers, DESIGN.md drift fixed. Not changed: Site money stays as the copy doc writes it ("R$136,400"), not the Platform's pt-BR `formatMoney`.

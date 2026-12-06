@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
-import { SiteLayout, SiteHome, ComingSoon, SITE_PAGES } from "./site/Site";
+import { SiteLayout, ComingSoon, SITE_PAGES } from "./site/Site";
+import { SiteHome } from "./site/Home";
 import SignIn from "./signin/SignIn";
 import { Announcer } from "./ui/Announcer";
 import { ScreenTitle } from "./ui/ScreenTitle";
