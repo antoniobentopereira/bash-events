@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human (built; waiting for Antonio's review of the feel)
+**Status:** done
 
 - [x] Impeccable `shape` confirmation done with Antonio
 - [x] Scene 1 plays its full cycle on a loop: brief, wireframe build, Guardian tick, solid, crowd dots, hold, clear
@@ -19,7 +19,7 @@
 - [x] Phones: runs above the headline with about half the swarm and fewer dots
 - [x] Hero headline, lead and buttons stay readable and clickable; the world stays hidden from screen readers
 - [x] GSAP is code-split to the Site Home (Platform and other pages do not load it); `npm run build` passes and existing tests pass
-- [ ] Checked in headless Chrome at 1440 and 390; Antonio reviewed the feel
+- [x] Checked in headless Chrome at 1440 and 390; Antonio reviewed the feel
 
 ## Comments
 
