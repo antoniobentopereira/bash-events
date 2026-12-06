@@ -1,4 +1,3 @@
-import { Ticket } from "lucide-react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout, SiteHome, ComingSoon, SITE_PAGES } from "./site/Site";
 import SignIn from "./signin/SignIn";
@@ -13,7 +12,7 @@ import Contracts from "./platform/Contracts";
 import Wallet from "./platform/Wallet";
 import Financials from "./platform/Financials";
 import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
-import ModuleComingSoon from "./platform/ModuleComingSoon";
+import Ticketing from "./platform/Ticketing";
 import Agents from "./platform/Agents";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
@@ -41,17 +40,7 @@ export default function App() {
           <Route path="wallet" element={<Wallet />} />
           <Route path="financials" element={<Financials />} />
           <Route path="guests" element={<GuestsAndRunSheet />} />
-          <Route
-            path="ticketing"
-            element={
-              <ModuleComingSoon
-                title="Ticketing"
-                label="Not used for this event"
-                text="Sofia's festa is by invitation."
-                Icon={Ticket}
-              />
-            }
-          />
+          <Route path="ticketing" element={<Ticketing />} />
           <Route
             path="agents"
             element={<Agents />}

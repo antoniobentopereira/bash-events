@@ -8,11 +8,11 @@
 
 **Blocked by:** 26 (Visuals)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] The active event card follows the chosen venue and the current Event phase
-- [ ] Past events with cover photos; "Plan it again" coming-soon note
-- [ ] Ticketing state with its preview image
-- [ ] Tour step 2 runs; keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] The active event card follows the chosen venue and the current Event phase
+- [x] Past events with cover photos; "Plan it again" coming-soon note
+- [x] Ticketing state with its preview image
+- [x] Tour step 2 runs; keyboard and screen reader usable; usable at 390
+- [x] `/impeccable document` updates DESIGN.md
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

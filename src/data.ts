@@ -28,7 +28,11 @@ export const ACTIVE_EVENT = {
   draftReviewedBanner: "Drafted by Ana's agent, reviewed by Ana",
 };
 
-export const PAST_EVENTS = ["Ana's 40th birthday (2031)", "Pedro's baptism (2033)"];
+/** Ana's finished events. The cover is a venue photo from the catalogue (a stem in src/assets/photos). */
+export const PAST_EVENTS = [
+  { id: "ana-40", name: "Ana's 40th birthday", date: "2031-06-14", guests: 80, total: 46_800, coverStem: "venue-jardins-palacete-1" },
+  { id: "pedro-baptism", name: "Pedro's baptism", date: "2033-09-03", guests: 60, total: 31_200, coverStem: "venue-sitio-bromelias-1" },
+];
 
 /**
  * What Ana lets her Agent do on Bash for this event (ticket 32). Static: the Demo has no way to change it.

@@ -1,50 +1,92 @@
-import { ArrowRight, Bot, CalendarCheck, Check } from "lucide-react";
+import { ArrowRight, Bot, CalendarCheck, Check, Users } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, PAST_EVENTS } from "../data";
-import { isDraftReviewed, looksGood } from "../event-state/eventState";
+import { formatLongDate } from "../dates";
+import { daysToParty, eventPhases, getFeatures, isDraftReviewed, looksGood } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
+import { formatMoney } from "../format";
 import { announce } from "../ui/Announcer";
+import { PhotoView } from "../visuals/SupplierPicture";
+import { photoByStem, visualFor } from "../visuals/visuals";
+
+function countdownText(days: number): string {
+  if (days < 0) return `Party was ${formatLongDate(ACTIVE_EVENT.date)}`;
+  if (days === 0) return `Party day: tonight at ${ACTIVE_EVENT.startTime}`;
+  return `${days} ${days === 1 ? "day" : "days"} to go`;
+}
 
 export default function WorkspaceHome() {
-  const reviewed = isDraftReviewed(useEventState());
+  const state = useEventState();
+  const reviewed = isDraftReviewed(state);
+  const [planAgain, setPlanAgain] = useState<string | null>(null);
+  const phases = eventPhases(state);
+  const nowPhase = phases.find((p) => p.marker === "now")?.phase;
+  const phaseText = nowPhase ?? "All done";
+  const venue = getFeatures(state).find((f) => f.category === "venue")?.supplier;
+  const venuePhoto = venue ? (() => { const v = visualFor(venue); return v.kind === "photo" ? v.photos[0] : null; })() : null;
   return (
     <>
       <h1>Ana's workspace</h1>
-      <section className="card-party event-card-active">
-        <div className="draft-banner-row">
-          <p className="draft-banner">
-            {reviewed ? <Check size={16} aria-hidden="true" /> : <Bot size={16} aria-hidden="true" />}
-            {reviewed ? ACTIVE_EVENT.draftReviewedBanner : ACTIVE_EVENT.draftBanner}
+      <section className="card-party event-card-active" aria-labelledby="active-event-title">
+        {venuePhoto && <PhotoView photo={venuePhoto} className="event-card-photo" sizes="(min-width: 60rem) 20rem, 100vw" />}
+        <div className="event-card-body">
+          <div className="draft-banner-row">
+            <p className="draft-banner">
+              {reviewed ? <Check size={16} aria-hidden="true" /> : <Bot size={16} aria-hidden="true" />}
+              {reviewed ? ACTIVE_EVENT.draftReviewedBanner : ACTIVE_EVENT.draftBanner}
+            </p>
+            {!reviewed && (
+              <button
+                type="button"
+                className="btn-small btn-on-dark"
+                onClick={() => {
+                  act(looksGood);
+                  announce("Draft reviewed. Next step: review and sign all.");
+                }}
+              >
+                Looks good
+              </button>
+            )}
+          </div>
+          <h2 id="active-event-title">
+            <Link to="/platform/event">
+              {ACTIVE_EVENT.name}
+              <ArrowRight size={20} aria-hidden="true" />
+            </Link>
+          </h2>
+          <p className="event-card-state">
+            <strong>{countdownText(daysToParty(state))}</strong>
+            <span aria-hidden="true"> · </span>
+            {venue ? venue.name : "Venue not chosen"}
           </p>
-          {!reviewed && (
-            <button
-              type="button"
-              className="btn-small btn-on-dark"
-              onClick={() => {
-                act(looksGood);
-                announce("Draft reviewed. Next step: review and sign all.");
-              }}
-            >
-              Looks good
-            </button>
-          )}
+          <p className="event-card-state">
+            Active · Event phase: <strong>{phaseText}</strong>
+          </p>
         </div>
-        <h2>
-          <Link to="/platform/event">
-            {ACTIVE_EVENT.name}
-            <ArrowRight size={20} aria-hidden="true" />
-          </Link>
-        </h2>
-        <p className="event-card-state">Active</p>
       </section>
+      <h2 className="past-heading">Past events</h2>
       <div className="past-events">
-        {PAST_EVENTS.map((name) => (
-          <section key={name} className="card event-card-past">
-            <h2>{name}</h2>
+        {PAST_EVENTS.map((event) => (
+          <section key={event.id} className="card event-card-past">
+            <PhotoView photo={photoByStem(event.coverStem)} className="event-card-cover" sizes="(min-width: 60rem) 20rem, 100vw" />
+            <h3>{event.name}</h3>
             <p>
               <CalendarCheck size={16} aria-hidden="true" />
-              Past event
+              {formatLongDate(event.date)}
             </p>
+            <p>
+              <Users size={16} aria-hidden="true" />
+              {event.guests} guests · <span className="numbers">{formatMoney(event.total)}</span>
+            </p>
+            <button type="button" className="btn-small" aria-expanded={planAgain === event.id} onClick={() => setPlanAgain(planAgain === event.id ? null : event.id)}>
+              Plan it again
+            </button>
+            {planAgain === event.id && (
+              <p className="notice" role="status">
+                Coming soon: your Agent will start a new draft from this event.
+              </p>
+            )}
           </section>
         ))}
       </div>

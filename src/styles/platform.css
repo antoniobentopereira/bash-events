@@ -580,12 +580,46 @@
 
 /* Workspace home: the active event is the night blue party surface; past events recede. */
 .event-card-active {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 48rem) {
+  .event-card-active:has(.event-card-photo) {
+    grid-template-columns: 20rem 1fr;
+    align-items: center;
+  }
+}
+
+.event-card-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-6);
-  margin-bottom: var(--space-6);
+}
+
+.platform-main .past-heading {
+  margin: 0 0 var(--space-3);
+  font-size: var(--p-text-lg);
+}
+
+.event-card-past {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.event-card-past .event-card-cover {
+  margin-bottom: var(--space-2);
+}
+
+.platform-main .event-card-past h3 {
+  margin: 0;
+  font-size: var(--p-text-base);
+  font-weight: var(--weight-medium);
 }
 
 .draft-banner {

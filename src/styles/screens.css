@@ -2029,3 +2029,67 @@
   margin: 0;
   text-wrap: pretty;
 }
+
+/* Ticketing: "not used for this event" with a small example ticket. */
+.ticketing {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+  padding: var(--space-6);
+  align-items: center;
+}
+
+@media (min-width: 40rem) {
+  .ticketing {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.ticketing-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.platform-main .ticketing h1,
+.platform-main .ticketing p {
+  margin: 0;
+}
+
+.ticket-preview {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  max-width: 18rem;
+  padding: var(--space-4);
+  border: 1px dashed var(--grey-500);
+  border-radius: var(--radius-card);
+  background: var(--tint-mist);
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+}
+
+.ticket-preview-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ticket-preview-kicker {
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ticket-preview-qr {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  fill: var(--night-blue);
+}
+
+.ticketing > * {
+  min-width: 0;
+}

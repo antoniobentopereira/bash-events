@@ -40,6 +40,11 @@ export function photoStems(supplier: Supplier): string[] {
   return Array.from({ length: VENUE_GALLERY_SIZE }, (_, i) => `${supplier.id}-${i + 1}`);
 }
 
+/** One bundled photo by its file stem (a past event's cover). */
+export function photoByStem(stem: string): Photo {
+  return { stem, alt: PHOTO_CREDITS[stem]?.alt ?? stem, small: url(`${stem}-640.webp`), large: url(`${stem}-1280.webp`) };
+}
+
 export function visualFor(supplier: Supplier): Visual {
   if (isBlueprint(supplier.category)) return { kind: "blueprint", drawing: supplier.category };
   const photos = photoStems(supplier).map((stem) => ({
