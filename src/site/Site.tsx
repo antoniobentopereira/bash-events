@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
-import { TakeTourLink } from "./blocks";
+import { TakeTourLink, useScrollFrame } from "./blocks";
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -101,9 +101,11 @@ function SiteNav() {
   useEffect(() => setMenuOpen(false), [location.pathname]);
 
   const close = () => setMenuOpen(false);
+  const navRef = useRef<HTMLElement>(null);
+  const { scrolled, onRed } = useNavSurface(navRef, location.pathname);
 
   return (
-    <header className="site-nav">
+    <header ref={navRef} className={scrolled ? "site-nav site-nav-scrolled" : "site-nav"}>
       <Link to="/" className="site-nav-home">
         <Wordmark onDark />
       </Link>
@@ -117,7 +119,7 @@ function SiteNav() {
       </nav>
 
       <div className="site-nav-actions">
-        <Link to="/sign-in" className="btn btn-primary site-pill">
+        <Link to="/sign-in" className={onRed ? "btn site-pill site-pill-light" : "btn btn-primary site-pill"}>
           Open Bash
         </Link>
         <button
@@ -152,6 +154,25 @@ function SiteNav() {
       </dialog>
     </header>
   );
+}
+
+/**
+ * The nav's surface (ticket 57, Antonio's pick after the Site critique): bare over the night hero at the top of
+ * the page; once the page scrolls, one night blue bar behind the whole nav, so nothing slides under bare links.
+ * Over a red band (`.band-red`) its Open Bash turns white, as DESIGN.md asks for Open Bash on red surfaces.
+ */
+function useNavSurface(navRef: RefObject<HTMLElement | null>, pathname: string): { scrolled: boolean; onRed: boolean } {
+  const [surface, setSurface] = useState({ scrolled: false, onRed: false });
+  useScrollFrame(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const box = nav.getBoundingClientRect();
+    const y = box.top + box.height / 2;
+    const onRed = document.elementsFromPoint(box.right - 8, y).some((el) => !nav.contains(el) && el.closest(".band-red"));
+    const scrolled = window.scrollY > 40;
+    setSurface((last) => (last.scrolled === scrolled && last.onRed === onRed ? last : { scrolled, onRed }));
+  }, [pathname]);
+  return surface;
 }
 
 export function ComingSoon({ title }: { title: string }) {

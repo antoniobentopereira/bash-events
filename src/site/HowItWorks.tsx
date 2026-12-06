@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { Bot, Store, UserRound, type LucideIcon } from "lucide-react";
-import { Band, ComingSoonNote, TakeTourLink } from "./blocks";
+import { Band, ClosingActions, ComingSoonNote, goToBandTitle, useScrollFrame } from "./blocks";
 import { BookVisual, PayVisual, PlanVisual, RunVisual, SuppliersVisual, WrapUpVisual } from "./PhaseVisuals";
 
 /*
@@ -61,7 +61,7 @@ const PHASES: Phase[] = [
       },
       {
         name: "One signature, plain language.",
-        text: "Standard contracts for each supplier type, summarised in a page you can read. Suppliers confirm on Bash; some ask for a sinal to hold the date.",
+        text: "Standard contracts for each supplier type, summarised in a page you can read. Suppliers confirm on Bash; some ask for a sinal, paid up front to hold the date.",
       },
       { name: "Change orders that cascade.", text: "12 fewer guests: catering, chairs and transport adjust in every contract at once." },
     ],
@@ -180,18 +180,6 @@ function StepsByPhase() {
   );
 }
 
-/** Scrolls to a phase band and puts focus on its title, so the keyboard continues from there. */
-function goToPhase(id: string) {
-  const band = document.getElementById(id);
-  if (!band) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const title = band.querySelector<HTMLElement>(".band-title");
-  if (!title) return;
-  title.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  title.tabIndex = -1;
-  title.focus({ preventScroll: true });
-}
-
 /** The phase band crossing the middle of the viewport, or null above the first one. */
 function useCurrentPhase() {
   const [current, setCurrent] = useState<string | null>(null);
@@ -216,11 +204,31 @@ function useCurrentPhase() {
   return current;
 }
 
-/** The phase strip: sticks under the nav through the five bands and marks the phase being read. */
+/**
+ * Whether the strip is stuck at its place. From 60rem it then sits in the nav bar's centre slot and the Site
+ * links step aside (how.css, critique F4), so the top of the page carries one bar, not two.
+ */
+function useStuck(ref: RefObject<HTMLElement | null>) {
+  const [stuck, setStuck] = useState(false);
+  useScrollFrame(() => {
+    const el = ref.current;
+    if (!el) return;
+    const top = parseFloat(getComputedStyle(el).top) || 0;
+    const box = el.getBoundingClientRect();
+    // Stuck while at its sticky top and the phases are still on screen below it.
+    const phases = el.parentElement?.getBoundingClientRect();
+    setStuck(box.top <= top + 1 && !!phases && phases.bottom > box.bottom + 1);
+  });
+  return stuck;
+}
+
+/** The phase strip: sticks through the five bands (in the nav bar from 60rem) and marks the phase being read. */
 function PhaseStrip() {
   const current = useCurrentPhase();
+  const ref = useRef<HTMLElement>(null);
+  const stuck = useStuck(ref);
   return (
-    <nav className="how-strip" aria-label="Event phases">
+    <nav ref={ref} className={stuck ? "how-strip is-stuck" : "how-strip"} aria-label="Event phases">
       <ul>
         {PHASES.map((phase) => (
           <li key={phase.id}>
@@ -228,7 +236,7 @@ function PhaseStrip() {
               type="button"
               className={current === phase.id ? "is-current" : undefined}
               aria-current={current === phase.id ? "location" : undefined}
-              onClick={() => goToPhase(phase.id)}
+              onClick={() => goToBandTitle(`#${phase.id}`)}
             >
               {phase.name}
             </button>
@@ -262,7 +270,7 @@ function PhaseBand({ phase, index }: { phase: Phase; index: number }) {
         </span>
       </p>
       {phase.visual}
-      <CapabilityList items={phase.features} />
+      <CapabilityList items={phase.features} moreLabel={`in ${phase.name}`} />
       <dl className="phase-who">
         {WHO.map(({ key, label, Icon }) => (
           <div key={key}>
@@ -278,16 +286,32 @@ function PhaseBand({ phase, index }: { phase: Phase; index: number }) {
   );
 }
 
-/** What Bash does in a phase, as the copy doc lists it: the name in bold, then the line. */
-function CapabilityList({ items }: { items: Capability[] }) {
+/** How many features are folded, as a word (index = count). */
+const COUNT_WORDS = ["None", "One", "Two", "Three", "Four", "Five"];
+
+/**
+ * What Bash does in a phase, as the copy doc lists it: the name in bold, then the line. The first few show; the
+ * rest fold under "Two more in Plan" (critique F12: a phase band carried a dozen items at once).
+ */
+function CapabilityList({ items, shown = 3, moreLabel }: { items: Capability[]; shown?: number; moreLabel: string }) {
+  const rest = items.slice(shown);
+  const renderItem = (capability: Capability) => (
+    <li key={capability.name}>
+      <strong>{capability.name}</strong> {capability.text}
+    </li>
+  );
   return (
-    <ul className="phase-features">
-      {items.map((item) => (
-        <li key={item.name}>
-          <strong>{item.name}</strong> {item.text}
-        </li>
-      ))}
-    </ul>
+    <div className="phase-features">
+      <ul>{items.slice(0, shown).map(renderItem)}</ul>
+      {rest.length > 0 && (
+        <details className="phase-more">
+          <summary>
+            {COUNT_WORDS[rest.length] ?? rest.length} more {moreLabel}
+          </summary>
+          <ul>{rest.map(renderItem)}</ul>
+        </details>
+      )}
+    </div>
   );
 }
 
@@ -311,19 +335,16 @@ function SuppliersBand() {
       lead="Suppliers run their business on Bash too: fewer useless quotes, money they can count on and a reputation that only grows."
     >
       <SuppliersVisual />
-      <CapabilityList items={SUPPLIER_FEATURES} />
-      <div className="suppliers-actions">
-        <ComingSoonNote
-          label="Join Bash as a supplier"
-          note="The supplier side of Bash is coming soon. Open Bash to see the organiser's side."
-        />
-        <div className="suppliers-ways">
-          <Link to="/sign-in" className="btn site-pill site-pill-light">
-            Open Bash
-          </Link>
-          <TakeTourLink className="btn-on-dark" />
-        </div>
-      </div>
+      <CapabilityList items={SUPPLIER_FEATURES} shown={4} moreLabel="for suppliers" />
+      <ClosingActions
+        className="suppliers-actions"
+        own={
+          <ComingSoonNote
+            label="Join Bash as a supplier"
+            note="The supplier side of Bash is coming soon. Open Bash to see the organiser's side."
+          />
+        }
+      />
     </Band>
   );
 }

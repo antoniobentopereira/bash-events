@@ -34,10 +34,10 @@ export function FilmBand() {
   }, [sources]);
 
   return (
-    <Band tone="paper" align="end" title="Bash in 90 seconds" className="band-film">
+    <Band tone="paper" align="end" title="Bash in under 90 seconds" className="band-film">
       <div className="film-frame">
         {sources ? (
-          <video ref={videoRef} className="film-video" src={sources.film} controls autoPlay playsInline aria-label="Bash in 90 seconds">
+          <video ref={videoRef} className="film-video" src={sources.film} controls autoPlay playsInline aria-label="Bash in under 90 seconds">
             {sources.captions && <track kind="captions" src={sources.captions} srcLang="en" label="English" default />}
           </video>
         ) : (

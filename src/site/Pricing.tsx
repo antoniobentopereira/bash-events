@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
-import { Band, ComingSoonNote, TakeTourLink, VisualCard } from "./blocks";
+import { Band, ClosingActions, ComingSoonNote, TakeTourLink, VisualCard } from "./blocks";
 
 /*
  * Pricing (ticket 53, stage 6). Words from docs/site-copy.md, "3. Pricing"; styles in src/styles/pricing.css.
@@ -99,6 +99,9 @@ const EARNINGS = [
 type Recipient = "supplier" | "bash";
 
 /** Ana's figures, written once: the rows and the bar both read them. */
+/** The Tour, named for the party this page prices. */
+const ANA_TOUR = "Take the tour of Ana's party";
+
 const ANA = {
   plan: "R$122,500",
   suppliers: "R$109,040",
@@ -410,13 +413,11 @@ function AnaBand() {
       </figure>
       <div className="ana-aside">
         <p className="ana-line">
-          That commission pays for Juliana, Ana's named Guardian, the ops centre
-          on the night and the protection on every payment.
+          Bash's {ANA.commission} commission pays for Juliana, Ana's named
+          Guardian, the ops centre on the night and the protection on every
+          payment.
         </p>
-        <TakeTourLink
-          className="site-pill-light"
-          label="Take the tour of Ana's party"
-        />
+        <ClosingActions tourLabel={ANA_TOUR} />
       </div>
     </Band>
   );
@@ -457,6 +458,9 @@ function FaqBand() {
           </div>
         ))}
       </dl>
+      <p className="faq-more">
+        Still curious? <TakeTourLink label={ANA_TOUR} />
+      </p>
     </Band>
   );
 }

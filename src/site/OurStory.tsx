@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Band, TakeTourLink } from "./blocks";
+import { Band, ClosingActions, TakeTourLink } from "./blocks";
 import { StoryObject, type StoryObjectId } from "./StoryObjects";
 
 /*
@@ -76,7 +76,7 @@ const FACTS: { figure: string; word?: boolean; text: string; source: SourceId }[
     text: "52% of corporate buyers named inflexible contracts as a problem; 69% said food and drink cost more than expected.",
     source: "amex",
   },
-  { figure: "13", text: "The average US wedding needed 13 vendors.", source: "knot" },
+  { figure: "13", text: "In the US, the average wedding needed 13 vendors.", source: "knot" },
   { figure: "10 to 20%", text: "Ticket fees in Brazil ran from 10% to 20%.", source: "sympla" },
   { figure: "In chat", word: true, text: "Assistants had started selling tickets inside chat.", source: "ticketmaster" },
 ];
@@ -175,13 +175,12 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
   },
 ];
 
-/** Bash in 2035, as one run of figures (docs/site-copy.md 4.3). */
+/**
+ * Bash in 2035, as one run of figures (docs/site-copy.md 4.3). Only the figures Home's "Bash today" does not
+ * show, so each page owns its numbers (critique F10).
+ */
 const BECAME: { figure: string; label: string }[] = [
-  { figure: "R$8 billion", label: "booked in 2034" },
-  { figure: "110,000", label: "events a year" },
-  { figure: "38,000", label: "verified venues and suppliers" },
   { figure: "21,000", label: "venue twins" },
-  { figure: "6 in 10", label: "bookings start with an agent" },
   { figure: "32 cities", label: "in 6 countries" },
   { figure: "1,400", label: "Guardians" },
 ];
@@ -311,7 +310,7 @@ function TimelineBand() {
   );
 }
 
-/** What Bash became: the seven figures as one run of type, figures in white, words in mist. */
+/** What Bash became: its figures as one run of type, figures in white, words in mist. */
 function BecameBand() {
   return (
     <Band tone="night" align="end" className="band-became" title="What Bash became.">
@@ -338,12 +337,7 @@ function PrinciplesBand() {
           </li>
         ))}
       </ul>
-      <div className="principles-actions">
-        <Link to="/sign-in" className="btn site-pill site-pill-light">
-          Open Bash
-        </Link>
-        <TakeTourLink className="btn-on-dark" />
-      </div>
+      <ClosingActions className="principles-actions" />
     </Band>
   );
 }

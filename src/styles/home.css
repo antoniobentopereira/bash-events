@@ -188,6 +188,21 @@
   color: var(--mist);
 }
 
+/* The Guardian's statement (critique F10): larger than a band title, two tones, one sentence a line. */
+.band-guardian .band-title {
+  font-size: clamp(2.75rem, 5vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.band-guardian .band-title > span {
+  display: block;
+}
+
+.band-guardian .band-title > span:first-child {
+  color: var(--deep-blue);
+}
+
 .band-brandline .band-lead {
   max-width: none;
   margin-top: var(--space-7);
@@ -586,12 +601,12 @@
 }
 
 .agent-visual.reveal.is-revealed .agent-sent {
-  transition-delay: 450ms;
+  transition-delay: 250ms;
 }
 
 .agent-visual.reveal.is-revealed .agent-plan {
   clip-path: inset(0 0 0 0 round var(--radius-card));
-  transition: clip-path 900ms var(--ease-reveal) 700ms;
+  transition: clip-path 600ms var(--ease-reveal) 350ms;
 }
 
 .agent-visual.reveal.is-revealed .agent-feature-list li {
@@ -600,12 +615,12 @@
   transition:
     opacity 400ms var(--ease-reveal),
     translate 400ms var(--ease-reveal);
-  transition-delay: calc(1000ms + var(--i) * 50ms);
+  transition-delay: calc(500ms + var(--i) * 40ms);
 }
 
 .agent-visual.reveal.is-revealed .agent-budget-fill {
   scale: var(--share) 1;
-  transition: scale 900ms var(--ease-reveal) 1500ms;
+  transition: scale 700ms var(--ease-reveal) 800ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -652,6 +667,39 @@
 .band-night .band-points li {
   border-top-color: var(--border-on-dark);
   color: var(--mist);
+}
+
+/* The way deeper at the end of a band's points (critique F7): a quiet underlined link with an arrow. */
+.band-points .band-more {
+  border-top: 0;
+}
+
+.band-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  border-radius: var(--radius-input);
+}
+
+.band-more a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.band-more svg {
+  transition: translate var(--duration-fast) var(--ease);
+}
+
+.band-more a:hover svg {
+  translate: 0.2em 0;
+}
+
+.band-night .band-more a {
+  color: var(--white);
 }
 
 /*
@@ -1251,14 +1299,14 @@
   opacity: 1;
   scale: 1;
   transition:
-    opacity 900ms var(--ease-reveal) 400ms,
-    scale 1400ms var(--ease-reveal) 400ms;
+    opacity 600ms var(--ease-reveal) 200ms,
+    scale 900ms var(--ease-reveal) 200ms;
 }
 
 .site-studio-visual.reveal.is-revealed .site-studio-flows polyline {
   stroke-dasharray: 0.04 0.03;
-  animation: site-studio-flow-draw 1100ms var(--ease-reveal) both;
-  animation-delay: calc(900ms + var(--i) * 150ms);
+  animation: site-studio-flow-draw 800ms var(--ease-reveal) both;
+  animation-delay: calc(450ms + var(--i) * 80ms);
 }
 
 @keyframes site-studio-flow-draw {
@@ -1276,13 +1324,13 @@
 .site-studio-visual.reveal.is-revealed .site-studio-tags > *,
 .site-studio-visual.reveal.is-revealed .site-studio-leader {
   opacity: 1;
-  transition: opacity 500ms var(--ease-reveal) 1500ms;
+  transition: opacity 400ms var(--ease-reveal) 800ms;
 }
 
 .site-studio-visual.reveal.is-revealed .site-studio-checks li {
   opacity: 1;
   transition: opacity 400ms var(--ease-reveal);
-  transition-delay: calc(1700ms + var(--i) * 120ms);
+  transition-delay: calc(900ms + var(--i) * 70ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1715,15 +1763,15 @@
 }
 
 .site-guardian-visual.reveal.is-revealed .site-guardian-alert {
-  transition-delay: 300ms;
+  transition-delay: 150ms;
 }
 
 .site-guardian-visual.reveal.is-revealed .site-guardian-message {
-  transition-delay: 800ms;
+  transition-delay: 400ms;
 }
 
 .site-guardian-visual.reveal.is-revealed .site-guardian-steps li {
-  transition-delay: calc(1300ms + var(--i) * 350ms);
+  transition-delay: calc(650ms + var(--i) * 180ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1739,7 +1787,7 @@
   }
 }
 
-/* --- Who uses Bash: five white cards, each with its scale on a log bar from 1 to 10,000 --- */
+/* --- Who uses Bash: five white cards, each led by its own scale --- */
 .who-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -1769,7 +1817,7 @@
 }
 
 .who-scale {
-  margin: var(--space-6) 0 var(--space-2);
+  margin: var(--space-6) 0 var(--space-4);
   color: var(--grey-600);
   font-size: var(--s-text-sm);
 }
@@ -1783,21 +1831,6 @@
   font-weight: var(--weight-medium);
   letter-spacing: -0.02em;
   line-height: 1;
-}
-
-.who-bar {
-  display: block;
-  height: 3px;
-  margin-bottom: var(--space-5);
-  background: var(--grey-100);
-}
-
-.who-bar span {
-  display: block;
-  height: 100%;
-  background: var(--night-blue);
-  scale: var(--share) 1;
-  transform-origin: left;
 }
 
 .who-card h3 {
@@ -1866,12 +1899,6 @@
   font-size: clamp(3rem, 7.4vw, 7rem);
   line-height: 0.98;
   letter-spacing: -0.03em;
-}
-
-.closing-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 .band-closing .band-body {

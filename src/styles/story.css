@@ -24,7 +24,7 @@
   max-width: 15ch;
   margin: 0;
   color: var(--white);
-  font-size: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(2.75rem, 5.4vw, 4.75rem);
   text-wrap: balance;
 }
 
@@ -137,8 +137,7 @@
 
 /* --- Timeline: the year sticks on the left while its milestones scroll on one hairline rail --- */
 .band-timeline {
-  /* The floating nav pill's foot (top 16px, 52px tall), and the year's place under it on desktop. */
-  --nav-foot: calc(var(--space-4) + 3.25rem);
+  /* The year's place under the nav bar's foot (--nav-foot, site.css) on desktop. */
   --year-top: calc(var(--nav-foot) + var(--space-5));
 }
 
@@ -315,8 +314,8 @@
 .o-wallet-label { fill: var(--mist); font-size: 16px; }
 .o-place { fill: var(--night-blue); font-size: 14px; }
 
-/* --- What Bash became: one run of figures, white over mist words, mist dots between --- */
-/* One figure per line on phones; one run of type with dots between from 40rem. */
+/* --- What Bash became: one run of figures, white over mist words --- */
+/* One figure per line on phones; one run of type from 40rem. */
 .became {
   display: flex;
   flex-direction: column;
@@ -333,15 +332,14 @@
 }
 
 @media (min-width: 40rem) {
+  /* Each figure keeps its words; a wide gap, not dots, between them, so nothing dangles at a line's end. */
   .became {
     flex-direction: row;
-    gap: 0 0.35em;
+    gap: 0 1em;
   }
 
-  .became li:not(:last-child)::after {
-    content: "·";
-    margin-left: 0.35em;
-    color: var(--border-on-dark);
+  .became li {
+    white-space: nowrap;
   }
 }
 
@@ -393,8 +391,5 @@
 }
 
 .principles-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
   margin-top: var(--space-8);
 }

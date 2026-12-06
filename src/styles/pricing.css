@@ -527,3 +527,14 @@
   color: var(--grey-700);
   text-wrap: pretty;
 }
+
+/* After the FAQ, one quiet way in (critique F16): Pricing's red band sits mid-page, so the page ends here. */
+.faq-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-7) 0 0;
+  color: var(--grey-700);
+}
+

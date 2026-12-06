@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Clock3, Info, RotateCcw } from "lucide-react";
-import { Band, ComingSoonNote, TakeTourLink, VisualCard, useReveal } from "./blocks";
+import { ArrowDown, CheckCircle2, Clock3, Info, RotateCcw } from "lucide-react";
+import { Band, ClosingActions, ComingSoonNote, TakeTourLink, VisualCard, goToBandTitle, useReveal } from "./blocks";
 import { Box, VIEW_BOX, at } from "./StudioFrame";
 
 /*
@@ -91,7 +91,6 @@ const MANDATE_LOG: { time: string; action: string; status: "within" | "waiting" 
 ];
 
 const FIGURES = [
-  { figure: "6 in 10", label: "bookings by agents" },
   { figure: "38,000", label: "verified venues and suppliers" },
   { figure: "21,000", label: "venue twins" },
 ];
@@ -110,9 +109,14 @@ export function ForAgents() {
             </h1>
             <p className="agents-lead">
               Search verified supply, hold dates, sign standard contracts and pay safely, through one API and an MCP
-              server. Every booking is backed by a person who answers for it.
+              server (the standard way agents plug into tools). Every booking is backed by a person who answers for it.
             </p>
-            <div className="agents-hero-actions">
+            {/* One live way on (critique F20) beside the two coming-soon notes, on one row. */}
+            <div className="agents-hero-actions closing-actions">
+              <button type="button" className="btn site-pill site-pill-light" onClick={() => goToBandTitle("#mandates")}>
+                See a Mandate
+                <ArrowDown size={18} aria-hidden="true" />
+              </button>
               <ComingSoonNote label="Read the docs" note={DOCS_NOTE} />
               <ComingSoonNote label="Get an API key" note={API_KEY_NOTE} />
             </div>
@@ -235,6 +239,7 @@ function CapabilitiesBand() {
 function MandatesBand() {
   return (
     <Band
+      id="mandates"
       tone="mist"
       className="band-split band-mandates"
       title="Mandates: your agent's limits, in writing."
@@ -436,13 +441,7 @@ function WhyAgentsBand() {
           </li>
         ))}
       </ul>
-      <div className="agents-actions">
-        <ComingSoonNote label="Read the docs" note={DOCS_NOTE} />
-        <Link to="/sign-in" className="btn site-pill site-pill-light">
-          Open Bash
-        </Link>
-        <TakeTourLink className="btn-on-dark" />
-      </div>
+      <ClosingActions className="agents-actions" own={<ComingSoonNote label="Read the docs" note={DOCS_NOTE} />} />
     </Band>
   );
 }

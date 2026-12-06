@@ -31,7 +31,7 @@ const S = 20;
 const COS = Math.cos(Math.PI / 6);
 const SIN = 0.5;
 
-function iso(x: number, y: number, z = 0): [number, number] {
+export function iso(x: number, y: number, z = 0): [number, number] {
   return [(x - y) * COS * S, (x + y) * SIN * S - z * S];
 }
 

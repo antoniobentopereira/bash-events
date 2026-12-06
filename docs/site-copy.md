@@ -49,9 +49,9 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 1.3 Film band
 
 - **Eyebrow:** The film
-- **Title:** Bash in 90 seconds
+- **Title:** Bash in under 90 seconds
 - **Poster line:** From a 15th birthday to a stadium, one place to make it real.
-- **Button:** Play the film (1:30)
+- **Button:** Play the film (1:26)
 - **Placeholder until the file exists:** Film coming soon. *(Styled poster, no player.)*
 
 **Visual:** a poster frame on night blue with the neon wordmark and a round play button; captions on by default when played.
@@ -89,7 +89,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 
 - **Eyebrow:** Pay
 - **Title:** Money that waits for the work.
-- **Body:** Money goes into the event's Wallet once. It leaves when the work is done: a sinal to hold the date, the rest on the milestones in the contract. Suppliers can see their money is there. You can take back what isn't committed, any time. Selling tickets? Ticket money lands in the same Wallet and pays the suppliers.
+- **Body:** Money goes into the event's Wallet once. It leaves when the work is done: a sinal (paid up front to hold the date), the rest on the milestones in the contract. Suppliers can see their money is there. You can take back what isn't committed, any time. Selling tickets? Ticket money lands in the same Wallet and pays the suppliers.
 - **Points:**
   - Held safely, released on milestones.
   - Pay by hand, on a schedule, or let Bash pay for you.
@@ -100,8 +100,8 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 1.8 A person answers for it
 
 - **Eyebrow:** Guardian
-- **Title:** A person answers for it.
-- **Body:** AI does the work. People own the outcome. Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice.
+- **Title:** AI does the work. People own the outcome. (Ticket 57, critique F10: set large in two tones; "A person answers for it" is the brand line's.)
+- **Body:** Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice.
 - **Points:**
   - A named Guardian on events above R$50k; a team on Business and Enterprise.
   - The ops centre covers nights and weekends.
@@ -164,7 +164,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - **Features:**
   - **Agent-to-agent negotiation.** Your agent talks to the venue's and suppliers' agents, inside the Mandate you set: a spending limit, what it may sign, what always needs you.
   - **The requirements graph.** Every supplier is checked against the others and the venue: the sound needs 40 A, the venue gives 63 A; the cake table needs shade at 15:00.
-  - **One signature, plain language.** Standard contracts for each supplier type, summarised in a page you can read. Suppliers confirm on Bash; some ask for a sinal to hold the date.
+  - **One signature, plain language.** Standard contracts for each supplier type, summarised in a page you can read. Suppliers confirm on Bash; some ask for a sinal, paid up front to hold the date.
   - **Change orders that cascade.** 12 fewer guests: catering, chairs and transport adjust in every contract at once.
 - **Who does what:** *Agent* negotiates and prepares the contracts. *Guardian* checks anything unusual. *Suppliers* confirm and countersign.
 
@@ -289,7 +289,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Suppliers received: **R$109,040**
   - Commission suppliers paid Bash: **R$13,460** (10% from the verified venue and buffet, 12% from the rest)
   - Her Guardian: **named**, because the event is above R$50k
-- **Line:** That commission pays for Juliana, Ana's named Guardian, the ops centre on the night and the protection on every payment.
+- **Line:** Bash's R$13,460 commission pays for Juliana, Ana's named Guardian, the ops centre on the night and the protection on every payment.
 - **Button:** Take the tour of Ana's party
 
 ### 3.5 For suppliers
@@ -324,7 +324,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Brazilians were expected to spend R$141.1 billion on events in 2025. (Abrape, 2025)
   - 62% of corporate requests went to one of the first three venues to reply, not the best one. (Cvent)
   - 52% of corporate buyers named inflexible contracts as a problem; 69% said food and drink cost more than expected. (Amex GBT, Meetings and Events Forecast 2026)
-  - The average US wedding needed 13 vendors. (The Knot, 2026 Real Weddings Study)
+  - In the US, the average wedding needed 13 vendors. (The Knot, 2026 Real Weddings Study)
   - Ticket fees in Brazil ran from 10% to 20%. (Sympla and market comparisons)
   - Assistants had started selling tickets inside chat. (Ticketmaster in ChatGPT, 2026)
 - **Closing line:** Most of the pain was never finding a supplier. It was everything after: committing, paying, and someone answering for it.
@@ -399,7 +399,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 4.3 Bash in 2035
 
 - **Title:** What Bash became.
-- **Figures:** R$8 billion booked in 2034 · 110,000 events a year · 38,000 verified venues and suppliers · 21,000 venue twins · 6 in 10 bookings start with an agent · 32 cities in 6 countries · 1,400 Guardians.
+- **Figures:** 21,000 venue twins · 32 cities in 6 countries · 1,400 Guardians. (Ticket 57, critique F10: the others are on Home's "Bash today", so each page owns its figures.)
 
 ### 4.4 Six principles
 
@@ -418,7 +418,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 5.1 Hero
 
 - **Title:** The fastest way for an agent to make an event real.
-- **Lead:** Search verified supply, hold dates, sign standard contracts and pay safely, through one API and an MCP server. Every booking is backed by a person who answers for it.
+- **Lead:** Search verified supply, hold dates, sign standard contracts and pay safely, through one API and an MCP server (the standard way agents plug into tools). Every booking is backed by a person who answers for it.
 - **Buttons:** Read the docs · Get an API key *(both open a coming-soon note)*
 
 ### 5.2 Example MCP session
@@ -481,7 +481,7 @@ bash  ◂ Signed within Mandate (R$148,000 of R$420,000 used).
 
 - **Title:** 6 in 10 bookings on Bash start with an agent.
 - **Body:** Agents take the path with the fewest unknowns. On Bash the supply is verified, the dates are live, the terms are the same for everyone, the money is protected and a person answers on the night. So agents come back.
-- **Figures:** 6 in 10 bookings by agents · 38,000 verified venues and suppliers · 21,000 venue twins.
+- **Figures:** 38,000 verified venues and suppliers · 21,000 venue twins. (Ticket 57: "6 in 10" is already the title.)
 
 ---
 
@@ -512,3 +512,12 @@ bash  ◂ Signed within Mandate (R$148,000 of R$420,000 used).
 1. **Garden hall under a glass roof, blue hour.** Photoreal architectural render of an empty event hall ready for a party, seen from a raised three-quarter angle: a steel and glass roof over a pale stone floor, 25 round tables of 10 with white linen and low flower centrepieces in coral and pink, a wooden dance floor that opens onto a lawn through tall glass doors, a DJ booth with two speakers, a long bar counter on the left, warm string lights and a few coloured stage lights just switched on, blue hour sky through the roof. No people, no logos, no text, no signage. Clean, warm, high detail, natural materials, soft shadows.
 2. **Brick warehouse with a mezzanine, night.** Photoreal render of a converted brick warehouse set for a party, raised three-quarter view: exposed brick walls, black steel mezzanine along one side, polished concrete floor, a low stage with a lighting truss and moving heads glowing magenta and violet, a glossy dance floor, cocktail tables and a long bar under pendant lamps, open doors to a dark street. Empty of people, no logos, no text, no posters. Cinematic but realistic, high detail.
 3. **Deck by the sea, sunset.** Photoreal render of an open wooden deck beside a pool facing the sea at sunset, prepared for a party for 200: round tables with white linen and peach flowers, a bar counter of light wood, a small stage with two speakers, festoon lights strung overhead, palm trees, the sea and a low hill on the horizon. Raised three-quarter view. No people, no logos, no text, no boats with names. Warm golden light, realistic, high detail.
+
+## Added in ticket 57 (the Site critique's polish)
+
+Short labels the polish added, with where they sit.
+
+- **Home, a way deeper at the end of four bands' points:** "How agents book on Bash" (agent band, to For agents) · "Every phase, step by step" (3D Studio, to How it works) · "How Bash earns" (money, to Pricing) · "Why Bash exists" (Guardian, to Our story).
+- **How it works, folded features:** "Two more in Plan", "One more in Book", "One more in Pay", "One more in Run", "One more in Wrap up", "Three more for suppliers".
+- **Pricing, after the FAQ:** "Still curious?" with Take the tour of Ana's party.
+- **For agents, hero:** "See a Mandate" (scrolls to the Mandates band) before Read the docs and Get an API key.

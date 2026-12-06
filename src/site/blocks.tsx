@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { Link } from "react-router-dom";
-import { Compass, Hourglass } from "lucide-react";
+import { ArrowRight, Compass, Hourglass } from "lucide-react";
 import { TAKE_TOUR_STATE } from "../tour/siteEntry";
 
 /*
@@ -55,13 +55,24 @@ export function Band({
   );
 }
 
-/** Short points on hairlines, beside or under a band's lead. */
-export function BandPoints({ points }: { points: string[] }) {
+/**
+ * Short points on hairlines, beside or under a band's lead. `more` ends them with a quiet link to the page that
+ * explains the band in full (critique F7), so a skimming reader can go deeper without recalling the nav.
+ */
+export function BandPoints({ points, more }: { points: string[]; more?: { to: string; label: string } }) {
   return (
     <ul className="band-points">
       {points.map((point) => (
         <li key={point}>{point}</li>
       ))}
+      {more && (
+        <li className="band-more">
+          <Link to={more.to}>
+            {more.label}
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }
@@ -123,6 +134,58 @@ export function TakeTourLink({ className, label = "Take the tour" }: { className
       {label}
     </Link>
   );
+}
+
+/**
+ * The ways in at the end of a red band, the same on every page (critique F21): the page's own action first when
+ * it has one (a coming-soon note), then Open Bash as a white pill and Take the tour, on one row. An opened note's
+ * line wraps under the row (home.css `.closing-actions`).
+ */
+export function ClosingActions({ own, tourLabel, className }: { own?: ReactNode; tourLabel?: string; className?: string }) {
+  return (
+    <div className={["closing-actions", className].filter(Boolean).join(" ")}>
+      {own}
+      <Link to="/sign-in" className="btn site-pill site-pill-light">
+        Open Bash
+      </Link>
+      <TakeTourLink className="btn-on-dark" label={tourLabel} />
+    </div>
+  );
+}
+
+/**
+ * Runs `check` once a frame at most while the page scrolls or resizes, and once on mount; for the Site's
+ * sticky-state reads (the nav's bar, How it works' phase strip). `deps` re-run it, e.g. on a page change.
+ */
+export function useScrollFrame(check: () => void, deps: unknown[] = []) {
+  useEffect(() => {
+    let frame = 0;
+    const run = () => {
+      frame = 0;
+      check();
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(run);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, deps);
+}
+
+/** Scrolls to a band's title and puts focus on it, so the keyboard continues from there (instant under reduced motion). */
+export function goToBandTitle(bandSelector: string) {
+  const title = document.querySelector<HTMLElement>(`${bandSelector} .band-title`);
+  if (!title) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  title.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
 }
 
 /** The reveal: one shared observer for every band. */

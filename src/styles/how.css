@@ -102,7 +102,7 @@
 /* --- The phase strip: a night blue pill that sticks under the nav through the five bands --- */
 /* The strip's place under the nav, shared by the strip, the sticky visuals and the jump to a title. */
 .how-phases {
-  --strip-top: calc(var(--space-4) + 3.25rem);
+  --strip-top: calc(var(--nav-foot) + var(--space-1)); /* under the nav bar, a hair below it */
   --strip-height: 3rem;
   --strip-clear: calc(var(--strip-top) + var(--strip-height) + var(--space-5));
 }
@@ -114,11 +114,32 @@
   width: fit-content;
   height: var(--strip-height);
   margin: var(--space-5) var(--site-gutter) calc(-1 * (var(--strip-height) + var(--space-5)));
+  margin-inline-start: calc(var(--site-gutter) - var(--space-4)); /* level with the nav bar's left edge */
 }
 
+/*
+ * From 60rem the strip sticks in the nav bar's centre slot (critique F4): level with the bar, above it, and the
+ * Site links step aside while it is stuck, so the top of the page carries one bar, not two.
+ */
 @media (min-width: 60rem) {
+  .how-phases {
+    --strip-top: calc(var(--space-4) + 2px); /* level with the bar: its 52px less the strip's 48px, halved */
+    --strip-clear: calc(var(--nav-foot) + var(--space-5));
+  }
+
   .how-strip {
-    margin-inline: max(var(--site-gutter), (100% - 90rem) / 2);
+    z-index: 11;
+    margin-inline: auto;
+  }
+
+  /* The links fade out but stay in the tab order; focusing one brings them back and hides the strip. */
+  .site:has(.how-strip.is-stuck) .site-links:not(:focus-within) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site:has(.site-links :focus-visible) .how-strip.is-stuck {
+    visibility: hidden;
   }
 }
 
@@ -237,6 +258,12 @@
   list-style: none;
 }
 
+.phase-features ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .phase-features li {
   padding-block: var(--space-4);
   border-top: 1px solid var(--border);
@@ -259,6 +286,50 @@
 }
 
 .band-night .phase-features strong {
+  color: var(--white);
+}
+
+/* "Two more in Plan": the rest of a phase's features, folded (critique F12). A drawn chevron turns as it opens. */
+.phase-more summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  padding-block: var(--space-3);
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-input);
+}
+
+.phase-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.phase-more summary::after {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.2em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.phase-more[open] summary::after {
+  margin-top: 0.2em;
+  transform: rotate(-135deg);
+}
+
+.phase-more summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.band-night .phase-more summary,
+.band-suppliers .phase-more summary {
   color: var(--white);
 }
 
@@ -363,6 +434,11 @@
 }
 
 /* --- Suppliers: the page's one red band; white text and white hairlines --- */
+/* Outside the phases there is no strip: the calendar sticks just under the nav bar, beside the words. */
+.band-suppliers {
+  --strip-clear: calc(var(--nav-foot) + var(--space-5));
+}
+
 .band-suppliers .band-title {
   font-size: clamp(3rem, 6vw, 5.5rem);
 }
@@ -377,21 +453,7 @@
 }
 
 .suppliers-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-5);
   margin-top: var(--space-7);
-}
-
-.suppliers-ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.band-suppliers .soon-note-button:hover {
-  background: var(--action-hover);
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -921,46 +983,54 @@
   background: var(--tint-mist);
 }
 
-.how-map-hall {
-  position: absolute;
+/* The stage keeps the drawing's shape, so the tags at percentages land on the model. */
+.how-map {
   display: grid;
   place-items: center;
-  border: 1px solid var(--grey-300);
-  border-radius: var(--radius-input);
-  background: var(--white);
-  color: var(--grey-600);
-  font-family: var(--font-numbers);
-  font-size: var(--p-text-xs);
 }
 
-.how-map-a {
-  inset: 10% 52% 34% 8%;
+.how-map-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1310 / 1070; /* MAP in PhaseVisuals.tsx */
 }
 
-.how-map-b {
-  inset: 10% 10% 52% 54%;
-}
-
-.how-map-c {
-  inset: 52% 10% 34% 54%;
-}
-
-/* The service road along the bottom, where supplier vans arrive at the dock. */
-.how-map-road {
+.how-map-stage > svg {
   position: absolute;
-  right: 0;
-  bottom: 16%;
-  left: 0;
-  border-top: 2px dashed var(--grey-300);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.how-map-stage .iso-box {
+  stroke-width: 1;
+}
+
+.how-map-stage polygon,
+.how-map-road {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The service road along the front, where supplier vans arrive at the dock. */
+.how-map-road {
+  stroke: var(--grey-300);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.how-map-hall,
+.how-map-dock {
+  position: absolute;
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  translate: -50% -50%;
 }
 
 .how-map-dock {
-  position: absolute;
-  bottom: calc(16% + 6px);
-  left: 52%;
-  color: var(--grey-600);
-  font-size: var(--p-text-xs);
-  translate: -50% 0;
+  color: var(--deep-blue);
 }
 
 .how-map-pin {

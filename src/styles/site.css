@@ -6,6 +6,8 @@
 
 .site {
   --site-gutter: var(--space-5);
+  /* The nav bar's foot: 16px from the top, a 44px pill in 4px of padding. Sticky things sit below it. */
+  --nav-foot: calc(var(--space-4) + 3.25rem);
   --wordmark-size: 2.25rem;
   font-size: var(--s-text-base);
   line-height: var(--s-leading);
@@ -17,6 +19,18 @@
   }
 }
 
+/* No one-word last lines in the Site's running text (critique F24). */
+.site p,
+.site li,
+.site dd {
+  text-wrap: pretty;
+}
+
+/* A band title jumped to by script lands clear of the nav bar. */
+.band-title {
+  scroll-margin-top: calc(var(--nav-foot) + var(--space-5));
+}
+
 /* Pills at Site size (15px label, 44px tall touch target). */
 .site-pill {
   min-height: 2.75rem;
@@ -24,11 +38,19 @@
   font-size: var(--s-text-sm);
 }
 
-/* Floating pill nav: fixed while scrolling, three parts on a grid so the link pill stays truly centred. */
+/*
+ * Floating pill nav: fixed while scrolling, three parts on a grid so the link pill stays truly centred.
+ * Once the page scrolls (useNavSurface in Site.tsx, ticket 57) one night blue pill bar sits behind the whole nav,
+ * so no band's content slides under bare links; at the top of the night heroes it stays bare. The padding is
+ * always there and the inset gives it back, so nothing moves when the bar comes and goes.
+ */
 .site-nav {
   position: fixed;
-  inset: var(--space-4) var(--site-gutter) auto;
+  inset: var(--space-4) calc(var(--site-gutter) - var(--space-1)) auto calc(var(--site-gutter) - var(--space-4));
   z-index: 10;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration-fast) var(--ease);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -42,6 +64,11 @@
 
 .site-nav-home {
   justify-self: start;
+}
+
+.site-nav-scrolled {
+  background: var(--night-blue);
+  pointer-events: auto;
 }
 
 /* Plain mist links on the dark surface; the current page on a soft wash. */
@@ -687,6 +714,30 @@
 
 .soon-note-text svg {
   flex-shrink: 0;
+}
+
+/*
+ * The ways in at the end of a red band (ClosingActions, critique F21): one row on every page. A coming-soon
+ * note's button joins the row and its line, once opened, wraps under the whole row.
+ */
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.closing-actions .soon-note {
+  display: contents;
+}
+
+.closing-actions .soon-note-text {
+  order: 1;
+  flex-basis: 100%;
+}
+
+.band-red .soon-note-button:hover {
+  background: var(--action-hover);
 }
 
 .band-night .soon-note-button:hover,

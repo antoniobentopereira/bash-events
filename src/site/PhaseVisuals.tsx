@@ -19,7 +19,7 @@ import {
   Zap,
 } from "lucide-react";
 import { VisualCard, useReveal } from "./blocks";
-import { MassingVenue, at } from "./StudioFrame";
+import { Box, MassingVenue, at, iso } from "./StudioFrame";
 
 /*
  * The coded 2035 visuals of How it works (ticket 52), one per Event phase and one for the suppliers band.
@@ -266,9 +266,29 @@ const RUN_SHEET = [
 /** The first item still to come: the now line sits above it. */
 const NEXT = RUN_SHEET.findIndex((row) => !row.done);
 
+/*
+ * The pavilion as a massing model (critique F14: it was three flat boxes), in metres through the Studio's
+ * isometric projection: three halls, the loading dock and the service road where the vans arrive.
+ */
+const HALLS = [
+  { name: "Hall A", x0: 0, x1: 22, y0: 0, y1: 24, h: 7 },
+  { name: "Hall B", x0: 26, x1: 46, y0: 0, y1: 11, h: 6 },
+  { name: "Hall C", x0: 26, x1: 46, y0: 13, y1: 24, h: 5 },
+];
+const DOCK = { x0: 16, x1: 30, y0: 26, y1: 29, h: 1.2 };
+const ROAD = { from: 4, to: 54, y: 30 };
+/** The map's stage in drawing units: the halls and the road, with a margin for the tags. */
+const MAP = { x: -460, y: -190, width: 1310, height: 1070 };
+
+/** Where a point of the pavilion lands on the map's stage, in percent: for the HTML tags. */
+function onMap(x: number, y: number, z = 0): CSSProperties {
+  const [px, py] = iso(x, y, z);
+  return { left: `${((px - MAP.x) / MAP.width) * 100}%`, top: `${((py - MAP.y) / MAP.height) * 100}%` };
+}
+
 const ARRIVALS = [
-  { who: "Buffet van", eta: "6 min", x: 30, y: 84 },
-  { who: "Ice", eta: "14 min", x: 80, y: 84 },
+  { who: "Buffet van", eta: "6 min", x: 20 },
+  { who: "Ice", eta: "14 min", x: 49 },
 ];
 
 /** The check-in count: ticks up to its final figure once the visual is in view; final at once under reduced motion. */
@@ -341,17 +361,35 @@ export function RunVisual() {
             </div>
 
             <div className="how-map">
-              <span className="how-map-hall how-map-a">Hall A</span>
-              <span className="how-map-hall how-map-b">Hall B</span>
-              <span className="how-map-hall how-map-c">Hall C</span>
-              <span className="how-map-road" />
-              <span className="how-map-dock">Dock</span>
-              {ARRIVALS.map((pin, i) => (
-                <span key={pin.who} className="how-map-pin" style={{ left: `${pin.x}%`, top: `${pin.y}%`, "--i": i } as CSSProperties}>
-                  <Truck size={12} />
-                  {pin.who} · {pin.eta}
+              <div className="how-map-stage">
+                <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.width} ${MAP.height}`}>
+                  <line
+                    className="how-map-road"
+                    x1={iso(ROAD.from, ROAD.y)[0]}
+                    y1={iso(ROAD.from, ROAD.y)[1]}
+                    x2={iso(ROAD.to, ROAD.y)[0]}
+                    y2={iso(ROAD.to, ROAD.y)[1]}
+                  />
+                  <Box {...DOCK} z1={DOCK.h} tone="deep" />
+                  {HALLS.map((hall) => (
+                    <Box key={hall.name} x0={hall.x0} x1={hall.x1} y0={hall.y0} y1={hall.y1} z1={hall.h} />
+                  ))}
+                </svg>
+                {HALLS.map((hall) => (
+                  <span key={hall.name} className="how-map-hall" style={onMap((hall.x0 + hall.x1) / 2, (hall.y0 + hall.y1) / 2, hall.h)}>
+                    {hall.name}
+                  </span>
+                ))}
+                <span className="how-map-dock" style={onMap(DOCK.x1 + 3.5, (DOCK.y0 + DOCK.y1) / 2)}>
+                  Dock
                 </span>
-              ))}
+                {ARRIVALS.map((pin, i) => (
+                  <span key={pin.who} className="how-map-pin" style={{ ...onMap(pin.x, ROAD.y), "--i": i } as CSSProperties}>
+                    <Truck size={12} />
+                    {pin.who} · {pin.eta}
+                  </span>
+                ))}
+              </div>
             </div>
 
             <ol className="how-sheet">

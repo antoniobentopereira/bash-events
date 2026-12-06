@@ -1,8 +1,8 @@
-import { lazy, Suspense, type CSSProperties } from "react";
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, Cake, Landmark, Speaker, Ticket, type LucideIcon } from "lucide-react";
 import { AgentDraftVisual } from "./AgentDraft";
-import { ArchedCard, Band, BandPoints, TakeTourLink } from "./blocks";
+import { ArchedCard, Band, BandPoints, ClosingActions, TakeTourLink } from "./blocks";
 import { FilmBand } from "./FilmBand";
 import { GuardianThreadVisual } from "./GuardianThread";
 import { HeroStage } from "./HeroStage";
@@ -118,7 +118,7 @@ function AgentBand() {
         </>
       }
     >
-      <BandPoints points={AGENT_POINTS} />
+      <BandPoints points={AGENT_POINTS} more={{ to: "/for-agents", label: "How agents book on Bash" }} />
       <AgentDraftVisual />
     </Band>
   );
@@ -135,7 +135,7 @@ function StudioBand() {
       title="See the party before you pay for it."
       lead="Every venue on Bash has a venue twin: a measured, photoreal copy of the real room. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach."
     >
-      <BandPoints points={STUDIO_POINTS} />
+      <BandPoints points={STUDIO_POINTS} more={{ to: "/how-it-works", label: "Every phase, step by step" }} />
       <StudioVisual />
     </Band>
   );
@@ -151,9 +151,9 @@ function MoneyBand() {
       align="end"
       className="band-split band-split-mirror band-money"
       title="Money that waits for the work."
-      lead="Money goes into the event's Wallet once. It leaves when the work is done: a sinal to hold the date, the rest on the milestones in the contract. Suppliers can see their money is there. You can take back what isn't committed, any time. Selling tickets? Ticket money lands in the same Wallet and pays the suppliers."
+      lead="Money goes into the event's Wallet once. It leaves when the work is done: a sinal (paid up front to hold the date), the rest on the milestones in the contract. Suppliers can see their money is there. You can take back what isn't committed, any time. Selling tickets? Ticket money lands in the same Wallet and pays the suppliers."
     >
-      <BandPoints points={MONEY_POINTS} />
+      <BandPoints points={MONEY_POINTS} more={{ to: "/pricing", label: "How Bash earns" }} />
       <WalletFlowVisual />
     </Band>
   );
@@ -165,21 +165,29 @@ const GUARDIAN_POINTS = [
   "Included on every plan, Personal too.",
 ];
 
+/**
+ * The Guardian: its strongest sentence as a large two-tone statement, breaking the bands' title-lead-points
+ * rhythm once (critique F10; "a person answers for it" is already the brand line's).
+ */
 function GuardianBand() {
   return (
     <Band
       tone="mist"
       className="band-split band-guardian"
-      title="A person answers for it."
-      lead="AI does the work. People own the outcome. Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice."
+      title={
+        <>
+          <span>AI does the work.</span> <span>People own the outcome.</span>
+        </>
+      }
+      lead="Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice."
     >
-      <BandPoints points={GUARDIAN_POINTS} />
+      <BandPoints points={GUARDIAN_POINTS} more={{ to: "/our-story", label: "Why Bash exists" }} />
       <GuardianThreadVisual />
     </Band>
   );
 }
 
-/** Who uses Bash, by size: each card's scale bar is on a log scale from 1 to 10,000. */
+/** Who uses Bash, by size: each card leads with its own scale (no shared bar: the units differ, critique F11). */
 const PEOPLE: { name: string; line: string; why: string; scale: number; unit: string; Icon: LucideIcon }[] = [
   { name: "Ana, mother.", line: "A festa de 15 anos for 250 guests in Barra.", why: "She sees the party before paying and has one person to call.", scale: 250, unit: "guests", Icon: Cake },
   { name: "Lucas, producer.", line: "Monthly parties for 800 to 2,000 people.", why: "Ticket money pays his suppliers; he sees his margin live.", scale: 2_000, unit: "a night", Icon: Ticket },
@@ -198,9 +206,6 @@ function WhoBand() {
             <p className="who-scale">
               <span className="who-number">{scale.toLocaleString("en-US")}</span> {unit}
             </p>
-            <span className="who-bar" aria-hidden="true">
-              <span style={{ "--share": Math.log10(scale) / 4 } as CSSProperties} />
-            </span>
             <h3>{name}</h3>
             <p className="who-line">{line}</p>
             <p className="who-why">{why}</p>
@@ -238,12 +243,7 @@ function NumbersBand() {
 function ClosingBand() {
   return (
     <Band tone="red" className="band-closing" title="Your next event starts here." lead="Open Bash, or take a guided tour through a real party.">
-      <div className="closing-actions">
-        <Link to="/sign-in" className="btn site-pill site-pill-light">
-          Open Bash
-        </Link>
-        <TakeTourLink className="btn-on-dark" />
-      </div>
+      <ClosingActions />
     </Band>
   );
 }
