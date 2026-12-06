@@ -8,12 +8,14 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Footer on every Site page with all items and the fiction note; responsive at 390 px
-- [ ] Take the tour from the Site lands in the Platform with the Tour running as Ana
-- [ ] Bands, arched card, visual card and coming-soon note available to the pages
-- [ ] Reveal on scroll works and is instant under reduced motion
-- [ ] `npm test` and `npm run build` pass
+- [x] Footer on every Site page with all items and the fiction note; responsive at 390 px
+- [x] Take the tour from the Site lands in the Platform with the Tour running as Ana
+- [x] Bands, arched card, visual card and coming-soon note available to the pages
+- [x] Reveal on scroll works and is instant under reduced motion
+- [x] `npm test` and `npm run build` pass
 
 ## Comments
+
+- 2026-12-06 (done): Footer in `src/site/Site.tsx` (night blue so the neon wordmark has its surface; Open Bash as a white pill, Take the tour as a ghost pill). Building blocks in `src/site/blocks.tsx`: `Band` (paper, mist, night, red; title off-centre with `align`), `ArchedCard`, `VisualCard`, `ComingSoonNote`, `TakeTourLink`, `useReveal` (one shared observer; only bands below the fold are held back; never under reduced motion). Take the tour opens `#/platform` with router state (`src/tour/siteEntry.ts`) that the Platform's Tour button reads once and acts on as its own press would: continue a Tour left early, otherwise start (asking first if that replaces changes made by hand). Checked in headless Chrome: footer Take the tour lands on step 1 of 14 as Ana. Blocks are not used on a page yet (tickets 50 to 55). DESIGN.md "Site shell" documents them.

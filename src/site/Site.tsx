@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
 import { HeroStage } from "./HeroStage";
+import { TakeTourLink } from "./blocks";
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -12,7 +13,7 @@ export const SITE_PAGES = [
   { path: "/for-agents", label: "For agents" },
 ];
 
-/** Site shell: the floating pill nav, the page, and the small link back to antoniobento.me. Styles in src/styles/site.css. */
+/** Site shell: the floating pill nav, the page and the footer. Styles in src/styles/site.css. */
 export function SiteLayout() {
   return (
     <div className="site">
@@ -20,13 +21,67 @@ export function SiteLayout() {
       <main>
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <a href="../">
-          <ArrowLeft size={14} aria-hidden="true" />
+      <SiteFooter />
+    </div>
+  );
+}
+
+/** The cities Bash runs in, in 2035 (docs/site-copy.md, "Footer"). */
+const CITIES = ["Rio de Janeiro", "São Paulo", "Every Brazilian state capital", "Buenos Aires", "Santiago", "Bogotá", "Mexico City", "Lisbon"];
+
+/** The footer on every Site page: wordmark and the two ways in, the pages, the cities, the fiction note and the way back. */
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="site-footer-main">
+        <div className="site-footer-brand">
+          <Link to="/" className="site-footer-home">
+            <Wordmark onDark />
+          </Link>
+          <div className="site-footer-actions">
+            <Link to="/sign-in" className="btn site-pill site-pill-light">
+              Open Bash
+            </Link>
+            <TakeTourLink className="btn-on-dark" />
+          </div>
+        </div>
+
+        <nav className="site-footer-column" aria-labelledby="site-footer-pages">
+          <h2 id="site-footer-pages" className="site-footer-heading">
+            Pages
+          </h2>
+          <ul className="site-footer-links">
+            {SITE_PAGES.map((page) => (
+              <li key={page.path}>
+                <NavLink to={page.path} end>
+                  {page.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="site-footer-column">
+          <h2 className="site-footer-heading">Where Bash runs</h2>
+          <ul className="site-footer-cities">
+            {CITIES.map((city) => (
+              <li key={city}>{city}</li>
+            ))}
+          </ul>
+          <p className="site-footer-later">Madrid, Paris and London later in 2035.</p>
+        </div>
+      </div>
+
+      <div className="site-footer-base">
+        <p className="site-footer-fiction">
+          Bash is a fictional company imagined for 2035, a case study by Antonio Bento for Norte Ventures Compass.
+        </p>
+        <a href="../" className="site-footer-back">
+          <ArrowLeft size={16} aria-hidden="true" />
           antoniobento.me
         </a>
-      </footer>
-    </div>
+      </div>
+    </footer>
   );
 }
 

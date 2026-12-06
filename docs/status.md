@@ -1,9 +1,11 @@
 # Status
 
-**Last updated:** 2026-12-06 (ticket 48 done: Antonio approved `docs/site-copy.md`; next: implement ticket 49, Site shell)
+**Last updated:** 2026-12-06 (ticket 49 done: Site shell; next: implement ticket 50, Home first half)
 
 **Side task (2026-12-06): Bash brand film.** 90 s brand film made with Higgsfield; decisions and script in `docs/film.md`. Next: Antonio approves the script, then key frames.
 ## Now
+
+**Ticket 49 done (2026-12-06): Site shell.** Every Site page has the real footer (night blue: wordmark, Open Bash as a white pill and Take the tour, the five pages, the cities, the fiction note, ← antoniobento.me). Shared blocks for the pages in `src/site/blocks.tsx`: `Band` (paper, mist, night, red; asymmetric title via `align`), `ArchedCard`, `VisualCard`, `ComingSoonNote`, `TakeTourLink` and the reveal on scroll (`useReveal`); DESIGN.md "Site shell" documents them, and its hero entry now allows Take the tour on the Site (stage 6 decision). Take the tour opens the Platform as Ana and starts the Tour (asks first if it would replace changes made by hand; a Tour left early continues instead of restarting). Checked in headless Chrome. Next: implement ticket 50 (Home first half) in a fresh session; tickets 52 to 55 are also unblocked.
 
 **Ticket 48 done (2026-12-06; Antonio approved the copy as written).** All Site copy is in `docs/site-copy.md`: the 2035 figures list, Home, How it works, Pricing (with Ana's worked example from the Demo's real numbers: plan R$122,500, fee R$0, commission R$13,460), Our story (cited 2027 evidence, 41 milestones, 7 big moments with their coded objects, six principles), For agents (example MCP session), footer, coming-soon notes and 3 Higgsfield prompts for the Studio band (not run). Pages take their words from it. Next: implement ticket 49 (Site shell) in a fresh session.
 

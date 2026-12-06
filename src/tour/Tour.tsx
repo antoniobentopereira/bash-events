@@ -13,6 +13,7 @@ import { visualFor } from "../visuals/visuals";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, replayTo, tourStep, TOUR_STEPS } from "./tourScript";
 import { TimeJump } from "./TimeJump";
 import { TourGuide } from "./TourGuide";
+import { wantsTour } from "./siteEntry";
 import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, startTour, startWouldReplaceProgress, useTour } from "./tourStore";
 
 /**
@@ -37,6 +38,21 @@ export function TourButton() {
     dialog.current?.showModal();
     cancel.current?.focus();
   }
+
+  // Arriving from the Site's Take the tour (ticket 49): clear the request from history first (so Back or a
+  // reload never repeats it), then do what this button would: continue a Tour left early (its progress is
+  // kept), or start one, asking first if that replaces changes made by hand. A running Tour is left alone.
+  // The ref keeps it to one run per arrival (React runs effects twice in development).
+  const location = useLocation();
+  const navigate = useNavigate();
+  const handled = useRef(false);
+  useEffect(() => {
+    if (handled.current || !wantsTour(location.state)) return;
+    handled.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    if (tour.mode === "exited") continueTour();
+    else if (tour.mode === "off") onStart();
+  }, [location.state]);
 
   return (
     <>

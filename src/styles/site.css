@@ -1,5 +1,6 @@
 /*
- * The Site (ticket 12): floating pill nav, mobile menu sheet, the static Home hero and the coming-soon pages.
+ * The Site (ticket 12): floating pill nav, mobile menu sheet, the static Home hero and the coming-soon pages;
+ * ticket 49: the footer, bands, arched and visual cards, the coming-soon note and the reveal on scroll.
  * DESIGN.md "Navigation" and "Site hero" are the spec. Flat: no shadows, no gradients (the wordmark aside).
  */
 
@@ -321,22 +322,396 @@
   font-weight: var(--weight-medium);
 }
 
-/* The small link back to antoniobento.me, on paper below the night blue. */
+/*
+ * Footer (ticket 49): night blue, so the neon wordmark has its surface. The brand and the two ways in on the
+ * left, then the pages and the cities; the fiction note and the way back to antoniobento.me underneath.
+ * A hairline on top keeps it apart from a night blue band above it.
+ */
 .site-footer {
-  padding: var(--space-4) var(--site-gutter);
-  font-size: var(--s-text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-9) var(--site-gutter) var(--space-6);
+  border-top: 1px solid var(--border-on-dark);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
 }
 
-.site-footer a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+.site-footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+@media (min-width: 48rem) {
+  .site-footer-main {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
+    gap: var(--space-6);
+  }
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  --wordmark-size: clamp(3.5rem, 8vw, 5.5rem);
+}
+
+.site-footer-home {
   border-radius: var(--radius-input);
-  color: var(--text-muted);
+}
+
+.site-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.site-footer-heading {
+  margin: 0 0 var(--space-4);
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.site-footer-links,
+.site-footer-cities {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-links a {
+  border-radius: var(--radius-input);
+  color: var(--white);
+  font-size: var(--s-text-lg);
   text-decoration: none;
 }
 
-.site-footer a:hover {
-  color: var(--ink);
+.site-footer-links a:hover {
   text-decoration: underline;
+  text-decoration-color: var(--pink);
+}
+
+/* The current page: a pink underline, not colour alone (as in the menu sheet). */
+.site-footer-links a.active {
+  text-decoration: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 0.08em;
+}
+
+.site-footer-cities {
+  gap: var(--space-1);
+  color: var(--white);
+}
+
+.site-footer-later {
+  margin: var(--space-3) 0 0;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+.site-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-on-dark);
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+.site-footer-fiction {
+  max-width: 48rem;
+  margin: 0;
+}
+
+.site-footer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  border-radius: var(--radius-input);
+  color: var(--mist);
+  text-decoration: none;
+}
+
+.site-footer-back:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+/* A white pill on dark or red surfaces: the way in where the red pill would be one red too many. */
+.site-pill-light {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.site-pill-light:hover {
+  border-color: var(--mist);
+  background: var(--mist);
+}
+
+/*
+ * Bands (ticket 49): full-bleed sections in four tones. Inside, a 12-column grid puts the title off-centre:
+ * the left two-thirds (align start) or the right two-thirds (align end), with the lead under it and the
+ * body across the full width.
+ */
+.band {
+  padding: clamp(5rem, 11vw, 9rem) var(--site-gutter);
+}
+
+.band-inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-5);
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.band-inner > * {
+  grid-column: 1 / -1;
+}
+
+.band-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  word-spacing: 0.04em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.band-lead {
+  max-width: 38rem;
+  margin: var(--space-5) 0 0;
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.band-body {
+  margin-top: var(--space-8);
+}
+
+.band-inner > .band-body:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 60rem) {
+  .band-align-start .band-title {
+    grid-column: 1 / span 8;
+  }
+
+  .band-align-start .band-lead {
+    grid-column: 1 / span 6;
+  }
+
+  .band-align-end .band-title {
+    grid-column: 5 / -1;
+  }
+
+  .band-align-end .band-lead {
+    grid-column: 7 / -1;
+  }
+}
+
+.band-paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.band-paper .band-lead {
+  color: var(--grey-700);
+}
+
+.band-mist {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.band-mist .band-lead {
+  color: var(--grey-700);
+}
+
+.band-night {
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.band-night .band-title {
+  color: var(--white);
+}
+
+.band-night .band-lead {
+  color: var(--mist);
+}
+
+/* Red: at most one per page (The Red Is Rare Rule). White text holds 4.8:1 on Bash red. */
+.band-red {
+  background: var(--bash-red);
+  color: var(--white);
+}
+
+.band-red .band-title,
+.band-red .band-lead {
+  color: var(--white);
+}
+
+.band-red .btn-on-dark {
+  border-color: var(--white);
+}
+
+.band-red .btn-on-dark:hover {
+  background: var(--action-hover);
+}
+
+/*
+ * The arched card: a doorway. A half-ellipse top over card corners, text centred under the arch.
+ * Paper on coloured bands, white on a paper band.
+ */
+.arched-card {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: clamp(6rem, 14vw, 11rem) clamp(var(--space-5), 6vw, var(--space-9)) clamp(var(--space-7), 6vw, var(--space-9));
+  border-radius: 50% 50% var(--radius-card) var(--radius-card) / clamp(9rem, 24vw, 20rem) clamp(9rem, 24vw, 20rem) var(--radius-card) var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+
+.band-paper .arched-card {
+  background: var(--white);
+}
+
+/* A contained card for a coded product visual: white, 16px corners, the caption below it. */
+.visual-card {
+  margin: 0;
+}
+
+.visual-card-frame {
+  container-type: inline-size;
+  overflow: hidden;
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  color: var(--ink);
+  font-size: var(--p-text-base);
+  line-height: var(--p-leading);
+}
+
+/* On paper a white card needs a hairline to hold its edge. */
+.band-paper .visual-card-frame {
+  border: 1px solid var(--border);
+}
+
+.visual-card-caption {
+  max-width: 34rem;
+  margin-top: var(--space-3);
+  color: inherit;
+  font-size: var(--s-text-sm);
+}
+
+.band-paper .visual-card-caption,
+.band-mist .visual-card-caption {
+  color: var(--grey-700);
+}
+
+.band-night .visual-card-caption {
+  color: var(--mist);
+}
+
+/* Coming-soon note: a ghost pill that, pressed, shows a short note with an hourglass beside it. */
+.soon-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.soon-note-button {
+  border-color: currentColor;
+  color: inherit;
+}
+
+.soon-note-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 30rem;
+  font-size: var(--s-text-sm);
+  line-height: 1.35;
+}
+
+.soon-note-text:empty {
+  display: none;
+}
+
+.soon-note-text svg {
+  flex-shrink: 0;
+}
+
+.band-night .soon-note-button:hover,
+.site-footer .soon-note-button:hover {
+  background: var(--wash-on-dark);
+}
+
+/*
+ * Reveal on scroll: content is visible by default; script marks a band still below the fold with
+ * .reveal, and the shared observer adds .is-revealed as it enters. The background never moves: the
+ * title rises out of a clip, then the lead and the body follow. Never applied under reduced motion.
+ */
+.reveal .band-title {
+  clip-path: inset(0 0 100% 0);
+  translate: 0 0.6em;
+}
+
+.reveal .band-lead,
+.reveal .band-body {
+  opacity: 0;
+  translate: 0 var(--space-6);
+}
+
+/* Ends on a clip wider than the title on every side, so accents and overhangs are never cut. */
+.reveal.is-revealed .band-title {
+  clip-path: inset(-0.5em);
+  translate: 0 0;
+  transition:
+    clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal.is-revealed .band-lead,
+.reveal.is-revealed .band-body {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms,
+    translate 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms;
+}
+
+.reveal.is-revealed .band-body {
+  transition-delay: 280ms;
+}
+
+/* If reduced motion is switched on after a band was held back, it shows at once. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal .band-title {
+    clip-path: none;
+    translate: none;
+  }
+
+  .reveal .band-lead,
+  .reveal .band-body {
+    opacity: 1;
+    translate: none;
+  }
 }
