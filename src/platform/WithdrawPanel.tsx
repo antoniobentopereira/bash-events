@@ -58,7 +58,7 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
 
   function confirm() {
     act(withdraw, amount);
-    announce(`${formatMoney(amount)} withdrawn to Ana's bank account.`);
+    announce(`${formatMoney(amount)} withdrawn to your bank account.`);
     setPicked(null);
     setAnyway(false);
   }

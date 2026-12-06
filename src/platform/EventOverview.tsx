@@ -17,7 +17,7 @@ import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
-import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
+import { IncludedPrice, PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { InfoPopover } from "../ui/InfoPopover";
 import { GuardianTip } from "./GuardianTip";
 import { featureMarketplacePath } from "./marketplace/links";
@@ -103,7 +103,7 @@ export default function EventOverview() {
         Features
       </h2>
       <TableScroll label="Features">
-        <table className="data-table features">
+        <table className="data-table features stack-table">
           <caption className="visually-hidden">Event features, with their supplier, status and payments</caption>
           <thead>
             <tr>
@@ -120,7 +120,7 @@ export default function EventOverview() {
                 <td>
                   <ContractButton feature={feature} />
                 </td>
-                <td>
+                <td data-label="Supplier">
                   <Link
                     to={featureMarketplacePath(feature)}
                     className={ringsSupplier(feature.id) ? "choice-target" : undefined}
@@ -128,13 +128,14 @@ export default function EventOverview() {
                     {feature.choiceName}
                   </Link>
                 </td>
-                <td className="number">
-                  {feature.includedWithVenue ? <span className="included">Included with venue</span> : formatMoney(feature.price)}
+                <td className="number" data-label="Price">
+                  {/* The Supplier column already says "Included with venue": a dash here, not the words twice (critique F24). */}
+                  {feature.includedWithVenue ? <IncludedPrice className="included" /> : formatMoney(feature.price)}
                 </td>
-                <td>
+                <td className="stack-status">
                   <StatusBadge status={feature.status} />
                 </td>
-                <td>
+                <td data-label="Payment status">
                   {/* Sinal needed already says money is due, in red: one red badge per row (critique F4). */}
                   {feature.status === "Sinal needed" ? (
                     <span className="row-status">Sinal first</span>

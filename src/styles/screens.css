@@ -1413,19 +1413,20 @@
   border: 0;
   border-radius: 0;
   background: none;
-  color: var(--ink);
+  /* Styled as a link, like the Supplier links beside it: one link style per table (critique F24). */
+  color: var(--link);
   font: inherit;
   font-weight: var(--weight-medium);
   text-align: left;
-  text-decoration: underline dotted;
-  text-decoration-color: var(--grey-500);
+  text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
 }
 
 .contract-open:hover:not(:disabled) {
   background: none;
-  text-decoration-color: currentColor;
+  color: var(--link);
+  text-decoration-thickness: 2px;
 }
 
 .contract-drawer {
@@ -2187,4 +2188,90 @@
 
 .studio-concepts .picture {
   aspect-ratio: 3 / 2;
+}
+
+/*
+ * Tables with a status column stack their rows on phones (critique F27): the first cell and the status
+ * share the first line, the other cells follow one per line after their column name, so the status is
+ * never scrolled off screen. Opt in with .stack-table, .stack-status on the status cell and a
+ * data-label on each other cell (the header row is not shown; the labels replace it). Last in the file, so
+ * it wins over the tables' own cell rules (nowrap, right-aligned amounts).
+ */
+@media (max-width: 40rem) {
+  .data-table.stack-table,
+  .data-table.stack-table tbody {
+    display: block;
+  }
+
+  /* Gone, not just hidden: each value carries its column name, and a 1px header would stretch the
+     Tour's Feature status spotlight across the table. */
+  .data-table.stack-table thead {
+    display: none;
+  }
+
+  .data-table.stack-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .data-table.stack-table tr[hidden] {
+    display: none;
+  }
+
+  .data-table.stack-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .data-table.stack-table td {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: none;
+    background: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .data-table.stack-table td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* A long feature name wraps beside the status instead of running under it. */
+  .data-table.stack-table .contract-open {
+    white-space: normal;
+  }
+
+  .data-table.stack-table td.stack-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  /* The column name in a fixed gutter, so the values line up and wrap under themselves. */
+  .data-table.stack-table td[data-label] {
+    position: relative;
+    padding-left: 7rem;
+    font-size: var(--p-text-sm);
+  }
+
+  .data-table.stack-table td[data-label]::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+    font-family: var(--font-text);
+    font-size: var(--p-text-sm);
+    font-weight: var(--weight-regular);
+  }
+
+  .data-table.stack-table .payments-line {
+    background: var(--paper);
+  }
+
+  .data-table.stack-table .payments-line td:first-child {
+    padding-left: calc(16px + var(--space-2));
+  }
 }

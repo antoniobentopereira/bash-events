@@ -43,6 +43,19 @@ function Badge({ status }: { status: Status }) {
   );
 }
 
+/**
+ * The price of what comes with the venue: a quiet dash, since the Supplier cell beside it already says
+ * "Included with venue" (critique F24).
+ */
+export function IncludedPrice({ className }: { className?: string }) {
+  return (
+    <span className={className}>
+      <span aria-hidden="true">–</span>
+      <span className="visually-hidden">in the venue's price</span>
+    </span>
+  );
+}
+
 /** A feature's Payment status: a quiet dash before the request ("no payments yet"), else its badge. */
 export function PaymentStatusBadge({ status }: { status: PaymentStatus | null }) {
   if (status === null) {

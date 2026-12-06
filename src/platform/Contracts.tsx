@@ -4,7 +4,7 @@ import { contractsToSign, getFeatures, getPaymentMode } from "../event-state/eve
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { BackLink } from "../ui/BackLink";
-import { StatusBadge } from "../ui/StatusBadge";
+import { IncludedPrice, StatusBadge } from "../ui/StatusBadge";
 import { ContractButton } from "./ContractDrawer";
 import { signedText } from "./contractTerms";
 import { SignAllButton } from "./SignAllDialog";
@@ -39,7 +39,7 @@ export default function Contracts() {
         </div>
       )}
       <TableScroll label="Contracts">
-        <table className="data-table compact-table">
+        <table className="data-table compact-table stack-table">
           <caption className="visually-hidden">Contracts, with their status and who signed</caption>
           <thead>
             <tr>
@@ -58,18 +58,18 @@ export default function Contracts() {
                 <td className="strong">
                   <ContractButton feature={feature} />
                 </td>
-                <td>{feature.choiceName}</td>
-                <td className="number">
-                  {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
+                <td data-label="Supplier">{feature.choiceName}</td>
+                <td className="number" data-label="Price">
+                  {feature.includedWithVenue ? <IncludedPrice className="muted-text" /> : formatMoney(feature.price)}
                 </td>
-                <td>
+                <td className="stack-status">
                   <StatusBadge status={feature.status} />
                 </td>
-                <td>{signedText(feature)}</td>
-                <td className="number">
+                <td data-label="Signed">{signedText(feature)}</td>
+                <td className="number" data-label="Sinal">
                   {feature.requiresSinal ? formatMoney(feature.sinal) : <span className="muted-text">None</span>}
                 </td>
-                <td>{feature.includedWithVenue ? <span className="muted-text">None</span> : feature.paymentRule}</td>
+                <td data-label="Payment rule">{feature.includedWithVenue ? <span className="muted-text">None</span> : feature.paymentRule}</td>
               </tr>
             ))}
           </tbody>

@@ -52,7 +52,7 @@ export default function Financials() {
 
       {isFinalised(state) && (
         <>
-          <h2 className="section-heading">Ana's ratings</h2>
+          <h2 className="section-heading">Your ratings</h2>
           <ul className="ratings">
             {ratings(state).map((rating) => (
               <li key={rating.featureId} className="card rating">
@@ -88,7 +88,7 @@ function Totals() {
         <dt>Budget</dt>
         <dd>
           <span className="vital-value numbers">{formatMoney(ACTIVE_EVENT.budget)}</span>
-          <span className="vital-note">Ana's limit for the party</span>
+          <span className="vital-note">Your limit for the party</span>
         </dd>
       </div>
       <div>
@@ -221,13 +221,17 @@ function BudgetBar({ line, scale }: { line: CategorySpend; scale: number }) {
         <span className="bar-cost" style={{ width: width(line.cost) }} />
         {line.paid > 0 && <span className="bar-paid" style={{ width: width(line.paid) }} />}
       </span>
+      {/* Each value names what it is, so "R$30.000 of R$30.000" never has to be decoded (critique F25). */}
       <span className="budget-bar-values">
         <span>
-          <span className="numbers">{formatMoney(line.cost)}</span>
-          {line.budget > 0 ? (
+          <span className="numbers">{formatMoney(line.cost)}</span> cost
+          {line.budget === 0 ? (
+            <span className="budget-under"> · added, not in the Agent's draft</span>
+          ) : difference === 0 ? (
+            <span className="budget-under">, on budget</span>
+          ) : (
             <>
-              {" "}
-              of <span className="numbers">{formatMoney(line.budget)}</span>
+              , <span className="numbers">{formatMoney(line.budget)}</span> budget
               {difference < 0 && (
                 <span className="budget-under">
                   {" · "}
@@ -242,21 +246,20 @@ function BudgetBar({ line, scale }: { line: CategorySpend; scale: number }) {
                 </span>
               )}
             </>
-          ) : (
-            <span className="budget-under"> · added, not in the Agent's draft</span>
           )}
         </span>
-        <span className="budget-bar-paid">
-          {line.paid === 0 ? (
-            "Nothing paid yet"
-          ) : line.paid >= line.cost ? (
-            "Paid in full"
-          ) : (
-            <>
-              <span className="numbers">{formatMoney(line.paid)}</span> paid
-            </>
-          )}
-        </span>
+        {/* Only what is paid is said: "Nothing paid yet" is the Paid total's, once (critique F25). */}
+        {line.paid > 0 && (
+          <span className="budget-bar-paid">
+            {line.paid >= line.cost ? (
+              "Paid in full"
+            ) : (
+              <>
+                <span className="numbers">{formatMoney(line.paid)}</span> paid
+              </>
+            )}
+          </span>
+        )}
       </span>
     </li>
   );

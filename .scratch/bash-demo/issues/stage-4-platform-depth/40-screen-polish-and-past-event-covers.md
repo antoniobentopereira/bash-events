@@ -20,12 +20,12 @@ Partly for Antonio: the two cover images are his.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Every finding above fixed and checked by eye at 1440 and 390
-- [ ] No "Ana" in Platform copy addressed to Ana, except legal and signature lines
-- [ ] Past-event covers use Antonio's images once in `src/assets/ai/` (converted with `scripts/webp.py ai`), placeholders until then
-- [ ] Existing tests pass (update copy assertions only where the voice changed); `npm run build` passes
+- [x] Every finding above fixed and checked by eye at 1440 and 390
+- [x] No "Ana" in Platform copy addressed to Ana, except legal and signature lines
+- [x] Past-event covers use Antonio's images once in `src/assets/ai/` (converted with `scripts/webp.py ai`), placeholders until then
+- [x] Existing tests pass (update copy assertions only where the voice changed); `npm run build` passes
 
 ## Comments
 
@@ -40,3 +40,7 @@ Shared style line (add to both): *Candid documentary photo, natural light, warm 
 
 2. **`past-pedro-baptism`**: Pedro's baptism, September 2033, 60 guests, a daytime lunch at a country house in the mountains near Rio.
    > A daytime baptism lunch for 60 guests at a country house in the green mountains near Rio de Janeiro, early spring. A long wooden table under large trees, white linen, simple white flowers and bromeliads, dishes being passed, dappled sunlight. Families talking, a grandmother holding a baby in a white christening gown, the baby's face turned away. A dark-haired woman in her early forties in a light linen dress, blurred in the background. Rolling green hills and a white farmhouse with a terracotta roof behind. Warm, calm, family feeling, not staged.
+
+### 2026-12-06, Claude: done
+
+Built as the list says. Choices made along the way: ceremonialists and hostesses have only logos, so their tiles get two blueprint drawings made for the tiles only (supplier pages keep the logos); the photo booth tile uses the neon van photo. "Agent" stays capitalised as in GLOSSARY.md ("Prepared by your Agent, for you to sign"; the spec line was updated to match). The dash in Price and the link-styled feature name also apply to the Contracts table, and an unknown supplier links back too. "Ana Ribeiro via Ana's agent mandate" stays in the signature lines and Juliana still greets "Hi Ana". Phone tables (Features, Contracts, Wallet payments) stack under 40rem with each value labelled; the header row is not shown there.

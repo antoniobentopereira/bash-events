@@ -15,6 +15,9 @@ import { PHOTO_WIDTHS } from "./photoWidths";
 export const BLUEPRINT_CATEGORIES = ["sound", "lighting", "generator", "security", "cleaning", "valet", "tents", "transport"] as const;
 export type BlueprintKind = (typeof BLUEPRINT_CATEGORIES)[number];
 
+/** Drawn only for a Marketplace tile: categories whose suppliers' pictures are logos (critique F15). */
+export type ServiceDrawing = "ceremonialist" | "hostesses";
+
 /** Photos in each venue's gallery. */
 export const VENUE_GALLERY_SIZE = 3;
 
@@ -46,7 +49,7 @@ export function photoStems(supplier: Supplier): string[] {
   return Array.from({ length: VENUE_GALLERY_SIZE }, (_, i) => `${supplier.id}-${i + 1}`);
 }
 
-/** One bundled photo by its file stem (a past event's cover). */
+/** One bundled photo by its file stem: a supplier's, a venue gallery's or a Marketplace tile's. */
 export function photoByStem(stem: string, fallbackAlt = stem): Photo {
   const small = PHOTO_WIDTHS[`${stem}-640.webp`] ?? 0;
   const large = PHOTO_WIDTHS[`${stem}-1280.webp`] ?? 0;
@@ -72,6 +75,22 @@ export function visualFor(supplier: Supplier): Visual {
   if (isBlueprint(supplier.category)) return { kind: "blueprint", drawing: supplier.category };
   const photos = photoStems(supplier).map((stem) => photoByStem(stem, supplier.name));
   return { kind: "photo", category: supplier.category, photos };
+}
+
+/** A category's tile picture: a photo that shows the category, or a line drawing; never a supplier's logo. */
+export type CategoryImage = { kind: "photo"; photo: Photo } | { kind: "blueprint"; drawing: BlueprintKind | ServiceDrawing };
+
+/** Tiles that do not show their first supplier's photo (critique F15): the "18" balloons are not a 15th. */
+const TILE_PHOTOS: Partial<Record<CategoryId, string>> = { "photo-booth": "booth-flash" };
+const SERVICE_DRAWINGS: readonly string[] = ["ceremonialist", "hostesses"] satisfies ServiceDrawing[];
+
+/** The picture a category's Marketplace tile shows. */
+export function categoryImage(category: CategoryId): CategoryImage {
+  if (isBlueprint(category)) return { kind: "blueprint", drawing: category };
+  if (SERVICE_DRAWINGS.includes(category)) return { kind: "blueprint", drawing: category as ServiceDrawing };
+  // Every category lists suppliers, so there is always a first one to fall back on.
+  const first = MARKETPLACE.find((s) => s.category === category)!;
+  return { kind: "photo", photo: photoByStem(TILE_PHOTOS[category] ?? photoStems(first)[0], first.name) };
 }
 
 export type BlueprintScale = 1 | 2 | 3;

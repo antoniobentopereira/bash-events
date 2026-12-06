@@ -1,9 +1,11 @@
 // Blueprint line drawings for the technical categories: fine mist lines on night blue, like the
 // Site's stage. Each shows what the Package brings, at its scale (1 small, 2 medium, 3 large): two
 // speakers on stands or a flown line array; uplighters or a truss of moving heads; two guards or five.
+// Two service drawings (a ceremonialist, hostesses) stand for their categories on the Marketplace's
+// tiles only (critique F15), where the suppliers' own pictures are logos.
 
 import type { ReactNode } from "react";
-import type { BlueprintKind, BlueprintScale } from "./visuals";
+import type { BlueprintKind, BlueprintScale, ServiceDrawing } from "./visuals";
 
 const W = 320;
 const H = 200;
@@ -11,7 +13,7 @@ const H = 200;
 const G = 166;
 
 interface Props {
-  drawing: BlueprintKind;
+  drawing: BlueprintKind | ServiceDrawing;
   scale: BlueprintScale;
   /** Read by screen readers; the drawing itself is decorative line work. */
   label: string;
@@ -362,4 +364,48 @@ const transport: Drawing = (scale) => {
   };
 };
 
-const DRAWINGS: Record<BlueprintKind, Drawing> = { sound, lighting, generator, security, cleaning, valet, tents, transport };
+// Ceremonialist (tile only): the ceremonialist with her clipboard, the microphone for the speeches and
+// the run sheet on an easel, its first items ticked.
+const ceremonialist: Drawing = () => {
+  const row = (y: number, done: boolean) => (
+    <g key={y}>
+      <rect x={212} y={y - 4} width={8} height={8} rx={1} />
+      {done && <path d={`M213 ${y} L216 ${y + 3} L221 ${y - 4}`} />}
+      <line className="bp-faint" x1={226} y1={y} x2={250} y2={y} />
+    </g>
+  );
+  return {
+    art: (
+      <>
+        <path d={`M60 ${G} L60 ${G - 62} L72 ${G - 74} M52 ${G} L68 ${G}`} />
+        <circle cx={75} cy={G - 78} r={4} />
+        <Person x={126} />
+        <rect x={134} y={G - 36} width={14} height={18} rx={1} />
+        <line x1={138} y1={G - 36} x2={144} y2={G - 36} />
+        <path d={`M204 ${G} L222 ${G - 52} M256 ${G} L238 ${G - 52} M230 ${G - 52} L230 ${G}`} />
+        <rect x={204} y={G - 118} width={52} height={66} rx={2} />
+        {[G - 104, G - 90, G - 76, G - 62].map((y, i) => row(y, i < 2))}
+      </>
+    ),
+    span: [52, 256],
+  };
+};
+
+// Hostesses (tile only): two hostesses either side of the entrance, the welcome desk with the guest list.
+const hostesses: Drawing = () => ({
+  art: (
+    <>
+      <path d={`M110 ${G} L110 ${G - 78} Q150 ${G - 118} 190 ${G - 78} L190 ${G}`} />
+      <path className="bp-faint" d={`M118 ${G} L118 ${G - 76} Q150 ${G - 108} 182 ${G - 76} L182 ${G}`} />
+      <path className="bp-faint" d={`M30 ${G - 34} L30 ${G} M70 ${G - 34} L70 ${G} M30 ${G - 30} Q50 ${G - 18} 70 ${G - 30}`} />
+      <Person x={92} />
+      <Person x={208} />
+      <rect x={232} y={G - 40} width={60} height={40} rx={2} />
+      <line className="bp-faint" x1={232} y1={G - 30} x2={292} y2={G - 30} />
+      <path d={`M256 ${G - 40} L262 ${G - 54} L278 ${G - 52} L274 ${G - 40}`} />
+    </>
+  ),
+  span: [30, 292],
+});
+
+const DRAWINGS: Record<BlueprintKind | ServiceDrawing, Drawing> = { sound, lighting, generator, security, cleaning, valet, tents, transport, ceremonialist, hostesses };

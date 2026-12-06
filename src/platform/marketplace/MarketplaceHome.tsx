@@ -1,9 +1,9 @@
 import { ACTIVE_EVENT } from "../../data";
 import { Link } from "react-router-dom";
-import { allSuppliers, featuresInCategory, marketplaceCategories } from "../../event-state/eventState";
+import { featuresInCategory, marketplaceCategories } from "../../event-state/eventState";
 import { formatDayMonth } from "../../dates";
 import { useEventState } from "../../event-state/store";
-import { SupplierPicture } from "../../visuals/SupplierPicture";
+import { CategoryPicture } from "../../visuals/SupplierPicture";
 import { categoryPath } from "./links";
 
 /** The Marketplace: one tile per category, with how many suppliers it lists and how many the event already has. */
@@ -23,13 +23,17 @@ export default function MarketplaceHome() {
           return (
             <li key={category.id}>
               <Link to={categoryPath(category.id)} className="category-tile card">
-                <SupplierPicture supplier={allSuppliers(category.id)[0]} />
+                <CategoryPicture category={category.id} name={category.name} />
                 <span className="category-tile-name">{category.name}</span>
                 <span className="category-tile-meta">
-                  <span className="numbers">{supplierCount}</span> {noun}
+                  <span>
+                    <span className="numbers">{supplierCount}</span> {noun}
+                  </span>
                   {inEvent > 0 && (
                     <span className="badge badge-mist">
-                      <span className="numbers">{inEvent}</span>&nbsp;in your event
+                      <span>
+                        <span className="numbers">{inEvent}</span>&nbsp;in your event
+                      </span>
                     </span>
                   )}
                 </span>

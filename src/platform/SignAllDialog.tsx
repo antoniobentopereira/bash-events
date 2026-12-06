@@ -86,7 +86,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
         <div className="sign-all-panel">
           <header className="sign-all-header">
             <div>
-              <h2 id={titleId}>Prepared by Ana's agent, for Ana to sign</h2>
+              <h2 id={titleId}>Prepared by your Agent, for you to sign</h2>
               <p id={summaryId} className="sign-all-summary">
                 <span className="numbers">{count}</span> Standard {plural} ·{" "}
                 <span className="numbers">{formatMoney(total)}</span> in all · sinais{" "}

@@ -7,8 +7,8 @@ import { daysToParty, eventPhases, getFeatures, isDraftReviewed, looksGood, next
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { announce } from "../ui/Announcer";
-import { PhotoView } from "../visuals/SupplierPicture";
-import { photoByStem, visualFor } from "../visuals/visuals";
+import { AiPicture, PhotoView } from "../visuals/SupplierPicture";
+import { visualFor } from "../visuals/visuals";
 
 function countdownText(days: number): string {
   if (days < 0) return `Party was ${formatLongDate(ACTIVE_EVENT.date)}`;
@@ -28,7 +28,7 @@ export default function WorkspaceHome() {
   const venuePhoto = venue ? (() => { const v = visualFor(venue); return v.kind === "photo" ? v.photos[0] : null; })() : null;
   return (
     <>
-      <h1>Ana's workspace</h1>
+      <h1>Your workspace</h1>
       <section className="card-party event-card-active" aria-labelledby="active-event-title">
         {venuePhoto && <PhotoView photo={venuePhoto} className="event-card-photo" priority sizes="(min-width: 60rem) 20rem, calc(100vw - 3rem)" />}
         <div className="event-card-body">
@@ -87,7 +87,7 @@ export default function WorkspaceHome() {
       <div className="past-events">
         {PAST_EVENTS.map((event) => (
           <section key={event.id} className="card event-card-past">
-            <PhotoView photo={photoByStem(event.coverStem)} className="event-card-cover" sizes="(min-width: 60rem) 20rem, calc(100vw - 3rem)" />
+            <AiPicture id={event.cover} className="event-card-cover" />
             <h3>{event.name}</h3>
             <p>
               <CalendarCheck size={16} aria-hidden="true" />

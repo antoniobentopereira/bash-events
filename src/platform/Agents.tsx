@@ -49,7 +49,7 @@ export default function Agents() {
       <BackLink />
       <h1>Agents</h1>
       <p className="page-intro">
-        Ana's agent is your Agent: an AI from outside Bash that works for you through Bash's API. It drafted{" "}
+        Your Agent is an AI from outside Bash that works for you through Bash's API. It drafted{" "}
         {ACTIVE_EVENT.name} and does only what its Mandate allows.
       </p>
 

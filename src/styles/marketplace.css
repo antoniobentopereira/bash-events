@@ -284,6 +284,11 @@
   height: 100%;
 }
 
+/* A technical supplier's blueprint: capped so its Packages show above the fold (critique F14). */
+.gallery-drawing {
+  max-width: 28rem;
+}
+
 @media (min-width: 40rem) {
   .gallery-many {
     grid-template-columns: 2fr 1fr;
@@ -326,10 +331,6 @@
   align-items: flex-start;
   gap: var(--space-3);
   border: 2px solid transparent;
-}
-
-.package-card.listing-chosen {
-  border-color: var(--deep-blue);
 }
 
 .package-card.listing-bashs-choice {

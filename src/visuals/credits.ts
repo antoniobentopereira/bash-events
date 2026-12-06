@@ -106,7 +106,15 @@ export const PHOTO_CREDITS: Record<string, PhotoCredit> = {
   "furniture-tiffany": { alt: "Round table with wooden Tiffany chairs by a pool", source: "Private reference collection", author: "The business and its photographer", licence: "Used with permission" },
 };
 
-export type AiImageId = "ana" | "juliana" | "sofia-moodboard" | "decoration-concept-1" | "decoration-concept-2" | "decoration-concept-3";
+export type AiImageId =
+  | "ana"
+  | "juliana"
+  | "sofia-moodboard"
+  | "decoration-concept-1"
+  | "decoration-concept-2"
+  | "decoration-concept-3"
+  | "past-ana-40"
+  | "past-pedro-baptism";
 
 export interface AiImage {
   alt: string;
@@ -116,7 +124,7 @@ export interface AiImage {
 
 /**
  * Images Antonio makes by hand with an image tool (no image API, no key in the code). The prompts
- * are in ticket 26's comments; he drops each as src/assets/ai/<id>.webp and it replaces the
+ * are in ticket 26's comments (the past-event covers: ticket 40's); he drops each as src/assets/ai/<id>.webp and it replaces the
  * placeholder.
  */
 export const AI_IMAGES: Record<AiImageId, AiImage> = {
@@ -126,4 +134,6 @@ export const AI_IMAGES: Record<AiImageId, AiImage> = {
   "decoration-concept-1": { alt: "Decoration concept: the entrance and the photo backdrop", label: "Concept 1" },
   "decoration-concept-2": { alt: "Decoration concept: the guest tables and the lounges", label: "Concept 2" },
   "decoration-concept-3": { alt: "Decoration concept: the sweets table and the dance floor", label: "Concept 3" },
+  "past-ana-40": { alt: "Ana's 40th birthday: an evening party under string lights in a mansion's garden", label: "Ana's 40th" },
+  "past-pedro-baptism": { alt: "Pedro's baptism: a family lunch at a long table under trees in the mountains", label: "Pedro's baptism" },
 };

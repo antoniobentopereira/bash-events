@@ -24,14 +24,14 @@ export const ACTIVE_EVENT = {
   date: "2035-04-21",
   startTime: "20:00",
   endTime: "03:00",
-  draftBanner: "Drafted on Bash by Ana's agent, please review",
+  draftBanner: "Drafted on Bash by your Agent, please review",
 };
 
-/** Ana's finished events. The cover is a venue photo from the catalogue (a stem in src/assets/photos). */
+/** Ana's finished events. The cover is a photo of that party: one of Antonio's AI images (critique F26). */
 export const PAST_EVENTS = [
-  { id: "ana-40", name: "Ana's 40th birthday", date: "2031-06-14", guests: 80, total: 46_800, coverStem: "venue-jardins-palacete-1" },
-  { id: "pedro-baptism", name: "Pedro's baptism", date: "2033-09-03", guests: 60, total: 31_200, coverStem: "venue-sitio-bromelias-1" },
-];
+  { id: "ana-40", name: "Ana's 40th birthday", date: "2031-06-14", guests: 80, total: 46_800, cover: "past-ana-40" },
+  { id: "pedro-baptism", name: "Pedro's baptism", date: "2033-09-03", guests: 60, total: 31_200, cover: "past-pedro-baptism" },
+] as const;
 
 /**
  * What Ana lets her Agent do on Bash for this event (ticket 32). Static: the Demo has no way to change it.

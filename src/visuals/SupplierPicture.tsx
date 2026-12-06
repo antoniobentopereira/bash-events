@@ -1,8 +1,8 @@
 import { Camera, ImageIcon } from "lucide-react";
-import type { Package, Supplier } from "../data";
+import type { CategoryId, Package, Supplier } from "../data";
 import { Blueprint } from "./Blueprint";
 import { AI_IMAGES, type AiImageId } from "./credits";
-import { blueprintScale, photoSrcSet, visualFor, type Photo } from "./visuals";
+import { blueprintScale, categoryImage, photoSrcSet, visualFor, type Photo } from "./visuals";
 
 /** The picture a supplier or venue card shows: its (first) photo, or its blueprint at the Package's scale. */
 export function SupplierPicture({ supplier, pkg, className }: { supplier: Supplier; pkg?: Package; className?: string }) {
@@ -19,6 +19,13 @@ export function SupplierPicture({ supplier, pkg, className }: { supplier: Suppli
     );
   }
   return <PhotoView photo={visual.photos[0]} className={className} />;
+}
+
+/** A category's Marketplace tile picture (critique F15): a photo of the category or a line drawing, never a logo. */
+export function CategoryPicture({ category, name }: { category: CategoryId; name: string }) {
+  const image = categoryImage(category);
+  if (image.kind === "blueprint") return <Blueprint drawing={image.drawing} scale={2} label={`${name}: line drawing`} className="picture" />;
+  return <PhotoView photo={image.photo} />;
 }
 
 /** One photo, in the size the layout needs, or a placeholder until it is bundled. */

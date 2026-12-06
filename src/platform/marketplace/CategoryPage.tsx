@@ -15,12 +15,12 @@ import { StatusBadge } from "../../ui/StatusBadge";
 import { BashsChoiceReason, BashsChoiceTag } from "./BashsChoiceTag";
 import { Rating } from "./Rating";
 import { lowestPrice, supplierRating } from "./supplierFacts";
-import { TargetNotice } from "./TargetNotice";
 import { useShopping } from "./useShopping";
 
 /**
  * One category: what the event already has there, then the suppliers that fit as cards (Show all
- * lists the rest with why they do not fit). A card opens the supplier's page, where Packages are picked.
+ * lists the rest with why they do not fit). A card opens the supplier's page, where Packages are picked
+ * and where the notice says what Choose will do (critique F29: the buttons are there, not here).
  */
 export default function CategoryPage() {
   const { categoryId = "" } = useParams();
@@ -30,7 +30,10 @@ export default function CategoryPage() {
       <>
         <BackLink to={MARKETPLACE_PATH}>Marketplace</BackLink>
         <h1>Marketplace</h1>
-        <p>There is no such category.</p>
+        {/* Not a dead end (critique F30): the way back to every category. */}
+        <p>
+          There is no such category. <Link to={MARKETPLACE_PATH}>See all categories</Link>
+        </p>
       </>
     );
   }
@@ -68,7 +71,6 @@ function Category({ categoryId }: { categoryId: (typeof CATEGORIES)[number]["id"
       <h1 ref={heading} tabIndex={-1}>
         {category.name}
       </h1>
-      <TargetNotice category={categoryId} target={shop.target} />
 
       {features.length > 0 && (
         <section className="in-event card" aria-labelledby="in-event-heading">

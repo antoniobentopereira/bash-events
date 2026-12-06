@@ -35,7 +35,7 @@ export function PaymentsTable() {
   const state = useEventState();
   return (
     <TableScroll label="Payments">
-      <table className="data-table payments-table">
+      <table className="data-table payments-table stack-table">
         <caption className="visually-hidden">Payments by supplier, with what is due and when</caption>
         <thead>
           <tr>
@@ -85,11 +85,11 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
             <span className="payments-name">{feature.name}</span>
           )}
         </td>
-        <td>{feature.choiceName}</td>
-        <td>
+        <td data-label="Supplier">{feature.choiceName}</td>
+        <td data-label="Next payment">
           <NextPayment state={state} feature={feature} />
         </td>
-        <td className="number">
+        <td className="number" data-label="Paid">
           {payments.length > 0 ? (
             <>
               {formatMoney(paid)} <span className="muted-text">of {formatMoney(feature.price)}</span>
@@ -98,16 +98,16 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
             <span className="muted-text">–</span>
           )}
         </td>
-        <td>
+        <td className="stack-status">
           <PaymentStatusBadge status={feature.paymentStatus} />
         </td>
       </tr>
       {payments.map((payment, index) => (
         <tr key={rowIds[index]} id={rowIds[index]} className="payments-line" hidden={!open}>
           <td colSpan={2}>{payment.label}</td>
-          <td>{dueText(state, payment, "At booking")}</td>
-          <td className="number">{formatMoney(payment.amount)}</td>
-          <td>
+          <td data-label="Due">{dueText(state, payment, "At booking")}</td>
+          <td className="number" data-label="Amount">{formatMoney(payment.amount)}</td>
+          <td className="stack-status">
             <LineState state={paymentState(state, payment)} />
           </td>
         </tr>

@@ -1,6 +1,6 @@
 import { Check, Plus, Trash2, Users } from "lucide-react";
 import { useRef } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ACTIVE_EVENT, type Package, type Supplier } from "../../data";
 import { CATEGORIES, MARKETPLACE } from "../../marketplace";
 import { choiceName, featuresInCategory, canRemove, fitProblem } from "../../event-state/eventState";
@@ -23,11 +23,15 @@ export default function SupplierPage() {
   const category = CATEGORIES.find((c) => c.id === categoryId);
   const supplier = MARKETPLACE.find((s) => s.id === supplierId && s.category === categoryId);
   if (!category || !supplier) {
+    const back = category ? categoryPath(category.id) : MARKETPLACE_PATH;
     return (
       <>
-        <BackLink to={category ? categoryPath(category.id) : MARKETPLACE_PATH}>{category?.name ?? "Marketplace"}</BackLink>
+        <BackLink to={back}>{category?.name ?? "Marketplace"}</BackLink>
         <h1>Marketplace</h1>
-        <p>There is no such supplier.</p>
+        <p>
+          There is no such supplier.{" "}
+          <Link to={back}>{category ? `See everyone in ${category.name}` : "See all categories"}</Link>
+        </p>
       </>
     );
   }
@@ -42,6 +46,8 @@ function SupplierContent({ supplier, categoryName }: { supplier: Supplier; categ
   const venue = supplier.venue;
   const recommended = shop.choice?.supplierId === supplier.id;
   const problem = fitProblem(supplier);
+  // A drawing is capped, so the Packages show above the fold (critique F14); a venue's photos make a grid.
+  const galleryKind = visual.kind === "blueprint" ? "gallery-drawing" : visual.photos.length > 1 ? "gallery-many" : "";
 
   // One filled action per screen: the Package Bash's Choice picked when it can be chosen or added, else the one left to choose.
   const pickable = supplier.packages.filter((p) => shop.canPick(supplier, p));
@@ -77,10 +83,9 @@ function SupplierContent({ supplier, categoryName }: { supplier: Supplier; categ
         )}
       </header>
 
-      <TargetNotice category={supplier.category} target={shop.target} />
-      {problem && <p className="fit-note fit-note-block">{problem}, so it cannot be added to Ana's event.</p>}
+      {problem && <p className="fit-note fit-note-block">{problem}, so it cannot be added to your event.</p>}
 
-      <div className={`gallery${visual.kind === "photo" && visual.photos.length > 1 ? " gallery-many" : ""}`}>
+      <div className={`gallery ${galleryKind}`.trim()}>
         {visual.kind === "photo" ? (
           visual.photos.map((photo, i) => (
             <PhotoView key={photo.stem} photo={photo} priority={i === 0} sizes="(min-width: 60rem) 36rem, calc(100vw - 3rem)" />
@@ -98,6 +103,8 @@ function SupplierContent({ supplier, categoryName }: { supplier: Supplier; categ
       )}
 
       <h2 className="section-heading">{supplier.packages.length > 1 ? "Packages" : "Package"}</h2>
+      {/* What Choose and Add to event will do, beside them (critique F29). */}
+      <TargetNotice category={supplier.category} target={shop.target} />
       <ul className="package-cards">
         {supplier.packages.map((pkg) => (
           <PackageCard key={pkg.id} supplier={supplier} pkg={pkg} shop={shop} filled={fillId === pkg.id} inEvent={features.filter((f) => f.package.id === pkg.id)} />
@@ -131,7 +138,8 @@ function PackageCard({
     action();
     title.current?.focus();
   };
-  const classes = ["card", "package-card", recommended && "listing-bashs-choice", inEvent.length > 0 && "listing-chosen"];
+  // Only Bash's Choice gets a border (critique F22); "In your event" is a badge inside the card.
+  const classes = ["card", "package-card", recommended && "listing-bashs-choice"];
   const cls = (fill: boolean) => [fill && "btn-primary", ring && "choice-target"].filter(Boolean).join(" ") || undefined;
 
   return (

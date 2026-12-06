@@ -141,7 +141,7 @@ export function FundWalletButton({ primary = false, afterFund }: { primary?: boo
                 <p className="fund-escrow">
                   <ShieldCheck size={18} aria-hidden="true" />
                   <span>
-                    <strong>The money stays in Ana's Wallet until a payment goes out.</strong> Each supplier is paid on
+                    <strong>The money stays in your Wallet until a payment goes out.</strong> Each supplier is paid on
                     its Payment rule's date, and what is free can be withdrawn at any time.
                   </span>
                 </p>
@@ -149,7 +149,7 @@ export function FundWalletButton({ primary = false, afterFund }: { primary?: boo
               <footer className="sign-all-footer">
                 <p className="sign-all-signature">
                   <Landmark size={16} aria-hidden="true" />
-                  <span>From Ana's bank account, by Pix. No fee: suppliers pay Bash's commission.</span>
+                  <span>From your bank account, by Pix. No fee: suppliers pay Bash's commission.</span>
                 </p>
                 <div className="sign-all-actions">
                   <button type="button" onClick={() => dialog.current?.close()}>
