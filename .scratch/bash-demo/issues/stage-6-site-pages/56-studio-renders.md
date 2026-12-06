@@ -8,13 +8,14 @@
 
 **Blocked by:** 51 (Home, second half); Antonio confirms the film production is done
 
-**Status:** in-progress
+**Status:** done
 
 - [x] Antonio confirmed the film is done and approved the prompts
-- [ ] Renders generated, picked by Antonio, bundled as WebP
-- [ ] Overlays line up with the render; checked by looking
-- [ ] `npm run build` passes
+- [x] Renders generated, picked by Antonio, bundled as WebP
+- [x] Overlays line up with the render; checked by looking
+- [x] `npm run build` passes
 
 ## Comments
 
 - 2026-12-06: Film placed on Home (separate commit). Prompts 1 to 3 approved; 0.4 credits in the account, so renders run on the free unlimited allowance only. Job ids in `docs/status.md`.
+- 2026-12-06: Antonio picked render 1 (glass hall) without waiting for render 2; one render ships, `src/assets/site/studio-render.webp`, overlays redrawn through a calibrated perspective projection. Checked by screenshots at 1440 and 820 px; build passes.

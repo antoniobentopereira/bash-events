@@ -16,8 +16,8 @@ import studioRender from "../assets/site/studio-render.webp";
 
 /*
  * "See the party before you pay for it" (Home, ticket 51): an idealised 2035 3D Studio, coded for the Site
- * only (not the Demo's Studio). A Studio frame (toolbar, layers, feasibility checks) around a venue drawn as
- * an isometric massing model, with the overlays on top: measurements, a circuit's amps, sound coverage,
+ * only (not the Demo's Studio). A Studio frame (toolbar, layers, feasibility checks) around a photoreal
+ * render of the venue, with the overlays on top: measurements, a circuit's amps, sound coverage,
  * crowd flow to the exits and a supplier's comment.
  *
  * The venue is one layer and the overlays another. Overlays are anchored in the venue's metres and drawn
@@ -371,15 +371,15 @@ export function MassingVenue() {
   );
 }
 
-/* --- The overlays: drawn over any venue (the massing model now, a render later) --- */
+/* --- The overlays: drawn over the render through its projection --- */
 
 function StudioOverlay({ view }: { view: StudioView }) {
   const { frame, project, overlay } = view;
-  const xy = (p: Point) => project(p[0], p[1], p[2] ?? 0);
+  const projectPoint = (p: Point) => project(p[0], p[1], p[2] ?? 0);
   const [cx, cy] = project(...overlay.sound.centre, 0.1);
   const floor = overlay.floor.map(([x, y]) => project(x, y).map((n) => n.toFixed(1)).join(",")).join(" ");
-  const [ax, ay] = xy(overlay.circuit.anchor);
-  const [tx, ty] = xy(overlay.circuit.tag);
+  const [ax, ay] = projectPoint(overlay.circuit.anchor);
+  const [tx, ty] = projectPoint(overlay.circuit.tag);
   // A circle on the floor, traced through the projection (an ellipse in iso, foreshortened in perspective).
   const contour = (r: number) =>
     Array.from({ length: 48 }, (_, i) => {
@@ -422,13 +422,13 @@ function StudioOverlay({ view }: { view: StudioView }) {
       {/* Measurements, with a tick at each end that is in the frame. */}
       <g className="site-studio-measures">
         {overlay.measures.map((m) => {
-          const [x1, y1] = xy(m.from);
-          const [x2, y2] = xy(m.to);
+          const [x1, y1] = projectPoint(m.from);
+          const [x2, y2] = projectPoint(m.to);
           return <line key={m.label} x1={x1} y1={y1} x2={x2} y2={y2} />;
         })}
         {overlay.measures.flatMap((m) =>
           (m.open ? [m.from] : [m.from, m.to]).map((p) => {
-            const [px, py] = xy(p);
+            const [px, py] = projectPoint(p);
             return <line key={`${m.label}-${p.join()}`} x1={px} y1={py - 7} x2={px} y2={py + 7} />;
           }),
         )}
@@ -445,10 +445,10 @@ function StudioOverlay({ view }: { view: StudioView }) {
 
 function StudioTags({ view }: { view: StudioView }) {
   const { measures, circuit, comment, exits } = view.overlay;
-  const spot = (p: Point) => place(view.frame, view.project, p[0], p[1], p[2] ?? 0);
+  const tagAt = (p: Point) => place(view.frame, view.project, p[0], p[1], p[2] ?? 0);
   const along = (m: Measure): CSSProperties => {
     const mix = (i: number) => (m.from[i] ?? 0) + ((m.to[i] ?? 0) - (m.from[i] ?? 0)) * m.labelAt;
-    return spot([mix(0), mix(1), mix(2)]);
+    return tagAt([mix(0), mix(1), mix(2)]);
   };
   return (
     <div className="site-studio-tags">
@@ -458,7 +458,7 @@ function StudioTags({ view }: { view: StudioView }) {
         </span>
       ))}
 
-      <span className="site-studio-tag site-studio-tag-circuit" style={spot(circuit.tag)}>
+      <span className="site-studio-tag site-studio-tag-circuit" style={tagAt(circuit.tag)}>
         <strong>40 A circuit, 31 A used</strong>
         <span className="site-studio-meter">
           <span style={{ "--share": 31 / 40 } as CSSProperties} />
@@ -466,7 +466,7 @@ function StudioTags({ view }: { view: StudioView }) {
       </span>
 
       {exits.map((exit) => (
-        <span key={exit.label} className={`site-studio-tag site-studio-tag-exit${exit.end ? " is-end" : ""}`} style={spot(exit.at)}>
+        <span key={exit.label} className={`site-studio-tag site-studio-tag-exit${exit.end ? " is-end" : ""}`} style={tagAt(exit.at)}>
           {exit.label}
         </span>
       ))}
@@ -487,7 +487,7 @@ function StudioTags({ view }: { view: StudioView }) {
         <span>Room clear in 3 min 40 s</span>
       </span>
 
-      <span className="site-studio-comment" style={spot(comment.anchor)}>
+      <span className="site-studio-comment" style={tagAt(comment.anchor)}>
         <span className="site-studio-comment-pin">BS</span>
         <span className="site-studio-comment-text">
           <strong>Balcão Sereno, bar</strong>

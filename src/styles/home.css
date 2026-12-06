@@ -810,7 +810,6 @@
 .site-studio-stage {
   order: -1;
   position: relative;
-  aspect-ratio: 840 / 580;
   overflow: hidden;
   background: var(--paper);
 }
