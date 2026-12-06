@@ -17,6 +17,7 @@ import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS } from "../data";
 import { formatLongDate } from "../dates";
 import { daysToParty, eventPhases, type EventPhase, type PhaseMarker } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+import { PortraitAvatar } from "../visuals/SupplierPicture";
 import { useOpenGuardianPanel } from "./GuardianPanel";
 
 interface Item {
@@ -57,11 +58,11 @@ export function Sidebar({ idPrefix }: { idPrefix: string }) {
   const isCurrent = ({ to, currentOn }: Item) => pathname === to || (!!currentOn && pathname.startsWith(currentOn));
 
   return (
-    <nav className="sidebar" aria-labelledby={`${idPrefix}-event`}>
+    <nav className="sidebar" aria-label="Platform">
       <NavItem to="/platform" current={pathname === "/platform"} Icon={ArrowLeft} label="All events" className="sidebar-all" />
 
       <div className="sidebar-event">
-        <p className="sidebar-event-name" id={`${idPrefix}-event`}>
+        <p className="sidebar-event-name">
           {ACTIVE_EVENT.name}
         </p>
         <Countdown days={daysToParty(state)} />
@@ -110,9 +111,7 @@ export function Sidebar({ idPrefix }: { idPrefix: string }) {
             openGuardianPanel(sheet ? document.querySelector<HTMLElement>(".sidebar-menu-button") : event.currentTarget);
           }}
         >
-          <span className="avatar" aria-hidden="true">
-            {GUARDIAN_INITIALS}
-          </span>
+          <PortraitAvatar id="juliana" initials={GUARDIAN_INITIALS} />
           <span>
             <span className="sidebar-guardian-name">{GUARDIAN.name}</span>
             <span className="sidebar-guardian-role">Your Guardian</span>

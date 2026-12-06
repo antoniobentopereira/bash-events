@@ -107,7 +107,8 @@ describe("Tour script", () => {
     for (const sound of ["sound-onda-small", "sound-onda-large"]) {
       const state = replayTo(14, { venue: "venue-galpao-recreio-rental", sound, paymentMode, ...ALL_DONE });
       const numbers = partyInNumbers(state);
-      expect(numbers.guests).toBe(250);
+      expect(numbers.came).toBe(231); // checked in on the night, not invited (critique F3)
+      expect(numbers.venueExtra).toBe(getFeature(state, "venue").price - getFeature(agentsDraft(), "venue").price);
       expect(numbers.under).toBe(budgetGap(state));
       expect(numbers.suppliersPaid).toBe(getFeatures(state).filter((f) => f.price > 0 && !f.includedWithVenue).length);
       expect(numbers.ratings).toBeGreaterThan(0);

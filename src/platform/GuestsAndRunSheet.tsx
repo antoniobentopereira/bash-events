@@ -19,15 +19,18 @@ import {
 } from "lucide-react";
 import { ACTIVE_EVENT, GUARDIAN, PARTY_NIGHT, RUN_SHEET, type AlertStep } from "../data";
 import { formatLongDate } from "../dates";
-import { PAYMENT_DATES, getFeature, getToday, isFinalised } from "../event-state/eventState";
+import { getFeature, partyMoment, type PartyMoment } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { downloadGuestDocx, downloadGuestPdf, guestDocument } from "../guestExport";
 import { GUESTS, RSVPS, filterGuests, rsvpCounts, type Guest, type Rsvp } from "../guests";
 import { announce } from "../ui/Announcer";
 import { BackLink } from "../ui/BackLink";
 
+/** Check-in counts against the guests who said yes, not everyone invited (critique F28). */
+const CONFIRMED = rsvpCounts(GUESTS).Confirmed;
+
 /** Where the event is, for this screen: the copy never says "tonight" before or after the night (F24). */
-type Moment = "before" | "night" | "after";
+type Moment = PartyMoment;
 
 /**
  * Guests and run sheet (ticket 31). Static data, not event state, except the chosen suppliers' names.
@@ -37,9 +40,7 @@ type Moment = "before" | "night" | "after";
  */
 export default function GuestsAndRunSheet() {
   const state = useEventState();
-  const today = getToday(state);
-  const moment: Moment =
-    isFinalised(state) || today > PAYMENT_DATES.partyDay ? "after" : today === PAYMENT_DATES.partyDay ? "night" : "before";
+  const moment: Moment = partyMoment(state);
   const venue = getFeature(state, "venue").supplier.name;
   const bar = getFeature(state, "bar").supplier.name;
 
@@ -49,7 +50,7 @@ export default function GuestsAndRunSheet() {
       : `${formatLongDate(ACTIVE_EVENT.date)}, ${ACTIVE_EVENT.startTime} to ${ACTIVE_EVENT.endTime} at ${venue}`;
   const who =
     moment === "after"
-      ? `${PARTY_NIGHT.checkedIn} of ${ACTIVE_EVENT.guests} guests came`
+      ? `${PARTY_NIGHT.checkedIn} of ${CONFIRMED} confirmed guests came`
       : `${ACTIVE_EVENT.guests} guests invited`;
 
   return (
@@ -102,11 +103,11 @@ function TheNight({ moment, bar }: { moment: "night" | "after"; bar: string }) {
           <span className="checkin-count">
             <span className="numbers">{PARTY_NIGHT.checkedIn}</span>
             <span className="checkin-total">
-              of <span className="numbers">{ACTIVE_EVENT.guests}</span> guests {live ? "checked in" : "came"}
+              of <span className="numbers">{CONFIRMED}</span> confirmed guests {live ? "checked in" : "came"}
             </span>
           </span>
           <span className="checkin-bar" aria-hidden="true">
-            <span style={{ width: `${(PARTY_NIGHT.checkedIn / ACTIVE_EVENT.guests) * 100}%` }} />
+            <span style={{ width: `${(PARTY_NIGHT.checkedIn / CONFIRMED) * 100}%` }} />
           </span>
         </div>
 
@@ -306,7 +307,7 @@ function GuestList({ venue }: { venue: string }) {
                 type="button"
                 ref={setRef(`add-${rsvp}`)}
                 className="filter-choice"
-                aria-label={`Show only ${rsvp}, ${COUNTS[rsvp]} guests`}
+                aria-label={`${rsvp} ${COUNTS[rsvp]} guests, show only`}
                 onClick={() => add(rsvp)}
               >
                 <PillLabel rsvp={rsvp} />
@@ -316,7 +317,8 @@ function GuestList({ venue }: { venue: string }) {
         </div>
         <ExportMenu guests={shown} query={deferredQuery} rsvps={filters} venue={venue} />
       </div>
-      <p className="guest-count" aria-live="polite">
+      <CountAnnouncer text={filtered ? `Showing ${shown.length} of ${GUESTS.length} guests` : `${GUESTS.length} guests`} />
+      <p className="guest-count">
         {filtered ? (
           <>
             Showing <span className="numbers">{shown.length}</span> of{" "}
@@ -456,13 +458,20 @@ function ExportMenu({ guests, query, rsvps, venue }: { guests: Guest[]; query: s
   }
 
   return (
-    <div className="export-menu" ref={wrapper}>
+    <div
+      className="export-menu"
+      ref={wrapper}
+      // Tabbing out of the menu closes it, so it never stays open over the table (audit N3).
+      onBlur={(event) => {
+        if (open && !wrapper.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <button
         type="button"
         ref={button}
         className="btn-small"
         aria-expanded={open}
-        aria-controls={menuId}
+        aria-controls={open ? menuId : undefined}
         disabled={guests.length === 0 || busy}
         onClick={() => setOpen(!open)}
       >
@@ -486,5 +495,27 @@ function ExportMenu({ guests, query, rsvps, venue }: { guests: Guest[]; query: s
         </ul>
       )}
     </div>
+  );
+}
+
+/**
+ * Says the guest count once typing pauses, not on every keystroke (audit N3): a hidden live region
+ * fed a moment after the count settles. Silent on the first render.
+ */
+function CountAnnouncer({ text }: { text: string }) {
+  const [said, setSaid] = useState("");
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => setSaid(text), 700);
+    return () => window.clearTimeout(timer);
+  }, [text]);
+  return (
+    <p className="visually-hidden" aria-live="polite">
+      {said}
+    </p>
   );
 }

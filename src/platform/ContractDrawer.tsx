@@ -6,6 +6,7 @@ import {
   canPaySinal,
   expectedConfirmation,
   getFeature,
+  overMandateLimit,
   paySinal,
   requestFeature,
   venueName,
@@ -16,7 +17,7 @@ import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { announce } from "../ui/Announcer";
 import { StatusBadge } from "../ui/StatusBadge";
-import { CONTRACT_CLAUSES, ORGANISER_NAME } from "../data";
+import { CONTRACT_CLAUSES, MANDATE, ORGANISER_NAME } from "../data";
 import { formatDayMonthYear } from "../dates";
 import { cancellationText, describeRule } from "./contractTerms";
 import { featureMarketplacePath } from "./marketplace/links";
@@ -200,7 +201,8 @@ function Signatures({ feature, expected }: { feature: Feature; expected: string 
   if (feature.includedWithVenue) lines = ["Nothing to sign here: the venue's contract covers it."];
   else if (!feature.signedOn) lines = [`Not signed yet. Signing requests it from ${supplier}, who countersigns on confirming.`];
   else {
-    lines = [`Signed by ${ORGANISER_NAME} via Ana's agent mandate, ${formatDayMonthYear(feature.signedOn)}`];
+    const via = feature.signedVia === "Ana" ? "herself, over the Mandate's limit" : "via Ana's agent mandate";
+    lines = [`Signed by ${ORGANISER_NAME} ${via}, ${formatDayMonthYear(feature.signedOn)}`];
     lines.push(
       feature.countersignedOn
         ? `Countersigned by ${supplier}, ${formatDayMonthYear(feature.countersignedOn)}`
@@ -223,8 +225,15 @@ function Signatures({ feature, expected }: { feature: Feature; expected: string 
 function ContractAction({ feature, run }: { feature: Feature; run: (action: () => void, message: string) => void }) {
   const state = useEventState();
   if (feature.status === "Not booked") {
+    const over = overMandateLimit(state, [feature]);
     return (
       <div className="contract-actions">
+        {over > 0 && (
+          <p className="contract-short">
+            Signing takes the plan <span className="numbers">{formatMoney(over)}</span> over the Mandate's{" "}
+            <span className="numbers">{formatMoney(MANDATE.spendingLimit)}</span> limit: you sign this one yourself.
+          </p>
+        )}
         {canChoose(state, feature.id) && (
           <Link to={featureMarketplacePath(feature)} className="btn">
             Change supplier

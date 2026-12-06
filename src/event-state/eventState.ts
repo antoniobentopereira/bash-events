@@ -10,8 +10,11 @@ import {
   DAYS_BEFORE_PARTY,
   DRAFT_FEATURES,
   GUARDIAN_TIP,
+  MANDATE,
   OPENING_DATE,
+  PARTY_NIGHT,
   RATINGS,
+  SOUND_KEPT_COMMENT,
   SINAL_RATE,
   SPLIT_FIRST_SHARE,
   type BashsChoice,
@@ -26,8 +29,8 @@ export type FeatureStatus = "Not booked" | "Awaiting confirmation" | "Sinal need
 export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full" | "Included";
 export type PaymentMode = "Automatic" | "Ask me first" | "Pay everything now";
 export const PAYMENT_MODES: PaymentMode[] = ["Automatic", "Ask me first", "Pay everything now"];
-/** Open: shown with Apply. Applied: Ana pressed Apply but has not picked the smaller Package yet. Done: it is picked. */
-export type GuardianTipStatus = "Open" | "Applied" | "Done" | "Kept";
+/** Open: shown with Apply. Done: the smaller Package is picked (Apply picks it). Kept: Sound was requested with another Package. */
+export type GuardianTipStatus = "Open" | "Done" | "Kept";
 
 interface FeatureEntry {
   name: string;
@@ -48,16 +51,20 @@ interface FeatureEntry {
   paidOn: { date: string; order: number }[];
   /** The day Ana signed the Standard contract (on request), YYYY-MM-DD; null until then. */
   signedOn: string | null;
+  /** Who signed it: Ana's agent via the Mandate (within its spending limit) or Ana herself; null until signed. */
+  signedVia: SignedVia | null;
   /** The day the supplier countersigned it (on confirming), YYYY-MM-DD; null until then. */
   countersignedOn: string | null;
 }
+
+/** Ana's agent signs via the Mandate within its spending limit; over it, Ana signs herself. */
+export type SignedVia = "Mandate" | "Ana";
 
 export interface EventState {
   /** The Platform's "today", as YYYY-MM-DD. */
   today: string;
   /** Every Event feature, by id, in display order (added features come last). */
   features: Record<string, FeatureEntry>;
-  guardianTipApplied: boolean;
   /** Everything Ana has deposited into the Wallet. */
   deposited: number;
   /** Everything Ana has taken back out of the Wallet. */
@@ -91,6 +98,8 @@ export interface Feature {
   contractSigned: boolean;
   /** The day Ana signed it (YYYY-MM-DD), null until she does and for Included with venue features. */
   signedOn: string | null;
+  /** Signed by Ana's agent via the Mandate, or by Ana herself over its limit; null until signed. */
+  signedVia: SignedVia | null;
   /** The day the supplier countersigned it on confirming, null until then. */
   countersignedOn: string | null;
   /** Null before the feature is requested ("no payments yet"); Included for Included with venue features. */
@@ -132,10 +141,11 @@ export function agentsDraft(): EventState {
       paid: 0,
       paidOn: [],
       signedOn: null,
+      signedVia: null,
       countersignedOn: null,
     };
   }
-  return { today: OPENING_DATE, features, guardianTipApplied: false, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false, draftReviewed: false };
+  return { today: OPENING_DATE, features, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false, draftReviewed: false };
 }
 
 // Actions. Each one skips anything already done (a feature already requested is not
@@ -186,6 +196,7 @@ export function addFeature(state: EventState, packageId: string): EventState {
     paid: 0,
     paidOn: [],
     signedOn: null,
+    signedVia: null,
     countersignedOn: null,
   };
   return { ...state, features: { ...state.features, [`${category.id}-${n}`]: entry } };
@@ -206,12 +217,12 @@ export function removeFeature(state: EventState, id: string): EventState {
 }
 
 /**
- * Ana presses Apply on the Guardian's tip. It changes nothing by itself: she then picks the sound
- * supplier's smaller Package in the Sound marketplace (`choosePackage`).
+ * Ana presses Apply on the Guardian's tip: the sound supplier's smaller Package becomes the chosen
+ * one, as long as Sound can still be chosen (not yet requested).
  */
 export function applyGuardianTip(state: EventState): EventState {
-  if (state.guardianTipApplied) return state;
-  return { ...state, guardianTipApplied: true };
+  if (!canChoose(state, GUARDIAN_TIP.featureId)) return state;
+  return choosePackage(state, GUARDIAN_TIP.featureId, GUARDIAN_TIP.packageId);
 }
 
 /** Ana tells Bash her Agent's draft looks good: it ends "Review your Agent's draft". */
@@ -222,8 +233,18 @@ export function looksGood(state: EventState): EventState {
 
 /** Ana requests the feature from its chosen supplier, signing the Standard contract. */
 export function requestFeature(state: EventState, id: string): EventState {
+  return sign(state, id, signerFor(state, [getFeature(state, id)]));
+}
+
+/** Who signs these contracts: Ana's agent via the Mandate while they stay within its limit, else Ana herself. */
+function signerFor(state: EventState, toSign: Feature[]): SignedVia {
+  return overMandateLimit(state, toSign) > 0 ? "Ana" : "Mandate";
+}
+
+/** Signs a Not booked feature's Standard contract today, requesting it from its supplier. */
+function sign(state: EventState, id: string, signedVia: SignedVia): EventState {
   const next = moveFeature(state, id, "Not booked", "Awaiting confirmation");
-  return next === state ? state : stamp(next, id, { signedOn: state.today });
+  return next === state ? state : stamp(next, id, { signedOn: state.today, signedVia });
 }
 
 /**
@@ -231,7 +252,10 @@ export function requestFeature(state: EventState, id: string): EventState {
  * (her Agent prepared them; the summary lists them), requesting each one from its supplier.
  */
 export function reviewAndSignAll(state: EventState): EventState {
-  return contractsToSign(state).reduce((next, f) => requestFeature(next, f.id), state);
+  const toSign = contractsToSign(state);
+  // One signature for all of them: over the Mandate's limit together, Ana signs every one herself.
+  const signedVia = signerFor(state, toSign);
+  return toSign.reduce((next, f) => sign(next, f.id, signedVia), state);
 }
 
 /** The supplier confirms on the Platform, countersigning the contract. */
@@ -300,7 +324,9 @@ export function approvePayments(state: EventState): EventState {
 
 /**
  * Ana closes the event the day after the party: "today" moves to that day and she approves the
- * final payments, whatever the Payment mode. Only once the event is ready.
+ * final payments, whatever the Payment mode. Only once the event is ready. The action itself jumps
+ * to the day after (the Tour's step 13 runs it from party night); the screens offer it only when
+ * `canFinalise` says the party is over.
  */
 export function finalise(state: EventState): EventState {
   if (state.finalised || !isEventReady(state)) return state;
@@ -366,7 +392,7 @@ function moveFeature(state: EventState, id: string, from: FeatureStatus, to: Fea
 }
 
 /** Records the day a signature happened on a feature's contract. */
-function stamp(state: EventState, id: string, signature: Partial<Pick<FeatureEntry, "signedOn" | "countersignedOn">>): EventState {
+function stamp(state: EventState, id: string, signature: Partial<Pick<FeatureEntry, "signedOn" | "signedVia" | "countersignedOn">>): EventState {
   return { ...state, features: { ...state.features, [id]: { ...state.features[id], ...signature } } };
 }
 
@@ -402,6 +428,46 @@ export function isEventReady(state: EventState): boolean {
   return ready === total;
 }
 
+/** Ana can finalise once the party is over (from the day after) and every feature is Ready, until she has. */
+export function canFinalise(state: EventState): boolean {
+  return !state.finalised && isEventReady(state) && state.today > ACTIVE_EVENT.date;
+}
+
+/** Where the event is in time: before party day, the party night, or after it (finalising moves past it too). */
+export type PartyMoment = "before" | "night" | "after";
+
+export function partyMoment(state: EventState): PartyMoment {
+  if (state.finalised || state.today > ACTIVE_EVENT.date) return "after";
+  return state.today === ACTIVE_EVENT.date ? "night" : "before";
+}
+
+/** What Finalise sends: everything still owed on signed contracts, and how many suppliers it goes to. */
+export function finalPayments(state: EventState): { amount: number; suppliers: number } {
+  const suppliers = getFeatures(state).filter((f) => getPayments(state, f.id).some((p) => !p.paid)).length;
+  return { amount: stillToPay(state), suppliers };
+}
+
+/**
+ * How far signing these contracts (by default every one still to sign) would take the signed total
+ * over the Mandate's spending limit, in reais: 0 when the Agent may sign them via the Mandate.
+ */
+export function overMandateLimit(state: EventState, toSign: Feature[] = contractsToSign(state)): number {
+  const after = committedTotal(state) + toSign.reduce((sum, f) => sum + f.price, 0);
+  return Math.max(0, after - MANDATE.spendingLimit);
+}
+
+/**
+ * Ana's ratings of her suppliers, once the event is finalised. The sound comment follows the
+ * Guardian's tip: it praises the smaller system only when Ana took it.
+ */
+export function ratings(state: EventState): { featureId: string; stars: number; comment: string }[] {
+  if (!state.finalised) return [];
+  const took = guardianTipStatus(state) === "Done";
+  return RATINGS.map((r) =>
+    r.featureId === GUARDIAN_TIP.featureId ? { ...r, comment: took ? r.comment : SOUND_KEPT_COMMENT } : r,
+  );
+}
+
 /** What the whole plan costs: every feature's price with its chosen Package. */
 export function planTotal(state: EventState): number {
   return getFeatures(state).reduce((sum, f) => sum + f.price, 0);
@@ -412,13 +478,19 @@ export function budgetGap(state: EventState): number {
   return ACTIVE_EVENT.budget - planTotal(state);
 }
 
-/** The party in numbers, for the Tour's closing card: read from the event state, so they match Financials. */
-export function partyInNumbers(state: EventState): { guests: number; suppliersPaid: number; under: number; ratings: number } {
+/**
+ * The party in numbers, for the Tour's closing card: read from the event state, so they match
+ * Financials. `came` is who checked in on the night; `venueExtra` is what the chosen venue costs over
+ * the Agent's pick (0 or less when it costs no more), so an over-budget plan can name its cause.
+ */
+export function partyInNumbers(state: EventState): { came: number; suppliersPaid: number; under: number; ratings: number; venueExtra: number } {
+  const venue = (s: EventState) => getFeatures(s).find((f) => f.category === "venue")?.price ?? 0;
   return {
-    guests: ACTIVE_EVENT.guests,
+    came: PARTY_NIGHT.checkedIn,
     suppliersPaid: getFeatures(state).filter((f) => f.paymentStatus === "Paid in full").length,
     under: budgetGap(state),
-    ratings: isFinalised(state) ? RATINGS.length : 0,
+    ratings: ratings(state).length,
+    venueExtra: venue(state) - venue(agentsDraft()),
   };
 }
 
@@ -781,7 +853,7 @@ export function guardianTipStatus(state: EventState): GuardianTipStatus {
   // Sound is requested with another Package: the choice is locked, so the tip can no longer apply.
   const sound = state.features[GUARDIAN_TIP.featureId];
   if (!sound.includedWithVenue && sound.status !== "Not booked") return "Kept";
-  return state.guardianTipApplied ? "Applied" : "Open";
+  return "Open";
 }
 
 /** What the tip saves: the draft's sound Package price minus the smaller one's. */
@@ -865,14 +937,17 @@ function choicesFor(category: CategoryId): BashsChoice[] {
     if (taken.has(supplier.id)) continue;
     taken.add(supplier.id);
     const fit = `fit ${ACTIVE_EVENT.guests} guests on ${formatDayMonth(ACTIVE_EVENT.date)} in the ${ACTIVE_EVENT.area}`;
+    // A supplier with several Packages is rated per Package: say whose rating it is (critique F9).
+    const rated =
+      supplier.packages.length > 1 ? `Its ${pkg.name} is rated ${pkg.rating.toFixed(1)}` : `Rated ${pkg.rating.toFixed(1)}`;
     choices.push({
       supplierId: supplier.id,
       packageId: pkg.id,
       match: Math.round(pkg.rating * 20),
       reason:
         choices.length === 0
-          ? `Rated ${pkg.rating.toFixed(1)}, the best of the ${fitting.length} that ${fit}.`
-          : `Rated ${pkg.rating.toFixed(1)}, the best of those that ${fit} and are not already recommended for your plan.`,
+          ? `${rated}, the best of the ${fitting.length} that ${fit}.`
+          : `${rated}, the best of those that ${fit} and are not already recommended for your plan.`,
     });
   }
   return choices;
@@ -982,6 +1057,7 @@ function toFeature(state: EventState, id: string): Feature {
     status: entry.status,
     contractSigned: entry.signedOn !== null,
     signedOn: entry.signedOn,
+    signedVia: entry.signedVia,
     countersignedOn: entry.countersignedOn,
     paymentStatus: paymentStatus(state, id),
   };

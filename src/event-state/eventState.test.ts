@@ -65,6 +65,11 @@ import {
   notasFiscais,
   accountantExport,
   budgetByCategory,
+  canFinalise,
+  finalPayments,
+  overMandateLimit,
+  partyMoment,
+  ratings,
   PAYMENT_DATES,
   type EventState,
 } from "./eventState";
@@ -360,18 +365,9 @@ describe("the Guardian's tip", () => {
     expect(guardianTipStatus(agentsDraft())).toBe("Open");
   });
 
-  it("is Applied after Apply, until the smaller sound system is picked", () => {
-    expect(guardianTipStatus(applyGuardianTip(agentsDraft()))).toBe("Applied");
-  });
-
   it("is Kept when Sound is requested with its Large system while the tip is Open", () => {
     const state = requestFeature(agentsDraft(), "sound");
     expect(getFeature(state, "sound").package.name).toBe("Large system");
-    expect(guardianTipStatus(state)).toBe("Kept");
-  });
-
-  it("is Kept too when it was Applied but Sound is then requested with another Package", () => {
-    const state = requestFeature(applyGuardianTip(agentsDraft()), "sound");
     expect(guardianTipStatus(state)).toBe("Kept");
   });
 
@@ -1191,5 +1187,115 @@ describe("what a Marketplace page can do with a supplier", () => {
     expect(canAddFeature(draft, "valet")).toBe(true);
     expect(canAddFeature(draft, "venue")).toBe(false);
     expect(canAddFeature({ ...draft, finalised: true }, "dj")).toBe(false);
+  });
+});
+
+describe("finalising (critique F1, release 4b)", () => {
+  it("cannot finalise in the Agent's draft", () => {
+    expect(canFinalise(agentsDraft())).toBe(false);
+  });
+
+  it("cannot finalise before the party, even with every feature Ready", () => {
+    expect(isEventReady(allReady())).toBe(true);
+    expect(canFinalise(allReady())).toBe(false);
+    expect(canFinalise(advanceTo(allReady(), PAYMENT_DATES.partyDay))).toBe(false);
+  });
+
+  it("can finalise the day after the party, once every feature is Ready, until finalised", () => {
+    const after = advanceTo(allReady(), PAYMENT_DATES.dayAfter);
+    expect(canFinalise(after)).toBe(true);
+    expect(canFinalise(finalise(after))).toBe(false);
+  });
+});
+
+describe("signing over the Mandate's spending limit (critique F2, release 4b)", () => {
+  const dearerVenue = (state: EventState) => choosePackage(state, "venue", "venue-terraco-lagoa-rental");
+
+  it("is not over the limit in the Agent's draft (R$126.500 of R$130.000)", () => {
+    expect(overMandateLimit(agentsDraft())).toBe(0);
+  });
+
+  it("says how far signing everything left would go over the limit", () => {
+    // Terraço da Lagoa (R$42k) instead of Casa Amendoeira (R$30k): R$138.500.
+    expect(overMandateLimit(dearerVenue(agentsDraft()))).toBe(8_500);
+  });
+
+  it("the Agent signs via the Mandate within the limit", () => {
+    const state = reviewAndSignAll(agentsDraft());
+    expect(getFeatures(state).filter((f) => f.contractSigned).every((f) => f.signedVia === "Mandate")).toBe(true);
+  });
+
+  it("over the limit, Ana signs every contract of Review and sign all herself", () => {
+    const state = reviewAndSignAll(dearerVenue(agentsDraft()));
+    const signed = getFeatures(state).filter((f) => f.contractSigned);
+    expect(signed).toHaveLength(12);
+    expect(signed.every((f) => f.signedVia === "Ana")).toBe(true);
+  });
+
+  it("one contract that takes the signed total over the limit is Ana's to sign; those before it the Agent's", () => {
+    const draft = dearerVenue(agentsDraft());
+    const others = contractsToSign(draft).filter((f) => f.id !== "buffet");
+    const state = requestFeature(others.reduce((s, f) => requestFeature(s, f.id), draft), "buffet");
+    // R$106.500 without the Buffet, R$138.500 with its R$32.000.
+    expect(others.every((f) => getFeature(state, f.id).signedVia === "Mandate")).toBe(true);
+    expect(getFeature(state, "buffet").signedVia).toBe("Ana");
+    expect(getFeature(draft, "buffet").signedVia).toBe(null);
+  });
+});
+
+describe("the Guardian's tip, applied in one press (critique F7, release 4b)", () => {
+  it("Apply picks the sound supplier's smaller Package, so the tip is Done", () => {
+    const state = applyGuardianTip(agentsDraft());
+    expect(getFeature(state, "sound").package.name).toBe("Small system");
+    expect(guardianTipStatus(state)).toBe("Done");
+  });
+
+  it("Apply changes nothing once Sound is requested", () => {
+    const requested = requestFeature(agentsDraft(), "sound");
+    expect(applyGuardianTip(requested)).toBe(requested);
+  });
+});
+
+describe("Ana's ratings (critique F11, release 4b)", () => {
+  it("none before the event is finalised", () => {
+    expect(ratings(allReady())).toEqual([]);
+  });
+
+  it("the sound rating speaks of the smaller system only when Ana took it", () => {
+    const withTip = applyGuardianTip(agentsDraft());
+    const took = ratings(finalise(getFeatures(withTip).map((f) => f.id).reduce(bookFully, withTip)));
+    const kept = ratings(finalise(allReady()));
+    expect(took.find((r) => r.featureId === "sound")!.comment).toMatch(/nobody missed the bigger system/);
+    expect(kept.find((r) => r.featureId === "sound")!.comment).not.toMatch(/smaller|bigger/);
+  });
+});
+
+describe("Bash's Choice reason (critique F9, release 4b)", () => {
+  it("names the Package when its rating is the Package's, not the supplier's", () => {
+    const sound = bashsChoice(agentsDraft(), "sound")!;
+    expect(sound.reason).toMatch(/^Its Small system is rated 4\.9/);
+  });
+
+  it("says plainly Rated where the supplier sells one Package", () => {
+    expect(bashsChoice(agentsDraft(), "venue")!.reason).toMatch(/^Rated /);
+  });
+});
+
+describe("the party moment (release 4b polish)", () => {
+  it("is before until party day, night on the day, after from the next day", () => {
+    expect(partyMoment(agentsDraft())).toBe("before");
+    expect(partyMoment(advanceTo(allReady(), PAYMENT_DATES.partyDay))).toBe("night");
+    expect(partyMoment(advanceTo(allReady(), PAYMENT_DATES.dayAfter))).toBe("after");
+  });
+});
+
+describe("the final payments Finalise sends (critique F1)", () => {
+  it("is what is still owed on signed contracts and how many suppliers it goes to", () => {
+    const after = advanceTo(allReady(), PAYMENT_DATES.dayAfter);
+    const { amount, suppliers } = finalPayments(after);
+    expect(amount).toBe(stillToPay(after));
+    expect(suppliers).toBe(getFeatures(after).filter((f) => getPayments(after, f.id).some((p) => !p.paid)).length);
+    expect(amount).toBeGreaterThan(0);
+    expect(finalPayments(finalise(after))).toEqual({ amount: 0, suppliers: 0 });
   });
 });

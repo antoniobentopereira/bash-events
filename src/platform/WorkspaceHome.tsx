@@ -1,9 +1,9 @@
-import { ArrowRight, Bot, CalendarCheck, Check, Users } from "lucide-react";
+import { ArrowRight, Bot, CalendarCheck, CircleArrowRight, PartyPopper, Users } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, PAST_EVENTS } from "../data";
 import { formatLongDate } from "../dates";
-import { daysToParty, eventPhases, getFeatures, isDraftReviewed, looksGood } from "../event-state/eventState";
+import { daysToParty, eventPhases, getFeatures, isDraftReviewed, looksGood, nextStep } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { announce } from "../ui/Announcer";
@@ -23,32 +23,34 @@ export default function WorkspaceHome() {
   const phases = eventPhases(state);
   const nowPhase = phases.find((p) => p.marker === "now")?.phase;
   const phaseText = nowPhase ?? "All done";
+  const step = nextStep(state);
   const venue = getFeatures(state).find((f) => f.category === "venue")?.supplier;
   const venuePhoto = venue ? (() => { const v = visualFor(venue); return v.kind === "photo" ? v.photos[0] : null; })() : null;
   return (
     <>
       <h1>Ana's workspace</h1>
       <section className="card-party event-card-active" aria-labelledby="active-event-title">
-        {venuePhoto && <PhotoView photo={venuePhoto} className="event-card-photo" sizes="(min-width: 60rem) 20rem, 100vw" />}
+        {venuePhoto && <PhotoView photo={venuePhoto} className="event-card-photo" priority sizes="(min-width: 60rem) 20rem, calc(100vw - 3rem)" />}
         <div className="event-card-body">
-          <div className="draft-banner-row">
-            <p className="draft-banner">
-              {reviewed ? <Check size={16} aria-hidden="true" /> : <Bot size={16} aria-hidden="true" />}
-              {reviewed ? ACTIVE_EVENT.draftReviewedBanner : ACTIVE_EVENT.draftBanner}
-            </p>
-            {!reviewed && (
-              <button
-                type="button"
-                className="btn-small btn-on-dark"
-                onClick={() => {
-                  act(looksGood);
-                  announce("Draft reviewed. Next step: review and sign all.");
-                }}
-              >
-                Looks good
-              </button>
+          {/* The Agent's draft until Ana reviews it; then the Next step, so the card says what to do now (F6, F26). */}
+          <p className="draft-banner">
+            {!reviewed ? (
+              <>
+                <Bot size={16} aria-hidden="true" />
+                {ACTIVE_EVENT.draftBanner}
+              </>
+            ) : step === "All done" ? (
+              <>
+                <PartyPopper size={16} aria-hidden="true" />
+                Wrapped up: every supplier is paid
+              </>
+            ) : (
+              <>
+                <CircleArrowRight size={16} aria-hidden="true" />
+                Next step: {step}
+              </>
             )}
-          </div>
+          </p>
           <h2 id="active-event-title">
             <Link to="/platform/event">
               {ACTIVE_EVENT.name}
@@ -63,13 +65,29 @@ export default function WorkspaceHome() {
           <p className="event-card-state">
             Active · Event phase: <strong>{phaseText}</strong>
           </p>
+          {/* Text first, then the button (F19): the draft's details above, Looks good under them. */}
+          {!reviewed && (
+            <p className="event-card-action">
+              <span>Checked the venue and suppliers?</span>
+              <button
+                type="button"
+                className="btn-small btn-on-dark"
+                onClick={() => {
+                  act(looksGood);
+                  announce("Draft reviewed. Next step: review and sign all.");
+                }}
+              >
+                Looks good
+              </button>
+            </p>
+          )}
         </div>
       </section>
       <h2 className="past-heading">Past events</h2>
       <div className="past-events">
         {PAST_EVENTS.map((event) => (
           <section key={event.id} className="card event-card-past">
-            <PhotoView photo={photoByStem(event.coverStem)} className="event-card-cover" sizes="(min-width: 60rem) 20rem, 100vw" />
+            <PhotoView photo={photoByStem(event.coverStem)} className="event-card-cover" sizes="(min-width: 60rem) 20rem, calc(100vw - 3rem)" />
             <h3>{event.name}</h3>
             <p>
               <CalendarCheck size={16} aria-hidden="true" />

@@ -3,10 +3,12 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ACTIVE_EVENT, OPENING_DATE } from "../data";
 import { formatLongDate } from "../dates";
-import { partyInNumbers } from "../event-state/eventState";
+import { getFeature, partyInNumbers, venueName } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { useOpenGuardianPanel } from "../platform/GuardianPanel";
 import { formatMoney } from "../format";
+import { PhotoView } from "../visuals/SupplierPicture";
+import { visualFor } from "../visuals/visuals";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, tourStep, TOUR_STEPS } from "./tourScript";
 import { continueTour, endTour, exitTour, nextStep, previousStep, startTour, useTour } from "./tourStore";
 
@@ -161,7 +163,10 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
   const state = useEventState();
   const navigate = useNavigate();
   const openGuardianPanel = useOpenGuardianPanel();
-  const { guests, suppliersPaid, under, ratings } = partyInNumbers(state);
+  const { came, suppliersPaid, under, ratings, venueExtra } = partyInNumbers(state);
+  // One warm picture: the venue the visitor chose, where the party happened.
+  const venueVisual = visualFor(getFeature(state, "venue").supplier);
+  const venuePhoto = venueVisual.kind === "photo" ? venueVisual.photos[0] : null;
 
   function leaveTo(path: string) {
     endTour();
@@ -170,28 +175,45 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
 
   return (
     <aside ref={ref} tabIndex={-1} className="tour-caption tour-closing" aria-labelledby="tour-closing-title">
+      {venuePhoto && <PhotoView photo={venuePhoto} className="tour-closing-photo" sizes="(min-width: 60rem) 18rem, calc(100vw - 4rem)" />}
+      <div className="tour-closing-content">
       <p className="tour-progress">Tour · the end</p>
       <h2 id="tour-closing-title" className="tour-closing-title">
         Sofia's party happened.
       </h2>
       <dl className="tour-numbers">
         <div>
-          <dt>Guests</dt>
-          <dd className="numbers">{guests}</dd>
+          <dt>Guests came</dt>
+          <dd className="numbers">{came}</dd>
         </div>
         <div>
           <dt>Suppliers paid</dt>
           <dd className="numbers">{suppliersPaid}</dd>
         </div>
-        <div>
-          <dt>{under >= 0 ? "Under budget" : "Over budget"}</dt>
-          <dd className="numbers">{formatMoney(Math.abs(under))}</dd>
-        </div>
+        {under >= 0 && (
+          <div>
+            <dt>Under budget</dt>
+            <dd className="numbers">{formatMoney(under)}</dd>
+          </div>
+        )}
         <div>
           <dt>Ratings given</dt>
           <dd className="numbers">{ratings}</dd>
         </div>
       </dl>
+      {/* Over budget is a sentence with its cause, never a bare headline number (critique F3). */}
+      {under < 0 && (
+        <p className="tour-budget-note">
+          The plan ended <span className="numbers">{formatMoney(-under)}</span> over budget
+          {venueExtra > 0 ? (
+            <>
+              : {venueName(state)} costs <span className="numbers">{formatMoney(venueExtra)}</span> more than the Agent's pick.
+            </>
+          ) : (
+            ", from the choices made in the Marketplace."
+          )}
+        </p>
+      )}
       <h3 className="tour-try-title">Three things to try</h3>
       <ul className="tour-try">
         <li>
@@ -203,7 +225,8 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
             }}
           >
             <RotateCcw size={16} aria-hidden="true" />
-            Take the tour again and choose differently
+            <span>Take the tour again and choose differently</span>
+            <ArrowRight size={16} className="tour-try-arrow" aria-hidden="true" />
           </button>
         </li>
         <li>
@@ -216,21 +239,20 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
             }}
           >
             <MessageCircle size={16} aria-hidden="true" />
-            Talk to Juliana in the Guardian panel
+            <span>Talk to Juliana in the Guardian panel</span>
+            <ArrowRight size={16} className="tour-try-arrow" aria-hidden="true" />
           </button>
         </li>
         <li>
           <button type="button" className="tour-try-link" onClick={() => leaveTo("/platform/agents")}>
             <Bot size={16} aria-hidden="true" />
-            See what Ana's agent did in Agents
+            <span>See what Ana's agent did in Agents</span>
+            <ArrowRight size={16} className="tour-try-arrow" aria-hidden="true" />
           </button>
         </li>
       </ul>
+      {/* The way forward first; Back to step 14 last (critique F3). */}
       <div className="tour-controls">
-        <button type="button" className="btn-on-dark" onClick={previousStep}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back
-        </button>
         <button type="button" className="btn-primary" onClick={endTour}>
           Explore Bash yourself
           <ArrowRight size={16} aria-hidden="true" />
@@ -238,6 +260,11 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
         <button type="button" className="btn-on-dark" onClick={() => leaveTo("/")}>
           Back to the Site
         </button>
+        <button type="button" className="btn-on-dark" onClick={previousStep}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back
+        </button>
+      </div>
       </div>
     </aside>
   );

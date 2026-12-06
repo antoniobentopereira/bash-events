@@ -30,11 +30,11 @@ export default function Contracts() {
       </div>
       {toSign > 0 && (
         <div className="action-line">
-          <SignAllButton primary afterSign={() => heading.current?.focus()} />
           <span>
             Your Agent prepared <span className="numbers">{toSign}</span> contract{toSign === 1 ? "" : "s"}: read them in one
             summary and sign once.
           </span>
+          <SignAllButton primary afterSign={() => heading.current?.focus()} />
         </div>
       )}
       <div className="table-scroll">

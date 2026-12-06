@@ -107,7 +107,8 @@
   /* Corners */
   --radius-pill: 999px; /* navigation, buttons, badges */
   --radius-card: 16px; /* cards */
-  --radius-input: 8px; /* inputs and table frames */
+  --radius-input: 8px; /* inputs, table frames and menu options */
+  --radius-picture: 12px; /* photos inside cards */
 
   /* Focus ring: 2px focus blue with a small gap */
   --focus-width: 2px;

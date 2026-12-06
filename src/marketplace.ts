@@ -153,9 +153,9 @@ export const VENUES: Supplier[] = [
     price: 60_000, paymentRule: "Before", rating: 4.7,
     includes: ["Hotel food and drink for 250", "Cleaning", "Tables and chairs", "Valet"],
   }),
-  venue("venue-terraco-botafogo", "Terraço Botafogo", {
-    type: "Rooftop", neighbourhood: "Botafogo", area: "South Zone", capacity: 150,
-    style: "A small rooftop facing Sugarloaf Mountain",
+  venue("venue-flutuante-enseada", "Flutuante Enseada", {
+    type: "Floating deck", neighbourhood: "Botafogo", area: "South Zone", capacity: 150,
+    style: "A floating deck with a canopy on Botafogo Bay, facing Sugarloaf Mountain",
     price: 18_000, paymentRule: "Before", rating: 4.6,
     includes: ["Cleaning", "Lounge furniture", "Bar counter"],
   }),

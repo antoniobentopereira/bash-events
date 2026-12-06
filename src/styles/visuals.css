@@ -5,7 +5,8 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 12px;
+  margin-inline: auto; /* centred when a small source caps its width */
+  border-radius: var(--radius-picture);
   background: var(--tint-mist);
 }
 

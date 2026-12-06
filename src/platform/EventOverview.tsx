@@ -7,6 +7,8 @@ import {
   getFeatures,
   getPaymentMode,
   isEventReady,
+  isFinalised,
+  partyMoment,
   planTotal,
   readyCount,
   budgetGap,
@@ -19,6 +21,7 @@ import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { InfoPopover } from "../ui/InfoPopover";
 import { GuardianTip } from "./GuardianTip";
 import { featureMarketplacePath } from "./marketplace/links";
+import { PortraitAvatar } from "../visuals/SupplierPicture";
 import { useOpenGuardianPanel } from "./GuardianPanel";
 import { BudgetGap } from "./BudgetGap";
 import { ContractButton } from "./ContractDrawer";
@@ -50,7 +53,15 @@ export default function EventOverview() {
             <Box size={20} aria-hidden="true" />
             <div>
               <h2>Studio preview</h2>
-              <p>Walk through the party in 3D before it exists.</p>
+              <p>
+                {
+                  {
+                    before: "Walk through the party in 3D before it exists.",
+                    night: "Walk through tonight's party in 3D.",
+                    after: "Walk through the party again in 3D.",
+                  }[partyMoment(state)]
+                }
+              </p>
             </div>
             <Link to="/platform/studio" className="btn">
               View in Studio
@@ -64,9 +75,7 @@ export default function EventOverview() {
             Your named Guardian
           </h2>
           <p className="guardian-name">
-            <span className="avatar" aria-hidden="true">
-              {GUARDIAN_INITIALS}
-            </span>
+            <PortraitAvatar id="juliana" initials={GUARDIAN_INITIALS} />
             <strong>{GUARDIAN.name}</strong>
             <InfoPopover term="Named Guardian" />
           </p>
@@ -124,7 +133,12 @@ export default function EventOverview() {
                   <StatusBadge status={feature.status} />
                 </td>
                 <td>
-                  <PaymentStatusBadge status={feature.paymentStatus} />
+                  {/* Sinal needed already says money is due, in red: one red badge per row (critique F4). */}
+                  {feature.status === "Sinal needed" ? (
+                    <span className="row-status">Sinal first</span>
+                  ) : (
+                    <PaymentStatusBadge status={feature.paymentStatus} />
+                  )}
                 </td>
               </tr>
             ))}
@@ -168,7 +182,15 @@ function Vitals() {
           <span className="vital-value">
             <span className="numbers">{ready}</span> of <span className="numbers">{total}</span> Ready
           </span>
-          <span className="vital-note">{isEventReady(state) ? "The event is ready" : "Event not ready yet"}</span>
+          <span className="vital-note">
+            {partyMoment(state) === "after"
+              ? "The party happened"
+              : !isEventReady(state)
+                ? "Event not ready yet"
+                : partyMoment(state) === "night"
+                  ? "Ready for tonight"
+                  : "The event is ready"}
+          </span>
         </dd>
       </div>
       <div>
@@ -192,11 +214,9 @@ function Vitals() {
         </dt>
         <dd>
           <span className="vital-value">{getPaymentMode(state) ?? "Not chosen yet"}</span>
-          <span className="vital-note">{getPaymentMode(state)
-              ? "Change it in the Wallet"
-              : isEventReady(state)
-                ? "Choose it in the Wallet"
-                : "Chosen once every feature is Ready"}</span>
+          <span className="vital-note">
+            {isFinalised(state) ? "Closed with the event" : getPaymentMode(state) ? "Change it in the Wallet" : "Choose it in the Wallet"}
+          </span>
         </dd>
       </div>
     </dl>

@@ -2,7 +2,7 @@ import { Camera, ImageIcon } from "lucide-react";
 import type { Package, Supplier } from "../data";
 import { Blueprint } from "./Blueprint";
 import { AI_IMAGES, type AiImageId } from "./credits";
-import { blueprintScale, visualFor, type Photo } from "./visuals";
+import { blueprintScale, photoSrcSet, visualFor, type Photo } from "./visuals";
 
 /** The picture a supplier or venue card shows: its (first) photo, or its blueprint at the Package's scale. */
 export function SupplierPicture({ supplier, pkg, className }: { supplier: Supplier; pkg?: Package; className?: string }) {
@@ -22,15 +22,40 @@ export function SupplierPicture({ supplier, pkg, className }: { supplier: Suppli
 }
 
 /** One photo, in the size the layout needs, or a placeholder until it is bundled. */
-export function PhotoView({ photo, className, sizes = "(min-width: 60rem) 24rem, 100vw" }: { photo: Photo; className?: string; sizes?: string }) {
+export function PhotoView({
+  photo,
+  className,
+  sizes = "(min-width: 60rem) 24rem, calc(100vw - 3rem)",
+  priority = false,
+}: {
+  photo: Photo;
+  className?: string;
+  sizes?: string;
+  /** The page's main photo: loaded at once, not lazily. */
+  priority?: boolean;
+}) {
   const classes = ["picture", className].filter(Boolean).join(" ");
-  if (!photo.small || !photo.large)
+  if (!photo.small)
     return (
       <div className={`${classes} picture-placeholder`} role="img" aria-label={`${photo.alt} (photo coming soon)`}>
         <Camera size={20} aria-hidden="true" />
       </div>
     );
-  return <img className={classes} src={photo.small} srcSet={`${photo.small} 640w, ${photo.large} 1280w`} sizes={sizes} alt={photo.alt} loading="lazy" decoding="async" />;
+  // Never drawn wider than its widest file, so a small source is not stretched (audit N1). The page's
+  // main photo loads first (audit N2); the rest wait until they are near the screen.
+  return (
+    <img
+      className={classes}
+      src={photo.small}
+      srcSet={photoSrcSet(photo)}
+      sizes={sizes}
+      alt={photo.alt}
+      style={{ maxWidth: photo.maxWidth }}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+    />
+  );
 }
 
 const AI_FILES = import.meta.glob<string>("../assets/ai/*.webp", { eager: true, query: "?url", import: "default" });
@@ -48,4 +73,22 @@ export function AiPicture({ id, className }: { id: AiImageId; className?: string
       </div>
     );
   return <img className={classes} src={src} alt={image.alt} loading="lazy" decoding="async" />;
+}
+
+const AVATAR_FILES = import.meta.glob<string>("../assets/ai/avatars/*.webp", { eager: true, query: "?url", import: "default" });
+
+/**
+ * A person's round avatar: their AI portrait's face (a 96 px crop, see scripts/webp.py avatar), or
+ * their initials on deep blue until it is in. Decorative: the name always sits beside it.
+ */
+export function PortraitAvatar({ id, initials, className }: { id: "ana" | "juliana"; initials: string; className?: string }) {
+  const src = AVATAR_FILES[`../assets/ai/avatars/${id}.webp`];
+  const classes = ["avatar", className].filter(Boolean).join(" ");
+  if (!src)
+    return (
+      <span className={classes} aria-hidden="true">
+        {initials}
+      </span>
+    );
+  return <img className={`${classes} avatar-photo`} src={src} alt="" width={32} height={32} decoding="async" />;
 }

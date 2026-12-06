@@ -251,14 +251,17 @@ a.choice-target:not(.btn) {
   list-style: none;
 }
 
-/* A plain link on night blue: mist text, underlined on hover, the same focus ring as the rest. */
+/* A row link on night blue: mist text with an arrow at the end, a faint wash and underline on hover,
+   so the three things to try read as things to press, not a list (critique F13). */
 .tour-caption button.tour-try-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: 100%;
   min-height: 2.5rem;
-  padding: 0;
+  padding: var(--space-1) var(--space-2);
   border: 0;
+  border-radius: var(--radius-input);
   background: none;
   color: var(--mist);
   font: inherit;
@@ -267,5 +270,41 @@ a.choice-target:not(.btn) {
 }
 
 .tour-caption button.tour-try-link:hover {
+  background: color-mix(in srgb, var(--mist) 12%, transparent);
+}
+
+.tour-caption button.tour-try-link:hover span {
   text-decoration: underline;
+}
+
+.tour-try-arrow {
+  flex: none;
+  margin-left: auto;
+}
+
+/* The venue where it happened, one warm picture: a column beside the card's content on desktop,
+   above it on phones. */
+.tour-closing-photo {
+  margin: 0 0 var(--space-4);
+}
+
+@media (min-width: 60rem) {
+  .tour-caption.tour-closing:has(.tour-closing-photo) {
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .tour-closing-photo {
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+}
+
+.tour-caption .tour-budget-note {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+  color: var(--text-on-dark-muted);
+  text-wrap: pretty;
 }

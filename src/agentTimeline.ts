@@ -13,10 +13,21 @@ import {
   suppliersThatFit,
   venueShortlist,
   type EventState,
+  type SignedVia,
 } from "./event-state/eventState";
 import { formatMoney } from "./format";
 
-export type AgentStep = "brief" | "search" | "shortlist" | "pick" | "included" | "draft" | "dates" | "handover" | "signed";
+export type AgentStep =
+  | "brief"
+  | "search"
+  | "shortlist"
+  | "pick"
+  | "included"
+  | "draft"
+  | "dates"
+  | "handover"
+  | "signed"
+  | "you-signed";
 
 export interface AgentTimelineEntry {
   /** YYYY-MM-DD */
@@ -91,20 +102,34 @@ function draftEntries(): AgentTimelineEntry[] {
   ];
 }
 
+/**
+ * One entry per day and signer: what the Agent signed via the Mandate, and what Ana signed herself
+ * because it went over the Mandate's spending limit (so it is not the Agent's work, but it is the
+ * Mandate's story).
+ */
 function signedEntries(state: EventState): AgentTimelineEntry[] {
-  const byDay = new Map<string, { count: number; total: number }>();
+  const groups = new Map<string, { date: string; via: SignedVia; count: number; total: number }>();
   for (const f of getFeatures(state)) {
-    if (f.includedWithVenue || !f.signedOn) continue;
-    const day = byDay.get(f.signedOn) ?? { count: 0, total: 0 };
-    byDay.set(f.signedOn, { count: day.count + 1, total: day.total + f.price });
+    if (f.includedWithVenue || !f.signedOn || !f.signedVia) continue;
+    const key = `${f.signedOn} ${f.signedVia}`;
+    const group = groups.get(key) ?? { date: f.signedOn, via: f.signedVia, count: 0, total: 0 };
+    groups.set(key, { ...group, count: group.count + 1, total: group.total + f.price });
   }
-  return [...byDay.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, { count, total }]): AgentTimelineEntry => ({
-      date,
-      step: "signed",
-      text: `Signed ${count} Standard contract${count === 1 ? "" : "s"} for you via the Mandate, ${formatMoney(total)} in all, once you approved ${count === 1 ? "it" : "them"}.`,
-    }));
+  return [...groups.keys()].sort().map((key): AgentTimelineEntry => {
+    const { date, via, count, total } = groups.get(key)!;
+    const contracts = `${count} Standard contract${count === 1 ? "" : "s"}`;
+    return via === "Mandate"
+      ? {
+          date,
+          step: "signed",
+          text: `Signed ${contracts} for you via the Mandate, ${formatMoney(total)} in all, once you approved ${count === 1 ? "it" : "them"}.`,
+        }
+      : {
+          date,
+          step: "you-signed",
+          text: `You signed ${contracts} yourself, ${formatMoney(total)} in all: over the Mandate's ${formatMoney(MANDATE.spendingLimit)} limit, so ${count === 1 ? "it" : "they"} needed you.`,
+        };
+  });
 }
 
 /** "A", "A and B", "A, B and C". */

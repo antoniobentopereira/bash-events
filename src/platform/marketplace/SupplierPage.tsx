@@ -82,7 +82,9 @@ function SupplierContent({ supplier, categoryName }: { supplier: Supplier; categ
 
       <div className={`gallery${visual.kind === "photo" && visual.photos.length > 1 ? " gallery-many" : ""}`}>
         {visual.kind === "photo" ? (
-          visual.photos.map((photo) => <PhotoView key={photo.stem} photo={photo} sizes="(min-width: 60rem) 36rem, 100vw" />)
+          visual.photos.map((photo, i) => (
+            <PhotoView key={photo.stem} photo={photo} priority={i === 0} sizes="(min-width: 60rem) 36rem, calc(100vw - 3rem)" />
+          ))
         ) : (
           <SupplierPicture supplier={supplier} />
         )}

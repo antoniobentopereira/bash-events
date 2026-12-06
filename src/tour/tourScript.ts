@@ -84,7 +84,7 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
     // Wallet cannot cover never holds the Tour.
     isDone: (state) => approvePayments(state) === state,
     appliesTo: (state) => getPaymentMode(state) === "Ask me first",
-    waiting: "Your turn: press Approve payments in the Wallet above.",
+    waiting: "Your turn: press Approve, with the amount due, in the Wallet above.",
     confirmation: "Payments approved",
   },
 };
@@ -133,7 +133,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/event",
-    caption: "Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card and pick the sound supplier's smaller Package.",
+    caption: "Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card: it switches Sound to the supplier's smaller system.",
     actions: (state, choices) =>
       choices.sound ? choosePackage(applyGuardianTip(state), "sound", choices.sound) : state,
     choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.packageId] },

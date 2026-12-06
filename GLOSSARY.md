@@ -115,7 +115,7 @@ Bash's 24/7 team that monitors events while they run and handles problems on the
 _Avoid_: Support, help desk, control room
 
 **Mandate**:
-What an organiser lets their Agent do on Bash: its spending limit, what it may sign, and what always needs the organiser.
+What an organiser lets their Agent do on Bash: its spending limit, what it may sign, and what always needs the organiser. Signing that takes the signed total over the spending limit is the organiser's own signature, not the Agent's.
 _Avoid_: Permissions, settings, delegation
 
 **Bash plan**:

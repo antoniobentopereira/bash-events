@@ -2,7 +2,7 @@ import { ChevronDown, Download, HandCoins, Info, ReceiptText, Star, TriangleExcl
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { downloadCsv } from "../csv";
-import { ACTIVE_EVENT, RATINGS } from "../data";
+import { ACTIVE_EVENT } from "../data";
 import { formatDayMonthYear } from "../dates";
 import {
   accountantExport,
@@ -17,6 +17,7 @@ import {
   isFinalised,
   notasFiscais,
   planTotal,
+  ratings,
   totalPaid,
   walletBalance,
   type CategorySpend,
@@ -52,7 +53,7 @@ export default function Financials() {
         <>
           <h2 className="section-heading">Ana's ratings</h2>
           <ul className="ratings">
-            {RATINGS.map((rating) => (
+            {ratings(state).map((rating) => (
               <li key={rating.featureId} className="card rating">
                 <span className="rating-supplier">{getFeature(state, rating.featureId).choiceName}</span>
                 <Stars stars={rating.stars} />
@@ -274,17 +275,9 @@ function NotasFiscais() {
 
   return (
     <section aria-labelledby="notas-heading">
-      <div className="section-head">
-        <h2 id="notas-heading" className="section-heading">
-          Notas fiscais
-        </h2>
-        {notas.length > 0 && (
-          <button type="button" className="btn-small" onClick={exportCsv}>
-            <Download size={14} aria-hidden="true" />
-            Export for your accountant
-          </button>
-        )}
-      </div>
+      <h2 id="notas-heading" className="section-heading">
+        Notas fiscais
+      </h2>
       {notas.length === 0 ? (
         <p className="notas-empty">
           <ReceiptText size={16} aria-hidden="true" />
@@ -292,10 +285,17 @@ function NotasFiscais() {
         </p>
       ) : (
         <>
-          <p className="page-intro">
-            Every payment from the Wallet comes with a nota fiscal from the supplier:{" "}
-            <span className="numbers">{notas.length}</span>
-            {isFinalised(state) ? " in all" : " so far"}, newest first.
+          {/* Text first, then the button (F19). */}
+          <p className="action-line">
+            <span>
+              Every payment from the Wallet comes with a nota fiscal from the supplier:{" "}
+              <span className="numbers">{notas.length}</span>
+              {isFinalised(state) ? " in all" : " so far"}, newest first.
+            </span>
+            <button type="button" className="btn-small" onClick={exportCsv}>
+              <Download size={14} aria-hidden="true" />
+              Export for your accountant
+            </button>
           </p>
           <div className="table-scroll">
             <table className="data-table notas-table">

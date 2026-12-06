@@ -7,19 +7,22 @@ import {
   amountDueNow,
   amountToFund,
   approvePayments,
+  canFinalise,
   choosePaymentMode,
-  finalise,
+  contractsToSign,
   getFeatures,
   getPaymentMode,
   getPaymentsDue,
   isEventReady,
   isFinalised,
+  nextStep,
   paySinais,
   sinaisDue,
   sinaisShortfall,
   totalPaid,
   walletBalance,
   withdrawn,
+  type NextStep,
   type PaymentMode,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -28,10 +31,27 @@ import { tourChosePaymentMode, useActionPointTarget, useChoicePointTarget, useTo
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
 import { FundWalletButton } from "./FundWalletDialog";
+import { FinaliseButton } from "./FinaliseDialog";
 import { PaymentsTable } from "./PaymentsTable";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
 import { Stat } from "../ui/Stat";
 import { announce } from "../ui/Announcer";
+
+/** The Next steps that happen in the Wallet, and the Wallet action that does each one. */
+const WALLET_ACTION_OF_STEP: Partial<Record<NextStep, "fund" | "sinais" | "approve" | "finalise" | "withdraw">> = {
+  "Fund the Wallet": "fund",
+  "Pay sinais": "sinais",
+  "Approve payments": "approve",
+  Finalise: "finalise",
+  "Withdraw what's left": "withdraw",
+};
+
+/** What each Payment mode does, shown under the picker. */
+const MODE_NOTES: Record<PaymentMode, string> = {
+  Automatic: "Each payment leaves on its date, as its Payment rule says.",
+  "Ask me first": "Nothing leaves until you approve the payments due.",
+  "Pay everything now": "Everything still to pay leaves today.",
+};
 
 /** The Wallet: balance, the Payment mode picker, every payment with its due date and status, and withdrawing. */
 export default function Wallet() {
@@ -44,7 +64,6 @@ export default function Wallet() {
   const sinais = sinaisDue(state);
   const sinalCount = getFeatures(state).filter((f) => f.status === "Sinal needed").length;
   const finalised = isFinalised(state);
-  const canFinalise = !finalised && isEventReady(state);
   // At the Tour's Payment mode Choice point, even the mode already set can be picked.
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
   const ringed = useChoicePointTarget()?.kind === "paymentMode";
@@ -62,19 +81,10 @@ export default function Wallet() {
     title.current?.focus();
   }
 
-  // One filled action per screen: the most pressing money step right now.
-  const primary =
-    unfunded > 0
-      ? "fund"
-      : sinais > 0
-        ? "sinais"
-        : due.length > 0
-          ? "approve"
-          : canFinalise
-            ? "finalise"
-            : finalised && balance > 0
-              ? "withdraw"
-              : null;
+  // One filled action per screen, and it is the Next step's when that step happens here (critique
+  // F1, F5): otherwise every Wallet action stays outlined, so the Wallet never disagrees with the card.
+  const step = nextStep(state);
+  const primary = WALLET_ACTION_OF_STEP[step] ?? null;
   const primaryClass = (action: typeof primary, ring = false) =>
     [primary === action && "btn-primary", ring && "choice-target"].filter(Boolean).join(" ") || undefined;
 
@@ -102,8 +112,11 @@ export default function Wallet() {
 
       {unfunded > 0 && (
         <p className="action-line">
+          <span>
+            {contractsToSign(state).length > 0 ? "Your plan needs" : "Signed contracts need"}{" "}
+            <span className="numbers">{formatMoney(unfunded)}</span> more in the Wallet so payments can go out.
+          </span>
           <FundWalletButton primary={primary === "fund"} afterFund={() => title.current?.focus()} />
-          <span>so payments can go out.</span>
         </p>
       )}
 
@@ -137,13 +150,18 @@ export default function Wallet() {
       <h2 ref={paymentModeHeading} tabIndex={-1} className="section-heading">
         Payment mode
       </h2>
-      <p>How due payments leave the Wallet: {mode ?? "not chosen yet"}.</p>
+      <p>
+        {finalised
+          ? `The event is finalised, so the Payment mode is closed: it was ${mode ?? "never chosen"}.`
+          : `How due payments leave the Wallet: ${mode ?? "not chosen yet"}.`}
+      </p>
       <div className={ringed ? "segmented choice-target" : "segmented"} role="group" aria-label="Payment mode">
         {PAYMENT_MODES.map((option) => (
           <button
             key={option}
             type="button"
             aria-pressed={option === mode}
+            disabled={finalised}
             onClick={() => pickMode(option)}
           >
             {option === mode && <Check size={14} aria-hidden="true" />}
@@ -151,6 +169,16 @@ export default function Wallet() {
           </button>
         ))}
       </div>
+      {!finalised && (
+        <dl className="mode-notes">
+          {PAYMENT_MODES.map((option) => (
+            <div key={option}>
+              <dt>{option}</dt>
+              <dd>{MODE_NOTES[option]}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {due.length > 0 && (
         <p className="action-line">
@@ -174,12 +202,14 @@ export default function Wallet() {
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
         <p className="action-line">
-          <button type="button" className={primaryClass("finalise")} disabled={!canFinalise} onClick={() =>
-              run(() => act(finalise), "Event finalised: every final payment is paid.")
-            }>
-            Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
-          </button>
-          {!isEventReady(state) && <span className="muted-text">Available once every feature is Ready.</span>}
+          <span className={canFinalise(state) ? undefined : "muted-text"}>
+            {canFinalise(state)
+              ? "The party is over. Finalising sends the final payments and closes the event."
+              : !isEventReady(state)
+                ? "Available once every feature is Ready and the party is over."
+                : `Available from ${formatLongDate(PAYMENT_DATES.dayAfter)}, the day after the party.`}
+          </span>
+          <FinaliseButton primary={primary === "finalise"} afterFinalise={() => title.current?.focus()} />
         </p>
       )}
       {finalised && <p>The event is finalised: every final payment is paid.</p>}

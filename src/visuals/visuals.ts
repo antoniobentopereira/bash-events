@@ -1,12 +1,15 @@
 // What picture each supplier and venue in the Marketplace shows: a photo (venues, food, drink,
 // decoration, cake, photography and the other things guests see) or a blueprint line drawing
 // (the technical things). Photos are bundled WebP files in src/assets/photos, named after the
-// supplier: <supplier id>-640.webp and -1280.webp, or <venue id>-<n>-... for a venue's gallery.
+// supplier: <supplier id>-640.webp and -1280.webp, or <venue id>-<n>-... for a venue's gallery. A
+// photo whose source was small has no -1280 file, and some files are narrower than their name says:
+// photoWidths.ts (generated) holds each file's real width, so the srcset and the display width are true.
 // A photo not bundled yet shows a placeholder, so the screens never wait on the pictures.
 
 import type { CategoryId, Package, Supplier } from "../data";
 import { MARKETPLACE } from "../marketplace";
 import { PHOTO_CREDITS } from "./credits";
+import { PHOTO_WIDTHS } from "./photoWidths";
 
 /** Categories drawn as blueprints: what you get, at the event's scale. */
 export const BLUEPRINT_CATEGORIES = ["sound", "lighting", "generator", "security", "cleaning", "valet", "tents", "transport"] as const;
@@ -20,7 +23,10 @@ export interface Photo {
   alt: string;
   /** Undefined until the photo is bundled: the screen shows a placeholder. */
   small?: string;
+  /** Undefined where the source was too small for more than the 640 file. */
   large?: string;
+  /** The widest file's real width in pixels: the photo is never shown wider (0 until bundled). */
+  maxWidth: number;
 }
 
 export type Visual = { kind: "photo"; category: CategoryId; photos: Photo[] } | { kind: "blueprint"; drawing: BlueprintKind };
@@ -41,18 +47,30 @@ export function photoStems(supplier: Supplier): string[] {
 }
 
 /** One bundled photo by its file stem (a past event's cover). */
-export function photoByStem(stem: string): Photo {
-  return { stem, alt: PHOTO_CREDITS[stem]?.alt ?? stem, small: url(`${stem}-640.webp`), large: url(`${stem}-1280.webp`) };
+export function photoByStem(stem: string, fallbackAlt = stem): Photo {
+  const small = PHOTO_WIDTHS[`${stem}-640.webp`] ?? 0;
+  const large = PHOTO_WIDTHS[`${stem}-1280.webp`] ?? 0;
+  return {
+    stem,
+    alt: PHOTO_CREDITS[stem]?.alt ?? fallbackAlt,
+    small: url(`${stem}-640.webp`),
+    large: url(`${stem}-1280.webp`),
+    maxWidth: Math.max(small, large),
+  };
+}
+
+/** The srcset with each file's real width, so the browser picks the file it actually needs. */
+export function photoSrcSet(photo: Photo): string {
+  const files = [[photo.small, PHOTO_WIDTHS[`${photo.stem}-640.webp`]], [photo.large, PHOTO_WIDTHS[`${photo.stem}-1280.webp`]]];
+  return files
+    .filter(([file, width]) => file && width)
+    .map(([file, width]) => `${file} ${width}w`)
+    .join(", ");
 }
 
 export function visualFor(supplier: Supplier): Visual {
   if (isBlueprint(supplier.category)) return { kind: "blueprint", drawing: supplier.category };
-  const photos = photoStems(supplier).map((stem) => ({
-    stem,
-    alt: PHOTO_CREDITS[stem]?.alt ?? supplier.name,
-    small: url(`${stem}-640.webp`),
-    large: url(`${stem}-1280.webp`),
-  }));
+  const photos = photoStems(supplier).map((stem) => photoByStem(stem, supplier.name));
   return { kind: "photo", category: supplier.category, photos };
 }
 

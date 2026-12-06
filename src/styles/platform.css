@@ -219,8 +219,9 @@
 .phase-now-tag {
   margin-left: auto;
   padding: 1px var(--space-2);
+  /* An outline, so the phase that is now never reads like the current page's mist wash (F23). */
+  border: 1px solid var(--deep-blue);
   border-radius: var(--radius-pill);
-  background: var(--tint-mist);
   color: var(--deep-blue);
   font-weight: var(--weight-medium);
   letter-spacing: 0;
@@ -273,6 +274,16 @@
   font-size: var(--p-text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.04em;
+}
+
+/* An AI portrait in the avatar circle (Juliana, Ana): the face fills it. */
+.avatar-photo {
+  object-fit: cover;
+}
+
+.avatar-small {
+  width: var(--space-5);
+  height: var(--space-5);
 }
 
 .sidebar-guardian-name,
@@ -685,12 +696,13 @@
   font-size: var(--p-text-sm);
 }
 
-/* Workspace home: the draft banner and its "Looks good". */
-.draft-banner-row {
+/* Workspace home: the draft's "Looks good", under the card's details (text first, then the button). */
+.event-card-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0 0;
 }
 
 /* Event overview (ticket 18): header, vitals strip, then the Next step card beside the Guardian,
@@ -861,6 +873,7 @@
 
 .platform-main .studio-preview p {
   color: var(--text-muted);
+  text-wrap: pretty;
 }
 
 .over-budget {
@@ -987,4 +1000,22 @@
 .features .included {
   font-family: var(--font-text);
   color: var(--text-muted);
+}
+
+/* Skip to content: hidden until the keyboard reaches it, then a pill over the top bar (audit N5). */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Main takes focus from the skip button; the page itself needs no ring. */
+.platform-main:focus {
+  outline: none;
 }

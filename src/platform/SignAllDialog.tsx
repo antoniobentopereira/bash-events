@@ -1,6 +1,6 @@
-import { PenLine, Sparkles, X } from "lucide-react";
+import { PenLine, Sparkles, TriangleExclamationPoint, X } from "lucide-react";
 import { useId, useRef } from "react";
-import { CANCELLATION_RULES, GUARDIAN, GUARDIAN_TIP, ORGANISER_NAME } from "../data";
+import { CANCELLATION_RULES, GUARDIAN, GUARDIAN_TIP, MANDATE, ORGANISER_NAME } from "../data";
 import { formatLongDate } from "../dates";
 import {
   contractsToSign,
@@ -8,6 +8,7 @@ import {
   getToday,
   guardianTipOffer,
   guardianTipStatus,
+  overMandateLimit,
   reviewAndSignAll,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -48,6 +49,8 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const tipOpen = guardianTipStatus(state) === "Open";
   const offer = guardianTipOffer();
   const soundNow = getFeature(state, GUARDIAN_TIP.featureId);
+  // Over the Mandate's spending limit the Agent may not sign: Ana signs herself, and is told why.
+  const over = overMandateLimit(state);
 
   function seeTip() {
     dialog.current?.close();
@@ -112,6 +115,19 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
             </div>
           )}
 
+          {over > 0 && (
+            <div className="sign-all-tip sign-all-over">
+              <p>
+                <TriangleExclamationPoint size={16} aria-hidden="true" />
+                <span>
+                  These contracts take the plan <span className="numbers">{formatMoney(over)}</span> over the Mandate's{" "}
+                  <span className="numbers">{formatMoney(MANDATE.spendingLimit)}</span> spending limit, so your Agent cannot
+                  sign them for you: you sign them yourself.
+                </span>
+              </p>
+            </div>
+          )}
+
           <div className="sign-all-body">
             <section className="sign-all-shared" aria-labelledby={sharedId}>
               <h3 id={sharedId}>Cancellation, the same in every contract</h3>
@@ -155,8 +171,16 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
             <p className="sign-all-signature">
               <PenLine size={16} aria-hidden="true" />
               <span>
-                You sign as <strong>{ORGANISER_NAME}</strong> via Ana's agent mandate, {formatLongDate(getToday(state))}. Each
-                request goes to its supplier, who countersigns on confirming.
+                {over > 0 ? (
+                  <>
+                    You sign as <strong>{ORGANISER_NAME}</strong>, yourself, {formatLongDate(getToday(state))}.
+                  </>
+                ) : (
+                  <>
+                    You sign as <strong>{ORGANISER_NAME}</strong> via Ana's agent mandate, {formatLongDate(getToday(state))}.
+                  </>
+                )}{" "}
+                Each request goes to its supplier, who countersigns on confirming.
               </span>
             </p>
             <div className="sign-all-actions">

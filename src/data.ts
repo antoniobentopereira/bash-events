@@ -25,7 +25,6 @@ export const ACTIVE_EVENT = {
   startTime: "20:00",
   endTime: "03:00",
   draftBanner: "Drafted on Bash by Ana's agent, please review",
-  draftReviewedBanner: "Drafted by Ana's agent, reviewed by Ana",
 };
 
 /** Ana's finished events. The cover is a venue photo from the catalogue (a stem in src/assets/photos). */
@@ -153,6 +152,9 @@ export const RATINGS: { featureId: string; stars: number; comment: string }[] = 
   { featureId: "bar", stars: 4, comment: "Ice ran low, but the Ops centre fixed it fast." },
 ];
 
+/** The sound rating's comment when Ana kept the bigger system the Guardian's tip would have swapped. */
+export const SOUND_KEPT_COMMENT = "Clear sound all night, from the waltz to the last song.";
+
 export type PaymentRule = "Before" | "At the start" | "After" | "Split";
 
 /** The parts of Rio (and the mountains above it) a supplier serves; a venue sits in one. */
@@ -208,6 +210,7 @@ export type VenueType =
   | "Beachfront house"
   | "Beach club"
   | "Rooftop"
+  | "Floating deck"
   | "Event centre"
   | "Meeting room"
   | "Hotel function room"

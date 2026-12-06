@@ -1,7 +1,11 @@
 import { Phone, X } from "lucide-react";
-import { createContext, useCallback, useContext, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useId, useRef, useState, type ReactNode } from "react";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS } from "../data";
+import { partyMoment } from "../event-state/eventState";
+import { useEventState } from "../event-state/store";
 import { GuardianTip } from "./GuardianTip";
+import { guardianReplies, type GuardianReply } from "./guardianReplies";
+import { PortraitAvatar } from "../visuals/SupplierPicture";
 
 interface OpenOptions {
   /** Open with Call already showing her hours. */
@@ -75,12 +79,20 @@ function Thread({
   showCall: () => void;
 }) {
   const hoursId = useId();
+  const state = useEventState();
+  const replies = guardianReplies(state);
+  const [asked, setAsked] = useState<GuardianReply[]>([]);
+  const left = replies.filter((r) => !asked.some((a) => a.question === r.question));
+  const moment = partyMoment(state);
+  const greeting = {
+    before: `Hi Ana. I went through your Agent's draft for ${ACTIVE_EVENT.name}.`,
+    night: "Hi Ana. Tonight's the night: I'm on call until the last guest leaves.",
+    after: "Hi Ana. What a party. I'm here for the wrap up.",
+  }[moment];
   return (
     <div className="guardian-panel-body">
       <header className="guardian-panel-header">
-        <span className="avatar" aria-hidden="true">
-          {GUARDIAN_INITIALS}
-        </span>
+        <PortraitAvatar id="juliana" initials={GUARDIAN_INITIALS} />
         <div>
           <h2 id={titleId}>{GUARDIAN.name}</h2>
           <p>Your named Guardian</p>
@@ -91,18 +103,43 @@ function Thread({
         </button>
       </header>
 
-      <ol className="guardian-thread" aria-label={`Conversation with ${GUARDIAN.name}`}>
+      <ol className="guardian-thread" aria-label={`Conversation with ${GUARDIAN.name}`} aria-live="polite">
         <li className="guardian-message">
           <span className="visually-hidden">{GUARDIAN.name}: </span>
-          <p>Hi Ana. I went through your Agent's draft for {ACTIVE_EVENT.name}.</p>
+          <p>{greeting}</p>
         </li>
-        <li className="guardian-message">
-          <span className="visually-hidden">{GUARDIAN.name}: </span>
-          <GuardianTip afterApply={close} />
-        </li>
+        {/* From party day on, her greeting says it all: the card's third-person line would repeat it. */}
+        {moment === "before" && (
+          <li className="guardian-message">
+            <span className="visually-hidden">{GUARDIAN.name}: </span>
+            <GuardianTip afterApply={close} />
+          </li>
+        )}
+        {asked.map((reply) => (
+          <Fragment key={reply.question}>
+            <li className="guardian-message guardian-message-ana">
+              <span className="visually-hidden">You: </span>
+              <p>{reply.question}</p>
+            </li>
+            <li className="guardian-message">
+              <span className="visually-hidden">{GUARDIAN.name}: </span>
+              <p>{reply.answer}</p>
+            </li>
+          </Fragment>
+        ))}
       </ol>
 
       <footer className="guardian-panel-foot">
+        {/* Scripted replies for this moment of the event: the panel is a demo, not a live chat (critique F8). */}
+        {left.length > 0 && (
+          <div className="guardian-replies" role="group" aria-label="Ask Juliana">
+            {left.map((reply) => (
+              <button key={reply.question} type="button" className="btn-small" onClick={() => setAsked([...asked, reply])}>
+                {reply.question}
+              </button>
+            ))}
+          </div>
+        )}
         {callShown && (
           <p id={hoursId} className="guardian-call-note" role="status">
             {GUARDIAN.name} takes calls {GUARDIAN.callHours}. Bash's ops centre covers the night.

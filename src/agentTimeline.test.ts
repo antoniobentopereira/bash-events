@@ -85,4 +85,14 @@ describe("Agents timeline: contracts signed via the Mandate", () => {
     expect(signed.map((e) => e.date)).toEqual([OPENING_DATE, CONFIRMATION_DATE]);
     expect(signed[0].text).toMatch(/^Signed 1 Standard contract for you/);
   });
+
+  test("over the Mandate's limit, Ana signed herself: the entry says so, and is not the Agent's", () => {
+    const draft = choosePackage(agentsDraft(), "venue", "venue-terraco-lagoa-rental");
+    const signed = agentTimeline(reviewAndSignAll(draft)).filter((e) => e.step === "signed" || e.step === "you-signed");
+    expect(signed).toHaveLength(1);
+    expect(signed[0].step).toBe("you-signed");
+    expect(signed[0].text).toBe(
+      `You signed 12 Standard contracts yourself, ${formatMoney(138_500)} in all: over the Mandate's ${formatMoney(130_000)} limit, so they needed you.`,
+    );
+  });
 });

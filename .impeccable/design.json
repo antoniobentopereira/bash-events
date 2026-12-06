@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T22:15:08.912Z",
+  "generatedAt": "2026-12-06T05:45:11.000Z",
   "title": "Design System: Bash",
   "extensions": {
     "colorMeta": {
@@ -447,9 +447,9 @@
       "name": "Sidebar Journey Rail",
       "kind": "nav",
       "refersTo": "sidebar",
-      "description": "The event's Event phases, done / now / later, with the module items indented under each; mist wash on the current page.",
-      "html": "<nav class=\"ds-rail\" aria-label=\"Event\"><div class=\"ds-phase ds-done\"><span class=\"ds-dot\"></span>Plan</div><a href=\"#\" class=\"ds-item\" aria-current=\"page\">Event overview</a><div class=\"ds-phase ds-now\"><span class=\"ds-dot\"></span>Book<span class=\"ds-now-pill\">Now</span></div><a href=\"#\" class=\"ds-item\">Contracts</a><div class=\"ds-phase\"><span class=\"ds-dot\"></span>Pay</div><a href=\"#\" class=\"ds-item\">Wallet</a></nav>",
-      "css": ".ds-rail { display: grid; gap: 4px; width: 220px; padding: 12px; background: #fff; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; color: #3D4A70; } .ds-phase { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #0E1632; } .ds-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #AFB4C4; box-sizing: border-box; } .ds-done .ds-dot { background: #2EC4B6; border-color: #2EC4B6; } .ds-now .ds-dot { border-color: #255191; box-shadow: inset 0 0 0 3px #fff; background: #255191; } .ds-now-pill { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: #E7EEF8; color: #255191; font-weight: 500; } .ds-item { margin-left: 22px; padding: 6px 12px; border-radius: 999px; color: #3D4A70; text-decoration: none; } .ds-item:hover, .ds-item[aria-current=\"page\"] { background: #E7EEF8; color: #0E1632; } .ds-item:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
+      "description": "The event's Event phases, done / now / later, with the module items indented under each; mist wash on the current page. The Now pill is an outline (1px deep blue, no fill), never the current page's mist wash.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Platform\"><div class=\"ds-phase ds-done\"><span class=\"ds-dot\"></span>Plan</div><a href=\"#\" class=\"ds-item\" aria-current=\"page\">Event overview</a><div class=\"ds-phase ds-now\"><span class=\"ds-dot\"></span>Book<span class=\"ds-now-pill\">Now</span></div><a href=\"#\" class=\"ds-item\">Contracts</a><div class=\"ds-phase\"><span class=\"ds-dot\"></span>Pay</div><a href=\"#\" class=\"ds-item\">Wallet</a></nav>",
+      "css": ".ds-rail { display: grid; gap: 4px; width: 220px; padding: 12px; background: #fff; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; color: #3D4A70; } .ds-phase { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #0E1632; } .ds-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #AFB4C4; box-sizing: border-box; } .ds-done .ds-dot { background: #2EC4B6; border-color: #2EC4B6; } .ds-now .ds-dot { border-color: #255191; box-shadow: inset 0 0 0 3px #fff; background: #255191; } .ds-now-pill { margin-left: auto; padding: 1px 8px; border: 1px solid #255191; border-radius: 999px; color: #255191; font-weight: 500; } .ds-item { margin-left: 22px; padding: 6px 12px; border-radius: 999px; color: #3D4A70; text-decoration: none; } .ds-item:hover, .ds-item[aria-current=\"page\"] { background: #E7EEF8; color: #0E1632; } .ds-item:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
     },
     {
       "name": "Next Step Card",
@@ -458,6 +458,14 @@
       "description": "The one action Bash suggests now, read from the event state; mist frame, the screen's one filled action, and outside the Tour a dashed demo pointer while suppliers confirm.",
       "html": "<section class=\"ds-next\"><h3><span class=\"ds-next-label\">Next step</span>Waiting for suppliers</h3><p>12 suppliers confirming on Bash, countersigning their contracts.</p><p class=\"ds-next-wait\">Expected by Wednesday 14 March 2035</p><p class=\"ds-demo-pointer\"><span class=\"ds-tag\">demo</span>In this demo, you confirm for the suppliers.<button>Open the Demo control</button></p></section>",
       "css": ".ds-next { display: grid; justify-items: start; gap: 12px; padding: 24px; background: #fff; border: 1px solid #C3D3EC; border-radius: 16px; font: 400 14px/1.45 \"Clash Grotesk\", system-ui, sans-serif; color: #0E1632; } .ds-next h3 { display: flex; gap: 12px; align-items: center; margin: 0; font-size: 20px; font-weight: 600; } .ds-next-label { padding: 2px 12px 2px 8px; border-radius: 999px; background: #E7EEF8; color: #255191; font-size: 13px; font-weight: 500; } .ds-next p { margin: 0; color: #3D4A70; } .ds-next-wait { font-weight: 500; color: #0E1632; } .ds-demo-pointer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 8px 8px 12px; border: 1px dashed #AFB4C4; border-radius: 8px; } .ds-tag { padding: 1px 8px; border-radius: 999px; background: #E4E5EB; color: #3D4A70; font-size: 11px; font-weight: 500; } .ds-demo-pointer button { padding: 4px 12px; border: 1px dashed #AFB4C4; border-radius: 999px; background: transparent; color: #3D4A70; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-demo-pointer button:hover { background: #EDEEF2; border-color: #828AA3; } .ds-demo-pointer button:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; }"
+    },
+    {
+      "name": "Portrait Avatar",
+      "kind": "custom",
+      "refersTo": "avatar",
+      "description": "A person's 32px round avatar: their AI portrait's face, or initials on deep blue until it is in. Decorative beside the name.",
+      "html": "<span class=\"ds-avatar-row\"><span class=\"ds-avatar\" aria-hidden=\"true\">JC</span><span><strong>Juliana Costa</strong><br><small>Your Guardian</small></span></span>",
+      "css": ".ds-avatar-row { display: inline-flex; align-items: center; gap: 12px; font: 500 13px/1.3 \"Clash Grotesk\", system-ui, sans-serif; color: #0E1632; } .ds-avatar-row small { color: #5B6585; font-size: 12px; } .ds-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #255191; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; object-fit: cover; }"
     }
   ],
   "narrative": {

@@ -8,6 +8,7 @@ import {
   ListChecks,
   MessageSquareText,
   PackageCheck,
+  PenLine,
   Search,
   Send,
   ShieldCheck,
@@ -31,6 +32,7 @@ const STEP_ICONS: Record<AgentStep, LucideIcon> = {
   dates: CalendarX2,
   handover: Send,
   signed: FileSignature,
+  "you-signed": PenLine,
 };
 
 /**
@@ -65,7 +67,17 @@ export default function Agents() {
             <span className="stat-label">Spending limit</span>
             <span className="numbers mandate-limit-value">{formatMoney(MANDATE.spendingLimit)}</span>
             <span className="mandate-limit-note">
-              Your budget. {signed > 0 ? <>{keepCurrency(formatMoney(signed))} signed so far.</> : "Nothing signed yet."}
+              Your budget.{" "}
+              {signed === 0 ? (
+                "Nothing signed yet."
+              ) : signed > MANDATE.spendingLimit ? (
+                <>
+                  {keepCurrency(formatMoney(signed))} signed so far, {keepCurrency(formatMoney(signed - MANDATE.spendingLimit))}{" "}
+                  over the limit: you signed past it yourself.
+                </>
+              ) : (
+                <>{keepCurrency(formatMoney(signed))} signed so far.</>
+              )}
             </span>
           </div>
 

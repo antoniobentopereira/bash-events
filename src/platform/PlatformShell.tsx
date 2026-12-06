@@ -1,4 +1,4 @@
-import { CalendarDays, Menu, Users, X } from "lucide-react";
+import { CalendarDays, Menu, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -12,6 +12,7 @@ import { Announcer } from "../ui/Announcer";
 import { DemoControl, DemoHelpers, MENU_SHEET_ID, SHEET_HELPERS } from "./DemoControl";
 import { GuardianPanelProvider } from "./GuardianPanel";
 import { Sidebar } from "./Sidebar";
+import { PortraitAvatar } from "../visuals/SupplierPicture";
 
 /** The Guardian panel is available from every Platform screen, so its provider wraps the whole shell. */
 export default function PlatformShell() {
@@ -27,6 +28,7 @@ function Shell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const sheet = useRef<HTMLDialogElement>(null);
+  const main = useRef<HTMLElement>(null);
 
   // Choosing a screen in the phone sheet closes it; the dialog then returns focus to the menu button.
   useEffect(() => {
@@ -59,6 +61,10 @@ function Shell() {
 
   return (
     <div className="platform" onClick={onClick}>
+      {/* A button, not an #anchor: hash routes would read the anchor as a page (audit N5). */}
+      <button type="button" className="skip-link" onClick={() => main.current?.focus()}>
+        Skip to content
+      </button>
       <header className="platform-top-bar">
         <button
           type="button"
@@ -73,7 +79,7 @@ function Shell() {
           <Wordmark onDark small />
         </Link>
         <span className="top-bar-user">
-          <Users size={16} aria-hidden="true" />
+          <PortraitAvatar id="ana" initials="AR" className="avatar-small" />
           {ORGANISER_LABEL}
         </span>
         <span className="today">
@@ -90,7 +96,7 @@ function Shell() {
         <aside className="platform-sidebar">
           <Sidebar idPrefix="sidebar" />
         </aside>
-        <main className="platform-main">
+        <main ref={main} tabIndex={-1} className="platform-main">
           <Outlet />
         </main>
       </div>

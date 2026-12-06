@@ -4,12 +4,10 @@ import { Link } from "react-router-dom";
 import { ACTIVE_EVENT } from "../data";
 import { formatLongDate } from "../dates";
 import {
-  PAYMENT_DATES,
   amountDueNow,
   approvePayments,
   daysToParty,
   expectedConfirmation,
-  finalise,
   getFeatures,
   getPaymentsDue,
   looksGood,
@@ -30,6 +28,7 @@ import { InfoPopover } from "../ui/InfoPopover";
 import { openDemoControl } from "./DemoControl";
 import { SignAllButton } from "./SignAllDialog";
 import { FundWalletButton } from "./FundWalletDialog";
+import { FinaliseButton } from "./FinaliseDialog";
 
 /**
  * The Next step card: the one action Bash suggests Ana does now, read from the event state. It holds
@@ -173,13 +172,7 @@ export function NextStepCard() {
     },
     Finalise: {
       text: "The party is over. Finalise to send the final payments and close the event.",
-      action: (
-        <button type="button" className="btn-primary" onClick={() =>
-            run(() => act(finalise), "Event finalised: every final payment is paid.")
-          }>
-          Finalise the event ({formatLongDate(PAYMENT_DATES.dayAfter)})
-        </button>
-      ),
+      action: <FinaliseButton primary afterFinalise={() => heading.current?.focus()} />,
     },
     "Withdraw what's left": {
       text: (
@@ -196,7 +189,7 @@ export function NextStepCard() {
       ),
     },
     "All done": {
-      text: `${ACTIVE_EVENT.name} is closed and every supplier is paid. Rate your suppliers and see where the money went.`,
+      text: `${ACTIVE_EVENT.name} is closed and every supplier is paid. See where the money went and how you rated your suppliers.`,
       action: (
         <Link to="/platform/financials" className="btn btn-primary">
           See Financials and ratings
@@ -212,7 +205,7 @@ export function NextStepCard() {
       <h2 id="next-step-title" ref={heading} tabIndex={-1}>
         <span className="next-step-label">
           <Icon size={14} aria-hidden="true" />
-          Next step
+          {step === "All done" ? "Wrapped up" : "Next step"}
         </span>
         <span className="next-step-title">{step}</span>
       </h2>
