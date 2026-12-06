@@ -62,6 +62,14 @@ _Avoid_: Event dashboard, event home, plan page
 The 3D preview on the Event overview that is the way into the 3D Studio ("View in Studio").
 _Avoid_: Thumbnail, 3D button
 
+**3D Studio**:
+The Platform's module where an event is seen in 3D in its chosen venue, before it exists.
+_Avoid_: 3D view, viewer, simulator
+
+**Venue twin**:
+The 3D model of a venue that the 3D Studio places an event's features in. A venue without one has not been scanned yet.
+_Avoid_: 3D model, scan, render
+
 **Guardian**:
 The person or team accountable for an event; in the Platform, a card that shows their tips (e.g. "the sound system is bigger than this party needs") and opens a chat or a call during business hours. Who the Guardian is follows from the Bash plan and the event's size: pooled on small personal events, a named person above about R$50k, a team on Business and Enterprise.
 _Avoid_: Account manager, support agent, concierge, warden
