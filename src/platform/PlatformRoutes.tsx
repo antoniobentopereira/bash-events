@@ -2,7 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import PlatformShell from "./PlatformShell";
 import WorkspaceHome from "./WorkspaceHome";
 import EventOverview from "./EventOverview";
-import StudioComingSoon from "./StudioComingSoon";
+import Studio from "./studio/Studio";
 import CategoryPage from "./marketplace/CategoryPage";
 import MarketplaceHome from "./marketplace/MarketplaceHome";
 import SupplierPage from "./marketplace/SupplierPage";
@@ -27,7 +27,7 @@ export default function PlatformRoutes() {
         <Route path="marketplace" element={<MarketplaceHome />} />
         <Route path="marketplace/:categoryId" element={<CategoryPage />} />
         <Route path="marketplace/:categoryId/:supplierId" element={<SupplierPage />} />
-        <Route path="studio" element={<StudioComingSoon />} />
+        <Route path="studio" element={<Studio />} />
         <Route path="contracts" element={<Contracts />} />
         <Route path="wallet" element={<Wallet />} />
         <Route path="financials" element={<Financials />} />

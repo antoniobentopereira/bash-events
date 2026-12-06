@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   base: "./",
   plugins: [react()],
+  // The 3D Studio's chunk (three.js, react-three-fiber, drei) is about 940 kB, fetched only on the Studio route.
+  build: { chunkSizeWarningLimit: 1000 },
   test: {
     // Only the event state module is tested automatically (ADR 0002); screens are checked by eye.
     include: ["src/**/*.test.ts"],

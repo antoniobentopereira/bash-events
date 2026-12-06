@@ -230,7 +230,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/studio",
-    caption: "View in Studio: Ana walks through the party in 3D before it exists. (The 3D Studio is coming soon.)",
+    caption: "View in Studio: Ana sees the party in 3D, in the venue she chose, before it exists.",
     actions: noActions,
     target: ["studioCard"],
   },

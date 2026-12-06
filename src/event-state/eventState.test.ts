@@ -896,12 +896,6 @@ describe("the Marketplace", () => {
     }
   });
 
-  it("marks 2 or 3 venues as 3D Studio candidates", () => {
-    const candidates = allSuppliers("venue").filter((v) => v.venue?.studioCandidate);
-    expect(candidates.length).toBeGreaterThanOrEqual(2);
-    expect(candidates.length).toBeLessThanOrEqual(3);
-  });
-
   it("shows 5 of the 14 venues as fitting 250 guests on 21 April in the West Zone", () => {
     expect(suppliersThatFit("venue").map((v) => v.name)).toEqual([
       "Casa Amendoeira",

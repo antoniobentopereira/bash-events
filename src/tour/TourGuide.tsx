@@ -17,7 +17,8 @@ const SELECTORS: Record<TourTarget, string> = {
   // The pills and the lines that explain them: the choice depends on both (critique 4c F3).
   paymentMode: '.segmented[aria-label="Payment mode"], .mode-notes',
   guardianCard: ".guardian-card",
-  studioCard: ".coming-soon",
+  // The canvas, or the line standing in for it (not scanned, no WebGL); ticket 46 settles step 6.
+  studioCard: ".studio-stage",
   featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
   walletBalance: ".stat-grid > *",
   checkIn: ".live-card",

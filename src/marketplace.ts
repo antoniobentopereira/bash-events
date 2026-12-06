@@ -63,20 +63,20 @@ function supplier(category: CategoryId, id: string, name: string, options: Suppl
   };
 }
 
-interface VenueSpec extends Omit<VenueFacts, "studioCandidate"> {
+interface VenueSpec extends Omit<VenueFacts, "hasVenueTwin"> {
   area: Area;
   price: number;
   paymentRule: PaymentRule;
   rating: number;
   includes: string[];
-  studioCandidate?: boolean;
+  hasVenueTwin?: boolean;
   booked?: boolean;
   commissionRate?: number;
 }
 
 /** A venue sells one Rental package, for up to its capacity, with a sinal. */
 function venue(id: string, name: string, spec: VenueSpec): Supplier {
-  const { area, price, paymentRule, rating, includes, booked, commissionRate, studioCandidate = false, ...facts } = spec;
+  const { area, price, paymentRule, rating, includes, booked, commissionRate, hasVenueTwin = false, ...facts } = spec;
   const rental: Package = { id: `${id}-rental`, name: "Rental", price, requiresSinal: true, paymentRule, rating, maxGuests: facts.capacity, includes };
   return {
     id,
@@ -86,7 +86,7 @@ function venue(id: string, name: string, spec: VenueSpec): Supplier {
     areas: [area],
     bookedDates: booked ? [PARTY_DAY] : [],
     packages: [rental],
-    venue: { ...facts, studioCandidate },
+    venue: { ...facts, hasVenueTwin },
   };
 }
 
@@ -96,31 +96,36 @@ export const VENUES: Supplier[] = [
   venue("venue-amendoeira", "Casa Amendoeira", {
     type: "Party hall", neighbourhood: "Barra da Tijuca", area: "West Zone", capacity: 280,
     style: "A garden hall under a glass roof, with a dance floor opening onto the lawn",
-    price: 30_000, paymentRule: "Split", rating: 4.9, commissionRate: VERIFIED, studioCandidate: true,
+    price: 30_000, paymentRule: "Split", rating: 4.9, commissionRate: VERIFIED,
+    hasVenueTwin: true,
     includes: ["Generator", "Cleaning", "Tables and chairs", "Air-conditioning", "Until 04:00"],
   }),
   venue("venue-terraco-lagoa", "Terraço da Lagoa", {
     type: "Beachfront house", neighbourhood: "Barra da Tijuca", area: "West Zone", capacity: 300,
     style: "A beachfront house with a deck and pool, ending at 02:00",
     price: 42_000, paymentRule: "Split", rating: 4.8,
+    hasVenueTwin: true,
     includes: ["Generator", "Cleaning", "Tables and chairs", "Pool deck"],
   }),
   venue("venue-galpao-recreio", "Galpão Recreio", {
     type: "Loft", neighbourhood: "Recreio dos Bandeirantes", area: "West Zone", capacity: 350,
     style: "A converted warehouse with exposed brick and a mezzanine",
     price: 26_000, paymentRule: "Before", rating: 4.6,
+    hasVenueTwin: true,
     includes: ["Generator", "Cleaning", "Tables and chairs", "Loading bay"],
   }),
   venue("venue-sitio-bromelias", "Sítio das Bromélias", {
     type: "Ranch", neighbourhood: "Vargem Grande", area: "West Zone", capacity: 500,
     style: "A hillside ranch with lawns, pools and a covered hall in the trees",
-    price: 22_000, paymentRule: "Before", rating: 4.7, studioCandidate: true,
+    price: 22_000, paymentRule: "Before", rating: 4.7,
+    hasVenueTwin: true,
     includes: ["Generator", "Cleaning", "Covered hall", "No end time"],
   }),
   venue("venue-centro-atlantico", "Centro de Eventos Atlântico", {
     type: "Event centre", neighbourhood: "Barra da Tijuca", area: "West Zone", capacity: 300,
     style: "Four air-conditioned halls on one business-centre floor, open to outside suppliers",
     price: 9_000, paymentRule: "Split", rating: 4.4,
+    hasVenueTwin: true,
     includes: ["Cleaning", "Tables and chairs", "Air-conditioning", "Until 06:00"],
   }),
   venue("venue-clube-pontal", "Clube do Pontal", {
@@ -160,7 +165,7 @@ export const VENUES: Supplier[] = [
     includes: ["Cleaning", "Lounge furniture", "Bar counter"],
   }),
   venue("venue-casarao-mangueiras", "Casarão das Mangueiras", {
-    type: "Mansion", neighbourhood: "Santa Teresa", area: "Centre", capacity: 500, studioCandidate: true,
+    type: "Mansion", neighbourhood: "Santa Teresa", area: "Centre", capacity: 500,
     style: "A colonial house among mango trees with a view of the bay, no hour limit",
     price: 25_000, paymentRule: "Before", rating: 4.9,
     includes: ["Cleaning", "Dimmable lighting", "Property guards", "Coordinator"],

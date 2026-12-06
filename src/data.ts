@@ -226,8 +226,8 @@ export interface VenueFacts {
   neighbourhood: string;
   capacity: number;
   style: string;
-  /** Has a good photo set: a candidate for the 3D Studio in stage 5. */
-  studioCandidate: boolean;
+  /** Has a Venue twin: the 3D Studio can show the event in it (the 5 venues that fit Ana's event). */
+  hasVenueTwin: boolean;
 }
 
 export interface Supplier {
