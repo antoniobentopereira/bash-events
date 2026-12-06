@@ -1,5 +1,6 @@
 import { STAGE } from "../HeroStage";
-import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Scene, type Spot } from "./scene";
+import type { Point } from "./buildPlan";
+import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Scene } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
@@ -17,8 +18,8 @@ export type WorldState = {
   /** The brief card: its centre while carried upright, how flat it lies on the floor (0 to 1), its opacity. */
   card: { x: number; y: number; flat: number; opacity: number };
   agents: AgentCursor[];
-  /** Which stop on the swarm's route it is working at (see `stepSwarm`), and its opacity. */
-  swarm: { stop: number; opacity: number };
+  /** The Bash swarm's opacity (where each cursor is comes from the build plan, see `cursorAt`). */
+  swarm: { opacity: number };
   /**
    * The Guardian's cursor, plus its tick badge (how far the check is drawn, the badge's opacity) and the ring the
    * tick sends across the floor: 0 to 1 as it spreads, out to `reach` metres from the tick point.
@@ -28,7 +29,6 @@ export type WorldState = {
   crowd: { t: number; opacity: number };
 };
 
-export type SwarmCursor = { x: number; y: number; ox: number; oy: number; phase: number; follow: number };
 
 export type Dot = {
   path: [number, number][]; // outside, gate, any waypoints, spot (floor metres)
@@ -74,7 +74,7 @@ const CROWD_COLOUR_COUNT = 6;
 /** Deep blue, the last crowd colour, all but vanishes on the night ground, so those dots appear once on the floor. */
 const DEEP_BLUE_DOT = CROWD_COLOUR_COUNT - 1;
 
-/** A small seeded random generator, so the crowd and the swarm lay out the same way every visit. */
+/** A small seeded random generator, so the crowd lays out the same way every visit. */
 export function seeded(seed: number) {
   let a = seed;
   return () => {
@@ -83,15 +83,6 @@ export function seeded(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-export function makeSwarm(count: number): SwarmCursor[] {
-  const rand = seeded(15);
-  return Array.from({ length: count }, (_, i) => {
-    const angle = (i / count) * Math.PI * 2 + rand() * 0.6;
-    const radius = i === 0 ? 0 : 0.35 + rand() * 0.65;
-    return { x: 0, y: 0, ox: Math.cos(angle) * radius, oy: Math.sin(angle) * radius, phase: rand() * Math.PI * 2, follow: 5 + rand() * 3.5 };
-  });
 }
 
 /**
@@ -147,31 +138,7 @@ const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/**
- * Moves the swarm's cursors toward their spots at the swarm's current stop. A stop is a list of spots (one per
- * shape of a piece); cursor i takes spot i, wrapping round, or, when the piece has more shapes than cursors, a
- * spot spread evenly through the list, so the whole piece gets worked on. Each cursor eases toward its spot at
- * its own pace, which makes the flock. `dt` in seconds.
- */
-export function stepSwarm(swarm: SwarmCursor[], route: Spot[][], state: WorldState, clock: number, dt: number) {
-  const stop = route[Math.round(state.swarm.stop)] ?? route[0];
-  swarm.forEach((c, i) => {
-    const spot = stop.length > swarm.length ? stop[Math.floor((i * stop.length) / swarm.length)] : stop[i % stop.length];
-    const spread = stop.length > 1 ? 0.35 : 0.8;
-    const gx = spot.x + c.ox * Math.min(spot.rx, 200) * spread + Math.sin(clock * 2.1 + c.phase) * 6;
-    const gy = spot.y + c.oy * Math.min(spot.ry, 120) * spread + Math.cos(clock * 1.7 + c.phase) * 4;
-    if (state.swarm.opacity === 0 || dt === 0) {
-      c.x = gx;
-      c.y = gy;
-    } else {
-      const f = 1 - Math.exp(-dt * c.follow);
-      c.x += (gx - c.x) * f;
-      c.y += (gy - c.y) * f;
-    }
-  });
-}
-
-export function drawWorld(view: View, colours: Palette, scene: Scene, state: WorldState, swarm: SwarmCursor[], dots: Dot[], clock: number, zoom: number) {
+export function drawWorld(view: View, colours: Palette, scene: Scene, state: WorldState, swarm: Point[], dots: Dot[], clock: number, zoom: number) {
   const { ctx } = view;
   const { k, pxPerUnit } = scaleOf(view, zoom);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

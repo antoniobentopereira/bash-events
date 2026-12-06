@@ -109,32 +109,6 @@ export function pieceDistance(piece: Piece, x: number, y: number): number {
   return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
 }
 
-/** A spot the swarm's cursors gather on: a point on screen and the half-size of the area they spread over. */
-export type Spot = { x: number; y: number; rx: number; ry: number };
-
-/** Where the swarm works on a piece: one spot per shape, on screen (a cursor per shape, in turn). */
-export function pieceSpots(scene: Scene, piece: Piece): Spot[] {
-  return piece.shapes.map((s) => {
-    let corners: [number, number, number][];
-    if (s.kind === "box") {
-      corners = [s.x0, s.x1].flatMap((x) => [s.y0, s.y1].map((y): [number, number, number] => [x, y, s.z1]));
-    } else {
-      const top = (s.z0 ?? 0) + s.h;
-      corners = [
-        [s.x - s.r, s.y - s.r, top],
-        [s.x + s.r, s.y + s.r, top],
-        [s.x - s.r, s.y + s.r, top],
-        [s.x + s.r, s.y - s.r, top],
-      ];
-    }
-    const points = corners.map(([x, y, z]) => project(scene.floor, x, y, z));
-    const xs = points.map((p) => p[0]);
-    const ys = points.map((p) => p[1]);
-    const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    return { x: (minX + maxX) / 2, y: (minY + maxY) / 2, rx: (maxX - minX) / 2, ry: (maxY - minY) / 2 };
-  });
-}
-
 /* Scene 1: Ana's festa de 15. A hall 26 by 22 m on a 32 m floor; the front stays open to the view. */
 
 const TABLE_SPOTS: [number, number][] = [

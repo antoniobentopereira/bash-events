@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { HeroStage, STAGE } from "../HeroStage";
-import { drawWorld, makeCrowd, makeSwarm, readPalette, stepSwarm, type View, type WorldState } from "./draw";
-import { pieceDistance, pieceSpots, project, SCENES, zoomAbout, type Scene, type Spot } from "./scene";
+import { cursorAt, planBuild, type PlanLine, type Point } from "./buildPlan";
+import { drawWorld, makeCrowd, readPalette, type View, type WorldState } from "./draw";
+import { pieceDistance, project, SCENES, zoomAbout, type Scene } from "./scene";
 import { fineGridOpacity, FloorGrid, gridTransform } from "./FloorGrid";
 import { ScenePieces } from "./ScenePieces";
 
@@ -26,9 +27,8 @@ const T = {
   settle: 1.15,
   agentsOut: 1.55,
   swarmIn: 1.6,
+  /** About when the first lines are drawn: the brief card fades from here. */
   build: 1.85,
-  travel: 0.2,
-  dwell: 0.42,
   crowdFor: 1.7,
   // Shortened in ticket 61 (critique F8) from 2 s; with the crowd's last steps, the finished scene still holds
   // about 2 s, as Antonio's feel review asked (ticket 58).
@@ -36,12 +36,11 @@ const T = {
 };
 
 /**
- * The beats after the build, timed from when the scene's last piece is built (so a scene with more pieces
- * simply runs longer). Seven pieces (the festa, the tennis open) make a cycle of about 12.4 s, six (the wedding,
- * the convention) about 11.8 s.
+ * The beats after the build, timed from when the swarm's last line is drawn (`buildFor` s after it comes in, see
+ * BUILD). A cycle is about 12 to 13 s.
  */
-function cycle(pieceCount: number) {
-  const built = T.build + pieceCount * (T.travel + T.dwell);
+function cycle(buildFor: number) {
+  const built = T.swarmIn + buildFor;
   const guardianIn = built + 0.05;
   const press = guardianIn + 0.7;
   const crowd = guardianIn + 1.55;
@@ -71,6 +70,26 @@ const SOLID = {
 };
 
 const SWARM = { desktop: 10, phone: 5 };
+
+/**
+ * The build: each Bash cursor draws whole lines on its own (`buildPlan.ts`), the plan fitted to 4.2 to 5.2 s
+ * whatever the scene's line count. Each line is sampled at `samples` points for the cursor's tip to follow.
+ */
+const BUILD = { budget: [4.2, 5.2] as [number, number], samples: 32 };
+
+/** Where the swarm waits off stage: off the right edge at mid-height, clear of the caption above the back corner. */
+const SWARM_HOME: Point = { x: STAGE.width + 100, y: STAGE.height * 0.35 };
+
+/** A wireframe line's outline in stage units, from where its dash starts drawing. */
+function sampleLine(el: SVGGeometryElement, samples: number): PlanLine {
+  const length = el.getTotalLength();
+  return {
+    points: Array.from({ length: samples + 1 }, (_, i) => {
+      const p = el.getPointAtLength((length * i) / samples);
+      return [p.x, p.y] as [number, number];
+    }),
+  };
+}
 
 /** Which corners of the brief card the Agents carry it by: bottom left, top right (their labels fall off the paper). */
 const HOLDS = [
@@ -103,7 +122,10 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(max-width: 59.99rem)").matches;
     const colours = readPalette(root);
-    const swarm = makeSwarm(phone ? SWARM.phone : SWARM.desktop);
+    const swarmCount = phone ? SWARM.phone : SWARM.desktop;
+    // Each cursor's own spot off stage, spread a little so they don't come in stacked.
+    const homes: Point[] = Array.from({ length: swarmCount }, (_, i) => ({ x: SWARM_HOME.x + (i % 3) * 24, y: SWARM_HOME.y + (i - swarmCount / 2) * 14 }));
+    const swarm = homes.map((h) => ({ ...h }));
 
     // The camera: the floor size it frames, in metres, and which scene the canvas draws.
     const camera = { floor: scenes[0].floor, scene: 0 };
@@ -163,10 +185,9 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       const solids = pieces.map((p) => p.solid);
       const dots = makeCrowd(scene, phone ? Math.round(scene.crowd.count / 2) : scene.crowd.count);
 
-      // Where things come from and go to, in stage units. The swarm's route: in from off the right edge at
-      // mid-height (clear of the caption above the back corner), one stop per piece, out the same way.
-      const offStage: Spot[] = [{ x: STAGE.width + 100, y: STAGE.height * 0.35, rx: 90, ry: 40 }];
-      const route: Spot[][] = [offStage, ...scene.pieces.map((piece) => pieceSpots(scene, piece)), offStage];
+      // The swarm's work plan: every line of the scene, in build order (pieces back to front), shared out.
+      const lines = allLines.map((el) => sampleLine(el as SVGGeometryElement, BUILD.samples));
+      const plan = planBuild(lines, swarmCount, SWARM_HOME, { budget: BUILD.budget });
       const brief = scene.brief;
       const [briefX, briefY] = project(scene.floor, (brief.x0 + brief.x1) / 2, (brief.y0 + brief.y1) / 2);
       // The card is carried in from the upper left, but never from above the canvas's top edge (a brief near
@@ -178,27 +199,27 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       const distances = scene.pieces.map((piece) => pieceDistance(piece, scene.tick.x, scene.tick.y));
       const farthest = Math.max(...distances, 1);
       const [tickX, tickY] = project(scene.floor, scene.tick.x, scene.tick.y, 0.4);
-      const C = cycle(pieces.length);
+      const C = cycle(plan.end);
       const start = offset;
       offset += C.end;
 
       const state: WorldState = {
         card: { x: 0, y: 0, flat: 0, opacity: 0 },
         agents: scene.agents.map((_, i) => ({ x: 0, y: 0, opacity: 0, press: 0, ...HOLDS[i % HOLDS.length] })),
-        swarm: { stop: 0, opacity: 0 },
+        swarm: { opacity: 0 },
         guardian: { x: 0, y: 0, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: 0 },
         crowd: { t: 0, opacity: 0 },
       };
 
-      // Reset at the start of the loop: an empty floor, every piece unbuilt and hidden (a dash at offset 1 still
-      // leaves a sliver, so an unbuilt piece's wires stay at opacity 0 until the swarm draws it). Then, at the
-      // scene's own start, everyone off stage and the camera on this scene.
-      tl.set(allLines, { attr: { "stroke-dashoffset": 1 } }, 0)
-        .set(wires, { opacity: 0 }, 0)
+      // Reset at the start of the loop: an empty floor, every line undrawn and hidden (a dash at offset 1 still
+      // leaves a sliver, so a line stays at opacity 0 until its cursor starts drawing it). Then, at the scene's
+      // own start, everyone off stage and the camera on this scene.
+      tl.set(allLines, { attr: { "stroke-dashoffset": 1 }, opacity: 0 }, 0)
+        .set(wires, { opacity: 1 }, 0)
         .set(solids, { opacity: 0 }, 0)
         .set(camera, { scene: index }, start)
         .set(state.card, { ...carryFrom, flat: 0, opacity: 0 }, start)
-        .set(state.swarm, { stop: 0, opacity: 0 }, start)
+        .set(state.swarm, { opacity: 0 }, start)
         .set(state.guardian, { x: tickX + 240, y: tickY - 200, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: farthest + SOLID.reachPast }, start)
         .set(state.crowd, { t: 0, opacity: 1 }, start)
         .call(() => setCaption(scene.event, scene.beats.brief), [], start + 0.01);
@@ -217,22 +238,18 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
         .to(state.card, { flat: 1, duration: 0.55, ease: "power2.inOut" }, start + T.settle)
         .to(state.card, { opacity: 0, duration: 0.6, ease: "none" }, start + T.build + 0.3);
 
-      // Build: the swarm flies to each piece in turn (its cursors ease there by themselves, see stepSwarm) while
-      // the piece's wireframe draws in.
+      // Build: each line draws in while its cursor traces it (`cursorAt` in `paint`).
       tl.to(state.swarm, { opacity: 1, duration: 0.35, ease: "none" }, start + T.swarmIn).call(
         () => setCaption(scene.event, scene.beats.build),
         [],
         start + T.swarmIn,
       );
-      pieces.forEach((piece, i) => {
-        const at = start + T.build + i * (T.travel + T.dwell);
-        tl.set(state.swarm, { stop: i + 1 }, i ? at : start + T.swarmIn).set(piece.wire, { opacity: 1 }, at + T.travel).to(
-          piece.lines,
-          { attr: { "stroke-dashoffset": 0 }, duration: T.dwell + 0.1, ease: "power1.inOut", stagger: Math.min(0.05, (T.dwell * 0.6) / piece.lines.length) },
-          at + T.travel,
-        );
-      });
-      tl.set(state.swarm, { stop: route.length - 1 }, start + C.built).to(state.swarm, { opacity: 0, duration: 0.5, ease: "power1.in" }, start + C.built + 0.1);
+      for (const stroke of plan.strokes) {
+        const el = allLines[stroke.line];
+        const at = start + T.swarmIn + stroke.drawStart;
+        tl.set(el, { opacity: 1 }, at).to(el, { attr: { "stroke-dashoffset": 0 }, duration: stroke.drawEnd - stroke.drawStart, ease: "none" }, at);
+      }
+      tl.to(state.swarm, { opacity: 0, duration: 0.5, ease: "power1.in" }, start + C.built + 0.2);
 
       // Tick: the Guardian arrives, presses, the check draws in and a ring goes out across the floor; the scene
       // turns solid from the tick outward, each piece as the ring reaches it.
@@ -279,7 +296,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       }
       tl.set({}, {}, start + C.end);
 
-      return { scene, group, state, dots, route, C, tickPoint: { x: tickX, y: tickY } };
+      return { scene, group, state, dots, lines, plan, start, C, tickPoint: { x: tickX, y: tickY } };
     });
 
     // The SVG follows the camera: the floor grid and every scene, zoomed about the floor's centre.
@@ -298,7 +315,9 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     const paint = (dt: number) => {
       frame();
       const w = worlds[camera.scene];
-      stepSwarm(swarm, w.route, w.state, clock, dt);
+      // The swarm's cursors, from the plan at the timeline's time (they move only while it plays).
+      const t = tl.time() - w.start - T.swarmIn;
+      swarm.forEach((c, i) => Object.assign(c, cursorAt(w.plan, w.lines, i, homes[i], t)));
       drawWorld(view, colours, w.scene, w.state, swarm, w.dots, clock, w.scene.floor / camera.floor);
     };
     const resize = () => {
