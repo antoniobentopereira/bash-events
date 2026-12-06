@@ -52,7 +52,7 @@ export function FilmBand() {
                 <span className="film-play-disc" aria-hidden="true">
                   <Play size={28} />
                 </span>
-                Play the film (1:30)
+                Play the film (1:26)
               </button>
             ) : (
               <p className="site-soon-pill film-soon">
