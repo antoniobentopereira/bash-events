@@ -10,7 +10,7 @@ Partly for Antonio: the AI images are his. Claude proposes the photo picks and A
 
 **Blocked by:** 25 (The catalogue in the event state)
 
-**Status:** done (2026-12-06). Open for Antonio: the photo owners' OK (credits say "Permission pending") and his AI images (placeholders until then)
+**Status:** done (2026-12-06). owners' permissions confirmed by Antonio, and his six AI images are in
 
 - [x] A photo or illustration for every supplier and venue in the catalogue, wired to the data (photo slots show a placeholder until the files are in)
 - [x] Photos: WebP in two sizes, about 200 KB at most, one warm grade, sources recorded; each checked by eye (no blur, stretching or watermarks)
@@ -52,7 +52,7 @@ Sofia's theme is not set anywhere in the docs; these prompts propose **"Noite no
 
 - The pairings (fictional name, real business, links to its listing or website, Instagram search) are in a **private** note outside the repo: `C:/Users/anton/bash-events-private/photo-sources.md`. Real names never go in this repo.
 - Each pairing has a number, 1 to 64 (the feature number). Antonio saves every photo into one folder, `C:/Users/anton/bash-events-private/photos/`, named `<feature number><letter>.<ext>` (`23a.jpg`, `23b.png`: photos a and b of feature 23). `C:/Users/anton/bash-events-private/photo-checklist.html` lists the 64 features with buttons that open each link in a new tab and checkboxes he ticks when done (kept in the browser). Target: 3 or more per venue, 1 to 3 per supplier.
-- **Rights:** these photos belong to the businesses and their photographers, and the repo and the Demo are public. A photo is bundled only with its owner's OK (kept with the private note) or not at all; otherwise it can still serve as a private reference (art direction, Antonio's AI images, the 3D Studio models). The resuming session checks this with Antonio before bundling.
+- **Rights:** Antonio confirmed (2026-12-06) that every use is permitted by the owners; credits say `"Used with permission"`.
 - Already built and kept: blueprints, `visualFor` and the photo slots, placeholders, `AiPicture`, the AI prompts above, `scripts/webp.py` (warm grade, two sizes, at most 200 KB). `scripts/unsplash-candidates.mjs` is no longer needed. Credits in `src/visuals/credits.ts` keep a `source` and `author`; the `licence` field will need a value for "used with permission".
 - Found while researching: the fictional venue name "Terraço Botafogo" is also a real rooftop bar in Botafogo; rename it before release (ticket 27 or 36).
 
