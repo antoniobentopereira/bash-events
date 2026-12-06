@@ -1,0 +1,70 @@
+/* Supplier and venue pictures (ticket 26): photos, blueprints and placeholders share one frame. */
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--tint-mist);
+}
+
+/* A photo not bundled yet, or an AI image Antonio has not dropped in: flat mist, an icon, a label. */
+.picture-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+/* Blueprints: fine mist lines on night blue, like the Site's stage. */
+.blueprint {
+  background: var(--night-blue);
+}
+
+.blueprint line,
+.blueprint path,
+.blueprint rect,
+.blueprint circle {
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.blueprint .bp-grid line {
+  stroke-opacity: 0.12;
+}
+
+.blueprint .bp-ground {
+  stroke-opacity: 0.55;
+}
+
+.blueprint .bp-art {
+  stroke-opacity: 0.9;
+}
+
+.blueprint .bp-faint,
+.blueprint .bp-faint * {
+  stroke-opacity: 0.4;
+}
+
+.blueprint .bp-beam,
+.blueprint .bp-beam * {
+  stroke-opacity: 0.35;
+  stroke-dasharray: 3 4;
+}
+
+.blueprint .bp-dim line {
+  stroke-opacity: 0.55;
+}
+
+/* The current choice's card is wide: its picture keeps a card's size (ticket 27 redesigns the Marketplace). */
+.listing-current .picture {
+  max-width: 24rem;
+}

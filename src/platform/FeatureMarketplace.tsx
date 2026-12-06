@@ -7,6 +7,7 @@ import { answersChoice } from "../tour/tourScript";
 import { tourChosePackage, useRingedFeature, useTour, waitingChoice } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { announce } from "../ui/Announcer";
+import { SupplierPicture } from "../visuals/SupplierPicture";
 
 /**
  * The marketplace for one feature category (venue, sound, ...): each supplier's Packages as cards,
@@ -73,6 +74,7 @@ export default function FeatureMarketplace() {
           </p>
         )}
         <div className="listing-main">
+          <SupplierPicture supplier={supplier} pkg={pkg} />
           <div className="listing-head">
             <h3>{supplier.name}</h3>
             {isCurrent && (
