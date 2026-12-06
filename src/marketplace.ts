@@ -229,16 +229,16 @@ export const SUPPLIERS: Supplier[] = [
   ]),
 
   // DJs: per event; the venue or the Sound supplier provides the PA.
-  supplier("dj", "dj-lia", "DJ Lia Marés", {}, [
+  supplier("dj", "dj-lia", "DJ Leo Marés", {}, [
     ["set", "Set", 3_500, true, "At the start", 4.7, null, ["4 hours", "Venue's sound"]],
-    ["headline", "Headline set", 4_000, true, "At the start", 4.9, null, ["5 hours", "Her own controller", "MC on the mic for the valsa"]],
+    ["headline", "Headline set", 4_000, true, "At the start", 4.9, null, ["5 hours", "His own controller", "MC on the mic for the valsa"]],
     ["show", "Show", 8_000, true, "At the start", 4.8, null, ["6 hours", "VJ and LED screen", "Smoke and laser"]],
   ]),
   supplier("dj", "dj-caio", "DJ Caio Neon", {}, [
     ["set", "Set", 3_000, false, "At the start", 4.8, null, ["4 hours", "Venue's sound"]],
     ["set-lights", "Set with lights", 5_500, true, "At the start", 4.7, null, ["5 hours", "Dance-floor lighting"]],
   ]),
-  supplier("dj", "dj-bruna", "DJ Bruna Vinil", {}, [
+  supplier("dj", "dj-bruna", "DJ Bruno Vinil", {}, [
     ["set", "Set", 2_000, false, "At the start", 4.5, null, ["4 hours", "Venue's sound"]],
     ["complete", "Complete", 4_500, true, "At the start", 4.6, null, ["5 hours", "Own sound and lights"]],
   ]),

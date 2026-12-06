@@ -306,7 +306,7 @@ describe("choosing a supplier and Package", () => {
 
   it("lets DJ 2 pick any DJ, since both DJs share the DJ category", () => {
     const state = choosePackage(agentsDraft(), "dj-2", "dj-bruna-set");
-    expect(getFeature(state, "dj-2").choiceName).toBe("DJ Bruna Vinil, Set");
+    expect(getFeature(state, "dj-2").choiceName).toBe("DJ Bruno Vinil, Set");
   });
 
   it("names the choice by supplier, and by Package where the supplier sells more than one", () => {
