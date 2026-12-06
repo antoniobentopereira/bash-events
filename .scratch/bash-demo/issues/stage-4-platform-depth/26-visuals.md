@@ -10,12 +10,12 @@ Partly for Antonio: the AI images are his. Claude proposes the photo picks and A
 
 **Blocked by:** 25 (The catalogue in the event state)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (paused 2026-12-05: waiting on Antonio's photos; see the last comment)
 
-- [ ] A photo or illustration for every supplier and venue in the catalogue, wired to the data
+- [x] A photo or illustration for every supplier and venue in the catalogue, wired to the data (photo slots show a placeholder until the files are in)
 - [ ] Photos: WebP in two sizes, about 200 KB at most, one warm grade, sources recorded; each checked by eye (no blur, stretching or watermarks)
-- [ ] Blueprint illustrations for the technical categories, matching DESIGN.md's blueprint style
-- [ ] AI image prompts written down for Antonio; placeholders where his images are not in yet
+- [x] Blueprint illustrations for the technical categories, matching DESIGN.md's blueprint style
+- [x] AI image prompts written down for Antonio; placeholders where his images are not in yet
 - [ ] Nothing loads from outside; `npm run build` passes and the build size is noted in the status
 
 ## Comments
@@ -45,3 +45,15 @@ Sofia's theme is not set anywhere in the docs; these prompts propose **"Noite no
 
 6. **`decoration-concept-3`**: the sweets table and the dance floor (landscape, 3:2).
    > Event decoration concept render: a long sweets table with a tall white cake with gold leaf, brigadeiros in gold paper cups and flowers, in front of a dance floor with a soft haze and warm moving lights, theme "Noite no Jardim", blush, champagne gold and deep navy. Elegant festa de 15 anos, realistic visualisation, warm lighting, no people, no readable text.
+
+### 2026-12-05, Claude: photo source changed; ticket paused
+
+**Decision (Antonio, 2026-12-05):** no Unsplash or Pexels photos. Claude's first 91 Unsplash picks looked like generic stock or AI and would cheapen the Demo; they were deleted. Instead, the photos come from the real Rio businesses that each fictional supplier and venue is modelled on, gathered by hand by Antonio.
+
+- The pairings (fictional name, real business, links to its listing or website, Instagram search) are in a **private** note outside the repo: `C:/Users/anton/bash-events-private/photo-sources.md`. Real names never go in this repo.
+- Antonio saves photos into `C:/Users/anton/bash-events-private/photos/<category>/<real name> (as <fictional name>)/` (folders already made for the 12 photo categories, 64 folders). Target: 3 or more per venue, 1 to 3 per supplier.
+- **Rights:** these photos belong to the businesses and their photographers, and the repo and the Demo are public. A photo is bundled only with its owner's OK (kept with the private note) or not at all; otherwise it can still serve as a private reference (art direction, Antonio's AI images, the 3D Studio models). The resuming session checks this with Antonio before bundling.
+- Already built and kept: blueprints, `visualFor` and the photo slots, placeholders, `AiPicture`, the AI prompts above, `scripts/webp.py` (warm grade, two sizes, at most 200 KB). `scripts/unsplash-candidates.mjs` is no longer needed. Credits in `src/visuals/credits.ts` keep a `source` and `author`; the `licence` field will need a value for "used with permission".
+- Found while researching: the fictional venue name "Terraço Botafogo" is also a real rooftop bar in Botafogo; rename it before release (ticket 27 or 36).
+
+**To resume (a fresh session):** when Antonio says the photos are in, read this comment and the private note; for each folder pick the best 1 (supplier) or 3 (venue) with Antonio, check rights, run `python scripts/webp.py photo <file> <stem>` (stem = the supplier id from `src/marketplace.ts`, or `<venue id>-1..3`), add each credit to `src/visuals/credits.ts`, check the Marketplace by eye, then run the code review, note the build size in the status and close the ticket.
