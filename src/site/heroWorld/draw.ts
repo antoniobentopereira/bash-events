@@ -1,5 +1,5 @@
 import { STAGE } from "../HeroStage";
-import { FLOOR_CENTRE, floorUnit, project, type AgentRole, type Scene, type Spot } from "./scene";
+import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Scene, type Spot } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
@@ -28,6 +28,8 @@ export type Dot = {
   path: [number, number][]; // outside, gate, spot (floor metres)
   delay: number; // 0 to 1, share of the crowd beat before this dot starts
   dances: boolean;
+  /** How far above the floor its spot is (a grandstand's tier), in metres: it climbs there as it walks in. */
+  rise: number;
   colour: number; // index into the palette's crowd colours
   phase: number;
 };
@@ -84,10 +86,15 @@ export function makeSwarm(count: number): SwarmCursor[] {
   });
 }
 
-/** Lays out the crowd: each dot comes in through a gate and settles on a free spot in one of the areas. */
+/**
+ * Lays out the crowd: each dot comes in through a gate and settles on a free spot in one of the areas. Gates and
+ * the walk up to them grow with the floor (the festa's 1.6 m and 4 m, the wedding's 2 m and 5 m, up to the
+ * convention's 10 m and 25 m), so a big event's gates take a wide stream.
+ */
 export function makeCrowd(scene: Scene, count: number): Dot[] {
   const rand = seeded(250);
   const { areas, gates, keepClear } = scene.crowd;
+  const [gateWidth, approach] = [scene.floor / 20, scene.floor / 8];
   const dots: Dot[] = [];
   areas.forEach((area) => {
     const n = Math.round(count * area.share);
@@ -98,13 +105,14 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
         if (!keepClear.some((c) => Math.hypot(c.x - spot[0], c.y - spot[1]) < c.r)) break;
       }
       const gate = gates.reduce((best, g) => (Math.hypot(g.x - spot[0], g.y - spot[1]) < Math.hypot(best.x - spot[0], best.y - spot[1]) ? g : best));
-      const spread = (rand() - 0.5) * 1.6;
+      const spread = (rand() - 0.5) * gateWidth;
       const atGate: [number, number] = [gate.x + spread * Math.abs(gate.dy), gate.y + spread * Math.abs(gate.dx)];
-      const outside: [number, number] = [atGate[0] + gate.dx * 4, atGate[1] + gate.dy * 4];
+      const outside: [number, number] = [atGate[0] + gate.dx * approach, atGate[1] + gate.dy * approach];
       dots.push({
         path: [outside, atGate, spot],
         delay: rand() * 0.6,
         dances: area.dance ?? false,
+        rise: (area.z ?? FLOOR_TOP) - FLOOR_TOP,
         colour: Math.floor(rand() * CROWD_COLOUR_COUNT),
         phase: rand() * Math.PI * 2,
       });
@@ -162,7 +170,7 @@ export function drawWorld(view: View, colours: Palette, scene: Scene, state: Wor
   const unit = view.width / STAGE.width;
   ctx.setTransform(k, 0, 0, k, unit * cx * (1 - zoom), unit * (STAGE.headroom + cy * (1 - zoom)));
 
-  drawCrowd(ctx, colours, scene, state, dots, clock);
+  drawCrowd(ctx, colours, scene, state, dots, clock, pxPerUnit);
   drawCard(ctx, colours, scene, state, pxPerUnit);
 
   // Cursors on top, the swarm first (its leader carries the one "Bash" label), then the Agents and the Guardian.
@@ -324,32 +332,54 @@ function drawCard(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene,
   ctx.restore();
 }
 
-function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, dots: Dot[], clock: number) {
+/** The smallest a dot gets, in CSS pixels: on a phone the convention's dots would otherwise all but vanish. */
+const MIN_DOT_RADIUS = 1.1;
+
+/**
+ * The crowd. Hundreds of dots every frame, so the settled ones (fully faded in) are gathered into one path per
+ * colour and filled once each; only the dots still fading in are filled one by one. So settled dots paint over
+ * arriving ones, colour by colour rather than front to back: at a dot's size that does not show.
+ */
+function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, dots: Dot[], clock: number, pxPerUnit: number) {
   const { crowd } = state;
   if (crowd.opacity <= 0 || crowd.t <= 0) return;
-  const r = scene.crowd.radius * floorUnit(scene.floor);
+  const r = Math.max(scene.crowd.radius * floorUnit(scene.floor), MIN_DOT_RADIUS / pxPerUnit);
+  const settled = colours.crowd.map(() => new Path2D());
   for (const d of dots) {
     const p = clamp01((crowd.t - d.delay) / 0.4);
     if (p <= 0) continue;
-    // The first third of the walk reaches the gate, the rest finds the spot, slowing as it arrives.
+    // The first third of the walk reaches the gate, the rest finds the spot (climbing to it), slowing as it arrives.
     const [a, g, s] = d.path;
     let x: number;
     let y: number;
+    let z = 0.1;
     if (p < 0.3) {
       const t = p / 0.3;
       [x, y] = [lerp(a[0], g[0], t), lerp(a[1], g[1], t)];
     } else {
       const t = ease((p - 0.3) / 0.7);
       [x, y] = [lerp(g[0], s[0], t), lerp(g[1], s[1], t)];
+      z += d.rise * t;
     }
-    let lift = 0;
-    if (d.dances && p >= 1) lift = Math.max(0, Math.sin(clock * 5 + d.phase)) * 0.25;
-    const [px, py] = project(scene.floor, x, y, 0.35 + lift);
-    ctx.globalAlpha = crowd.opacity * clamp01(p / 0.15);
+    if (d.dances && p >= 1) z += Math.max(0, Math.sin(clock * 5 + d.phase)) * 0.25;
+    const [px, py] = project(scene.floor, x, y, FLOOR_TOP + z);
+    const fadeIn = clamp01(p / 0.15);
+    if (fadeIn >= 1) {
+      const path = settled[d.colour];
+      path.moveTo(px + r, py - r);
+      path.arc(px, py - r, r, 0, Math.PI * 2);
+      continue;
+    }
+    ctx.globalAlpha = crowd.opacity * fadeIn;
     ctx.beginPath();
     ctx.arc(px, py - r, r, 0, Math.PI * 2);
     ctx.fillStyle = colours.crowd[d.colour];
     ctx.fill();
   }
+  ctx.globalAlpha = crowd.opacity;
+  settled.forEach((path, i) => {
+    ctx.fillStyle = colours.crowd[i];
+    ctx.fill(path);
+  });
   ctx.globalAlpha = 1;
 }

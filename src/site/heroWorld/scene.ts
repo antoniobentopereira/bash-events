@@ -8,7 +8,7 @@
  */
 import { STAGE } from "../HeroStage";
 
-export type Tone = "floor" | "white" | "blue" | "deep" | "night" | "pink" | "gold" | "lawn" | "hedge";
+export type Tone = "floor" | "white" | "blue" | "deep" | "night" | "pink" | "gold" | "lawn" | "hedge" | "clay";
 
 export type Shape =
   | { kind: "box"; x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone }
@@ -17,8 +17,17 @@ export type Shape =
 /** One thing the swarm builds: drawn in wireframe first, then solid. Shapes are listed back to front. */
 export type Piece = { name: string; shapes: Shape[] };
 
-/** An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. */
-export type CrowdArea = { x0: number; x1: number; y0: number; y1: number; share: number; dance?: boolean };
+/**
+ * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
+ * height the dots stand at (a grandstand's tier), in metres; the floor (`FLOOR_TOP`) when left out.
+ */
+export type CrowdArea = { x0: number; x1: number; y0: number; y1: number; share: number; dance?: boolean; z?: number };
+
+/**
+ * Where the crowd stands unless an area says otherwise, in metres: the top of the festa's, the tennis open's and
+ * the convention's floor slabs (the wedding's lawn is 0.2, close enough).
+ */
+export const FLOOR_TOP = 0.25;
 
 export type Scene = {
   /** The caption's first line. */
@@ -282,5 +291,232 @@ export const WEDDING: Scene = {
   },
 };
 
+/** Shapes (boxes or drums) sorted back to front (by x + y), so overlapping volumes paint in the right order. */
+const backToFront = (shapes: Shape[]) =>
+  [...shapes].sort((a, b) => {
+    const depth = (s: Shape) => (s.kind === "box" ? s.x0 + s.y0 : s.x + s.y);
+    return depth(a) - depth(b);
+  });
+
+/** A gate's size in metres: its pylons' side, their height, and the lintel's top. */
+type GateSize = { post: number; height: number; top: number };
+
+/**
+ * A gate: two pylons and a gold lintel, across the floor's front (`y` edge) or right (`x` edge) side at `at`,
+ * running from `from` to `to` along that edge.
+ */
+function gate(edge: "x" | "y", at: number, from: number, to: number, { post, height, top }: GateSize): Shape[] {
+  const half = post / 2;
+  const box = (a0: number, a1: number, z0: number, z1: number, tone?: Tone): Shape =>
+    edge === "y" ? { kind: "box", x0: a0, x1: a1, y0: at - half, y1: at + half, z0, z1, tone } : { kind: "box", x0: at - half, x1: at + half, y0: a0, y1: a1, z0, z1, tone };
+  return [box(from, from + post, FLOOR_TOP, height), box(to - post, to, FLOOR_TOP, height), box(from, to, height, top, "gold")];
+}
+
+/*
+ * Scene 3: the club's amateur tennis open, on a 90 m floor. The clubhouse at the back left, the centre court with
+ * grandstands behind it and at its left end (both rise away from the view, so the seated dots read), an outer
+ * court in front, the food court on the left, a gate at the front and one on the right.
+ */
+
+/** The top of a court's clay surface, in metres. */
+const COURT_TOP = 0.35;
+/** Half a net's length: the doubles court's half-width plus the 0.91 m out to each post. */
+const NET_HALF = 10.97 / 2 + 0.91;
+
+/** A clay court, its long side along x, centred on (cx, cy): the run-off surface, then its white lines. */
+function court(cx: number, cy: number): Shape[] {
+  const [half, doubles, singles, service, w] = [23.77 / 2, 10.97 / 2, 8.23 / 2, 6.4, 0.2];
+  const top = COURT_TOP;
+  const lineTop = top + 0.05;
+  const along = (x0: number, x1: number, y: number): Shape => ({ kind: "box", x0, x1, y0: y - w / 2, y1: y + w / 2, z0: top, z1: lineTop });
+  const across = (x: number, y0: number, y1: number): Shape => ({ kind: "box", x0: x - w / 2, x1: x + w / 2, y0, y1, z0: top, z1: lineTop });
+  return [
+    { kind: "box", x0: cx - 16, x1: cx + 16, y0: cy - 9, y1: cy + 9, z0: FLOOR_TOP, z1: top, tone: "clay" },
+    along(cx - half, cx + half, cy - doubles),
+    along(cx - half, cx + half, cy - singles),
+    along(cx - service, cx + service, cy),
+    along(cx - half, cx + half, cy + singles),
+    along(cx - half, cx + half, cy + doubles),
+    across(cx - half, cy - doubles, cy + doubles),
+    across(cx - service, cy - singles, cy + singles),
+    across(cx + service, cy - singles, cy + singles),
+    across(cx + half, cy - doubles, cy + doubles),
+  ];
+}
+
+/** The net across a court centred on (cx, cy), post to post. */
+const net = (cx: number, cy: number): Shape => ({ kind: "box", x0: cx - 0.1, x1: cx + 0.1, y0: cy - NET_HALF, y1: cy + NET_HALF, z0: COURT_TOP, z1: 1.07 });
+
+const CENTRE_COURT = { x: 43, y: 39 };
+const OUTER_COURT = { x: 43, y: 65 };
+/** The grandstands' three tiers: their outer edges and tops, highest at the back. */
+const TIERS = [
+  { from: 0, to: 3, z: 1.2 },
+  { from: 3, to: 6, z: 2.2 },
+  { from: 6, to: 9, z: 3.2 },
+];
+const CLUB_GATE: GateSize = { post: 1, height: 4.5, top: 5.4 };
+const FOOD_TABLES = [14, 18].flatMap((x) => [56, 60, 64, 68, 72, 76].map((y): [number, number] => [x, y]));
+
+export const TENNIS: Scene = {
+  event: "Amateur tennis open · 1,200 a day · Rio",
+  beats: {
+    brief: "Brief from the club's agent",
+    build: "Bash is booking 26 suppliers",
+    tick: "Checked by Marina · Guardian",
+    confirmed: "Confirmed",
+  },
+  agents: ["suppliers"],
+  guardian: "Marina",
+  tick: { x: CENTRE_COURT.x, y: CENTRE_COURT.y },
+  floor: 90,
+  pieces: [
+    {
+      name: "club grounds",
+      shapes: [
+        { kind: "box", x0: 5, x1: 60, y0: 5, y1: 82, z1: FLOOR_TOP, tone: "floor" },
+        { kind: "box", x0: 4.5, x1: 5, y0: 5, y1: 82, z1: 2.4 },
+        { kind: "box", x0: 5, x1: 60, y0: 4.5, y1: 5, z1: 2.4 },
+      ],
+    },
+    {
+      name: "clubhouse",
+      shapes: [
+        // Left of the back corner: on a phone the caption sits just above that corner.
+        { kind: "box", x0: 6, x1: 16, y0: 8, y1: 24, z0: FLOOR_TOP, z1: 6.5 },
+        { kind: "box", x0: 5.5, x1: 16.5, y0: 7.5, y1: 24.5, z0: 6.5, z1: 7, tone: "deep" },
+        { kind: "box", x0: 6, x1: 13, y0: 24.5, y1: 30, z0: FLOOR_TOP, z1: 3.5 },
+      ],
+    },
+    { name: "court lines", shapes: [...court(CENTRE_COURT.x, CENTRE_COURT.y), ...court(OUTER_COURT.x, OUTER_COURT.y)] },
+    { name: "net", shapes: [net(CENTRE_COURT.x, CENTRE_COURT.y), net(OUTER_COURT.x, OUTER_COURT.y)] },
+    {
+      name: "grandstands",
+      shapes: [
+        // Behind the centre court (rising toward the back) and at its left end (rising toward the left).
+        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 28, x1: 58, y0: 29 - t.to, y1: 29 - t.from, z0: FLOOR_TOP, z1: t.z, tone: "blue" })),
+        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 26 - t.to, x1: 26 - t.from, y0: 31, y1: 47, z0: FLOOR_TOP, z1: t.z, tone: "blue" })),
+      ],
+    },
+    {
+      name: "food court",
+      shapes: [
+        ...[54, 59, 64, 69].map((y, i): Shape => ({ kind: "box", x0: 7, x1: 10, y0: y, y1: y + 3, z0: FLOOR_TOP, z1: 2.6, tone: i % 2 ? "pink" : "gold" })),
+        ...backToFront(FOOD_TABLES.map(([x, y]): Shape => ({ kind: "drum", x, y, r: 0.9, h: 0.75, z0: FLOOR_TOP }))),
+      ],
+    },
+    { name: "gates", shapes: [...gate("x", 60, 49, 55, CLUB_GATE), ...gate("y", 82, 10, 17, CLUB_GATE)] },
+  ],
+  brief: { x0: 35, x1: 52, y0: 33.5, y1: 44.5 },
+  crowd: {
+    count: 420,
+    radius: 0.42,
+    gates: [
+      { x: 13.5, y: 82, dx: 0, dy: 1 },
+      { x: 60, y: 52, dx: 1, dy: 0 },
+    ],
+    areas: [
+      // Spectators on the tiers, the food court, the walk between the courts, the outer court's side.
+      ...TIERS.map((t) => ({ x0: 29, x1: 57, y0: 29 - t.to + 0.6, y1: 29 - t.from - 0.6, z: t.z, share: 0.13 })),
+      ...TIERS.map((t) => ({ x0: 26 - t.to + 0.6, x1: 26 - t.from - 0.6, y0: 32, y1: 46, z: t.z, share: 0.08 })),
+      { x0: 11.5, x1: 21, y0: 53, y1: 79, share: 0.2 },
+      { x0: 27, x1: 59, y0: 49, y1: 55.5, share: 0.1 },
+      { x0: 27, x1: 59, y0: 74.5, y1: 81, share: 0.07 },
+    ],
+    keepClear: FOOD_TABLES.map(([x, y]) => ({ x, y, r: 1.3 })),
+  },
+};
+
+/*
+ * Scene 4: the promoter's convention, on a 200 m floor. The main stage at the back with its audience, the
+ * exhibitor hall's booths on the right, the artist alley's stalls on the left, two food courts at the front
+ * and three gates.
+ */
+
+const EXPO_GATE: GateSize = { post: 2, height: 9, top: 11 };
+const BOOTH_COLUMNS = [50, 66, 82, 98, 114];
+const BOOTH_ROWS = [72, 86, 100, 114];
+const BOOTH_TONES: Tone[] = ["white", "blue", "white", "pink", "white", "gold"];
+const booths: Shape[] = BOOTH_ROWS.flatMap((y, row) =>
+  BOOTH_COLUMNS.map((x, col): Shape => ({ kind: "box", x0: x, x1: x + 12, y0: y, y1: y + 8, z0: FLOOR_TOP, z1: 3.2, tone: BOOTH_TONES[(row + col * 2) % BOOTH_TONES.length] })),
+);
+
+const STALL_COLUMNS = [16, 22, 28, 34];
+const stalls: Shape[] = backToFront(
+  STALL_COLUMNS.flatMap((x, i) =>
+    [
+      [40, 80],
+      [86, 126],
+    ].map(([y0, y1]): Shape => ({ kind: "box", x0: x, x1: x + 2, y0, y1, z0: FLOOR_TOP, z1: 2.4, tone: i % 2 ? "white" : "pink" })),
+  ),
+);
+
+const LEFT_TABLES = [26, 32, 38].flatMap((x) => [144, 151, 158, 165, 172].map((y): [number, number] => [x, y]));
+const RIGHT_TABLES = [104, 111, 118, 125].flatMap((x) => [152, 159, 166].map((y): [number, number] => [x, y]));
+const tablesAt = (spots: [number, number][]) => spots.map(([x, y]): Shape => ({ kind: "drum", x, y, r: 1.8, h: 1, z0: FLOOR_TOP }));
+
+export const CONVENTION: Scene = {
+  event: "Convention · 10,000 a day · São Paulo",
+  beats: {
+    brief: "Brief from the promoter's agent",
+    build: "Bash is booking 212 suppliers",
+    tick: "Checked by the Enterprise team · Guardian",
+    confirmed: "Confirmed",
+  },
+  agents: ["suppliers"],
+  guardian: "Enterprise team",
+  tick: { x: 75, y: 47 },
+  floor: 200,
+  pieces: [
+    {
+      name: "expo floor",
+      shapes: [
+        { kind: "box", x0: 10, x1: 134, y0: 10, y1: 181, z1: FLOOR_TOP, tone: "floor" },
+        { kind: "box", x0: 9, x1: 10, y0: 10, y1: 181, z1: 10 },
+        { kind: "box", x0: 10, x1: 134, y0: 9, y1: 10, z1: 10 },
+      ],
+    },
+    {
+      name: "main stage",
+      shapes: [
+        { kind: "box", x0: 45, x1: 105, y0: 12, y1: 26, z0: FLOOR_TOP, z1: 2.5, tone: "deep" },
+        { kind: "box", x0: 52, x1: 98, y0: 12.5, y1: 14, z0: 2.5, z1: 17, tone: "night" },
+      ],
+    },
+    { name: "exhibitor hall", shapes: booths },
+    { name: "artist alley", shapes: stalls },
+    {
+      name: "food courts",
+      shapes: [
+        ...[142, 152, 162].map((y, i): Shape => ({ kind: "box", x0: 14, x1: 20, y0: y, y1: y + 7, z0: FLOOR_TOP, z1: 3.4, tone: i % 2 ? "pink" : "gold" })),
+        ...backToFront(tablesAt(LEFT_TABLES)),
+        ...backToFront(tablesAt(RIGHT_TABLES)),
+        ...[100, 110, 120].map((x, i): Shape => ({ kind: "box", x0: x, x1: x + 8, y0: 171, y1: 177, z0: FLOOR_TOP, z1: 3.4, tone: i % 2 ? "gold" : "pink" })),
+      ],
+    },
+    { name: "gates", shapes: [...gate("x", 134, 136, 156, EXPO_GATE), ...gate("y", 181, 18, 34, EXPO_GATE), ...gate("y", 181, 60, 84, EXPO_GATE)] },
+  ],
+  brief: { x0: 56, x1: 93, y0: 34, y1: 59 },
+  crowd: {
+    count: 900,
+    radius: 0.85,
+    gates: [
+      { x: 26, y: 181, dx: 0, dy: 1 },
+      { x: 72, y: 181, dx: 0, dy: 1 },
+      { x: 134, y: 146, dx: 1, dy: 0 },
+    ],
+    areas: [
+      // The main stage's audience, the exhibitor hall's aisles, the artist alley's aisles, the food courts, the way in.
+      { x0: 47, x1: 103, y0: 30, y1: 64, share: 0.3 },
+      ...BOOTH_ROWS.map((y) => ({ x0: 49, x1: 127, y0: y + 9, y1: y + 13, share: 0.06 })),
+      ...STALL_COLUMNS.slice(0, 3).map((x) => ({ x0: x + 2.6, x1: x + 5.4, y0: 40, y1: 126, share: 0.05 })),
+      { x0: 22, x1: 44, y0: 140, y1: 178, share: 0.12 },
+      { x0: 100, x1: 128, y0: 148, y1: 169, share: 0.09 },
+      { x0: 48, x1: 96, y0: 138, y1: 179, share: 0.1 },
+    ],
+    keepClear: [...LEFT_TABLES, ...RIGHT_TABLES].map(([x, y]) => ({ x, y, r: 2.6 })),
+  },
+};
+
 /** The scenes in the order the loop plays them; each is a bigger floor than the last (the camera pulls back). */
-export const SCENES: Scene[] = [FESTA, WEDDING];
+export const SCENES: Scene[] = [FESTA, WEDDING, TENNIS, CONVENTION];

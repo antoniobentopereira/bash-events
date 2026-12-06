@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 import { HeroStage, STAGE } from "../HeroStage";
 import { drawWorld, makeCrowd, makeSwarm, readPalette, stepSwarm, type View, type WorldState } from "./draw";
 import { pieceSpots, project, SCENES, zoomAbout, type Scene, type Spot } from "./scene";
-import { FloorGrid, gridTransform } from "./FloorGrid";
+import { fineGridOpacity, FloorGrid, gridTransform } from "./FloorGrid";
 import { ScenePieces } from "./ScenePieces";
 
 /*
@@ -35,7 +35,8 @@ const T = {
 
 /**
  * The beats after the build, timed from when the scene's last piece is built (so a scene with more pieces
- * simply runs longer). Scene 1's seven pieces make a cycle of about 13.2 s, scene 2's six about 12.6 s.
+ * simply runs longer). Seven pieces (the festa, the tennis open) make a cycle of about 13.2 s, six (the wedding,
+ * the convention) about 12.6 s.
  */
 function cycle(pieceCount: number) {
   const built = T.build + pieceCount * (T.travel + T.dwell);
@@ -61,10 +62,11 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     const root = canvas?.parentElement;
     const svg = root?.querySelector("svg");
     const grid = svg?.querySelector<SVGGElement>(".hw-grid");
+    const fineGrid = grid?.querySelector<SVGGElement>(".hw-grid-fine");
     const ctx = canvas?.getContext("2d");
     const eventLine = caption?.querySelector<HTMLParagraphElement>(".hw-event");
     const beat = caption?.querySelector<HTMLParagraphElement>(".hw-beat");
-    if (!canvas || !caption || !eventLine || !beat || !root || !svg || !grid || !ctx) return;
+    if (!canvas || !caption || !eventLine || !beat || !root || !svg || !grid || !fineGrid || !ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(max-width: 59.99rem)").matches;
@@ -227,6 +229,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       if (camera.floor === framedFloor) return;
       framedFloor = camera.floor;
       grid.setAttribute("transform", gridTransform(camera.floor));
+      fineGrid.setAttribute("opacity", String(fineGridOpacity(camera.floor)));
       for (const w of worlds) w.group.setAttribute("transform", zoomAbout(w.scene.floor, camera.floor));
     };
 

@@ -11,6 +11,8 @@
   /* The wedding's garden: a pale sage lawn and deeper hedges (not teal, the suppliers Agent's colour). */
   --hw-lawn: #e5ebdf;
   --hw-hedge: #b8c7ad;
+  /* The tennis open's clay courts: a muted terracotta, apart from the crowd's peach dots. */
+  --hw-clay: #c98f74;
 }
 
 /* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
@@ -75,6 +77,10 @@
 
 .hw-tone-hedge {
   --c: var(--hw-hedge);
+}
+
+.hw-tone-clay {
+  --c: var(--hw-clay);
 }
 
 /* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */
