@@ -79,6 +79,12 @@ button:disabled {
   background: var(--grey-50);
 }
 
+/* Off: a quiet wash and a fainter dash, so it reads as unavailable next to one that works (critique 4c F17). */
+.btn-demo:disabled {
+  border-color: var(--grey-200);
+  background: var(--grey-50);
+}
+
 /* The Demo control's pill on the night blue top bar. */
 .btn-demo-on-dark {
   border-color: var(--demo-border-on-dark);

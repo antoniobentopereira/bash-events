@@ -137,7 +137,8 @@ export function TimeJump({ run, start, stops, dueToday, onLanded, fallbackFocus 
   const date = dateOf(moment);
   const days = daysToParty(date);
   const landedNow = phase !== "running";
-  const where = (m: number) => `${((m - first) / (last - first)) * 100}%`;
+  const share = (m: number) => (m - first) / (last - first);
+  const where = (m: number) => `${share(m) * 100}%`;
 
   const landing = run.toStop
     ? `Payments due today: ${formatMoney(dueToday)}. Approve them in the Wallet.`
@@ -218,18 +219,21 @@ export function TimeJump({ run, start, stops, dueToday, onLanded, fallbackFocus 
 
       <div className="time-jump-timeline" aria-hidden="true">
         <div className="time-jump-track">
-          <span className="time-jump-passed" style={{ width: where(moment) }} />
+          {/* Moved with transforms, not width and left, so the run never lays the page out again (audit 4c N5). */}
+          <span className="time-jump-passed" style={{ transform: `scaleX(${share(moment)})` }} />
           {stops.map((stop) => (
             <span key={stop} className={`time-jump-stop${moment >= momentOf(stop, "stop") ? " is-passed" : ""}`} style={{ left: where(momentOf(stop, "stop")) }} />
           ))}
-          <span className="time-jump-marker" style={{ left: where(moment) }} />
+          <span className="time-jump-marker-rail" style={{ transform: `translateX(${where(moment)})` }}>
+            <span className="time-jump-marker" />
+          </span>
         </div>
         <div className="time-jump-ticks">
           <span className="time-jump-tick" style={{ left: "0%" }}>{formatShortDayMonth(start)}</span>
           {stops
             .filter((stop) => stop !== ACTIVE_EVENT.date)
             .map((stop) => (
-              <span key={stop} className="time-jump-tick" style={{ left: where(momentOf(stop, "stop")) }}>
+              <span key={stop} className="time-jump-tick time-jump-tick-stop" style={{ left: where(momentOf(stop, "stop")) }}>
                 {formatShortDayMonth(stop)}
                 <span className="time-jump-tick-note"> · payments</span>
               </span>

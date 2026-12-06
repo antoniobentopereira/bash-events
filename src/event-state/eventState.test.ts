@@ -14,6 +14,7 @@ import {
   agentsDraft,
   applyGuardianTip,
   bashsChoice,
+  bashsChoiceInCategory,
   choosePackage,
   confirmFeature,
   daysToParty,
@@ -344,6 +345,16 @@ describe("Sound and Bash's Choice", () => {
 
   it("Included with venue features have no Bash's Choice", () => {
     expect(bashsChoice(agentsDraft(), "generator")).toBeUndefined();
+  });
+
+  it("a category page keeps the venue's Bash's Choice once the visitor's pick is booked (critique 4c F2)", () => {
+    const draft = agentsDraft();
+    expect(bashsChoiceInCategory(draft, "venue", "venue")?.supplierId).toBe("venue-amendoeira");
+    const booked = reviewAndSignAll(looksGood(choosePackage(draft, "venue", "venue-terraco-lagoa-rental")));
+    // Nothing can change or be added in Venues now: still the Agent's pick, never the visitor's.
+    expect(bashsChoiceInCategory(booked, "venue", undefined)?.supplierId).toBe("venue-amendoeira");
+    // Where a feature can be added, it is the Choice for adding one.
+    expect(bashsChoiceInCategory(draft, "dj", undefined)).toEqual(bashsChoiceToAdd(draft, "dj"));
   });
 });
 

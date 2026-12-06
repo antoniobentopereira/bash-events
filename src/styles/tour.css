@@ -59,6 +59,12 @@ html:has(.tour-caption) {
   color: var(--text-on-dark);
 }
 
+/* The caption box takes focus only so its buttons are near (a script moves it there); the box itself draws no
+   ring, its buttons do (critique 4c F25). */
+.tour-caption:focus {
+  outline: none;
+}
+
 .tour-text {
   flex: 1 1 28rem;
   min-width: 0;
@@ -244,8 +250,9 @@ a.choice-target:not(.btn) {
     gap: var(--space-4);
   }
 
+  /* Transparent, not hidden, until placed: a hidden caption cannot take focus (audit 4c N1). */
   .platform .tour-caption:not([data-placed]) {
-    visibility: hidden;
+    opacity: 0;
   }
 
   .platform .tour-caption.tour-closing {
@@ -525,8 +532,15 @@ a.choice-target:not(.btn) {
 
 .time-jump-passed {
   position: absolute;
-  inset: 0 auto 0 0;
+  inset: 0;
   background: var(--mist);
+  transform-origin: left center;
+}
+
+/* A rail as wide as the track, moved by a share of its own width, carries the marker. */
+.time-jump-marker-rail {
+  position: absolute;
+  inset: 0;
 }
 
 .time-jump-stop,
@@ -549,6 +563,7 @@ a.choice-target:not(.btn) {
 }
 
 .time-jump-marker {
+  left: 0;
   width: 14px;
   height: 14px;
   background: var(--white);
@@ -556,7 +571,7 @@ a.choice-target:not(.btn) {
 
 .time-jump-ticks {
   position: relative;
-  height: 1.5rem;
+  height: 2.75rem;
   margin-top: var(--space-3);
   color: var(--text-on-dark-muted);
   font-size: var(--p-text-xs);
@@ -574,6 +589,11 @@ a.choice-target:not(.btn) {
 
 .time-jump-tick:last-child {
   transform: translateX(-100%);
+}
+
+/* A payment day sits a line lower, so it never runs into the party's label at the end (critique 4c F21). */
+.time-jump-tick-stop {
+  top: 1.25rem;
 }
 
 @media (max-width: 36rem) {

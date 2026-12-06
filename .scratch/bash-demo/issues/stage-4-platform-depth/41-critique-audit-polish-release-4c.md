@@ -8,11 +8,11 @@
 
 **Blocked by:** 37 (Tour as a guide), 38 (Time jump), 39 (Demo control guards and accessibility), 40 (Screen polish and past-event covers)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Critique and audit reports saved under `.impeccable/`, scores noted in `docs/status.md`
-- [ ] Antonio's picked findings fixed; the rest listed as deferred in `docs/status.md`
-- [ ] DESIGN.md and the sidecar refreshed
-- [ ] Code review run, real issues fixed
-- [ ] `npm test` and `npm run build` pass; relative paths checked; build served from a subpath and the whole Tour checked
-- [ ] Synced into `mysite/public/bash/`; `docs/status.md` says Antonio commits and deploys mysite; stage 4 marked done in the funnel
+- [x] Critique and audit reports saved under `.impeccable/`, scores noted in `docs/status.md`
+- [x] Antonio's picked findings fixed; the rest listed as deferred in `docs/status.md`
+- [x] DESIGN.md and the sidecar refreshed
+- [x] Code review run, real issues fixed
+- [x] `npm test` and `npm run build` pass; relative paths checked; build served from a subpath and the whole Tour checked
+- [x] Synced into `mysite/public/bash/`; `docs/status.md` says Antonio commits and deploys mysite; stage 4 marked done in the funnel

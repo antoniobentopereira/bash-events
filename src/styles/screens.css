@@ -231,7 +231,7 @@
   align-items: center;
   gap: var(--space-1);
   margin: 0;
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--bash-red);
   color: var(--white);
@@ -242,16 +242,6 @@
 
 .bashs-choice-spark {
   animation: bashs-choice-twinkle 2.4s var(--ease) infinite;
-}
-
-.bashs-choice-match {
-  margin-left: var(--space-1);
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--white);
-  color: var(--bash-red);
-  font-size: var(--p-text-xs);
-  font-weight: var(--weight-semibold);
 }
 
 .platform-main .bashs-choice-reason {
@@ -2190,6 +2180,11 @@
   aspect-ratio: 3 / 2;
 }
 
+/* A status cell's name, only in the stacked layout below (where the header row is gone). */
+.stack-label {
+  display: none;
+}
+
 /*
  * Tables with a status column stack their rows on phones (critique F27): the first cell and the status
  * share the first line, the other cells follow one per line after their column name, so the status is
@@ -2248,6 +2243,17 @@
   .data-table.stack-table td.stack-status {
     grid-column: 2;
     grid-row: 1;
+  }
+
+  /* The status cell's name, heard but not seen (audit 4c N7). */
+  .data-table.stack-table .stack-label {
+    display: inline;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* The column name in a fixed gutter, so the values line up and wrap under themselves. */

@@ -166,6 +166,10 @@ export function DemoHelpers({ idPrefix }: { idPrefix: string }) {
             Party day opens once something is booked.
           </p>
         )}
+        {/* Every date already passed: say why the buttons are off, and the way back (critique 4c F17). */}
+        {JUMP_DATES.every(({ date }) => date <= today) && (
+          <p className="demo-helpers-empty">The party has passed. Start over to plan it again.</p>
+        )}
       </section>
       <section aria-labelledby={confirmHeadingId(idPrefix)}>
         <h2 id={confirmHeadingId(idPrefix)} ref={confirmHeading} tabIndex={-1} className="demo-helpers-heading">

@@ -38,6 +38,7 @@ import {
   replayTo,
   recordAction,
   runStep,
+  tourHolds,
   tourStep,
   TOUR_STEPS,
   type TourChoices,
@@ -279,5 +280,22 @@ describe("Tour script", () => {
   it("a venue requested by hand before Continue tour does not hold the Tour at the venue Choice point", () => {
     const state = requestFeature(agentsDraft(), "venue");
     expect(canLeaveStep(state, 4, {})).toBe(true);
+  });
+});
+
+describe("actions the Tour holds for a later step (critique 4c F1)", () => {
+  it("holds Sign all until step 7, the funding until step 9 and the sinais until step 10", () => {
+    expect(tourHolds(3, "signAll")).toBe(7);
+    expect(tourHolds(6, "signAll")).toBe(7);
+    expect(tourHolds(7, "signAll")).toBeNull();
+    expect(tourHolds(8, "fund")).toBe(9);
+    expect(tourHolds(9, "paySinais")).toBe(10);
+    expect(tourHolds(12, "approvePayments")).toBeNull();
+  });
+
+  it("holds Looks good through the venue Choice point, which reviews the draft itself", () => {
+    expect(tourHolds(3, "looksGood")).toBe(4);
+    expect(tourHolds(4, "looksGood")).toBe(4);
+    expect(tourHolds(5, "looksGood")).toBeNull();
   });
 });

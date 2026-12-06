@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T05:45:11.000Z",
+  "generatedAt": "2026-12-06T09:30:00.000Z",
   "title": "Design System: Bash",
   "extensions": {
     "colorMeta": {
@@ -352,6 +352,22 @@
       "wordmark": {
         "displayName": "Wordmark",
         "purpose": "Bagel Fat One, the wordmark only."
+      },
+      "display-hero": {
+        "displayName": "Site Hero",
+        "purpose": "The Site hero headline on desktop (60rem and up)."
+      },
+      "display-hero-phone": {
+        "displayName": "Site Hero, phones",
+        "purpose": "The Site hero headline under 60rem."
+      },
+      "display-menu": {
+        "displayName": "Site Menu",
+        "purpose": "The links in the Site's full-screen menu sheet."
+      },
+      "display-time-jump": {
+        "displayName": "Time Jump Date",
+        "purpose": "The date in the Tour's time jump, a one-off Tour moment above the Platform's 24px headline."
       }
     },
     "shadows": [],
@@ -409,7 +425,7 @@
       "refersTo": "button-demo",
       "description": "Drives the demo, not the product: dashed outline and a demo tag.",
       "html": "<button class=\"ds-btn-demo\"><span class=\"ds-demo-tag\">demo</span>Supplier confirms</button>",
-      "css": ".ds-btn-demo { display: inline-flex; gap: 8px; align-items: center; background: transparent; color: #3D4A70; border: 1px dashed #AFB4C4; border-radius: 999px; padding: 5px 13px 5px 6px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-btn-demo:hover { background: #EDEEF2; } .ds-btn-demo:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; } .ds-demo-tag { background: #EDEEF2; border-radius: 999px; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }"
+      "css": ".ds-btn-demo { display: inline-flex; gap: 8px; align-items: center; background: transparent; color: #3D4A70; border: 1px dashed #AFB4C4; border-radius: 999px; padding: 5px 13px 5px 6px; font: 500 13px/1.2 \"Clash Grotesk\", system-ui, sans-serif; cursor: pointer; } .ds-btn-demo:hover { background: #EDEEF2; } .ds-btn-demo:focus-visible { outline: 2px solid var(--focus, #3A7FD0); outline-offset: 2px; } .ds-demo-tag { background: #EDEEF2; border-radius: 999px; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; } .ds-btn-demo:disabled { border-color: var(--grey-200, #D2D4DB); background: var(--grey-50, #EEEFF2); color: var(--grey-600, #565C70); cursor: not-allowed; }"
     },
     {
       "name": "Status Badges",

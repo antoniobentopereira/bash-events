@@ -142,7 +142,7 @@ function PhaseDot({ marker }: { marker: PhaseMarker }) {
 function Countdown({ days }: { days: number }) {
   const party = formatLongDate(ACTIVE_EVENT.date);
   if (days < 0) return <p className="sidebar-countdown">Party was {party}</p>;
-  if (days === 0) return <p className="sidebar-countdown">Party day: tonight at {ACTIVE_EVENT.startTime}</p>;
+  if (days === 0) return <p className="sidebar-countdown">Party day, from {ACTIVE_EVENT.startTime}</p>;
   return (
     <p className="sidebar-countdown">
       <strong>

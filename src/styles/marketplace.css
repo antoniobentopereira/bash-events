@@ -393,6 +393,26 @@
   color: var(--grey-700);
 }
 
+/* What Choose would do to the money, read before pressing it (critique 4c F4). */
+.platform-main .choose-cost {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--grey-100);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+  text-wrap: pretty;
+}
+
+.choose-cost + .package-actions {
+  margin-top: 0;
+}
+
+.choose-cost-over svg {
+  vertical-align: -2px;
+  margin-right: 2px;
+  color: var(--bash-red);
+}
+
 .package-actions {
   display: flex;
   flex-wrap: wrap;

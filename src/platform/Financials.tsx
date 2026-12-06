@@ -177,6 +177,7 @@ function BudgetByCategory() {
   const { categories, notAllocated } = budgetByCategory(state);
   const scale = Math.max(...categories.flatMap((c) => [c.budget, c.cost]));
   const included = getFeatures(state).filter((f) => f.includedWithVenue).map((f) => f.name);
+  const allPaid = categories.every((c) => c.paid >= c.cost);
 
   return (
     <section aria-labelledby="budget-heading">
@@ -196,10 +197,12 @@ function BudgetByCategory() {
           </li>
         </ul>
       </div>
-      <p className="page-intro">Each category's budget is what it cost in the Agent's draft.</p>
+      <p className="page-intro">
+        Each category's budget is what it cost in the Agent's draft.{allPaid && " Every category is paid in full."}
+      </p>
       <ul className="budget-bars">
         {categories.map((line) => (
-          <BudgetBar key={line.category} line={line} scale={scale} />
+          <BudgetBar key={line.category} line={line} scale={scale} showPaid={!allPaid} />
         ))}
       </ul>
       <p className="budget-footnote">
@@ -210,7 +213,7 @@ function BudgetByCategory() {
   );
 }
 
-function BudgetBar({ line, scale }: { line: CategorySpend; scale: number }) {
+function BudgetBar({ line, scale, showPaid }: { line: CategorySpend; scale: number; showPaid: boolean }) {
   const width = (amount: number) => `${(amount / scale) * 100}%`;
   const difference = line.cost - line.budget;
   return (
@@ -249,7 +252,8 @@ function BudgetBar({ line, scale }: { line: CategorySpend; scale: number }) {
           )}
         </span>
         {/* Only what is paid is said: "Nothing paid yet" is the Paid total's, once (critique F25). */}
-        {line.paid > 0 && (
+        {/* Once everything is paid the intro says so once, not on every row (critique 4c F20). */}
+        {showPaid && line.paid > 0 && (
           <span className="budget-bar-paid">
             {line.paid >= line.cost ? (
               "Paid in full"

@@ -9,6 +9,7 @@ import { ContractButton } from "./ContractDrawer";
 import { signedText } from "./contractTerms";
 import { SignAllButton } from "./SignAllDialog";
 import { TableScroll } from "../ui/TableScroll";
+import { StackLabel } from "../ui/StackLabel";
 
 /** Contracts: each feature's Standard contract and its terms, and Review and sign all while any is unsigned. */
 export default function Contracts() {
@@ -63,6 +64,7 @@ export default function Contracts() {
                   {feature.includedWithVenue ? <IncludedPrice className="muted-text" /> : formatMoney(feature.price)}
                 </td>
                 <td className="stack-status">
+                  <StackLabel>Feature status</StackLabel>
                   <StatusBadge status={feature.status} />
                 </td>
                 <td data-label="Signed">{signedText(feature)}</td>

@@ -16,6 +16,7 @@ import {
   recordAction,
   replayTo,
   runStep,
+  tourHolds,
   tourStep,
   TOUR_STEPS,
   type ActionPointKind,
@@ -297,6 +298,12 @@ export function useActionPointTarget(kind: ActionPointKind): boolean {
   const tour = useTour();
   const state = useEventState();
   return tour.mode === "on" && actionPointAt(state, tour.step) === kind && awaitsAction(state, tour.step);
+}
+
+/** The later step this action belongs to, while the Tour has not reached it (the screens hold it back), else null. */
+export function useTourHold(action: ActionPointKind | "looksGood"): number | null {
+  const tour = useTour();
+  return tour.mode === "on" ? tourHolds(tour.step, action) : null;
 }
 
 function subscribe(listener: () => void): () => void {

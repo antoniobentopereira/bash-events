@@ -941,6 +941,18 @@ export function bashsChoiceToAdd(state: EventState, category: CategoryId): Bashs
   return choicesFor(category)[count];
 }
 
+/**
+ * Bash's Choice as a Marketplace category shows it: for the feature Choose would replace (`targetId`); else for one
+ * Add to event would add; else, when nothing there can change or be added (a booked venue), the existing feature's
+ * own, so the tag never moves to the visitor's pick (critique 4c F2).
+ */
+export function bashsChoiceInCategory(state: EventState, category: CategoryId, targetId: string | undefined): BashsChoice | undefined {
+  if (targetId) return bashsChoice(state, targetId);
+  if (canAddFeature(state, category)) return bashsChoiceToAdd(state, category);
+  const existing = featuresInCategory(state, category).find((f) => !f.includedWithVenue);
+  return existing && bashsChoice(state, existing.id);
+}
+
 /** The venues Ana's agent shortlisted: the first 3 of Bash's Choice ranking for venues, best first. */
 export function venueShortlist(): Supplier[] {
   return choicesFor("venue")

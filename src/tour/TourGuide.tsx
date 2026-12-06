@@ -2,15 +2,24 @@ import { useEffect, useRef, type RefObject } from "react";
 import { centre, inflate, placeCallout, spotlightPath, union, type Box } from "./guide";
 import type { TourTarget } from "./tourScript";
 
+/** The red ring itself (the "ring" target also takes in what comes with it). */
+const RING = ".choice-target";
+
 /** Where each Tour target is on screen. A target can be several elements: the spotlight takes them all. */
 const SELECTORS: Record<TourTarget, string> = {
   introClip: ".tour-popup.intro-clip",
   nextStep: ".next-step",
-  ring: ".choice-target",
+  // The ringed element, the other options of the same choice (in the spotlight, not ringed) and a Bash's Choice tag
+  // riding a card's top edge, so a scroll never leaves it under the top bar (critique 4c F7).
+  // And the cost line above a ringed Choose, which says what the choice does to the budget (critique 4c F4).
+  ring: ".choice-target, .choice-option, :is(.choice-target, .choice-option) > .bashs-choice-tag, .choose-cost:has(+ .package-actions .choice-target)",
+  activeEvent: ".event-card-active",
+  // The pills and the lines that explain them: the choice depends on both (critique 4c F3).
+  paymentMode: '.segmented[aria-label="Payment mode"], .mode-notes',
   guardianCard: ".guardian-card",
   studioCard: ".coming-soon",
   featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
-  walletBalance: ".stat-grid",
+  walletBalance: ".stat-grid > *",
   checkIn: ".live-card",
   commission: ".commission",
 };
@@ -24,6 +33,10 @@ const HOLE_RADIUS = 20;
 const GAP = 16;
 /** How fast the callout and the hole glide: the time constant of an exponential ease-out (about 0.3 s to settle). */
 const GLIDE_TAU_MS = 70;
+/** How long the guide keeps measuring after the last sign of change (a scroll, a resize, the page changing, a glide step). */
+const AWAKE_MS = 400;
+/** How long after arriving at a step a focus lost to the page goes to the caption (the Tour moved the screen under it). */
+const REFOCUS_MS = 2000;
 
 const PHONE = "(max-width: 56.24rem)";
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -80,15 +93,18 @@ export function TourGuide({
   caption,
   targets,
   stepKey,
+  dimAll = false,
 }: {
   caption: RefObject<HTMLElement | null>;
   targets: TourTarget[];
+  /** Dim the whole page, with no hole (the closing card, so the screen behind does not compete: critique 4c F15). */
+  dimAll?: boolean;
   /** Changes on every arrival at a step (and on the closing card), so the guide finds its target afresh. */
   stepKey: string;
 }) {
   const spotlight = useRef<HTMLDivElement>(null);
-  const current = useRef({ targets, stepKey });
-  current.current = { targets, stepKey };
+  const current = useRef({ targets, stepKey, dimAll });
+  current.current = { targets, stepKey, dimAll };
 
   useEffect(() => {
     const phone = matchMedia(PHONE);
@@ -105,6 +121,28 @@ export function TourGuide({
     let lastTargetBox: Box | null = null;
     let position: { left: number; top: number } | null = null;
     let hole: Box | null = null;
+    /** Measuring runs only until then (critique 4c N5): anything that can move the target or the callout wakes it. */
+    let awakeUntil = 0;
+    let arrivedAt = performance.now();
+    /** The visitor's last press: a focus they moved themselves (a click on the page) is theirs to keep. */
+    let pressedAt = 0;
+    const press = () => {
+      pressedAt = performance.now();
+    };
+    const wake = () => {
+      awakeUntil = performance.now() + AWAKE_MS;
+    };
+    // The page changing (a screen, a dialog, a row), scrolling anywhere, the window, focus.
+    const observer = new MutationObserver(wake);
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributeFilter: ["class", "open", "hidden"] });
+    addEventListener("scroll", wake, { capture: true, passive: true });
+    addEventListener("resize", wake);
+    addEventListener("focusin", wake);
+    addEventListener("load", wake, true); // a picture arriving moves what is below it
+    addEventListener("pointerdown", press, true);
+    phone.addEventListener("change", wake);
+    reduced.addEventListener("change", wake);
+    wake();
 
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
@@ -115,7 +153,12 @@ export function TourGuide({
       lastTime = now;
 
       // The step's target. A ring that goes once the visitor acted keeps its spot until the step moves on.
-      const { targets, stepKey } = current.current;
+      const { targets, stepKey, dimAll } = current.current;
+      if (stepKey !== elementsStep) {
+        arrivedAt = now;
+        wake();
+      }
+      if (now > awakeUntil) return;
       const target = findTarget(targets);
       let found = target.elements;
       if (found.length === 0 && stepKey === elementsStep && elements.length > 0 && elements.every((e) => e.isConnected)) found = elements;
@@ -170,13 +213,19 @@ export function TourGuide({
 
       // The spotlight: dim everywhere but the hole, which glides from the last target to this one.
       const holeTarget = targetBox && inflate(targetBox, padding);
+      const before = hole;
       if (holeTarget) {
         // After a step with no spotlight the hole fades in where it belongs, not gliding from the last target.
         hole = hole && spot.dataset.on === "true" ? glideAll(hole, holeTarget, k) : holeTarget;
         const clip = spotlightPath({ width: spot.clientWidth, height: spot.clientHeight }, hole, HOLE_RADIUS);
         if (clip !== clipWritten) spot.style.clipPath = clipWritten = clip;
       }
-      const dim = !!holeTarget && !modalOpen;
+      if (!holeTarget && dimAll) {
+        if (clipWritten !== "none") spot.style.clipPath = clipWritten = "none";
+        // The next hole fades in where it belongs, not gliding from the step before the card.
+        hole = null;
+      }
+      const dim = (!!holeTarget || dimAll) && !modalOpen;
       if (spot.dataset.on !== String(dim)) spot.dataset.on = String(dim);
 
       // The callout, on desktop: beside the target, clear of it and of whatever has focus; else centred.
@@ -190,7 +239,7 @@ export function TourGuide({
           // The target's own elements, not the box around them: a gap in a grid of venues can hold the callout.
           const avoid = targetBoxes.map((b) => inflate(b, padding));
           // Any ring on screen too (Approve, while the time jump still shows): the visitor's turn is never covered.
-          for (const ring of document.querySelectorAll(SELECTORS.ring)) {
+          for (const ring of document.querySelectorAll(RING)) {
             const ringBox = rectOf(ring);
             if (!ring.closest("dialog") && ringBox.width > 0) avoid.push(inflate(ringBox, HOLE_PADDING));
           }
@@ -203,16 +252,35 @@ export function TourGuide({
         } else {
           desired = centre(size, area);
         }
+        const from = position;
         position = position ? glideAll(position, desired, k) : desired;
+        // Still gliding: keep measuring until it lands.
+        if (!from || from.left !== position.left || from.top !== position.top) wake();
         const transform = `translate(${Math.round(position.left)}px, ${Math.round(position.top)}px)`;
         if (callout.style.transform !== transform) callout.style.transform = transform;
       }
+      if (hole !== before && (!hole || !before || hole.left !== before.left || hole.top !== before.top || hole.width !== before.width || hole.height !== before.height)) wake();
       if (!callout.hasAttribute("data-placed")) callout.setAttribute("data-placed", "");
+
+      // The Tour moved the screen under the focus (a button that went, a screen that changed, the caption shown
+      // before it was placed): soon after arriving at a step, focus lost to the page goes to the caption
+      // (critique 4c N1 to N3), where Next and Back are.
+      const focused = document.activeElement;
+      const lost = !focused || focused === document.body;
+      if (lost && now - arrivedAt < REFOCUS_MS && pressedAt < arrivedAt && !modalOpen) callout.focus({ preventScroll: true });
     }
 
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
+      removeEventListener("scroll", wake, { capture: true });
+      removeEventListener("resize", wake);
+      removeEventListener("focusin", wake);
+      removeEventListener("load", wake, true);
+      removeEventListener("pointerdown", press, true);
+      phone.removeEventListener("change", wake);
+      reduced.removeEventListener("change", wake);
       document.documentElement.style.removeProperty("--tour-caption-space");
     };
   }, [caption]);

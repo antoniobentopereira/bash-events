@@ -21,7 +21,8 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { useActionPointTarget, useChoicePointTarget, useTour } from "../tour/tourStore";
+import { useActionPointTarget, useChoicePointTarget, useTour, useTourHold } from "../tour/tourStore";
+import { TourHeldNote } from "../tour/TourHeldNote";
 import { announce } from "../ui/Announcer";
 import { DemoButton } from "../ui/DemoButton";
 import { InfoPopover } from "../ui/InfoPopover";
@@ -49,6 +50,8 @@ export function NextStepCard() {
   const ringApprove = useActionPointTarget("approvePayments");
   const primary = (ring: boolean) => (ring ? "btn-primary choice-target" : "btn-primary");
   const inTour = useTour().mode === "on";
+  const looksGoodHeld = useTourHold("looksGood");
+  const sinaisHeld = useTourHold("paySinais");
   // While the Tour waits on a Choice point, the card's action steps back so the ringed choice leads.
   const choiceWaiting = useChoicePointTarget() !== null;
   /** Runs a state action, says what happened and moves focus to the card's (new) heading. */
@@ -63,7 +66,10 @@ export function NextStepCard() {
   const body: Record<NextStep, { text: ReactNode; action: ReactNode }> = {
     "Review your Agent's draft": {
       text: "Your Agent drafted every feature within the budget. Check the venue and suppliers below, then tell Bash.",
-      action: (
+      // In the Tour, the venue Choice point reviews the draft: Looks good is held (critique 4c F1).
+      action: looksGoodHeld ? (
+        <TourHeldNote step={looksGoodHeld}>Choosing the venue, at step {looksGoodHeld}, tells Bash the draft looks good.</TourHeldNote>
+      ) : (
         <button type="button" className={choiceWaiting ? undefined : "btn-primary"} onClick={() =>
             run(() => act(looksGood), "Draft reviewed. Next step: review and sign all.")
           }>
@@ -110,7 +116,9 @@ export function NextStepCard() {
           <span className="numbers">{formatMoney(sinaisDue(state))}</span> in all, from the Wallet.
         </>
       ),
-      action: (
+      action: sinaisHeld ? (
+        <TourHeldNote step={sinaisHeld} />
+      ) : (
         <>
           <button type="button" className={primary(ringSinais)} disabled={sinaisShortfall(state) > 0} onClick={() => {
               act(paySinais);

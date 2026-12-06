@@ -2,7 +2,8 @@
 // screen to show, its caption, the actions it applies on arrival and, for a Choice point or an
 // Action point, what the visitor decides or does by clicking in the real screen. The route never branches.
 
-import { CONFIRMATION_DATE, GUARDIAN_TIP } from "../data";
+import { ACTIVE_EVENT, CONFIRMATION_DATE, GUARDIAN_TIP } from "../data";
+import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
@@ -23,6 +24,7 @@ import {
   fundWallet,
   getFeature,
   getPaymentMode,
+  getPaymentsDue,
   getToday,
   paySinais,
   reviewAndSignAll,
@@ -69,19 +71,19 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
   signAll: {
     act: reviewAndSignAll,
     isDone: (state) => contractsToSign(state).length === 0,
-    waiting: "Your turn: press Review and sign all above, then sign.",
+    waiting: "Your turn: press Review and sign all, then sign.",
     confirmation: "Contracts signed",
   },
   fund: {
     act: fundWallet,
     isDone: (state) => amountToFund(state) === 0,
-    waiting: "Your turn: press Fund the Wallet above, then pay by Pix.",
+    waiting: "Your turn: press Fund the Wallet, then pay by Pix.",
     confirmation: "Wallet funded",
   },
   paySinais: {
     act: paySinais,
     isDone: (state) => sinaisDue(state) === 0,
-    waiting: "Your turn: press Pay sinais above.",
+    waiting: "Your turn: press Pay sinais.",
     confirmation: "Sinais paid",
   },
   approvePayments: {
@@ -93,7 +95,7 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
     // Wallet cannot cover never holds the Tour.
     isDone: (state) => approvePayments(state) === state,
     appliesTo: (state) => getPaymentMode(state) === "Ask me first",
-    waiting: "Your turn: press Approve, with the amount due today, in the Wallet above.",
+    waiting: "Your turn: press Approve, with the amount due today.",
     confirmation: "Payments approved",
   },
 };
@@ -122,6 +124,20 @@ function jumpToParty(state: EventState, choices: TourChoices): EventState {
   return advanceTo(advanceTo(next, PAYMENT_DATES.beforeParty), PAYMENT_DATES.partyDay);
 }
 
+/** Step 12's caption at a stop of the time jump and on the landing, saying what this moment is (critique 4c F9). */
+function timeJumpCaption(state: EventState): string | null {
+  const mode = getPaymentMode(state);
+  if (mode === "Ask me first" && awaitsAction(state, 12)) {
+    const count = getPaymentsDue(state).length;
+    return `${formatLongDate(getToday(state))}: ${count} ${count === 1 ? "payment falls" : "payments fall"} due. Under Ask me first, time stops here until Ana approves them.`;
+  }
+  if (getToday(state) !== ACTIVE_EVENT.date) return null;
+  if (mode === "Ask me first") return "Party night. Ana approved each payment on its day: nothing left the Wallet without her. The final payments wait for the day after.";
+  if (mode === "Automatic") return "Party night. Each payment left the Wallet on the day it fell due, with no clicks from Ana. The final payments wait for the day after.";
+  if (mode === "Pay everything now") return "Party night. With Pay everything now, every payment left the Wallet the day Ana chose it: nothing waits for the day after.";
+  return null;
+}
+
 /**
  * What a Tour step points at (the Tour's spotlight and callout find it on screen; TourGuide.tsx maps each name
  * to the screen's elements). "ring" is whatever carries the Choice point or Action point ring.
@@ -130,6 +146,8 @@ export type TourTarget =
   | "introClip"
   | "nextStep"
   | "ring"
+  | "activeEvent"
+  | "paymentMode"
   | "guardianCard"
   | "studioCard"
   | "featureStatus"
@@ -141,6 +159,11 @@ export interface TourStep {
   /** The hash route the step shows, e.g. "/platform/event". */
   screen: string;
   caption: string;
+  /**
+   * The caption for where the visitor is within the step, when it differs from `caption` (critique 4c F5, F9):
+   * the screen they moved to, or the moment (a time jump stop, the landing). Null keeps `caption`.
+   */
+  captionFor?: (state: EventState, pathname: string) => string | null;
   /** What the step does to the event state on arrival. Skips anything already done, so it never fails. */
   actions: (state: EventState, choices: TourChoices) => EventState;
   choice?: TourChoice;
@@ -171,17 +194,23 @@ export const TOUR_STEPS: TourStep[] = [
     screen: "/platform",
     caption: "Ana's Agent drafted the whole event on Bash. Ana opens her Workspace home to review it.",
     actions: noActions,
+    target: ["activeEvent"],
   },
   {
     screen: "/platform/event",
-    caption:
-      "The Event overview. The Next step card always says what to do now, and the sidebar's Event phases show where the event is, from Plan to Wrap up.",
+    caption: "The Event overview. The Next step card always says what to do now; below it, every feature of the plan and where it stands.",
     actions: noActions,
     target: ["nextStep"],
   },
   {
     screen: "/platform/event",
     caption: "The venue is yours to choose. Click the venue's supplier to open the Marketplace and pick one of the venues.",
+    captionFor: (_, pathname) =>
+      pathname === "/platform/marketplace/venue"
+        ? `Pick a venue. Every one here fits ${ACTIVE_EVENT.guests} guests on the date; Bash's Choice is the best rated of them.`
+        : pathname.startsWith("/platform/marketplace/venue/")
+          ? "Press Choose to make it Sofia's venue. The line above the button says what it does to the budget."
+          : null,
     // The visitor's click chooses the venue, which also ends the draft review; replaying reuses that choice.
     actions: (state, choices) => (choices.venue ? looksGood(choosePackage(state, "venue", choices.venue)) : state),
     choice: { kind: "supplier", featureId: "venue" },
@@ -190,6 +219,10 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/event",
     caption: "Juliana, Ana's Guardian, has a tip. Press Apply on the Guardian card: it switches Sound to the supplier's smaller system.",
+    captionFor: (_, pathname) =>
+      pathname.startsWith("/platform/marketplace/sound")
+        ? "Juliana's tip is the Small system: choose it here, or press Apply on the Guardian card in the Event overview."
+        : null,
     actions: (state, choices) =>
       choices.sound ? choosePackage(applyGuardianTip(state), "sound", choices.sound) : state,
     choice: { kind: "supplier", featureId: GUARDIAN_TIP.featureId, accepts: [GUARDIAN_TIP.packageId] },
@@ -204,7 +237,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/contracts",
     caption:
-      "Ana's agent prepared every contract. Review and sign all: one signature requests every feature from its supplier under Bash's Standard contract.",
+      "Ana's Agent prepared every contract. Review and sign all: one signature requests every feature from its supplier under Bash's Standard contract.",
     actions: noActions,
     actionPoint: "signAll",
     target: ["ring"],
@@ -239,12 +272,13 @@ export const TOUR_STEPS: TourStep[] = [
       return mode ? choosePaymentMode(state, mode) : state;
     },
     choice: { kind: "paymentMode" },
-    target: ["ring"],
+    target: ["paymentMode"],
   },
   {
     screen: "/platform/wallet",
     caption:
       "The weeks pass to the party night. Each payment leaves the Wallet on the day it falls due, as Ana's Payment mode says; with Ask me first, time stops on each of those days for Ana to approve them here.",
+    captionFor: timeJumpCaption,
     actions: jumpToParty,
     actionPoint: "approvePayments",
     timeJump: true,
@@ -260,7 +294,12 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/financials",
     caption:
-      "The day after, Ana finalises the event: the final payments go out, she rates her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission.",
+      "The day after, Ana finalised the event: her one approval sent the final payments. She rated her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission.",
+    // Under Pay everything now nothing was left to send: finalising only closed the event.
+    captionFor: (state) =>
+      getPaymentMode(state) === "Pay everything now"
+        ? "The day after, Ana finalised the event: everything was already paid, so it simply closed. She rated her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission."
+        : null,
     actions: (state) => finalise(state),
     target: ["commission"],
   },
@@ -292,6 +331,20 @@ export function recordAction(state: EventState, kind: ActionPointKind, choices: 
 export function actionRecorded(state: EventState, kind: ActionPointKind, choices: TourChoices): boolean {
   const recorded = ACTION_POINTS[kind].recorded;
   return recorded ? recorded(state, choices) : !!choices[kind];
+}
+
+/**
+ * The step a Platform action belongs to, when the Tour at step n has not reached it yet: the screens then hold
+ * it back, so a click ahead of the script cannot leave the Tour contradicting the screen (critique 4c F1).
+ * Looks good belongs to the venue Choice point, which reviews the draft itself. Null once the Tour got there.
+ */
+export function tourHolds(n: number, action: ActionPointKind | "looksGood"): number | null {
+  if (action === "looksGood") {
+    const venue = TOUR_STEPS.findIndex((s) => s.choice?.kind === "supplier" && s.choice.featureId === "venue") + 1;
+    return n <= venue ? venue : null;
+  }
+  const at = TOUR_STEPS.findIndex((s) => s.actionPoint === action) + 1;
+  return n < at ? at : null;
 }
 
 /** Rebuilds the state at step n from the Agent's draft, reusing the choices already made (Back). */

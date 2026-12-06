@@ -27,6 +27,7 @@ import { BudgetGap } from "./BudgetGap";
 import { ContractButton } from "./ContractDrawer";
 import { NextStepCard } from "./NextStepCard";
 import { TableScroll } from "../ui/TableScroll";
+import { StackLabel } from "../ui/StackLabel";
 
 export default function EventOverview() {
   const state = useEventState();
@@ -133,6 +134,7 @@ export default function EventOverview() {
                   {feature.includedWithVenue ? <IncludedPrice className="included" /> : formatMoney(feature.price)}
                 </td>
                 <td className="stack-status">
+                  <StackLabel>Feature status</StackLabel>
                   <StatusBadge status={feature.status} />
                 </td>
                 <td data-label="Payment status">

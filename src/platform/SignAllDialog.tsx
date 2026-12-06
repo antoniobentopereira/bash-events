@@ -13,7 +13,8 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { useActionPointTarget } from "../tour/tourStore";
+import { useActionPointTarget, useTourHold } from "../tour/tourStore";
+import { TourHeldNote } from "../tour/TourHeldNote";
 import { announce } from "../ui/Announcer";
 import { describeRule } from "./contractTerms";
 import { useOpenGuardianPanel } from "./GuardianPanel";
@@ -34,8 +35,10 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const sharedId = useId();
   // At the Tour's Review and sign all Action point, the button and the dialog's signature get the ring.
   const ringed = useActionPointTarget("signAll");
+  const held = useTourHold("signAll");
   const contracts = contractsToSign(state);
   if (contracts.length === 0) return null;
+  if (held) return <TourHeldNote step={held} />;
 
   const count = contracts.length;
   const total = contracts.reduce((sum, f) => sum + f.price, 0);

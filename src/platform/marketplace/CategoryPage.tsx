@@ -65,6 +65,8 @@ function Category({ categoryId }: { categoryId: (typeof CATEGORIES)[number]["id"
     return rank(a) - rank(b) || supplierRating(b) - supplierRating(a) || lowestPrice(a) - lowestPrice(b);
   });
 
+  const choiceIsPickable = shown.some((s) => s.id === choiceId && s.packages.some((p) => shop.canPick(s, p)));
+
   return (
     <>
       <BackLink to={MARKETPLACE_PATH}>Marketplace</BackLink>
@@ -128,11 +130,20 @@ function Category({ categoryId }: { categoryId: (typeof CATEGORIES)[number]["id"
           const recommended = shop.choice?.supplierId === supplier.id;
           const problem = fitProblem(supplier);
           const mine = features.filter((f) => f.supplier.id === supplier.id);
-          const ring = shop.ringed && supplier.packages.some((p) => shop.canPick(supplier, p));
-          const classes = ["card", "supplier-card", recommended && "listing-bashs-choice", ring && "choice-target", problem && "supplier-card-unfit"];
+          // At the Tour's Choice point every venue that answers it is in the spotlight, but only Bash's Choice wears
+          // the red ring, so the grid is not a wall of red (critique 4c F7).
+          const pickable = shop.ringed && supplier.packages.some((p) => shop.canPick(supplier, p));
+          const ring = pickable && (recommended || !choiceIsPickable);
+          const classes = [
+            "card",
+            "supplier-card",
+            recommended && "listing-bashs-choice",
+            ring ? "choice-target" : pickable && "choice-option",
+            problem && "supplier-card-unfit",
+          ];
           return (
             <li key={supplier.id} className={classes.filter(Boolean).join(" ")}>
-              {recommended && shop.choice && <BashsChoiceTag choice={shop.choice} />}
+              {recommended && shop.choice && <BashsChoiceTag />}
               <SupplierPicture supplier={supplier} />
               <h3>
                 <Link to={supplierPath(categoryId, supplier.id, shop.from)} className="card-link">

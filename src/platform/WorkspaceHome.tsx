@@ -6,23 +6,25 @@ import { formatLongDate } from "../dates";
 import { daysToParty, eventPhases, getFeatures, isDraftReviewed, looksGood, nextStep } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
+import { useTourHold } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { AiPicture, PhotoView } from "../visuals/SupplierPicture";
 import { visualFor } from "../visuals/visuals";
 
 function countdownText(days: number): string {
   if (days < 0) return `Party was ${formatLongDate(ACTIVE_EVENT.date)}`;
-  if (days === 0) return `Party day: tonight at ${ACTIVE_EVENT.startTime}`;
+  if (days === 0) return `Party day, from ${ACTIVE_EVENT.startTime}`;
   return `${days} ${days === 1 ? "day" : "days"} to go`;
 }
 
 export default function WorkspaceHome() {
   const state = useEventState();
   const reviewed = isDraftReviewed(state);
+  // In the Tour, Looks good is done by the venue Choice point (critique 4c F1).
+  const looksGoodHeld = useTourHold("looksGood");
   const [planAgain, setPlanAgain] = useState<string | null>(null);
   const phases = eventPhases(state);
   const nowPhase = phases.find((p) => p.marker === "now")?.phase;
-  const phaseText = nowPhase ?? "All done";
   const step = nextStep(state);
   const venue = getFeatures(state).find((f) => f.category === "venue")?.supplier;
   const venuePhoto = venue ? (() => { const v = visualFor(venue); return v.kind === "photo" ? v.photos[0] : null; })() : null;
@@ -62,11 +64,25 @@ export default function WorkspaceHome() {
             <span aria-hidden="true"> · </span>
             {venue ? venue.name : "Venue not chosen"}
           </p>
+          {/* Once every phase is done the event is closed, not Active (critique 4c F19). */}
           <p className="event-card-state">
-            Active · Event phase: <strong>{phaseText}</strong>
+            {nowPhase ? (
+              <>
+                Active · Event phase: <strong>{nowPhase}</strong>
+              </>
+            ) : (
+              <>
+                Closed · Event phases: <strong>all done</strong>
+              </>
+            )}
           </p>
           {/* Text first, then the button (F19): the draft's details above, Looks good under them. */}
-          {!reviewed && (
+          {!reviewed && looksGoodHeld && (
+            <p className="event-card-action">
+              <span>Choosing the venue, at step {looksGoodHeld}, tells Bash the draft looks good.</span>
+            </p>
+          )}
+          {!reviewed && !looksGoodHeld && (
             <p className="event-card-action">
               <span>Checked the venue and suppliers?</span>
               <button

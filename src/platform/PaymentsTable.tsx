@@ -24,6 +24,7 @@ import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { PaymentStatusBadge } from "../ui/StatusBadge";
 import { TableScroll } from "../ui/TableScroll";
+import { StackLabel } from "../ui/StackLabel";
 
 /**
  * The Wallet's payment schedule: one line per feature (its next payment, what is paid of its price,
@@ -99,6 +100,7 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
           )}
         </td>
         <td className="stack-status">
+          <StackLabel>Status</StackLabel>
           <PaymentStatusBadge status={feature.paymentStatus} />
         </td>
       </tr>
@@ -108,6 +110,7 @@ function FeatureRows({ state, feature }: { state: EventState; feature: Feature }
           <td data-label="Due">{dueText(state, payment, "At booking")}</td>
           <td className="number" data-label="Amount">{formatMoney(payment.amount)}</td>
           <td className="stack-status">
+            <StackLabel>Status</StackLabel>
             <LineState state={paymentState(state, payment)} />
           </td>
         </tr>

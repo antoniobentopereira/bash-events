@@ -841,6 +841,21 @@
   color: var(--deep-blue);
 }
 
+/* In place of an action the Tour does at a later step (critique 4c F1). */
+.platform-main .tour-held {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.tour-held svg {
+  flex: none;
+  color: var(--deep-blue);
+}
+
 /* Outside the Tour, while suppliers confirm: a demo stand-in pointing to the Demo control. */
 .platform-main .demo-pointer {
   display: flex;

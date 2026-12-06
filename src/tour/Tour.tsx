@@ -152,7 +152,9 @@ export function TourController() {
   const awaiting = awaitsAction(state, tour.step);
 
   // The step's target, or none on the closing card: the guide centres it with no spotlight.
-  const guide = <TourGuide caption={caption} targets={tour.closing ? [] : (step.target ?? [])} stepKey={`${tour.visit}${tour.closing ? " closing" : ""}`} />;
+  const guide = (
+    <TourGuide caption={caption} targets={tour.closing ? [] : (step.target ?? [])} stepKey={`${tour.visit}${tour.closing ? " closing" : ""}`} dimAll={tour.closing} />
+  );
 
   if (tour.closing)
     return (
@@ -177,12 +179,13 @@ export function TourController() {
               Tour · step <span className="numbers">{tour.step}</span> of <span className="numbers">{TOUR_STEPS.length}</span>
             </span>
             {step.choice && <span className="tour-choice-tag">Choice point</span>}
-            {actionPoint && <span className="tour-choice-tag">Your turn</span>}
+            {/* Only while it waits: once done, the confirmation says so (critique 4c F22). */}
+            {actionPoint && awaiting && <span className="tour-choice-tag">Your turn</span>}
           </p>
           <div className="tour-bar" aria-hidden="true">
             <span style={{ width: `${(tour.step / TOUR_STEPS.length) * 100}%` }} />
           </div>
-          <p className="tour-caption-text">{step.caption}</p>
+          <p className="tour-caption-text">{step.captionFor?.(state, pathname) ?? step.caption}</p>
           {tour.confirmation ? (
             <p className="tour-waiting">
               <Check size={16} aria-hidden="true" />
@@ -192,7 +195,7 @@ export function TourController() {
             !canLeave && (
               <p className="tour-waiting">
                 <MousePointerClick size={16} aria-hidden="true" />
-                {awaiting && actionPoint ? actionPoint.waiting : "Waiting for your choice in the screen above."}
+                {awaiting && actionPoint ? actionPoint.waiting : "Waiting for your choice on the screen."}
               </p>
             )
           )}
@@ -307,7 +310,7 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
         <li>
           <button type="button" className="tour-try-link" onClick={() => leaveTo("/platform/agents")}>
             <Bot size={16} aria-hidden="true" />
-            <span>See what Ana's agent did in Agents</span>
+            <span>See what Ana's Agent did in Agents</span>
             <ArrowRight size={16} className="tour-try-arrow" aria-hidden="true" />
           </button>
         </li>

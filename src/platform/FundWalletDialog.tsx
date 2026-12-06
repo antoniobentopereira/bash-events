@@ -4,7 +4,8 @@ import { formatLongDate } from "../dates";
 import { PAYMENT_DATES, amountToFund, fundWallet, fundingBreakdown } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { useActionPointTarget } from "../tour/tourStore";
+import { useActionPointTarget, useTourHold } from "../tour/tourStore";
+import { TourHeldNote } from "../tour/TourHeldNote";
 import { announce } from "../ui/Announcer";
 import { PixCode } from "./PixCode";
 
@@ -34,11 +35,13 @@ export function FundWalletButton({ primary = false, afterFund }: { primary?: boo
   const [figures, setFigures] = useState(() => fundingBreakdown(state));
   const [isOpen, setIsOpen] = useState(false);
   const ringed = useActionPointTarget("fund");
+  const held = useTourHold("fund");
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   // Nothing to fund: no button, unless the dialog is open (it closes itself, then the button goes).
   if (amountToFund(state) === 0 && !isOpen) return null;
+  if (held && !isOpen) return <TourHeldNote step={held} />;
   const amount = formatMoney(figures.toDeposit);
 
   function open() {

@@ -2,8 +2,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import type { CategoryId, Package, Supplier } from "../../data";
 import {
   addFeature,
-  bashsChoice,
-  bashsChoiceToAdd,
+  bashsChoiceInCategory,
   canAddFeature,
   choiceName,
   choosePackage,
@@ -36,7 +35,7 @@ export function useShopping(category: CategoryId) {
   const waiting = waitingChoice(tour);
   const atChoicePoint = !!targetId && waiting?.kind === "supplier" && waiting.featureId === targetId;
   const ringed = useRingedFeature() === targetId && !!targetId;
-  const choice = targetId ? bashsChoice(state, targetId) : bashsChoiceToAdd(state, category);
+  const choice = bashsChoiceInCategory(state, category, targetId);
 
   /** Choose is offered for this Package: it fits, there is a feature to change, and it is not already that feature's pick. */
   function canPick(supplier: Supplier, pkg: Package): boolean {

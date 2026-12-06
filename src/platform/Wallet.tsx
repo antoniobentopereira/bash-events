@@ -28,7 +28,8 @@ import {
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
-import { tourChosePaymentMode, useActionPointTarget, useChoicePointTarget, useTour, waitingChoice } from "../tour/tourStore";
+import { tourChosePaymentMode, useActionPointTarget, useChoicePointTarget, useTour, useTourHold, waitingChoice } from "../tour/tourStore";
+import { TourHeldNote } from "../tour/TourHeldNote";
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
 import { FundWalletButton } from "./FundWalletDialog";
@@ -70,6 +71,8 @@ export default function Wallet() {
   const ringed = useChoicePointTarget()?.kind === "paymentMode";
   // The Tour's Action points ring the button that does them.
   const ringSinais = useActionPointTarget("paySinais");
+  // In the Tour, paying the sinais waits for its own step (critique 4c F1).
+  const sinaisHeld = useTourHold("paySinais");
   const ringApprove = useActionPointTarget("approvePayments");
   // The Event overview's Next step card can land on the Payment mode picker or on Withdraw.
   const paymentModeHeading = useArrivalFocus<HTMLHeadingElement>("payment-mode");
@@ -127,20 +130,24 @@ export default function Wallet() {
             {sinalCount === 1 ? "1 supplier asks" : <><span className="numbers">{sinalCount}</span> suppliers ask</>} for a sinal
             to reserve their feature: <span className="numbers">{formatMoney(sinais)}</span> in all.
           </span>
-          <button
-            type="button"
-            className={primaryClass("sinais", ringSinais)}
-            disabled={sinaisShortfall(state) > 0}
-            onClick={() =>
-              run(
-                () => act(paySinais),
-                `${sinalCount === 1 ? "Sinal" : "Sinais"} paid: ${formatMoney(sinais)}. Those features are Ready.`,
-              )
-            }
-          >
-            Pay sinais
-          </button>
-          {sinaisShortfall(state) > 0 && (
+          {sinaisHeld ? (
+            <TourHeldNote step={sinaisHeld} />
+          ) : (
+            <button
+              type="button"
+              className={primaryClass("sinais", ringSinais)}
+              disabled={sinaisShortfall(state) > 0}
+              onClick={() =>
+                run(
+                  () => act(paySinais),
+                  `${sinalCount === 1 ? "Sinal" : "Sinais"} paid: ${formatMoney(sinais)}. Those features are Ready.`,
+                )
+              }
+            >
+              Pay sinais
+            </button>
+          )}
+          {!sinaisHeld && sinaisShortfall(state) > 0 && (
             <span className="muted-text">
               The Wallet is <span className="numbers">{formatMoney(sinaisShortfall(state))}</span> short: fund it first.
             </span>

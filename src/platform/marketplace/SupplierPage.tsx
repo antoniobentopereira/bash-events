@@ -1,9 +1,9 @@
-import { Check, Plus, Trash2, Users } from "lucide-react";
+import { Check, Plus, Trash2, TriangleAlert, Users } from "lucide-react";
 import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ACTIVE_EVENT, type Package, type Supplier } from "../../data";
 import { CATEGORIES, MARKETPLACE } from "../../marketplace";
-import { choiceName, featuresInCategory, canRemove, fitProblem } from "../../event-state/eventState";
+import { choiceName, featuresInCategory, canRemove, fitProblem, planTotal, type EventState, type Feature } from "../../event-state/eventState";
 import { useEventState } from "../../event-state/store";
 import { formatMoney } from "../../format";
 import { BackLink } from "../../ui/BackLink";
@@ -97,14 +97,14 @@ function SupplierContent({ supplier, categoryName }: { supplier: Supplier; categ
 
       {recommended && shop.choice && (
         <div className="supplier-choice">
-          <BashsChoiceTag choice={shop.choice} />
+          <BashsChoiceTag />
           <BashsChoiceReason choice={shop.choice} />
         </div>
       )}
 
       <h2 className="section-heading">{supplier.packages.length > 1 ? "Packages" : "Package"}</h2>
       {/* What Choose and Add to event will do, beside them (critique F29). */}
-      <TargetNotice category={supplier.category} target={shop.target} />
+      <TargetNotice category={supplier.category} target={shop.target} supplierId={supplier.id} />
       <ul className="package-cards">
         {supplier.packages.map((pkg) => (
           <PackageCard key={pkg.id} supplier={supplier} pkg={pkg} shop={shop} filled={fillId === pkg.id} inEvent={features.filter((f) => f.package.id === pkg.id)} />
@@ -161,6 +161,9 @@ function PackageCard({
         <li>{pkg.requiresSinal ? "Sinal required" : "No sinal"}</li>
         <li>Payment rule: {pkg.paymentRule}</li>
       </ul>
+      {shop.target && shop.canPick(supplier, pkg) && (inEvent.length === 0 || shop.atChoicePoint) && (
+        <ChooseCost state={state} target={shop.target} price={pkg.price} />
+      )}
       <div className="package-actions">
         {problem ? (
           <p className="fit-note">{problem}</p>
@@ -195,5 +198,37 @@ function PackageCard({
         )}
       </div>
     </li>
+  );
+}
+
+/**
+ * What Choose would do to the money, before the visitor presses it (critique 4c F4): the difference from the
+ * Package it replaces, and where the plan would land against the budget.
+ */
+function ChooseCost({ state, target, price }: { state: EventState; target: Feature; price: number }) {
+  const difference = price - target.price;
+  const gap = ACTIVE_EVENT.budget - (planTotal(state) - target.price + price);
+  const money = (amount: number) => <span className="numbers">{formatMoney(amount)}</span>;
+  return (
+    <p className="choose-cost">
+      {difference === 0 ? (
+        <>Same price as {target.choiceName}</>
+      ) : (
+        <>
+          {money(Math.abs(difference))} {difference > 0 ? "more" : "less"} than {target.choiceName}
+        </>
+      )}
+      {" · "}
+      {gap < 0 ? (
+        <span className="choose-cost-over">
+          <TriangleAlert size={14} aria-hidden="true" />
+          <span>plan {money(-gap)} over budget</span>
+        </span>
+      ) : gap === 0 ? (
+        "plan on budget"
+      ) : (
+        <>plan {money(gap)} under budget</>
+      )}
+    </p>
   );
 }
