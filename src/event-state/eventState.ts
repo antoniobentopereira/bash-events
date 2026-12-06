@@ -417,6 +417,52 @@ export function amountDueNow(state: EventState): number {
   return getPaymentsDue(state).reduce((sum, payment) => sum + payment.amount, 0);
 }
 
+/**
+ * One payment's own state, for the Wallet's expanded rows. It always agrees with the feature's
+ * Payment status: an unpaid sinal the supplier asks for is Due now, never Scheduled.
+ */
+export type PaymentState = "Paid" | "Due now" | "Scheduled" | "On confirming" | "Once signed";
+
+export function paymentState(state: EventState, payment: Payment): PaymentState {
+  if (payment.paid) return "Paid";
+  const { status } = state.features[payment.featureId];
+  if (status === "Not booked") return "Once signed";
+  if (payment.label === "Sinal") return status === "Sinal needed" ? "Due now" : "On confirming";
+  const due = paymentsDue(state, payment.featureId).some((p) => p.label === payment.label);
+  return due ? "Due now" : "Scheduled";
+}
+
+/** A feature's first unpaid payment; null once all are paid, and for features included with the venue. */
+export function nextPayment(state: EventState, id: string): Payment | null {
+  return getPayments(state, id).find((p) => !p.paid) ?? null;
+}
+
+/**
+ * What a deposit to fund the Wallet covers: the plan total split by when its payments go out
+ * (sinais at booking, then each Payment rule date), what is already in the Wallet (deposits minus
+ * withdrawals), and what Ana deposits now (`amountToFund`).
+ */
+export function fundingBreakdown(state: EventState): {
+  sinais: number;
+  beforeParty: number;
+  partyDay: number;
+  dayAfter: number;
+  alreadyIn: number;
+  toDeposit: number;
+} {
+  const all = featureIds(state).flatMap((id) => schedule(state, id));
+  const sum = (match: (p: Payment) => boolean) => all.filter(match).reduce((total, p) => total + p.amount, 0);
+  const toDeposit = amountToFund(state);
+  return {
+    sinais: sum((p) => p.dueDate === null),
+    beforeParty: sum((p) => p.dueDate === PAYMENT_DATES.beforeParty),
+    partyDay: sum((p) => p.dueDate === PAYMENT_DATES.partyDay),
+    dayAfter: sum((p) => p.dueDate === PAYMENT_DATES.dayAfter),
+    alreadyIn: planTotal(state) - toDeposit,
+    toDeposit,
+  };
+}
+
 /** The sinal can be paid once the supplier asks for it and the Wallet covers it. */
 export function canPaySinal(state: EventState, id: string): boolean {
   return state.features[id].status === "Sinal needed" && walletBalance(state) >= getFeature(state, id).sinal;

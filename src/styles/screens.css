@@ -128,6 +128,84 @@
   white-space: nowrap;
 }
 
+/* Due now is the one state that asks for Ana: night blue text, the icon in Bash red. */
+.row-status-due {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.row-status-due svg {
+  color: var(--bash-red);
+}
+
+/*
+ * Wallet payments (ticket 29): one line per feature, a chevron that opens its payments underneath.
+ * Payment lines sit on paper, indented under the feature name, in the same columns.
+ */
+.payments-table td,
+.payments-table td.number .muted-text {
+  white-space: nowrap;
+}
+
+.payments-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+  margin-left: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.payments-toggle:hover:not(:disabled) {
+  background: var(--grey-50);
+}
+
+.payments-chevron {
+  flex: none;
+  color: var(--grey-500);
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.payments-toggle[aria-expanded="true"] .payments-chevron {
+  transform: rotate(90deg);
+}
+
+/* Names without payments line up with the names after a chevron. */
+.payments-name {
+  display: inline-block;
+  padding-left: calc(16px + var(--space-2));
+}
+
+.payments-next .numbers {
+  margin-left: var(--space-1);
+  color: var(--grey-700);
+}
+
+.payments-feature.is-open td {
+  border-bottom-color: var(--border);
+}
+
+.payments-line td {
+  background: var(--paper);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.payments-line td:first-child {
+  padding-left: calc(var(--space-3) + 16px + var(--space-2));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payments-chevron {
+    transition: none;
+  }
+}
+
 /* Feature marketplace: each supplier as a card; the current choice outlined in deep blue. */
 .listings {
   display: grid;
@@ -524,13 +602,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
 }
 
-.withdraw-head h3 {
+/* Withdraw with nothing free (or nothing at all): one line, the panel only on request. */
+.withdraw-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 72ch;
   margin: 0;
-  font-size: var(--p-text-md);
 }
 
 .withdraw-amount {
@@ -655,8 +737,10 @@
   margin-top: 2px;
 }
 
-.withdraw > button {
-  justify-self: start;
+.withdraw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 /*
@@ -1093,5 +1177,196 @@
   .contract-terms dd + dt,
   .contract-terms div + div dt {
     margin-top: var(--space-2);
+  }
+}
+
+/*
+ * Fund the Wallet (ticket 29): the sign-all dialog's frame, narrower. First the summary (what the
+ * deposit covers as a short statement, the escrow line), then the mock Pix QR beside its status.
+ * On Paid a teal check settles over the code; under reduced motion it simply appears.
+ */
+.fund {
+  width: min(34rem, calc(100vw - 2 * var(--space-4)));
+}
+
+.fund-amount {
+  margin: var(--space-1) 0 0;
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+}
+
+.fund-body {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fund-subhead {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.fund-lines {
+  display: grid;
+  margin: 0;
+}
+
+.fund-lines div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.fund-lines dt {
+  color: var(--grey-700);
+}
+
+.fund-lines dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.fund-lines .fund-total {
+  border-bottom: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.fund-lines .fund-total dt {
+  color: var(--ink);
+}
+
+.fund-escrow {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-input);
+  background: var(--tint-mist);
+}
+
+.fund-escrow svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--deep-blue);
+}
+
+.fund-escrow strong {
+  font-weight: var(--weight-medium);
+}
+
+.fund-pix {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+}
+
+.fund-qr {
+  position: relative;
+  width: 11rem;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  color: var(--night-blue);
+}
+
+.pix-code {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.fund-pix[data-phase="paid"] .pix-code {
+  opacity: 0.12;
+}
+
+.fund-qr-paid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--night-blue);
+  animation: fund-paid 320ms var(--ease);
+}
+
+.fund-qr-paid svg {
+  border-radius: 50%;
+  background: var(--tint-teal);
+}
+
+@keyframes fund-paid {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.fund-pix-text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fund-pix-text p {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.platform-main .fund-pix-text .demo-pointer {
+  flex-wrap: nowrap;
+  font-size: var(--p-text-sm);
+}
+
+.fund-status {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.fund-pix[data-phase="paid"] .fund-status svg {
+  color: var(--night-blue);
+  border-radius: 50%;
+  background: var(--tint-teal);
+}
+
+/* Waiting: a small, still deep blue dot (the Platform keeps only two looping motions). */
+.fund-pulse {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--deep-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fund-qr-paid {
+    animation: none;
+  }
+
+  .pix-code {
+    transition: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .fund-pix {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .fund-pix-text {
+    justify-items: center;
   }
 }

@@ -56,6 +56,10 @@ import {
   paySinais,
   awaitingConfirmation,
   everySupplierConfirms,
+  paymentState,
+  nextPayment,
+  fundingBreakdown,
+  PAYMENT_DATES,
   type EventState,
 } from "./eventState";
 
@@ -973,5 +977,62 @@ describe("adding features from the Marketplace", () => {
 
   it("refuses a Package the Marketplace does not sell", () => {
     expect(() => addFeature(agentsDraft(), "generator-venue-included")).toThrow();
+  });
+});
+
+describe("a payment's own state (the Wallet's rows)", () => {
+  const states = (state: EventState, id: string) => getPayments(state, id).map((p) => paymentState(state, p));
+
+  it("before signing, every payment waits for the signature", () => {
+    expect(states(agentsDraft(), "buffet")).toEqual(["Once signed", "Once signed"]);
+  });
+
+  it("while the supplier confirms, the sinal waits for the confirmation and the rest is scheduled", () => {
+    const requested = requestFeature(agentsDraft(), "buffet");
+    expect(states(requested, "buffet")).toEqual(["On confirming", "Scheduled"]);
+  });
+
+  it("a sinal the supplier asks for is due now, beside the feature's Payment due", () => {
+    const state = confirmed("buffet");
+    expect(getFeature(state, "buffet").paymentStatus).toBe("Payment due");
+    expect(states(state, "buffet")[0]).toBe("Due now");
+  });
+
+  it("a paid sinal is Paid; a payment whose date has come is Due now under Ask me first", () => {
+    let state = choosePaymentMode(bookFully(agentsDraft(), "buffet"), "Ask me first");
+    expect(states(state, "buffet")).toEqual(["Paid", "Scheduled"]);
+    state = advanceTo(state, PAYMENT_DATES.dayAfter);
+    expect(states(state, "buffet")).toEqual(["Paid", "Due now"]);
+  });
+});
+
+describe("a feature's next payment", () => {
+  it("is the first unpaid one", () => {
+    expect(nextPayment(agentsDraft(), "buffet")?.label).toBe("Sinal");
+    expect(nextPayment(bookFully(agentsDraft(), "buffet"), "buffet")?.label).not.toBe("Sinal");
+  });
+
+  it("is none once everything is paid, and none for features included with the venue", () => {
+    const state = finalise(paySinais(everySupplierConfirms(reviewAndSignAll(fundWallet(agentsDraft())))));
+    expect(nextPayment(state, "buffet")).toBeNull();
+    expect(nextPayment(agentsDraft(), "cleaning")).toBeNull();
+  });
+});
+
+describe("what funding the Wallet covers", () => {
+  it("splits the plan total by when its payments go out, and deposits all of it from an empty Wallet", () => {
+    const b = fundingBreakdown(agentsDraft());
+    expect(b.sinais + b.beforeParty + b.partyDay + b.dayAfter).toBe(planTotal(agentsDraft()));
+    expect(b.sinais).toBeGreaterThan(0);
+    expect(b.alreadyIn).toBe(0);
+    expect(b.toDeposit).toBe(126_500);
+  });
+
+  it("after a withdrawal, only tops back up what was taken out", () => {
+    const state = withdraw(fundWallet(agentsDraft()), 20_000);
+    const b = fundingBreakdown(state);
+    expect(b.alreadyIn).toBe(106_500);
+    expect(b.toDeposit).toBe(amountToFund(state));
+    expect(b.toDeposit).toBe(20_000);
   });
 });

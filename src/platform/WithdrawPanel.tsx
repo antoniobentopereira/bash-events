@@ -17,6 +17,8 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
   /** What can come out and still leave enough for every signed contract. */
   const free = Math.max(0, balance - owed);
   const [picked, setPicked] = useState<number | null>(null);
+  /** With nothing free, the panel stays one line until Ana asks to withdraw anyway. */
+  const [anyway, setAnyway] = useState(false);
   const amount = Math.min(picked ?? free, balance);
   const left = balance - amount;
   const short = Math.max(0, owed - left);
@@ -25,10 +27,28 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
   const id = useId();
 
   if (balance <= 0) {
+    return <p className="withdraw-line muted-text">Nothing in the Wallet to withdraw.</p>;
+  }
+
+  if (free === 0 && !anyway) {
     return (
-      <section className="card withdraw">
-        <p className="muted-text">Nothing in the Wallet to withdraw.</p>
-      </section>
+      <p className="withdraw-line">
+        <span>
+          Nothing free to withdraw: all <span className="numbers">{formatMoney(balance)}</span> is still to pay on signed
+          contracts.
+        </span>
+        <button
+          type="button"
+          className="btn-small"
+          onClick={() => {
+            setAnyway(true);
+            // The field takes focus once the panel is there, so the keyboard lands where the amount is picked.
+            requestAnimationFrame(() => document.getElementById(`${id}-amount`)?.focus());
+          }}
+        >
+          Withdraw anyway
+        </button>
+      </p>
     );
   }
 
@@ -40,19 +60,20 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
     act(withdraw, amount);
     announce(`${formatMoney(amount)} withdrawn to Ana's bank account.`);
     setPicked(null);
+    setAnyway(false);
   }
 
   const freeShare = (free / balance) * 100;
 
   return (
-    <section className={crossesLine ? "card withdraw withdraw-short" : "card withdraw"} aria-labelledby={`${id}-title`}>
+    <section className={crossesLine ? "card withdraw withdraw-short" : "card withdraw"} aria-label="Take money out">
       <div className="withdraw-head">
-        <h3 id={`${id}-title`}>Take money out</h3>
         <label className="withdraw-amount">
           <span className="visually-hidden">Amount to withdraw, in reais</span>
           <span aria-hidden="true">R$</span>
           {/* Text, not a number field, so the amount reads "60.000" like every figure; only digits count. */}
           <input
+            id={`${id}-amount`}
             type="text"
             inputMode="numeric"
             value={amount.toLocaleString("pt-BR")}
@@ -135,6 +156,7 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
         )}
       </div>
 
+      <div className="withdraw-actions">
       <button type="button" className={primary ? "btn-primary" : undefined} disabled={amount <= 0} onClick={confirm}>
         <ArrowDownToLine size={16} aria-hidden="true" />
         <span>
@@ -142,6 +164,12 @@ export function WithdrawPanel({ primary }: { primary: boolean }) {
           {crossesLine && " anyway"}
         </span>
       </button>
+      {anyway && free === 0 && (
+        <button type="button" onClick={() => { setAnyway(false); setPicked(null); }}>
+          Cancel
+        </button>
+      )}
+      </div>
     </section>
   );
 }

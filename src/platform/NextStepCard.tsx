@@ -6,12 +6,10 @@ import { formatLongDate } from "../dates";
 import {
   PAYMENT_DATES,
   amountDueNow,
-  amountToFund,
   approvePayments,
   daysToParty,
   expectedConfirmation,
   finalise,
-  fundWallet,
   getFeatures,
   getPaymentsDue,
   looksGood,
@@ -31,6 +29,7 @@ import { DemoButton } from "../ui/DemoButton";
 import { InfoPopover } from "../ui/InfoPopover";
 import { openDemoControl } from "./DemoControl";
 import { SignAllButton } from "./SignAllDialog";
+import { FundWalletButton } from "./FundWalletDialog";
 
 /**
  * The Next step card: the one action Bash suggests Ana does now, read from the event state. It holds
@@ -47,7 +46,6 @@ export function NextStepCard() {
   const count = (status: FeatureStatus) => features.filter((f) => f.status === status).length;
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   // The Tour's Action points ring the button that does them.
-  const ringFund = useActionPointTarget("fund");
   const ringSinais = useActionPointTarget("paySinais");
   const ringApprove = useActionPointTarget("approvePayments");
   const primary = (ring: boolean) => (ring ? "btn-primary choice-target" : "btn-primary");
@@ -103,15 +101,7 @@ export function NextStepCard() {
           Deposit it by Pix.
         </>
       ),
-      action: (
-        <button type="button" className={primary(ringFund)} onClick={() =>
-            run(() => act(fundWallet), `Wallet funded with ${formatMoney(amountToFund(state))}.`)
-          }>
-          <span>
-            Fund the Wallet with <span className="numbers">{formatMoney(amountToFund(state))}</span> (Pix)
-          </span>
-        </button>
-      ),
+      action: <FundWalletButton primary afterFund={() => heading.current?.focus()} />,
     },
     "Pay sinais": {
       text: (

@@ -1,4 +1,4 @@
-import { Check, CircleCheck, CircleExclamationPoint, Clock, type LucideIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRef } from "react";
 import { formatLongDate } from "../dates";
 import {
@@ -9,10 +9,8 @@ import {
   approvePayments,
   choosePaymentMode,
   finalise,
-  fundWallet,
   getFeatures,
   getPaymentMode,
-  getPayments,
   getPaymentsDue,
   isEventReady,
   isFinalised,
@@ -22,7 +20,6 @@ import {
   totalPaid,
   walletBalance,
   withdrawn,
-  type Payment,
   type PaymentMode,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
@@ -30,9 +27,10 @@ import { formatMoney } from "../format";
 import { tourChosePaymentMode, useActionPointTarget, useChoicePointTarget, useTour, waitingChoice } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { WithdrawPanel } from "./WithdrawPanel";
+import { FundWalletButton } from "./FundWalletDialog";
+import { PaymentsTable } from "./PaymentsTable";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
 import { Stat } from "../ui/Stat";
-import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 
 /** The Wallet: balance, the Payment mode picker, every payment with its due date and status, and withdrawing. */
@@ -51,7 +49,6 @@ export default function Wallet() {
   const atChoicePoint = waitingChoice(useTour())?.kind === "paymentMode";
   const ringed = useChoicePointTarget()?.kind === "paymentMode";
   // The Tour's Action points ring the button that does them.
-  const ringFund = useActionPointTarget("fund");
   const ringSinais = useActionPointTarget("paySinais");
   const ringApprove = useActionPointTarget("approvePayments");
   // The Event overview's Next step card can land on the Payment mode picker or on Withdraw.
@@ -105,13 +102,7 @@ export default function Wallet() {
 
       {unfunded > 0 && (
         <p className="action-line">
-          <button type="button" className={primaryClass("fund", ringFund)} onClick={() =>
-              run(() => act(fundWallet), `Wallet funded with ${formatMoney(unfunded)}.`)
-            }>
-            <span>
-              Fund the Wallet with <span className="numbers">{formatMoney(unfunded)}</span> (Pix)
-            </span>
-          </button>
+          <FundWalletButton primary={primary === "fund"} afterFund={() => title.current?.focus()} />
           <span>so payments can go out.</span>
         </p>
       )}
@@ -178,40 +169,7 @@ export default function Wallet() {
       )}
 
       <h2 className="section-heading">Payments</h2>
-      <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Feature</th>
-              <th>Supplier</th>
-              <th>Payment</th>
-              <th>Due</th>
-              <th className="number">Amount</th>
-              <th>Status</th>
-              <th>Feature's Payment status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {getFeatures(state).flatMap((feature) =>
-              getPayments(state, feature.id).map((payment, index) => (
-                <tr key={`${feature.id}-${index}`}>
-                  <td className="strong">{feature.name}</td>
-                  <td>{feature.choiceName}</td>
-                  <td>{payment.label}</td>
-                  <td>{payment.dueDate ? formatLongDate(payment.dueDate) : "At booking"}</td>
-                  <td className="number">{formatMoney(payment.amount)}</td>
-                  <td>
-                    <RowStatus payment={payment} due={due} />
-                  </td>
-                  <td>
-                    <PaymentStatusBadge status={feature.paymentStatus} />
-                  </td>
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
-      </div>
+      <PaymentsTable />
 
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
@@ -232,30 +190,4 @@ export default function Wallet() {
       <WithdrawPanel primary={primary === "withdraw"} />
     </>
   );
-}
-
-/** One payment's own state. Not a Payment status (that is the feature's, in the next column). */
-type RowStatusLabel = "Paid" | "Due now" | "Scheduled";
-
-const ROW_STATUS_ICONS: Record<RowStatusLabel, LucideIcon> = {
-  Paid: CircleCheck,
-  "Due now": CircleExclamationPoint,
-  Scheduled: Clock,
-};
-
-/** Plain icon and text, so it never reads as one of the official status badges. */
-function RowStatus({ payment, due }: { payment: Payment; due: Payment[] }) {
-  const status = rowStatus(payment, due);
-  const Icon = ROW_STATUS_ICONS[status];
-  return (
-    <span className="row-status">
-      <Icon size={14} aria-hidden="true" />
-      {status}
-    </span>
-  );
-}
-
-function rowStatus(payment: Payment, due: Payment[]): RowStatusLabel {
-  if (payment.paid) return "Paid";
-  return due.some((d) => d.featureId === payment.featureId && d.label === payment.label) ? "Due now" : "Scheduled";
 }

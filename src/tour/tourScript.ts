@@ -69,7 +69,7 @@ export const ACTION_POINTS: Record<ActionPointKind, ActionPoint> = {
   fund: {
     act: fundWallet,
     isDone: (state) => amountToFund(state) === 0,
-    waiting: "Your turn: press Fund the Wallet above.",
+    waiting: "Your turn: press Fund the Wallet above, then pay by Pix.",
     confirmation: "Wallet funded",
   },
   paySinais: {
