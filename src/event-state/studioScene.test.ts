@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addFeature, agentsDraft, allSuppliers, applyGuardianTip, choosePackage, getFeatures, removeFeature, suppliersThatFit } from "./eventState";
-import { studioScene, type SceneFeature } from "./studioScene";
+import { studioScene, studioSummary, type SceneFeature } from "./studioScene";
 
 const objectOf = (items: SceneFeature[], featureId: string) => items.find((i) => i.feature.id === featureId)?.object;
 
@@ -63,5 +63,17 @@ describe("the 3D Studio's scene", () => {
     const scene = studioScene(state);
     const shown = [...scene.inScene.map((i) => i.feature.id), ...scene.notIn3D.map((f) => f.id)].sort();
     expect(shown).toEqual(getFeatures(state).map((f) => f.id).sort());
+  });
+});
+
+describe("the Studio in words (Tour step 6, the Studio preview card)", () => {
+  it("names the venue, the features in 3D and the plan's total, and the speakers' size", () => {
+    expect(studioSummary(agentsDraft())).toEqual({ venueName: "Casa Amendoeira", venueTwin: "venue-amendoeira", in3D: 9, features: 14, speakers: "Large" });
+    expect(studioSummary(applyGuardianTip(agentsDraft())).speakers).toBe("Small");
+  });
+
+  it("a venue without a Venue twin is not scanned, with nothing in 3D", () => {
+    const summary = studioSummary(choosePackage(agentsDraft(), "venue", "venue-casarao-mangueiras-rental"));
+    expect(summary).toMatchObject({ venueName: "Casarão das Mangueiras", venueTwin: null, in3D: 0, speakers: null });
   });
 });

@@ -3,6 +3,7 @@
 // ground and surroundings from the one signature element each venue is known for. Matte volumes and flat
 // colours, no textures, nothing downloaded. Units are metres; the party floor is centred on the origin.
 
+import { useMemo } from "react";
 import { Shape } from "three";
 import { centre, COLUMN_HEIGHT, COLUMN_SIZE, ENTRANCE_WIDTH, size, type Rect, type Roof as RoofKind, type TwinLayout } from "./twinLayout";
 import { Block, COLOURS, Matte } from "./modelParts";
@@ -79,6 +80,8 @@ function Walls({ floor, back, colour = COLOURS.white }: { floor: Rect; back: "lo
   const t = WALL.thick;
   const side = (w - ENTRANCE_WIDTH) / 2;
   const behind = floor.z0 - t / 2;
+  // Made once per width, not on every render of the scene (audit N2).
+  const gableShape = useMemo(() => gable(w, 3), [w]);
   return (
     <group>
       <Block x={floor.x0 - t / 2} z={0} w={t} h={WALL.low} d={d + t * 2} color={colour} />
@@ -94,7 +97,7 @@ function Walls({ floor, back, colour = COLOURS.white }: { floor: Rect; back: "lo
           <Block x={0} z={behind} w={w} h={WALL.tall + 2} d={t} color={colour} />
           <mesh position={[0, WALL.tall + 2, behind - t / 2]}>
             {/* The warehouse's gable end: a triangle on top of the back wall, as high as the roof's ridge. */}
-            <extrudeGeometry args={[gable(w, 3), { depth: t, bevelEnabled: false }]} />
+            <extrudeGeometry args={[gableShape, { depth: t, bevelEnabled: false }]} />
             <Matte color={colour} />
           </mesh>
         </group>
@@ -114,6 +117,9 @@ function Steps({ x0, x1, z, ground, out = -1 }: { x0: number; x1: number; z: num
   );
 }
 
+/** How opaque the roof's frame is. */
+const ROOF_OPACITY = 0.45;
+
 /** Each roof's eave and ridge heights; the warehouse's eave meets its gable wall. */
 const ROOF_HEIGHTS: Record<Exclude<RoofKind, "ceiling">, { eave: number; ridge: number }> = {
   glass: { eave: 4.4, ridge: 7 },
@@ -123,7 +129,8 @@ const ROOF_HEIGHTS: Record<Exclude<RoofKind, "ceiling">, { eave: number; ridge: 
 
 /**
  * A pitched roof along the room, drawn as its frame so the room stays in view: glass (Amendoeira: thin ribs and
- * faint mist panes), rafters (Bromélias' covered hall) or trusses (the warehouse); slim posts carry each rib.
+ * faint mist panes), rafters (Bromélias' covered hall) or trusses (the warehouse); slim posts carry each rib. The
+ * frame is half see-through, so from above the party, not the roof, is the subject (critique F1).
  */
 function Roof({ floor, kind }: { floor: Rect; kind: Exclude<RoofKind, "ceiling"> }) {
   const { eave, ridge } = ROOF_HEIGHTS[kind];
@@ -139,19 +146,19 @@ function Roof({ floor, kind }: { floor: Rect; kind: Exclude<RoofKind, "ceiling">
   const colour = COLOURS.white;
   return (
     <group>
-      <Block x={0} z={0} w={beam} h={beam} d={d} y={ridge - beam} color={colour} />
+      <Block x={0} z={0} w={beam} h={beam} d={d} y={ridge - beam} color={colour} opacity={ROOF_OPACITY} />
       {[-1, 1].map((s) => (
-        <Block key={s} x={s * half} z={0} w={beam} h={beam} d={d} y={eave - beam} color={colour} />
+        <Block key={s} x={s * half} z={0} w={beam} h={beam} d={d} y={eave - beam} color={colour} opacity={ROOF_OPACITY} />
       ))}
       {zs.map((z) => (
         <group key={z}>
           {[-1, 1].map((s) => (
             <mesh key={s} position={[(s * half) / 2, (eave + ridge) / 2, z]} rotation={[0, 0, -s * tilt]}>
               <boxGeometry args={[slope, beam, beam]} />
-              <Matte color={colour} />
+              <Matte color={colour} opacity={ROOF_OPACITY} />
             </mesh>
           ))}
-          {kind === "trusses" && <Block x={0} z={z} w={w} h={beam} d={beam} y={eave - beam} color={colour} />}
+          {kind === "trusses" && <Block x={0} z={z} w={w} h={beam} d={beam} y={eave - beam} color={colour} opacity={ROOF_OPACITY} />}
         </group>
       ))}
       {kind === "glass" &&
@@ -192,6 +199,7 @@ function BeachHouse({ layout }: { layout: TwinLayout }) {
   return (
     <group>
       <Block x={0} z={floor.z1 + 3} w={w + 80} h={0.02} d={5} y={-0.6} color={COLOURS.sand} />
+      {/* The sea, lighter than the night sky so it reads as water, not as a hole under the model (critique F2). */}
       <Block x={0} z={floor.z1 + 45.5} w={w + 80} h={0.02} d={80} y={-0.62} color={COLOURS.sea} />
       <Block x={0} z={0} w={w + 1} h={0.6} d={d + 1} y={-0.6} color={COLOURS.paper} />
       <Block x={0} z={0} w={w} h={0.02} d={d} color={COLOURS.floor} />

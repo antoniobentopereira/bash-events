@@ -74,8 +74,25 @@ function speakerSize(maxGuests: number | undefined): SpeakerSize {
   return maxGuests !== undefined && maxGuests <= 400 ? "Small" : "Large";
 }
 
-/** What the Studio will show, in words (Tour step 6, the Studio preview card): the chosen venue and how many features the plan has. */
-export function studioSummary(state: EventState): { venueName: string; features: number } {
-  const features = getFeatures(state);
-  return { venueName: features.find((f) => f.category === "venue")!.supplier.name, features: features.length };
+/**
+ * What the Studio will show, in words (Tour step 6, the Studio preview card): the chosen venue, its Venue twin (null
+ * when not scanned yet), how many of the plan's features stand in the room, and the speakers' size (null with no
+ * sound in 3D).
+ */
+export function studioSummary(state: EventState): {
+  venueName: string;
+  venueTwin: string | null;
+  in3D: number;
+  features: number;
+  speakers: SpeakerSize | null;
+} {
+  const scene = studioScene(state);
+  const speakers = scene.inScene.find((item) => item.object.kind === "speakers")?.object;
+  return {
+    venueName: scene.venueName,
+    venueTwin: scene.venueTwin,
+    in3D: scene.inScene.length,
+    features: scene.inScene.length + scene.notIn3D.length,
+    speakers: speakers?.kind === "speakers" ? speakers.size : null,
+  };
 }

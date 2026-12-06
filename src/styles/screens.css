@@ -2143,7 +2143,7 @@
 
 /*
  * 3D Studio (stage 5): a compact heading row, then the canvas filling the main area with the narrow
- * "In this scene" list beside it; on phones the canvas first and the list below.
+ * "Your features" list beside it; on phones the canvas first and the list below.
  */
 .studio-header {
   display: flex;
@@ -2170,9 +2170,10 @@
 }
 
 .studio-layout {
-  position: relative; /* the selection card sits over the canvas's top left corner */
+  --studio-list-width: 17rem;
+  position: relative; /* the selection card sits over the canvas's top right corner */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 17rem;
+  grid-template-columns: minmax(0, 1fr) var(--studio-list-width);
   gap: var(--space-4);
   align-items: start;
 }
@@ -2195,10 +2196,12 @@
   gap: var(--space-1);
 }
 
+/* Infrastructure, not built yet: a disabled pill with a plain muted note, at the toolbar's far end. */
 .studio-soon {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  margin-left: auto;
   color: var(--text-muted);
   font-size: var(--p-text-sm);
 }
@@ -2211,20 +2214,11 @@
   background: var(--night-blue);
 }
 
-.studio-canvas canvas {
-  touch-action: none;
-}
-
 /* Day: soft daylight on paper, edged so the box still reads on the page. */
 .studio-canvas.is-day {
   outline: 1px solid var(--border);
   outline-offset: -1px;
   background: var(--paper);
-}
-
-.studio-canvas canvas:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
 }
 
 /* Not scanned yet, or no WebGL: the line stands where the canvas would be, on the same night blue. */
@@ -2240,6 +2234,31 @@
 
 .studio-message svg {
   color: var(--mist);
+}
+
+/* The stage holds the canvas; the hovered feature's name follows the pointer over it (critique F3). */
+.studio-stage {
+  position: relative;
+}
+
+.platform-main .studio-hover-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-input);
+  background: var(--card);
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.platform-main .studio-hover-label[hidden] {
+  display: none;
 }
 
 .platform-main .studio-message p {
@@ -2271,6 +2290,10 @@
   color: var(--text-muted);
   font-size: var(--p-text-sm);
   font-weight: var(--weight-medium);
+}
+
+.platform-main .studio-side h2 + h3 {
+  margin-top: 0;
 }
 
 .studio-list {
@@ -2307,6 +2330,12 @@
   transition: background var(--duration-fast) var(--ease);
 }
 
+/* The feature under the pointer in the scene. */
+.studio-row:hover,
+.studio-row.is-hovered {
+  background: var(--grey-50);
+}
+
 .studio-row[aria-expanded="true"],
 .studio-row[aria-expanded="true"]:hover {
   border-color: var(--deep-blue);
@@ -2314,7 +2343,8 @@
 }
 
 /*
- * The selected feature's card: over the canvas's top left corner on desktop, its tab order right after its row.
+ * The selected feature's card: over the canvas's top right corner on desktop, next to the list (critique F5), its
+ * tab order right after its row.
  * A white card like the list, the feature name over its supplier and Package, then the Feature status and
  * "Open contract". On phones it is a sheet at the bottom of the screen, so it shows from the canvas and the list.
  */
@@ -2329,9 +2359,9 @@
 .studio-card.is-floating {
   position: absolute;
   top: var(--space-3);
-  left: var(--space-3);
+  right: calc(var(--studio-list-width) + var(--space-4) + var(--space-3));
   z-index: 2;
-  width: min(20rem, calc(100% - 17rem - 3 * var(--space-4)));
+  width: min(20rem, calc(100% - var(--studio-list-width) - 3 * var(--space-4)));
   margin: 0;
 }
 
@@ -2461,6 +2491,11 @@
     bottom: var(--space-3);
     left: var(--space-3);
     width: auto;
+  }
+
+  /* A row pressed low on the screen scrolls clear of the sheet (audit N1). */
+  .studio-row {
+    scroll-margin-bottom: 11rem;
   }
 
   /* Room under the page's end, so the sheet never hides the Moodboard. */

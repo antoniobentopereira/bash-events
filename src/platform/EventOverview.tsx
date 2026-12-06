@@ -29,6 +29,12 @@ import { ContractButton } from "./ContractDrawer";
 import { NextStepCard } from "./NextStepCard";
 import { TableScroll } from "../ui/TableScroll";
 import { StackLabel } from "../ui/StackLabel";
+import { useEffect } from "react";
+import { prefetchStudio } from "./studio/load";
+
+/** The Studio preview card's still pictures: each Venue twin at Night from Overview (scripts/studio-stills.mjs). */
+const STILLS = import.meta.glob<string>("../assets/studio/*.webp", { eager: true, query: "?url", import: "default" });
+const stillOf = (venueId: string): string | undefined => STILLS[`../assets/studio/${venueId}.webp`];
 
 export default function EventOverview() {
   const state = useEventState();
@@ -37,6 +43,16 @@ export default function EventOverview() {
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
   const openGuardianPanel = useOpenGuardianPanel();
   const studio = studioSummary(state);
+  const still = studio.venueTwin ? stillOf(studio.venueTwin) : undefined;
+  // The 3D code is fetched while the visitor reads this page, so the Studio opens without a wait (audit N3).
+  useEffect(() => {
+    if (!window.requestIdleCallback) {
+      const timer = window.setTimeout(prefetchStudio, 1500);
+      return () => window.clearTimeout(timer);
+    }
+    const idle = window.requestIdleCallback(prefetchStudio);
+    return () => window.cancelIdleCallback(idle);
+  }, []);
 
   return (
     <>
@@ -53,21 +69,24 @@ export default function EventOverview() {
       <div className="overview-top">
         <div className="overview-main">
           <NextStepCard />
-          <section className="card studio-preview">
-            <Box size={20} aria-hidden="true" />
+          <section className={still ? "card studio-preview has-still" : "card studio-preview"}>
+            {/* The chosen venue's twin at night, a still picture (the 3D loads only in the Studio); its words are beside it. */}
+            {still ? <img className="studio-preview-still" src={still} alt="" width={960} height={600} /> : <Box size={20} aria-hidden="true" />}
             <div>
               <h2>Studio preview</h2>
               <p className="studio-preview-venue">
-                {studio.venueName} in 3D, with your {studio.features} features
+                {studio.venueTwin
+                  ? `${studio.venueName} in 3D, with ${studio.in3D} of your ${studio.features} features`
+                  : `${studio.venueName} isn't in 3D yet`}
               </p>
               <p>
-                {
-                  {
-                    before: "Walk through the party before it exists.",
-                    night: "Walk through tonight's party.",
-                    after: "Walk through the party again.",
-                  }[partyMoment(state)]
-                }
+                {studio.venueTwin
+                  ? {
+                      before: "See the party before it exists.",
+                      night: "See tonight's party.",
+                      after: "See the party again.",
+                    }[partyMoment(state)]
+                  : "Your features and the Moodboard are listed there."}
               </p>
             </div>
             <Link to="/platform/studio" className="btn">

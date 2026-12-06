@@ -80,10 +80,17 @@ describe("Tour script", () => {
     expect(guardianTipStatus(state)).toBe("Done");
   });
 
-  it("step 6 shows the chosen venue in 3D, naming it and the plan's 14 features, with one orbit and no coming soon", () => {
+  it("step 6 shows the chosen venue in 3D, naming it, the features in the room and Juliana's smaller speakers, with one orbit and no coming soon", () => {
     const step = tourStep(6);
     const state = replayTo(6, { venue: "venue-terraco-lagoa-rental", sound: "sound-onda-small" });
-    expect(step.captionFor?.(state, "/platform/studio")).toBe("This is Terraço da Lagoa with your 14 features, the night of the party.");
+    expect(step.captionFor?.(state, "/platform/studio")).toBe(
+      "This is Terraço da Lagoa on the night of the party, with the 9 features that stand in the room. Juliana's tip is in the room: the Small speakers. Drag to look around.",
+    );
+    // A visitor who put the Large system back off the Tour's route: no claim about Juliana's speakers.
+    const large = choosePackage(state, "sound", "sound-onda-large");
+    expect(step.captionFor?.(large, "/platform/studio")).toBe(
+      "This is Terraço da Lagoa on the night of the party, with the 9 features that stand in the room. Drag to look around.",
+    );
     expect(step.captionFor?.(state, "/platform/event")).toBeNull();
     expect(step.orbit).toBe(true);
     expect(step.target).toEqual(["studioCanvas"]);

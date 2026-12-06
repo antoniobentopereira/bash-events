@@ -27,6 +27,7 @@ import {
   getPaymentMode,
   getPaymentsDue,
   getToday,
+  guardianTipStatus,
   paySinais,
   reviewAndSignAll,
   type EventState,
@@ -237,8 +238,10 @@ export const TOUR_STEPS: TourStep[] = [
     // On the Studio itself the caption names what is on screen; elsewhere (the visitor wandered off) the general line.
     captionFor: (state, pathname) => {
       if (pathname !== "/platform/studio") return null;
-      const { venueName, features } = studioSummary(state);
-      return `This is ${venueName} with your ${features} features, the night of the party.`;
+      const { venueName, in3D, speakers } = studioSummary(state);
+      // Juliana's tip (step 5) shows in the room; a visitor who put the Large system back gets no claim about it.
+      const tip = guardianTipStatus(state) === "Done" && speakers === "Small" ? " Juliana's tip is in the room: the Small speakers." : "";
+      return `This is ${venueName} on the night of the party, with the ${in3D} features that stand in the room.${tip} Drag to look around.`;
     },
     actions: noActions,
     orbit: true,

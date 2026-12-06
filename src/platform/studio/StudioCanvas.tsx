@@ -6,14 +6,14 @@
 // and the people from studioPeople (all three tested).
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { Color, Matrix4, Vector3, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
 import type { SceneObject, SpeakerSize, StudioScene } from "../../event-state/studioScene";
 import { GUESTS } from "../../guests";
-import { Block, COLOURS, Highlighted, Matte, PARTY_COLOURS, SELECTED_COLOUR } from "./modelParts";
+import { Block, COLOURS, Highlighted, Matte, PARTY_COLOURS, Repeated, SELECTED_COLOUR, type Placement } from "./modelParts";
 import { CHAIR_RADIUS, studioPeople, type Person, type StudioTime } from "./studioPeople";
-import { ORBIT, studioView, type Pose, type StudioViewId } from "./studioViews";
+import { focusPoint, framing, ORBIT, studioView, type Pose, type StudioViewId, type Vec3 } from "./studioViews";
 import { TwinModel } from "./TwinModel";
 import { centre as middle, twinLayout, type Rect, type TwinLayout } from "./twinLayout";
 
@@ -22,6 +22,18 @@ export interface ViewRequest {
   id: StudioViewId;
   ask: number;
 }
+
+/** A feature the visitor picked in the list: the camera glides to frame its objects; `ask` counts the asks. */
+export interface FocusRequest {
+  featureId: string;
+  ask: number;
+}
+
+/** Where the camera frames the focused feature's objects (null: nothing small to frame), and which ask it answers. */
+type FocusAt = { point: Vec3 | null; ask: number };
+
+/** The feature(s) under the pointer and where the pointer is on the page, or null when it is over none. */
+export type Hover = { ids: string[]; x: number; y: number } | null;
 
 export interface StudioCanvasProps {
   scene: StudioScene;
@@ -40,6 +52,10 @@ export interface StudioCanvasProps {
   selected: string | null;
   /** Clicking a feature's object selects it; clicking empty space clears the selection (null). */
   onSelect: (featureId: string | null) => void;
+  /** The last feature picked in the list, whose objects the camera frames; null before any. */
+  focus: FocusRequest | null;
+  /** The pointer moved over a feature's objects, or off them (null). */
+  onHover: (hover: Hover) => void;
 }
 
 /** How long the camera takes to glide to a preset view (instant under reduced motion). */
@@ -51,7 +67,7 @@ const COLOUR_SECONDS = 3;
 /** A chair's seat height, where a seated token sits. */
 const SEAT_HEIGHT = 0.48;
 
-export default function StudioCanvas({ scene, label, view, time, people, onOrbit, orbit, selected, onSelect }: StudioCanvasProps) {
+export default function StudioCanvas({ scene, label, view, time, people, onOrbit, orbit, selected, onSelect, focus, onHover }: StudioCanvasProps) {
   const layout = useMemo(() => twinLayout(scene), [scene]);
   const reduced = usePrefersReducedMotion();
   const night = time === "night";
@@ -62,28 +78,52 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
   const crowd = useMemo(() => (venue ? studioPeople(layout, GUESTS, time) : []), [layout, time, venue]);
   /** The ids of the features that put this kind of object in the scene, in the plan's order. */
   const ids = (kind: SceneObject["kind"]) => scene.inScene.filter((item) => item.object.kind === kind).map((item) => item.feature.id);
-  const selection = useMemo(() => ({ selected, onSelect }), [selected, onSelect]);
-  // Leaving the Studio while over an object must not leave the page's pointer a hand.
-  useEffect(() => () => void (document.body.style.cursor = ""), []);
+  const selection = useMemo(() => ({ selected, onSelect, onHover }), [selected, onSelect, onHover]);
+  /** Where the camera frames the focused feature's objects: null for the venue and the decoration (the whole room). */
+  const focusAt = useMemo((): FocusAt | null => {
+    if (!focus) return null;
+    const item = scene.inScene.find((i) => i.feature.id === focus.featureId);
+    if (!item) return null;
+    const kind = item.object.kind;
+    return { point: focusPoint(layout, kind, ids(kind).indexOf(focus.featureId)), ask: focus.ask };
+    // `ids` reads the scene, which is a dependency.
+  }, [focus, layout, scene]);
+  // Leaving the Studio while over an object must not leave the page's pointer a hand, nor its name.
+  useEffect(
+    () => () => {
+      document.body.style.cursor = "";
+      onHover(null);
+    },
+    [onHover],
+  );
+  const wrapper = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(wrapper);
+  const seats = useMemo(() => (venue ? chairs(layout.tables, venue.seatsPerTable) : []), [layout, venue]);
+  const tableTops = useMemo(() => layout.tables.map(([x, z]) => ({ x, y: 0.38, z })), [layout]);
+  const flowers = useMemo(() => layout.tables.map(([x, z]) => ({ x, y: 0.92, z })), [layout]);
 
   return (
-    <div className={night ? "studio-canvas" : "studio-canvas is-day"} role="img" aria-label={label}>
-      {/* At night the lights move, so frames run all the time; otherwise only when something changes. */}
+    <div ref={wrapper} className={night ? "studio-canvas" : "studio-canvas is-day"} role="img" aria-label={label}>
+      {/*
+       * At night the lights move, so frames run all the time while the canvas is on screen; otherwise (and once it
+       * is scrolled away) only when something changes.
+       */}
       <Canvas
         camera={{ fov: 38, position: studioView("overview", layout, 16 / 9).position }}
         dpr={[1, 2]}
-        frameloop={night && !reduced ? "always" : "demand"}
+        frameloop={night && !reduced && onScreen ? "always" : "demand"}
         // A click (not a drag) that hits no feature's object clears the selection.
         onPointerMissed={() => onSelect(null)}
       >
         <Selection.Provider value={selection}>
         <OrbitControls makeDefault enableDamping {...ORBIT} />
-        <CameraRig layout={layout} view={view} orbit={orbit} reduced={reduced} onOrbit={onOrbit} />
+        <CameraRig layout={layout} view={view} orbit={orbit} focus={focusAt} reduced={reduced} onOrbit={onOrbit} />
         {night ? (
           <>
             <color attach="background" args={[COLOURS.night]} />
-            <hemisphereLight args={[COLOURS.mist, COLOURS.night, 0.55]} />
-            <directionalLight position={[12, 20, 10]} intensity={0.35} color={COLOURS.mist} />
+            {/* Enough moonlight that the paper model reads ivory blue, not slate, with the party still the brightest thing. */}
+            <hemisphereLight args={[COLOURS.mist, COLOURS.night, 0.8]} />
+            <directionalLight position={[12, 20, 10]} intensity={0.6} color={COLOURS.mist} />
           </>
         ) : (
           <>
@@ -100,9 +140,12 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
           // The venue's feature is its room's furniture: the dance floor and the round tables.
           <Selectable ids={ids("venue")}>
             <DanceFloor rect={layout.danceFloor} night={night} moving={!reduced} />
-            {layout.tables.map(([x, z], i) => (
-              <RoundTable key={i} x={x} z={z} seats={venue.seatsPerTable} />
-            ))}
+            <Repeated at={tableTops}>
+              <cylinderGeometry args={[0.8, 0.8, 0.76, 24]} />
+            </Repeated>
+            <Repeated at={seats} color={COLOURS.paper}>
+              <boxGeometry args={[0.36, SEAT_HEIGHT, 0.36]} />
+            </Repeated>
           </Selectable>
         )}
         {layout.booth && (
@@ -142,7 +185,12 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
           <Selectable ids={ids("decoration")}>
             <Arch x={0} z={layout.floor.z1 - 0.6} width={5} />
             <Arch x={middle(layout.danceFloor)[0]} z={layout.danceFloor.z1 + 0.3} width={4} />
-            {venue && layout.tables.map(([x, z], i) => <Centrepiece key={i} x={x} z={z} />)}
+            {venue && (
+              // The decoration's blush flowers in the middle of each round table.
+              <Repeated at={flowers} color={COLOURS.blush}>
+                <sphereGeometry args={[0.2, 16, 12]} />
+              </Repeated>
+            )}
           </Selectable>
         )}
         {people && <People crowd={crowd} />}
@@ -152,9 +200,10 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
   );
 }
 
-const Selection = createContext<{ selected: string | null; onSelect: (featureId: string | null) => void }>({
+const Selection = createContext<{ selected: string | null; onSelect: (featureId: string | null) => void; onHover: (hover: Hover) => void }>({
   selected: null,
   onSelect: () => {},
+  onHover: () => {},
 });
 
 /** A drag that ends where it started still counts as turning the camera, not as a click. */
@@ -182,7 +231,7 @@ function Room({ layout }: { layout: TwinLayout }) {
  * the one already selected, else picks the first.
  */
 function Selectable({ ids, children }: { ids: string[]; children: ReactNode }) {
-  const { selected, onSelect } = useContext(Selection);
+  const { selected, onSelect, onHover } = useContext(Selection);
   if (ids.length === 0) return <>{children}</>;
   const isSelected = selected !== null && ids.includes(selected);
   return (
@@ -191,12 +240,18 @@ function Selectable({ ids, children }: { ids: string[]; children: ReactNode }) {
         event.stopPropagation();
         if (!isDrag(event)) onSelect(isSelected ? selected : ids[0]);
       }}
+      // Over a feature's objects the pointer turns into a hand and the Studio names the feature beside it.
       onPointerOver={(event) => {
         event.stopPropagation();
         document.body.style.cursor = "pointer";
       }}
+      onPointerMove={(event) => {
+        event.stopPropagation();
+        onHover({ ids, x: event.nativeEvent.clientX, y: event.nativeEvent.clientY });
+      }}
       onPointerOut={() => {
         document.body.style.cursor = "";
+        onHover(null);
       }}
     >
       <Highlighted.Provider value={isSelected}>{children}</Highlighted.Provider>
@@ -216,6 +271,29 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
+/** Whether the element is on screen at all (an IntersectionObserver); true until the first answer. */
+function useOnScreen(element: RefObject<HTMLElement | null>): boolean {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const target = element.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [element]);
+  return onScreen;
+}
+
+/** Every chair round every round table, facing it. */
+function chairs(tables: [number, number][], seats: number): Placement[] {
+  return tables.flatMap(([x, z]) =>
+    Array.from({ length: seats }, (_, i) => {
+      const angle = (i / seats) * Math.PI * 2;
+      return { x: x + Math.cos(angle) * CHAIR_RADIUS, y: SEAT_HEIGHT / 2, z: z + Math.sin(angle) * CHAIR_RADIUS, turn: -angle };
+    }),
+  );
+}
+
 type Controls = { target: Vector3; update: () => void } & {
   addEventListener: (type: "start", listener: () => void) => void;
   removeEventListener: (type: "start", listener: () => void) => void;
@@ -229,18 +307,21 @@ const turnOffset = new Vector3();
  * Moves the camera to the preset view the visitor chose: at once when the Studio opens and under reduced motion,
  * otherwise in an eased glide. The orbit controls stay on throughout; turning the camera mid-glide stops the glide.
  * At Tour step 6 it also turns the camera once around the room, easing in and out and ending where it began; the
- * visitor turning the camera or choosing a view stops the turn.
+ * visitor turning the camera or choosing a view stops the turn. A feature picked in the list brings the camera,
+ * the same way, close to its objects (critique F4), so the highlight is never out of sight.
  */
 function CameraRig({
   layout,
   view,
   orbit,
+  focus,
   reduced,
   onOrbit,
 }: {
   layout: TwinLayout;
   view: ViewRequest;
   orbit: number | null;
+  focus: FocusAt | null;
   reduced: boolean;
   onOrbit: () => void;
 }) {
@@ -267,6 +348,26 @@ function CameraRig({
     invalidate();
     // Only a new ask moves the camera: a resize or a change of reduced motion leaves it where it is.
   }, [view, controls]);
+
+  // A feature picked in the list: glide to frame its objects (at once under reduced motion). The camera has then
+  // left the preset view. The venue and the decoration fill the room: the camera stays where it is.
+  useEffect(() => {
+    if (!controls || !focus?.point) return;
+    const from: Pose = { position: camera.position.toArray(), target: controls.target.toArray() as Pose["target"] };
+    const to = framing(focus.point, from);
+    turn.current = null;
+    onOrbit();
+    if (reduced) {
+      glide.current = null;
+      camera.position.set(...to.position);
+      controls.target.set(...to.target);
+      controls.update();
+    } else {
+      glide.current = { from, to, start: performance.now() };
+    }
+    invalidate();
+    // Only a new ask moves the camera.
+  }, [focus?.ask, controls]);
 
   // Runs after the view is placed (a layout effect), so the turn starts from Overview.
   useEffect(() => {
@@ -348,36 +449,6 @@ function DanceFloor({ rect, night, moving }: { rect: Rect; night: boolean; movin
         emissive={night || highlighted ? colour : "#000000"}
         emissiveIntensity={night ? 0.45 : highlighted ? 0.35 : 0}
       />
-    </mesh>
-  );
-}
-
-function RoundTable({ x, z, seats }: { x: number; z: number; seats: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.38, 0]}>
-        <cylinderGeometry args={[0.8, 0.8, 0.76, 24]} />
-        <Matte />
-      </mesh>
-      {Array.from({ length: seats }, (_, i) => {
-        const angle = (i / seats) * Math.PI * 2;
-        return (
-          <mesh key={i} position={[Math.cos(angle) * CHAIR_RADIUS, SEAT_HEIGHT / 2, Math.sin(angle) * CHAIR_RADIUS]} rotation={[0, -angle, 0]}>
-            <boxGeometry args={[0.36, SEAT_HEIGHT, 0.36]} />
-            <Matte color={COLOURS.paper} />
-          </mesh>
-        );
-      })}
-    </group>
-  );
-}
-
-/** The decoration's blush flowers in the middle of a round table. */
-function Centrepiece({ x, z }: { x: number; z: number }) {
-  return (
-    <mesh position={[x, 0.92, z]}>
-      <sphereGeometry args={[0.2, 16, 12]} />
-      <Matte color={COLOURS.blush} />
     </mesh>
   );
 }

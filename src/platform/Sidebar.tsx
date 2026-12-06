@@ -19,6 +19,7 @@ import { daysToParty, eventPhases, type EventPhase, type PhaseMarker } from "../
 import { useEventState } from "../event-state/store";
 import { PortraitAvatar } from "../visuals/SupplierPicture";
 import { useOpenGuardianPanel } from "./GuardianPanel";
+import { prefetchStudio } from "./studio/load";
 
 interface Item {
   to: string;
@@ -26,6 +27,8 @@ interface Item {
   Icon: LucideIcon;
   /** Other paths where this item is the current page (e.g. every marketplace). */
   currentOn?: string;
+  /** Fetches the page's code ahead when the pointer or focus reaches the link. */
+  prefetch?: () => void;
 }
 
 /** The modules by Event phase. */
@@ -33,7 +36,7 @@ const PHASE_ITEMS: Record<EventPhase, Item[]> = {
   Plan: [
     { to: "/platform/event", label: "Event overview", Icon: LayoutDashboard },
     { to: "/platform/marketplace", label: "Marketplace", Icon: Store, currentOn: "/platform/marketplace/" },
-    { to: "/platform/studio", label: "3D Studio", Icon: Box },
+    { to: "/platform/studio", label: "3D Studio", Icon: Box, prefetch: prefetchStudio },
   ],
   Book: [{ to: "/platform/contracts", label: "Contracts", Icon: FilePenLine }],
   Pay: [{ to: "/platform/wallet", label: "Wallet", Icon: Wallet }],
@@ -122,9 +125,15 @@ export function Sidebar({ idPrefix }: { idPrefix: string }) {
   );
 }
 
-function NavItem({ to, label, Icon, current, className }: Item & { current: boolean; className?: string }) {
+function NavItem({ to, label, Icon, current, className, prefetch }: Item & { current: boolean; className?: string }) {
   return (
-    <Link to={to} className={["sidebar-item", className].filter(Boolean).join(" ")} aria-current={current ? "page" : undefined}>
+    <Link
+      to={to}
+      className={["sidebar-item", className].filter(Boolean).join(" ")}
+      aria-current={current ? "page" : undefined}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
+    >
       <Icon size={16} aria-hidden="true" />
       {label}
     </Link>

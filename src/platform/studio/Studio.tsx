@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Box, ChevronDown, Moon, MonitorX, Sun, Users, X } from "lucide-react";
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Box, Check, ChevronDown, Moon, MonitorX, Sun, Users, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT } from "../../data";
 import type { Feature } from "../../event-state/eventState";
@@ -10,16 +10,17 @@ import { StatusBadge } from "../../ui/StatusBadge";
 import { ContractButton } from "../ContractDrawer";
 import { AiPicture } from "../../visuals/SupplierPicture";
 import type { StudioTime } from "./studioPeople";
-import type { ViewRequest } from "./StudioCanvas";
+import type { FocusRequest, Hover, ViewRequest } from "./StudioCanvas";
+import { canShow3D, loadStudioCanvas } from "./load";
 import { STUDIO_VIEWS } from "./studioViews";
 import { useTourOrbit } from "../../tour/tourStore";
 
 /** The 3D code (three.js, react-three-fiber, drei) loads only when the Studio opens (spec story 242). */
-const StudioCanvas = lazy(() => import("./StudioCanvas"));
+const StudioCanvas = lazy(loadStudioCanvas);
 
 /**
  * The 3D Studio (stage 5): the event in 3D in its chosen venue, read from the event state. Inside the Platform
- * shell: a compact heading row, the canvas filling the main area, the "In this scene" list beside it (below it on
+ * shell: a compact heading row, the canvas filling the main area, the "Your features" list beside it (below it on
  * phones) with the Moodboard. A venue without a Venue twin, or a browser without WebGL, still gets the list and the
  * Moodboard, never a blank box. It always opens on Overview at Night with People on, whatever the date: nothing is
  * remembered between visits.
@@ -39,11 +40,24 @@ export default function Studio() {
   /** Tour step 6 turns the camera once around the room. */
   const orbit = useTourOrbit();
   const show3D = scene.venueTwin !== null && webgl;
-  /** The selected feature's id (ticket 45): picked in the scene or in "In this scene"; nothing at first. */
+  /** The selected feature's id (ticket 45): picked in the scene or in the list; nothing at first. */
   const [selected, setSelected] = useState<string | null>(null);
   const inScene = scene.inScene.map((item) => item.feature);
   const in3D = new Set(scene.inScene.map((item) => item.feature.id));
   const selectedFeature = [...inScene, ...scene.notIn3D].find((f) => f.id === selected) ?? null;
+  /** The last feature picked in the list: the camera frames its objects (critique F4). */
+  const [focus, setFocus] = useState<FocusRequest | null>(null);
+  /** The features under the pointer in the scene, named beside it, their rows tinted (critique F3). */
+  const [hovered, setHovered] = useState<string[]>([]);
+  const hoverLabel = useRef<HTMLParagraphElement>(null);
+  const onHover = useCallback((hover: Hover) => {
+    const label = hoverLabel.current;
+    if (label && hover) label.style.transform = `translate(${hover.x + 14}px, ${hover.y + 14}px)`;
+    const ids = hover?.ids ?? [];
+    // A new list only when the features change, not on every move of the pointer.
+    setHovered((current) => (current.join() === ids.join() ? current : ids));
+  }, []);
+  const names = (ids: string[]) => inScene.filter((f) => ids.includes(f.id)).map((f) => f.name).join(" · ");
 
   /** Clears the selection; focus that was on the card goes back to the feature's row, so it is never lost. */
   const clear = useCallback(() => {
@@ -72,7 +86,12 @@ export default function Studio() {
     <FeatureList
       features={features}
       selected={selectedFeature}
-      onSelect={(id) => (id === selected ? clear() : setSelected(id))}
+      hovered={hovered}
+      onSelect={(id) => {
+        if (id === selected) return clear();
+        setSelected(id);
+        if (show3D && in3D.has(id)) setFocus({ featureId: id, ask: (focus?.ask ?? 0) + 1 });
+      }}
       card={selectedFeature && <SelectionCard feature={selectedFeature} inScene={in3D.has(selectedFeature.id)} floating={show3D} close={clear} />}
     />
   );
@@ -99,6 +118,7 @@ export default function Studio() {
                   setAtView(id);
                 }}
               >
+                {atView === id && <Check size={14} aria-hidden="true" />}
                 {name}
               </button>
             ))}
@@ -106,22 +126,20 @@ export default function Studio() {
           <div className="studio-tools" role="group" aria-label="Time of day">
             {TIMES.map(({ id, label: name, Icon }) => (
               <button key={id} type="button" className="btn-small" aria-pressed={time === id} onClick={() => setTime(id)}>
-                <Icon size={14} aria-hidden="true" />
+                {time === id ? <Check size={14} aria-hidden="true" /> : <Icon size={14} aria-hidden="true" />}
                 {name}
               </button>
             ))}
           </div>
           <button type="button" className="btn-small" aria-pressed={people} onClick={() => setPeople(!people)}>
-            <Users size={14} aria-hidden="true" />
+            {people ? <Check size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />}
             People
           </button>
           <span className="studio-soon">
             <button type="button" className="btn-small" disabled aria-describedby="studio-infrastructure-soon">
               Infrastructure
             </button>
-            <span id="studio-infrastructure-soon" className="badge badge-outline">
-              Coming soon
-            </span>
+            <span id="studio-infrastructure-soon">Coming soon</span>
           </span>
         </div>
       )}
@@ -138,7 +156,13 @@ export default function Studio() {
             <No3D />
           ) : (
             <CanvasBoundary fallback={<No3D />}>
-              <Suspense fallback={<div className="studio-canvas studio-loading" aria-label={label} role="img" />}>
+              <Suspense
+                fallback={
+                  <StageMessage Icon={Box} loading>
+                    <p>Building {scene.venueName} in 3D…</p>
+                  </StageMessage>
+                }
+              >
                 <StudioCanvas
                   scene={scene}
                   label={label}
@@ -149,14 +173,25 @@ export default function Studio() {
                   orbit={orbit}
                   selected={selected}
                   onSelect={setSelected}
+                  focus={focus}
+                  onHover={onHover}
                 />
               </Suspense>
             </CanvasBoundary>
           )}
+          {/* The hovered feature's name follows the pointer; the scene names it for the eye only (the list is the way in). */}
+          <p ref={hoverLabel} className="studio-hover-label" hidden={hovered.length === 0} aria-hidden="true">
+            {names(hovered)}
+          </p>
         </div>
         <aside className="studio-side" aria-labelledby="studio-list-title">
-          <h2 id="studio-list-title">In this scene</h2>
-          {inScene.length > 0 && list(inScene)}
+          <h2 id="studio-list-title">Your features</h2>
+          {inScene.length > 0 && (
+            <>
+              <h3>In 3D</h3>
+              {list(inScene)}
+            </>
+          )}
           {scene.notIn3D.length > 0 && (
             <>
               <h3>Not in 3D</h3>
@@ -186,11 +221,13 @@ const CARD_ID = "studio-card";
 function FeatureList({
   features,
   selected,
+  hovered,
   onSelect,
   card,
 }: {
   features: Feature[];
   selected: Feature | null;
+  hovered: string[];
   onSelect: (featureId: string) => void;
   card: ReactNode;
 }) {
@@ -203,10 +240,14 @@ function FeatureList({
             <button
               id={rowId(f.id)}
               type="button"
-              className="studio-row"
+              className={hovered.includes(f.id) ? "studio-row is-hovered" : "studio-row"}
               aria-expanded={isSelected}
               aria-controls={isSelected ? CARD_ID : undefined}
-              onClick={() => onSelect(f.id)}
+              onClick={(event) => {
+                onSelect(f.id);
+                // On phones the selection sheet covers the screen's foot: keep the row in view above it (audit N1).
+                event.currentTarget.scrollIntoView({ block: "nearest" });
+              }}
             >
               <span className="studio-list-name">{f.name}</span>
               <span className="studio-list-choice">{f.choiceName}</span>
@@ -220,7 +261,7 @@ function FeatureList({
 }
 
 /**
- * The selected feature's card, over the canvas's top left corner (a sheet at the bottom of the screen on phones):
+ * The selected feature's card, over the canvas's top right corner, next to the list (a sheet at the bottom of the screen on phones):
  * the feature, its supplier and Package, its Feature status and "Open contract", which opens the contract drawer
  * (closing it brings focus back to the button). A feature not in 3D gets the same card, with a line saying so.
  * Without a canvas (not scanned yet, no WebGL) the card opens in the list under its row, so it never covers the
@@ -267,9 +308,10 @@ function Moodboard() {
   );
 }
 
-function StageMessage({ Icon, children }: { Icon: typeof Box; children: ReactNode }) {
+/** A line where the canvas would be; while the 3D code loads, a status the screen reader hears. */
+function StageMessage({ Icon, loading = false, children }: { Icon: typeof Box; loading?: boolean; children: ReactNode }) {
   return (
-    <div className="studio-canvas studio-message">
+    <div className="studio-canvas studio-message" role={loading ? "status" : undefined}>
       <Icon size={28} aria-hidden="true" />
       {children}
     </div>
@@ -282,16 +324,6 @@ function No3D() {
       <p>This browser can't show the 3D view. Your features and the Moodboard are listed here.</p>
     </StageMessage>
   );
-}
-
-/** Whether the browser can draw WebGL, asked once before any 3D code is fetched. */
-function canShow3D(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
 }
 
 function hint(): string {

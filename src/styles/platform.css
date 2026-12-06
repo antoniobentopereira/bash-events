@@ -886,6 +886,20 @@
   flex: 1 1 12rem;
 }
 
+/* With the venue's still picture (ticket 47): the picture leads the row, flush with the card's left edge. */
+.studio-preview.has-still {
+  padding-left: var(--space-3);
+}
+
+.studio-preview-still {
+  flex: none;
+  width: 12rem;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-picture);
+  background: var(--night-blue);
+}
+
 .platform-main .studio-preview h2,
 /* Balanced, not pretty: in the narrow card at 390 "pretty" still left one word alone on the last line. */
 .platform-main .studio-preview p {
@@ -972,6 +986,10 @@
 
   .studio-preview {
     flex-wrap: wrap;
+  }
+
+  .studio-preview-still {
+    width: 100%;
   }
 }
 

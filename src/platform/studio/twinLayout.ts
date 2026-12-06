@@ -114,7 +114,7 @@ export interface TwinLayout {
  * stack each side, the dance floor in front of it, the cake beside the dance floor, bars along the right edge and
  * buffets along the left (each in the first free stretch from the back), the entrance kept clear, and the round
  * tables in rows filling what is left, nearest the dance floor first. A bar or buffet that finds no free stretch is
- * left out of the picture (the "In this scene" list still names it).
+ * left out of the picture (the Studio's list still names it).
  */
 export function twinLayout(scene: StudioScene): TwinLayout {
   const twin = venueTwin(scene.venueTwin ?? "");
