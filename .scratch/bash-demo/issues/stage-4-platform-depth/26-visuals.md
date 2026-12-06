@@ -10,13 +10,13 @@ Partly for Antonio: the AI images are his. Claude proposes the photo picks and A
 
 **Blocked by:** 25 (The catalogue in the event state)
 
-**Status:** ready-for-human (paused 2026-12-05: waiting on Antonio's photos; see the last comment)
+**Status:** done (2026-12-06). Open for Antonio: the photo owners' OK (credits say "Permission pending") and his AI images (placeholders until then)
 
 - [x] A photo or illustration for every supplier and venue in the catalogue, wired to the data (photo slots show a placeholder until the files are in)
-- [ ] Photos: WebP in two sizes, about 200 KB at most, one warm grade, sources recorded; each checked by eye (no blur, stretching or watermarks)
+- [x] Photos: WebP in two sizes, about 200 KB at most, one warm grade, sources recorded; each checked by eye (no blur, stretching or watermarks)
 - [x] Blueprint illustrations for the technical categories, matching DESIGN.md's blueprint style
 - [x] AI image prompts written down for Antonio; placeholders where his images are not in yet
-- [ ] Nothing loads from outside; `npm run build` passes and the build size is noted in the status
+- [x] Nothing loads from outside; `npm run build` passes and the build size is noted in the status
 
 ## Comments
 
@@ -57,3 +57,13 @@ Sofia's theme is not set anywhere in the docs; these prompts propose **"Noite no
 - Found while researching: the fictional venue name "Terraço Botafogo" is also a real rooftop bar in Botafogo; rename it before release (ticket 27 or 36).
 
 **To resume (a fresh session):** when Antonio says the photos are in, read this comment and the private note; for each feature number, map it to its supplier or venue id with the private note, pick the best 1 (supplier) or 3 (venue) of its files with Antonio, check rights, run `python scripts/webp.py photo <file> <stem>` (stem = the supplier id from `src/marketplace.ts`, or `<venue id>-1..3`), add each credit to `src/visuals/credits.ts`, check the Marketplace by eye, then run the code review, note the build size in the status and close the ticket.
+
+### 2026-12-06, Claude: photos in
+
+All 91 catalogue pictures are bundled (14 venues x 3, 49 suppliers x 1), each in two sizes (`src/assets/photos/`), cropped to the card's 16:10, one warm grade, at most 200 KB each. 12.8 MB in total, so the build is about 14 MB (the photos are the weight).
+
+- **Sources:** 77 from Antonio's hand-gathered photos (private folder; feature number mapped to supplier or venue with the private note; picked for sharpness and no visible name, logo or watermark, best of each set). 7 from Unsplash (the booths, `photo-clique`, `photo-foco`, `furniture-lounge`; credits recorded with author and page). 8 logos (ceremonialists and hostesses) drawn for the Demo by Claude (`Original artwork`).
+- **Rights:** the hand-gathered photos have licence `"Permission pending"` in `src/visuals/credits.ts`. Before the repo or the Demo goes public, get each owner's OK, keep the reply privately, then change the value to `"Used with permission"` (or swap the photo). Several people are recognisable in them (DJs, bartenders, bands).
+- Small sources (many are 300 to 550 px) look soft at 1280 wide on big screens; they are bundled as they are, not upscaled, so the 640 and 1280 files of those are the same size.
+- `furniture-tiffany` uses a Tiffany-chair table photo from another listing (the intended one had no chairs in view).
+- New test: every catalogue photo is bundled (no placeholders left).

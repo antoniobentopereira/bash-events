@@ -54,4 +54,11 @@ describe("visuals", () => {
       expect(PHOTO_CREDITS[stem], `${stem} has no credit`).toBeDefined();
     }
   });
+
+  it("has every catalogue photo bundled: nothing shows a placeholder", () => {
+    for (const stem of MARKETPLACE.flatMap(photoStems)) {
+      expect(photoFiles, stem).toContain(`${stem}-640.webp`);
+      expect(photoFiles, stem).toContain(`${stem}-1280.webp`);
+    }
+  });
 });
