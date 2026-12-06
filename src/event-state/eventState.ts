@@ -40,6 +40,11 @@ interface FeatureEntry {
   status: FeatureStatus;
   /** What the Wallet has paid this supplier so far (sinal included), in reais. */
   paid: number;
+  /**
+   * Each payment made, in schedule order (payments go out whole and in order): the day it went out
+   * (YYYY-MM-DD) and its place among every payment of the event, so notas are numbered as issued.
+   */
+  paidOn: { date: string; order: number }[];
   /** The day Ana signed the Standard contract (on request), YYYY-MM-DD; null until then. */
   signedOn: string | null;
   /** The day the supplier countersigned it (on confirming), YYYY-MM-DD; null until then. */
@@ -99,6 +104,8 @@ export interface Payment {
   dueDate: string | null;
   amount: number;
   paid: boolean;
+  /** The day it went out (YYYY-MM-DD), null while unpaid. */
+  paidOn: string | null;
 }
 
 /** The dates the Payment rules point to. */
@@ -122,6 +129,7 @@ export function agentsDraft(): EventState {
       packageId,
       status: includedWithVenue ? "Ready" : "Not booked",
       paid: 0,
+      paidOn: [],
       signedOn: null,
       countersignedOn: null,
     };
@@ -175,6 +183,7 @@ export function addFeature(state: EventState, packageId: string): EventState {
     packageId,
     status: "Not booked",
     paid: 0,
+    paidOn: [],
     signedOn: null,
     countersignedOn: null,
   };
@@ -325,9 +334,14 @@ function applyPaymentMode(state: EventState): EventState {
   }
 }
 
-/** One dated payment from the schedule, if the Wallet covers it. */
+/**
+ * One dated payment from the schedule, if the Wallet covers it and it is the feature's next one:
+ * payments go out in order, so a later one never jumps one the Wallet could not cover.
+ */
 function payFromWallet(state: EventState, payment: Payment): EventState {
   if (walletBalance(state) < payment.amount) return state;
+  const next = nextPayment(state, payment.featureId);
+  if (next?.label !== payment.label || next.dueDate !== payment.dueDate) return state;
   return pay(state, payment.featureId, payment.amount);
 }
 
@@ -339,7 +353,9 @@ function paySinalFromWallet(state: EventState, id: string): EventState {
 /** Money out of the Wallet to a feature's supplier. */
 function pay(state: EventState, id: string, amount: number): EventState {
   const entry = state.features[id];
-  return { ...state, features: { ...state.features, [id]: { ...entry, paid: entry.paid + amount } } };
+  const order = Object.values(state.features).reduce((count, f) => count + f.paidOn.length, 0);
+  const paidOn = [...entry.paidOn, { date: state.today, order }];
+  return { ...state, features: { ...state.features, [id]: { ...entry, paid: entry.paid + amount, paidOn } } };
 }
 
 function moveFeature(state: EventState, id: string, from: FeatureStatus, to: FeatureStatus): EventState {
@@ -494,7 +510,7 @@ function paymentsDue(state: EventState, id: string): Payment[] {
 function schedule(state: EventState, id: string): Payment[] {
   const chosen = chosenPackage(state, id);
   const sinal = sinalOf(chosen);
-  const rows: Omit<Payment, "paid">[] = [];
+  const rows: Omit<Payment, "paid" | "paidOn">[] = [];
   if (sinal > 0) rows.push({ featureId: id, label: "Sinal", dueDate: null, amount: sinal });
 
   let sinalLeft = sinal;
@@ -506,9 +522,11 @@ function schedule(state: EventState, id: string): Payment[] {
 
   // Payments go out whole and in order, so a row is paid once the running total is covered.
   let runningTotal = 0;
-  return rows.map((row) => {
+  const { paid, paidOn } = state.features[id];
+  return rows.map((row, index) => {
     runningTotal += row.amount;
-    return { ...row, paid: state.features[id].paid >= runningTotal };
+    const isPaid = paid >= runningTotal;
+    return { ...row, paid: isPaid, paidOn: isPaid ? (paidOn[index]?.date ?? null) : null };
   });
 }
 
@@ -556,6 +574,89 @@ export function commissionTotal(state: EventState): number {
   const total = featureIds(state).reduce((sum, id) => sum + chosenSupplier(state, id).commissionRate * state.features[id].paid, 0);
   return Math.round(total);
 }
+
+/** One category's line in Financials: its budget, what it costs now and what has been paid. */
+export interface CategorySpend {
+  category: CategoryId;
+  /** The category's feature name ("DJ", "Venue"), shared by every feature in it. */
+  name: string;
+  /** What the Agent's draft priced the category at; 0 for a category Ana added. */
+  budget: number;
+  /** The current choices' prices. */
+  cost: number;
+  paid: number;
+}
+
+/**
+ * Budget against cost by category. The Agent's draft split the budget: each category's budget is
+ * what the draft priced it at, and what the draft left of the budget is not allocated. Features of
+ * one category share a line; what is included with the venue has no line.
+ */
+export function budgetByCategory(state: EventState): { categories: CategorySpend[]; notAllocated: number } {
+  const draft = agentsDraft();
+  const lines = new Map<CategoryId, CategorySpend>();
+  const line = (category: CategoryId) => {
+    if (!lines.has(category)) lines.set(category, { category, name: categoryOf(category).featureName, budget: 0, cost: 0, paid: 0 });
+    return lines.get(category)!;
+  };
+  for (const f of getFeatures(draft)) if (f.price > 0) line(f.category).budget += f.price;
+  for (const f of getFeatures(state)) {
+    if (f.price === 0) continue;
+    line(f.category).cost += f.price;
+    line(f.category).paid += state.features[f.id].paid;
+  }
+  return { categories: [...lines.values()], notAllocated: ACTIVE_EVENT.budget - planTotal(draft) };
+}
+
+/** One nota fiscal: the supplier issues it for one payment made from the Wallet. */
+export interface NotaFiscal {
+  number: string;
+  /** The day the payment went out (YYYY-MM-DD). */
+  date: string;
+  featureId: string;
+  feature: string;
+  supplier: string;
+  payment: Payment["label"];
+  amount: number;
+}
+
+/**
+ * The notas fiscais: one per payment made, newest first. Numbered in the order the payments went
+ * out, so a nota keeps its number as later ones arrive.
+ */
+export function notasFiscais(state: EventState): NotaFiscal[] {
+  const issued = featureIds(state)
+    .flatMap((id) => schedule(state, id).filter((p) => p.paid).map((payment, index) => ({ payment, order: state.features[id].paidOn[index].order })))
+    .sort((a, b) => a.order - b.order);
+  const notas = issued.map(({ payment }, index): NotaFiscal => {
+    const feature = getFeature(state, payment.featureId);
+    return {
+      number: String(FIRST_NOTA_NUMBER + index).padStart(6, "0"),
+      date: payment.paidOn ?? state.today,
+      featureId: feature.id,
+      feature: feature.name,
+      supplier: feature.supplier.name,
+      payment: payment.label,
+      amount: payment.amount,
+    };
+  });
+  return notas.reverse();
+}
+
+/**
+ * The rows of "Export for your accountant": a header, then one row per payment made, oldest
+ * first, with plain amounts (no R$, two decimals) so a spreadsheet reads them as numbers.
+ */
+export function accountantExport(state: EventState): string[][] {
+  const header = ["Date", "Nota fiscal", "Supplier", "Feature", "Payment", "Amount (R$)"];
+  const rows = [...notasFiscais(state)]
+    .reverse()
+    .map((n) => [n.date, n.number, n.supplier, n.feature, n.payment, n.amount.toFixed(2)]);
+  return [header, ...rows];
+}
+
+/** The demo's first nota number: a few hundred in, as if the suppliers' series had started before. */
+const FIRST_NOTA_NUMBER = 4_101;
 
 /** What is in the Wallet now: deposits minus payments and withdrawals. */
 export function walletBalance(state: EventState): number {

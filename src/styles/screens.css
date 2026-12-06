@@ -525,6 +525,229 @@
   color: var(--grey-700);
 }
 
+/*
+ * Financials (ticket 30): the totals strip (the vitals frame), the commission statement, budget against
+ * cost as bars with their values in words, and the notas fiscais with the accountant export.
+ */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-7) 0 var(--space-3);
+}
+
+.section-head .section-heading {
+  margin: 0;
+}
+
+/* How Bash earns: a mist statement right under the totals, the amount in Switzer. */
+.commission {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--tint-mist);
+}
+
+.commission-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--deep-blue);
+}
+
+.commission-line {
+  margin: 0;
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-medium);
+}
+
+.commission-amount {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.commission-note {
+  margin: var(--space-1) 0 0;
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+/* Legend: the three layers of a bar. Hidden from screen readers: every bar has its values in words. */
+.bar-legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+  list-style: none;
+}
+
+.bar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.swatch {
+  width: 14px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.swatch-paid {
+  background: var(--deep-blue);
+}
+
+.swatch-cost {
+  background: var(--mist);
+}
+
+.swatch-budget {
+  border: 1.5px solid var(--grey-500);
+}
+
+/* One line per category: name, bar, values. The bar's scale is the largest budget or cost. */
+.budget-bars {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--divider);
+  list-style: none;
+}
+
+.budget-bar {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 17rem;
+  grid-template-areas: "name track values";
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.budget-bar-name {
+  grid-area: name;
+  font-weight: var(--weight-medium);
+}
+
+.budget-bar-track {
+  grid-area: track;
+  position: relative;
+  height: 12px;
+}
+
+.budget-bar-track > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+}
+
+.bar-cost {
+  background: var(--mist);
+}
+
+.bar-paid {
+  background: var(--deep-blue);
+}
+
+/* The budget is an outline drawn over the fills, so its end shows even when the cost runs past it. */
+.bar-budget {
+  z-index: 1;
+  border: 1.5px solid var(--grey-500);
+}
+
+.budget-bar-values {
+  grid-area: values;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.budget-under {
+  color: var(--grey-700);
+}
+
+/* Inline so a long note wraps as a sentence, not as a column beside its icon. */
+.budget-bar-values .over-budget,
+.vital-note .over-budget {
+  display: inline;
+}
+
+.budget-bar-values .over-budget svg,
+.vital-note .over-budget svg {
+  vertical-align: -2px;
+  margin-right: 2px;
+}
+
+.budget-bar-paid {
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+.budget-footnote {
+  max-width: 72ch;
+  margin: var(--space-3) 0 0;
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+/* Notas fiscais. */
+.notas-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.notas-empty svg {
+  flex: none;
+  color: var(--deep-blue);
+}
+
+.notas-table td {
+  white-space: nowrap;
+}
+
+.notas-toggle {
+  margin-top: var(--space-3);
+}
+
+.notas-toggle svg {
+  transition: transform 160ms ease-out;
+}
+
+.notas-toggle .chevron-open {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 48rem) {
+  .budget-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "values" "track";
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+  }
+
+  .budget-bar-track {
+    margin-top: var(--space-1);
+  }
+
+  .commission {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notas-toggle svg {
+    transition: none;
+  }
+}
+
 /* Financials: Ana's ratings as small cards, filled stars in night blue (yellow stays a tint only). */
 .ratings {
   display: grid;

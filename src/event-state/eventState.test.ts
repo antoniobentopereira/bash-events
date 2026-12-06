@@ -59,6 +59,9 @@ import {
   paymentState,
   nextPayment,
   fundingBreakdown,
+  notasFiscais,
+  accountantExport,
+  budgetByCategory,
   PAYMENT_DATES,
   type EventState,
 } from "./eventState";
@@ -1034,5 +1037,92 @@ describe("what funding the Wallet covers", () => {
     expect(b.alreadyIn).toBe(106_500);
     expect(b.toDeposit).toBe(amountToFund(state));
     expect(b.toDeposit).toBe(20_000);
+  });
+});
+
+describe("notas fiscais", () => {
+  it("there is one nota fiscal per payment made, newest first, dated the day it went out", () => {
+    // The buffet's R$9.6k sinal goes out on 7 March; under Automatic its R$22.4k payment goes out on 14 April.
+    const booked = choosePaymentMode(paySinal(fundWallet(confirmed("buffet")), "buffet"), "Automatic");
+    const state = advanceTo(booked, PAYMENT_DATES.beforeParty);
+    const notas = notasFiscais(state);
+    expect(notas.map((n) => [n.date, n.payment, n.amount])).toEqual([
+      ["2035-04-14", "Payment", 22_400],
+      ["2035-03-07", "Sinal", 9_600],
+    ]);
+    expect(notas.every((n) => n.supplier === getFeature(state, "buffet").supplier.name)).toBe(true);
+  });
+
+  it("has none before anything is paid", () => {
+    expect(notasFiscais(fundWallet(confirmed("buffet")))).toEqual([]);
+  });
+
+  it("a nota keeps its number when a later payment the same day belongs to a feature higher up the list", () => {
+    const confirmedBoth = confirmFeature(requestFeature(fundWallet(confirmed("decoration")), "venue"), "venue");
+    const decorationFirst = paySinal(confirmedBoth, "decoration");
+    const [decorationNota] = notasFiscais(decorationFirst);
+    const both = notasFiscais(paySinal(decorationFirst, "venue"));
+    expect(both.find((n) => n.featureId === "decoration")?.number).toBe(decorationNota.number);
+  });
+
+  it("gives each nota its own number", () => {
+    const state = finalise(allReady());
+    const numbers = notasFiscais(state).map((n) => n.number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+  });
+});
+
+describe("the export for Ana's accountant", () => {
+  it("the export has one row per payment, under a header, oldest first", () => {
+    const booked = choosePaymentMode(paySinal(fundWallet(confirmed("buffet")), "buffet"), "Automatic");
+    const [header, ...rows] = accountantExport(advanceTo(booked, PAYMENT_DATES.beforeParty));
+    expect(header).toEqual(["Date", "Nota fiscal", "Supplier", "Feature", "Payment", "Amount (R$)"]);
+    expect(rows.map((row) => [row[0], row[4], row[5]])).toEqual([
+      ["2035-03-07", "Sinal", "9600.00"],
+      ["2035-04-14", "Payment", "22400.00"],
+    ]);
+  });
+
+  it("has every payment of the finalised event", () => {
+    // The Agent's draft paid in full: 12 booked suppliers (12 payments), 7 sinals, and 3 Split rules
+    // adding a second half: 22 payments, 22 notas.
+    const state = finalise(allReady());
+    expect(accountantExport(state).slice(1)).toHaveLength(22);
+    expect(notasFiscais(state)).toHaveLength(22);
+  });
+});
+
+describe("budget against cost by category", () => {
+  const row = (state: EventState, name: string) => budgetByCategory(state).categories.find((c) => c.name === name);
+
+  it("each category's budget is what the Agent's draft priced it at, and the rest is not allocated", () => {
+    const { categories, notAllocated } = budgetByCategory(agentsDraft());
+    expect(row(agentsDraft(), "Venue")).toEqual({ category: "venue", name: "Venue", budget: 30_000, cost: 30_000, paid: 0 });
+    expect(categories).toHaveLength(11);
+    expect(notAllocated).toBe(3_500);
+  });
+
+  it("the features of one category share a row", () => {
+    // DJ 1 R$4k and DJ 2 R$3k.
+    expect(row(agentsDraft(), "DJ")).toMatchObject({ budget: 7_000, cost: 7_000 });
+  });
+
+  it("leaves out what is included with the venue", () => {
+    expect(row(agentsDraft(), "Generator")).toBeUndefined();
+  });
+
+  it("the smaller sound Package costs less than the sound budget", () => {
+    const state = choosePackage(agentsDraft(), "sound", "sound-onda-small");
+    expect(row(state, "Sound")).toMatchObject({ budget: 10_000, cost: 6_000 });
+  });
+
+  it("a category Ana added from the Marketplace has no budget", () => {
+    const state = addFeature(agentsDraft(), "band-mare-cheia-big-band");
+    expect(row(state, "Live band")).toMatchObject({ budget: 0, cost: getFeature(state, "live-band-1").price });
+  });
+
+  it("counts what has been paid in each category", () => {
+    const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
+    expect(row(state, "Buffet")).toMatchObject({ paid: 9_600 });
   });
 });

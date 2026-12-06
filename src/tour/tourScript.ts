@@ -195,7 +195,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     screen: "/platform/financials",
     caption:
-      "The day after, Ana finalises the event: the final payments go out, she rates her suppliers, and Financials shows where her money went.",
+      "The day after, Ana finalises the event: the final payments go out, she rates her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission.",
     actions: (state) => finalise(state),
   },
 ];
