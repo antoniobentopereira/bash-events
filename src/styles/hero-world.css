@@ -1,0 +1,115 @@
+/*
+ * The Hero world (stage 7) inside the Site Home hero's `.hero-world` slot (site.css places the slot).
+ * Blueprint lines while the swarm builds, the 3D Studio's massing-model volumes once the Guardian ticks,
+ * a canvas on top for the cursors, the brief and the crowd, and a small mist caption at the world's top right.
+ * DESIGN.md "Hero world" records it.
+ */
+.hero-world {
+  --hw-floor: #eef2f8; /* the massing model's floor (as --model-floor on Home's Studio band) */
+  --hw-blush: #e3aeb0;
+  --hw-gold: #c9a45c;
+}
+
+/* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
+.hw-wire > * {
+  fill: none;
+  stroke: var(--mist);
+  stroke-opacity: 0.8;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+/* Solid: paper-white volumes with three face tones for soft light, flat palette accents. */
+.hw-volume {
+  --c: var(--white);
+  stroke: color-mix(in srgb, var(--c) 70%, var(--night-blue));
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.hw-face-top {
+  fill: var(--c);
+}
+
+.hw-face-right {
+  fill: color-mix(in srgb, var(--c) 88%, var(--night-blue));
+}
+
+.hw-face-front {
+  fill: color-mix(in srgb, var(--c) 78%, var(--night-blue));
+}
+
+.hw-tone-floor {
+  --c: var(--hw-floor);
+}
+
+.hw-tone-blue {
+  --c: var(--world-blue);
+}
+
+.hw-tone-deep {
+  --c: var(--deep-blue);
+}
+
+.hw-tone-night {
+  --c: var(--night-blue);
+  stroke: var(--mist);
+  stroke-opacity: 0.4;
+}
+
+.hw-tone-pink {
+  --c: var(--hw-blush);
+}
+
+.hw-tone-gold {
+  --c: var(--hw-gold);
+}
+
+/* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */
+.hw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-world svg {
+  pointer-events: none;
+}
+
+/*
+ * The caption: the event and the beat, small mist text at the world's top right. The world bleeds past the
+ * hero's right edge (site.css), so the caption is pulled back in to the page's gutter.
+ */
+.hw-caption {
+  position: absolute;
+  top: 0;
+  right: calc(10vw + var(--site-gutter));
+  text-align: right;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.hw-caption p {
+  margin: 0;
+}
+
+.hw-event {
+  font-weight: 500;
+}
+
+.hw-beat {
+  min-height: 1.35em;
+}
+
+/* Phones and tablets: the world is in the flow above the copy, so the caption sits just above it, clear of the hall. */
+@media (max-width: 59.99rem) {
+  .hw-caption {
+    right: calc(30vw + var(--site-gutter));
+    transform: translateY(-100%);
+  }
+}

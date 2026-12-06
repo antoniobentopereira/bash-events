@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { lazy, Suspense, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Briefcase, Cake, Landmark, Speaker, Ticket, type LucideIcon } from "lucide-react";
 import { AgentDraftVisual } from "./AgentDraft";
@@ -8,6 +8,9 @@ import { GuardianThreadVisual } from "./GuardianThread";
 import { HeroStage } from "./HeroStage";
 import { StudioVisual } from "./StudioFrame";
 import { WalletFlowVisual } from "./WalletFlow";
+
+// The Hero world and GSAP are their own chunk, fetched only by the Site Home; the still stage shows meanwhile.
+const HeroWorld = lazy(() => import("./heroWorld/HeroWorld"));
 
 /*
  * The Site's Home (stage 6). Words from docs/site-copy.md, "1. Home"; styles in src/styles/home.css.
@@ -20,7 +23,9 @@ export function SiteHome() {
     <>
       <section className="site-hero">
         <div className="hero-world" aria-hidden="true">
-          <HeroStage />
+          <Suspense fallback={<HeroStage />}>
+            <HeroWorld />
+          </Suspense>
         </div>
         <div className="hero-copy">
           <h1 className="site-display hero-headline">
