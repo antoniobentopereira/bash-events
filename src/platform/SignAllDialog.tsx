@@ -1,17 +1,17 @@
 import { PenLine, X } from "lucide-react";
 import { useId, useRef } from "react";
-import { ORGANISER_NAME } from "../data";
+import { CANCELLATION_RULES, ORGANISER_NAME } from "../data";
 import { formatLongDate } from "../dates";
 import { contractsToSign, getToday, reviewAndSignAll } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useActionPointTarget } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
-import { cancellationText, describeRule } from "./contractTerms";
+import { describeRule } from "./contractTerms";
 
 /**
  * "Review and sign all": a button that opens one summary of every contract Ana's agent prepared
- * (each supplier and Package, price, sinal, Payment rule, cancellation) and takes one signature.
+ * (each supplier and Package, price, sinal, Payment rule; the shared cancellation terms once) and takes one signature.
  * A native modal dialog: focus stays inside, Escape closes it, and closing returns focus to the
  * button. Signing removes the button (nothing is left to sign), so `afterSign` says where focus goes.
  */
@@ -20,6 +20,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const summaryId = useId();
+  const sharedId = useId();
   // At the Tour's Review and sign all Action point, the button and the dialog's signature get the ring.
   const ringed = useActionPointTarget("signAll");
   const contracts = contractsToSign(state);
@@ -29,6 +30,9 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const total = contracts.reduce((sum, f) => sum + f.price, 0);
   const sinais = contracts.reduce((sum, f) => sum + f.sinal, 0);
   const plural = count === 1 ? "contract" : "contracts";
+  // The cancellation terms are shared: shown once above the list, each variant only if a contract uses it.
+  const withSinal = contracts.some((f) => f.requiresSinal);
+  const withoutSinal = contracts.some((f) => !f.requiresSinal);
 
   function sign() {
     act(reviewAndSignAll);
@@ -71,31 +75,44 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
             </button>
           </header>
 
-          <ol className="sign-all-list" aria-label="Contracts to sign">
-            {contracts.map((feature) => (
-              <li key={feature.id} className="sign-all-item">
-                <div className="sign-all-item-head">
-                  <h3>{feature.name}</h3>
-                  <span className="numbers sign-all-price">{formatMoney(feature.price)}</span>
-                </div>
-                <p className="sign-all-supplier">{feature.choiceName}</p>
-                <dl className="sign-all-terms">
-                  <div>
-                    <dt>Sinal</dt>
-                    <dd>{feature.requiresSinal ? <span className="numbers">{formatMoney(feature.sinal)}</span> : "None"}</dd>
+          <div className="sign-all-body">
+            <section className="sign-all-shared" aria-labelledby={sharedId}>
+              <h3 id={sharedId}>Cancellation, the same in every contract</h3>
+              <ul>
+                {withSinal && (
+                  <li>
+                    <strong>With a sinal:</strong> {CANCELLATION_RULES.withSinal}
+                  </li>
+                )}
+                {withoutSinal && (
+                  <li>
+                    <strong>Without a sinal:</strong> {CANCELLATION_RULES.withoutSinal}
+                  </li>
+                )}
+              </ul>
+            </section>
+            <ol className="sign-all-list" aria-label="Contracts to sign">
+              {contracts.map((feature) => (
+                <li key={feature.id} className="sign-all-item">
+                  <div className="sign-all-item-head">
+                    <h3>{feature.name}</h3>
+                    <span className="numbers sign-all-price">{formatMoney(feature.price)}</span>
                   </div>
-                  <div>
-                    <dt>Payment rule</dt>
-                    <dd>{describeRule(feature.paymentRule)}</dd>
-                  </div>
-                  <div>
-                    <dt>Cancellation</dt>
-                    <dd>{cancellationText(feature)}</dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ol>
+                  <p className="sign-all-supplier">{feature.choiceName}</p>
+                  <dl className="sign-all-terms">
+                    <div>
+                      <dt>Sinal</dt>
+                      <dd>{feature.requiresSinal ? <span className="numbers">{formatMoney(feature.sinal)}</span> : "None"}</dd>
+                    </div>
+                    <div>
+                      <dt>Payment rule</dt>
+                      <dd>{describeRule(feature.paymentRule)}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           <footer className="sign-all-footer">
             <p className="sign-all-signature">

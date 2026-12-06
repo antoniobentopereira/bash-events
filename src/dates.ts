@@ -17,6 +17,11 @@ export function formatLongDate(isoDate: string): string {
   return `${WEEKDAYS[date.getUTCDay()]} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+/** "2035-03-07" → "7 March 2035": how the contract drawer dates a signature. */
+export function formatDayMonthYear(isoDate: string): string {
+  return `${formatDayMonth(isoDate)} ${new Date(`${isoDate}T00:00:00Z`).getUTCFullYear()}`;
+}
+
 /** "2035-04-21" → "21 April". */
 export function formatDayMonth(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);

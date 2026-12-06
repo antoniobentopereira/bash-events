@@ -1,4 +1,4 @@
-// How Contracts and the Review and sign all summary word a Standard contract's terms.
+// How Contracts, the contract drawer and the Review and sign all summary word a Standard contract's terms.
 
 import { CANCELLATION_RULES, SPLIT_FIRST_SHARE, type PaymentRule } from "../data";
 import { formatLongDate } from "../dates";
@@ -7,7 +7,7 @@ import { PAYMENT_DATES, type Feature } from "../event-state/eventState";
 export function signedText(feature: Feature): string {
   if (feature.includedWithVenue) return "Part of the venue's contract";
   if (!feature.contractSigned) return "Not yet";
-  return feature.status === "Awaiting confirmation" ? "By Ana, awaiting the supplier" : "By Ana and the supplier";
+  return feature.status === "Awaiting confirmation" ? "By you, awaiting the supplier" : "By you and the supplier";
 }
 
 export function cancellationText(feature: Feature): string {
@@ -28,3 +28,4 @@ export function describeRule(rule: PaymentRule): string {
       return `Split: ${share} on ${formatLongDate(PAYMENT_DATES.beforeParty)}, the rest on ${formatLongDate(PAYMENT_DATES.dayAfter)}`;
   }
 }
+

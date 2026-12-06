@@ -40,6 +40,10 @@ interface FeatureEntry {
   status: FeatureStatus;
   /** What the Wallet has paid this supplier so far (sinal included), in reais. */
   paid: number;
+  /** The day Ana signed the Standard contract (on request), YYYY-MM-DD; null until then. */
+  signedOn: string | null;
+  /** The day the supplier countersigned it (on confirming), YYYY-MM-DD; null until then. */
+  countersignedOn: string | null;
 }
 
 export interface EventState {
@@ -79,6 +83,10 @@ export interface Feature {
   status: FeatureStatus;
   /** Ana signed the Standard contract (on request). */
   contractSigned: boolean;
+  /** The day Ana signed it (YYYY-MM-DD), null until she does and for Included with venue features. */
+  signedOn: string | null;
+  /** The day the supplier countersigned it on confirming, null until then. */
+  countersignedOn: string | null;
   /** Null before the feature is requested ("no payments yet"); Included for Included with venue features. */
   paymentStatus: PaymentStatus | null;
 }
@@ -114,6 +122,8 @@ export function agentsDraft(): EventState {
       packageId,
       status: includedWithVenue ? "Ready" : "Not booked",
       paid: 0,
+      signedOn: null,
+      countersignedOn: null,
     };
   }
   return { today: OPENING_DATE, features, guardianTipApplied: false, deposited: 0, withdrawn: 0, paymentMode: null, finalised: false, draftReviewed: false };
@@ -165,6 +175,8 @@ export function addFeature(state: EventState, packageId: string): EventState {
     packageId,
     status: "Not booked",
     paid: 0,
+    signedOn: null,
+    countersignedOn: null,
   };
   return { ...state, features: { ...state.features, [`${category.id}-${n}`]: entry } };
 }
@@ -200,7 +212,8 @@ export function looksGood(state: EventState): EventState {
 
 /** Ana requests the feature from its chosen supplier, signing the Standard contract. */
 export function requestFeature(state: EventState, id: string): EventState {
-  return moveFeature(state, id, "Not booked", "Awaiting confirmation");
+  const next = moveFeature(state, id, "Not booked", "Awaiting confirmation");
+  return next === state ? state : stamp(next, id, { signedOn: state.today });
 }
 
 /**
@@ -214,7 +227,9 @@ export function reviewAndSignAll(state: EventState): EventState {
 /** The supplier confirms on the Platform, countersigning the contract. */
 export function confirmFeature(state: EventState, id: string): EventState {
   const next = getFeature(state, id).requiresSinal ? "Sinal needed" : "Ready";
-  return applyPaymentMode(moveFeature(state, id, "Awaiting confirmation", next));
+  const moved = moveFeature(state, id, "Awaiting confirmation", next);
+  if (moved === state) return state;
+  return applyPaymentMode(stamp(moved, id, { countersignedOn: state.today }));
 }
 
 /** The features whose supplier has not confirmed yet, in the plan's order. */
@@ -331,6 +346,11 @@ function moveFeature(state: EventState, id: string, from: FeatureStatus, to: Fea
   const entry = entryOf(state, id);
   if (entry.status !== from) return state;
   return { ...state, features: { ...state.features, [id]: { ...entry, status: to } } };
+}
+
+/** Records the day a signature happened on a feature's contract. */
+function stamp(state: EventState, id: string, signature: Partial<Pick<FeatureEntry, "signedOn" | "countersignedOn">>): EventState {
+  return { ...state, features: { ...state.features, [id]: { ...state.features[id], ...signature } } };
 }
 
 // Reads.
@@ -589,6 +609,11 @@ export function expectedConfirmation(state: EventState): string {
   return state.today > CONFIRMATION_DATE ? state.today : CONFIRMATION_DATE;
 }
 
+/** Who supplies the venue: features Included with venue come under its contract. */
+export function venueName(state: EventState): string {
+  return getFeatures(state).find((f) => f.category === "venue")?.supplier.name ?? "the venue";
+}
+
 /** Done as soon as the sound supplier's smaller Package is the chosen one, however Ana got there. */
 export function guardianTipStatus(state: EventState): GuardianTipStatus {
   if (state.features[GUARDIAN_TIP.featureId].packageId === GUARDIAN_TIP.packageId) return "Done";
@@ -751,7 +776,9 @@ function toFeature(state: EventState, id: string): Feature {
     sinal: sinalOf(chosen),
     paymentRule: chosen.paymentRule,
     status: entry.status,
-    contractSigned: !entry.includedWithVenue && entry.status !== "Not booked",
+    contractSigned: entry.signedOn !== null,
+    signedOn: entry.signedOn,
+    countersignedOn: entry.countersignedOn,
     paymentStatus: paymentStatus(state, id),
   };
 }

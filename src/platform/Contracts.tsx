@@ -4,8 +4,9 @@ import { contractsToSign, getFeatures, getPaymentMode } from "../event-state/eve
 import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { BackLink } from "../ui/BackLink";
-import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
-import { cancellationText, describeRule, signedText } from "./contractTerms";
+import { StatusBadge } from "../ui/StatusBadge";
+import { ContractButton } from "./ContractDrawer";
+import { signedText } from "./contractTerms";
 import { SignAllButton } from "./SignAllDialog";
 
 /** Contracts: each feature's Standard contract and its terms, and Review and sign all while any is unsigned. */
@@ -21,7 +22,7 @@ export default function Contracts() {
         Contracts
       </h1>
       <div className="page-intro">
-        <p>One Standard contract per Event feature, signed when Ana requests it and countersigned when the supplier confirms.</p>
+        <p>One Standard contract per Event feature, signed when you request it and countersigned when the supplier confirms. Open one to read it in full.</p>
         <p>
           A sinal is {SINAL_RATE * 100}% of the price and counts toward it. Payments under these contracts leave the Wallet by
           Payment mode: {getPaymentMode(state) ?? "not chosen yet"}.
@@ -44,17 +45,17 @@ export default function Contracts() {
               <th>Supplier</th>
               <th className="number">Price</th>
               <th>Feature status</th>
-              <th>Payment status</th>
               <th>Signed</th>
               <th className="number">Sinal</th>
               <th>Payment rule</th>
-              <th>Cancellation</th>
             </tr>
           </thead>
           <tbody>
             {getFeatures(state).map((feature) => (
               <tr key={feature.id}>
-                <td className="strong">{feature.name}</td>
+                <td className="strong">
+                  <ContractButton feature={feature} />
+                </td>
                 <td>{feature.choiceName}</td>
                 <td className="number">
                   {feature.includedWithVenue ? <span className="muted-text">Included with venue</span> : formatMoney(feature.price)}
@@ -62,15 +63,11 @@ export default function Contracts() {
                 <td>
                   <StatusBadge status={feature.status} />
                 </td>
-                <td>
-                  <PaymentStatusBadge status={feature.paymentStatus} />
-                </td>
                 <td>{signedText(feature)}</td>
                 <td className="number">
                   {feature.requiresSinal ? formatMoney(feature.sinal) : <span className="muted-text">None</span>}
                 </td>
-                <td>{feature.includedWithVenue ? <span className="muted-text">None</span> : describeRule(feature.paymentRule)}</td>
-                <td className="wide-cell">{cancellationText(feature)}</td>
+                <td>{feature.includedWithVenue ? <span className="muted-text">None</span> : feature.paymentRule}</td>
               </tr>
             ))}
           </tbody>

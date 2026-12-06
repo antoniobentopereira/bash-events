@@ -11,13 +11,9 @@ import {
   guardianTipSaving,
   guardianTipStatus,
   isEventReady,
-  paySinal,
   planTotal,
   readyCount,
-  requestFeature,
   budgetGap,
-  canPaySinal,
-  type Feature,
 } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
@@ -27,6 +23,7 @@ import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { announce } from "../ui/Announcer";
 import { InfoPopover } from "../ui/InfoPopover";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
+import { ContractButton } from "./ContractDrawer";
 import { NextStepCard } from "./NextStepCard";
 
 export default function EventOverview() {
@@ -102,15 +99,14 @@ export default function EventOverview() {
               <th className="number">Price</th>
               <th>Feature status</th>
               <th>Payment status</th>
-              <th>
-                <span className="visually-hidden">Booking action</span>
-              </th>
             </tr>
           </thead>
           <tbody>
             {getFeatures(state).map((feature) => (
               <tr key={feature.id}>
-                <td>{feature.name}</td>
+                <td>
+                  <ContractButton feature={feature} />
+                </td>
                 <td>
                   <Link
                     to={`/platform/marketplace/${feature.id}`}
@@ -127,9 +123,6 @@ export default function EventOverview() {
                 </td>
                 <td>
                   <PaymentStatusBadge status={feature.paymentStatus} />
-                </td>
-                <td>
-                  <BookingAction feature={feature} />
                 </td>
               </tr>
             ))}
@@ -281,43 +274,4 @@ function GuardianTip() {
       )}
     </div>
   );
-}
-
-/** The one booking step Ana can take on a feature right now (its row action). */
-function BookingAction({ feature }: { feature: Feature }) {
-  const state = useEventState();
-  switch (feature.status) {
-    case "Not booked":
-      return (
-        <button type="button" className="btn-small" onClick={() => {
-            act(requestFeature, feature.id);
-            announce(`${feature.name}: contract signed, awaiting confirmation.`);
-          }}>
-          Request and sign Standard contract
-        </button>
-      );
-    case "Awaiting confirmation":
-      // The supplier answers on their side of the Platform (in the Demo, from the Demo control).
-      return <span className="muted-text">Waiting for the supplier</span>;
-    case "Sinal needed":
-      if (!canPaySinal(state, feature.id)) {
-        return (
-          <Link to="/platform/wallet">
-            Fund the Wallet to pay the sinal (<span className="numbers">{formatMoney(feature.sinal)}</span>)
-          </Link>
-        );
-      }
-      return (
-        <button type="button" className="btn-small" onClick={() => {
-            act(paySinal, feature.id);
-            announce(`${feature.name}: sinal paid, the feature is Ready.`);
-          }}>
-          <span>
-            Pay sinal from the Wallet (<span className="numbers">{formatMoney(feature.sinal)}</span>)
-          </span>
-        </button>
-      );
-    case "Ready":
-      return null;
-  }
 }

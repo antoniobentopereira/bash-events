@@ -94,6 +94,37 @@ describe("requesting a feature", () => {
   });
 });
 
+describe("the contract's signatures", () => {
+  it("are both missing on a feature not requested yet", () => {
+    const buffet = getFeature(agentsDraft(), "buffet");
+    expect(buffet.signedOn).toBeNull();
+    expect(buffet.countersignedOn).toBeNull();
+  });
+
+  it("record the day Ana signs on request, and the day the supplier countersigns on confirming", () => {
+    const signed = requestFeature(agentsDraft(), "buffet");
+    expect(getFeature(signed, "buffet").signedOn).toBe(getToday(signed));
+    expect(getFeature(signed, "buffet").countersignedOn).toBeNull();
+
+    const later = advanceTo(signed, "2035-03-14");
+    const confirmed = confirmFeature(later, "buffet");
+    expect(getFeature(confirmed, "buffet").signedOn).toBe(getToday(signed));
+    expect(getFeature(confirmed, "buffet").countersignedOn).toBe("2035-03-14");
+  });
+
+  it("are not recorded for features Included with venue (the venue's contract covers them)", () => {
+    const included = getFeatures(agentsDraft()).find((f) => f.includedWithVenue)!;
+    expect(included.signedOn).toBeNull();
+    expect(included.countersignedOn).toBeNull();
+  });
+
+  it("are recorded for every contract signed in Review and sign all", () => {
+    const state = reviewAndSignAll(agentsDraft());
+    const requested = getFeatures(state).filter((f) => !f.includedWithVenue);
+    expect(requested.every((f) => f.signedOn === getToday(state))).toBe(true);
+  });
+});
+
 describe("Payment status", () => {
   it("is Payment due while a sinal is needed, and Up to date once it is paid", () => {
     const state = fundWallet(confirmed("buffet"));

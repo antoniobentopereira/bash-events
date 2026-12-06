@@ -74,6 +74,14 @@ export const CANCELLATION_RULES = {
   includedWithVenue: "Covered by the venue's contract.",
 };
 
+/** Placeholder clauses every Standard contract shares beside cancellation (the contract drawer shows them). */
+export const CONTRACT_CLAUSES = {
+  changes:
+    "Changes to the Package, guest count or times are agreed through Bash up to 14 days before the party. A change in price needs both signatures.",
+  forceMajeure:
+    "If the party cannot happen for reasons outside either party's control, such as a civil defence alert or a public authority's order, the Wallet gets back what was paid, less costs the supplier can show.",
+};
+
 /** The party night's run sheet. Each line names the feature whose chosen supplier it shows. Placeholder wording. */
 export const RUN_SHEET: { time: string; text: string; featureId: string }[] = [
   { time: "18:00", text: "Suppliers set up; sound check", featureId: "sound" },
