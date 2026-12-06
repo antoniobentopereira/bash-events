@@ -8,12 +8,14 @@
 
 **Blocked by:** 43 (Venue twins), 44 (Views, night and people)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Step 6 targets the canvas; the caption names the chosen venue and feature count; no "coming soon"
-- [ ] One slow orbit at step 6 only; none under reduced motion
-- [ ] Studio preview card names the venue and feature count; the Event overview downloads no 3D code
-- [ ] Whole Tour clicked through in headless Chrome at 1440 with each of the 5 venues chosen at step 4 (Large and Small sound), and once at 390; caption never covers the canvas's focus or the toolbar
-- [ ] Tour script tests still pass; `npm test` and `npm run build` pass
+- [x] Step 6 targets the canvas; the caption names the chosen venue and feature count; no "coming soon"
+- [x] One slow orbit at step 6 only; none under reduced motion
+- [x] Studio preview card names the venue and feature count; the Event overview downloads no 3D code
+- [x] Whole Tour clicked through in headless Chrome at 1440 with each of the 5 venues chosen at step 4 (Large and Small sound), and once at 390; caption never covers the canvas's focus or the toolbar
+- [x] Tour script tests still pass; `npm test` and `npm run build` pass
 
 ## Comments
+
+Done 2026-12-06. Step 6's caption comes from the state through `studioSummary` (shared with the preview card) and shows on the Studio only; the step carries `orbit`, which `useTourOrbit` turns into one 24 s turn in `CameraRig` per arrival (stopped by a drag or a view; none under reduced motion). The guide keeps the callout clear of `.studio-toolbar` (`KEEP_CLEAR`), so at 1440 it sits in the bottom right corner. Walked in headless Chrome: the whole Tour to the closing card at 1440 with each of the 5 venues, Small and Large sound at step 6 each time, and once at 390; the caption never overlapped the toolbar or the canvas's central half; under reduced motion two frames 8 s apart were identical; the Event overview downloaded no 3D chunk. 283 tests and the build pass.

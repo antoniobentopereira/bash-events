@@ -73,3 +73,9 @@ function objectFor(feature: Feature): SceneObject | null {
 function speakerSize(maxGuests: number | undefined): SpeakerSize {
   return maxGuests !== undefined && maxGuests <= 400 ? "Small" : "Large";
 }
+
+/** What the Studio will show, in words (Tour step 6, the Studio preview card): the chosen venue and how many features the plan has. */
+export function studioSummary(state: EventState): { venueName: string; features: number } {
+  const features = getFeatures(state);
+  return { venueName: features.find((f) => f.category === "venue")!.supplier.name, features: features.length };
+}

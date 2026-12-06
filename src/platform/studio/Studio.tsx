@@ -12,6 +12,7 @@ import { AiPicture } from "../../visuals/SupplierPicture";
 import type { StudioTime } from "./studioPeople";
 import type { ViewRequest } from "./StudioCanvas";
 import { STUDIO_VIEWS } from "./studioViews";
+import { useTourOrbit } from "../../tour/tourStore";
 
 /** The 3D code (three.js, react-three-fiber, drei) loads only when the Studio opens (spec story 242). */
 const StudioCanvas = lazy(() => import("./StudioCanvas"));
@@ -35,6 +36,8 @@ export default function Studio() {
   const [time, setTime] = useState<StudioTime>("night");
   const [people, setPeople] = useState(true);
   const onOrbit = useCallback(() => setAtView(null), []);
+  /** Tour step 6 turns the camera once around the room. */
+  const orbit = useTourOrbit();
   const show3D = scene.venueTwin !== null && webgl;
   /** The selected feature's id (ticket 45): picked in the scene or in "In this scene"; nothing at first. */
   const [selected, setSelected] = useState<string | null>(null);
@@ -143,6 +146,7 @@ export default function Studio() {
                   time={time}
                   people={people}
                   onOrbit={onOrbit}
+                  orbit={orbit}
                   selected={selected}
                   onSelect={setSelected}
                 />

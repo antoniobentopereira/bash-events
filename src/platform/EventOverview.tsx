@@ -14,6 +14,7 @@ import {
   budgetGap,
 } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+import { studioSummary } from "../event-state/studioScene";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
@@ -35,6 +36,7 @@ export default function EventOverview() {
   const ringedFeature = useRingedFeature();
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
   const openGuardianPanel = useOpenGuardianPanel();
+  const studio = studioSummary(state);
 
   return (
     <>
@@ -55,12 +57,15 @@ export default function EventOverview() {
             <Box size={20} aria-hidden="true" />
             <div>
               <h2>Studio preview</h2>
+              <p className="studio-preview-venue">
+                {studio.venueName} in 3D, with your {studio.features} features
+              </p>
               <p>
                 {
                   {
-                    before: "Walk through the party in 3D before it exists.",
-                    night: "Walk through tonight's party in 3D.",
-                    after: "Walk through the party again in 3D.",
+                    before: "Walk through the party before it exists.",
+                    night: "Walk through tonight's party.",
+                    after: "Walk through the party again.",
                   }[partyMoment(state)]
                 }
               </p>

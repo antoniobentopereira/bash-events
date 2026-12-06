@@ -4,6 +4,7 @@
 
 import { ACTIVE_EVENT, CONFIRMATION_DATE, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
+import { studioSummary } from "../event-state/studioScene";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
@@ -149,7 +150,7 @@ export type TourTarget =
   | "activeEvent"
   | "paymentMode"
   | "guardianCard"
-  | "studioCard"
+  | "studioCanvas"
   | "featureStatus"
   | "walletBalance"
   | "checkIn"
@@ -173,6 +174,8 @@ export interface TourStep {
   intro?: boolean;
   /** Step 12 plays the time jump overlay; under Ask me first it resumes after each approval. */
   timeJump?: boolean;
+  /** Step 6: the 3D Studio's camera turns once, slowly, around the room (never under reduced motion, never elsewhere). */
+  orbit?: boolean;
   /**
    * What the step points at, in order of preference: the first one on screen gets the spotlight and the
    * callout beside it. None (left out): the caption shows centred, with no spotlight.
@@ -230,9 +233,16 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/studio",
-    caption: "View in Studio: Ana sees the party in 3D, in the venue she chose, before it exists.",
+    caption: "The 3D Studio: Ana sees the party in the venue she chose, before it exists.",
+    // On the Studio itself the caption names what is on screen; elsewhere (the visitor wandered off) the general line.
+    captionFor: (state, pathname) => {
+      if (pathname !== "/platform/studio") return null;
+      const { venueName, features } = studioSummary(state);
+      return `This is ${venueName} with your ${features} features, the night of the party.`;
+    },
     actions: noActions,
-    target: ["studioCard"],
+    orbit: true,
+    target: ["studioCanvas"],
   },
   {
     screen: "/platform/contracts",

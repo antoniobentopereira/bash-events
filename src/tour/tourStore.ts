@@ -306,6 +306,15 @@ export function useTourHold(action: ActionPointKind | "looksGood"): number | nul
   return tour.mode === "on" ? tourHolds(tour.step, action) : null;
 }
 
+/**
+ * While the Tour shows a step that orbits the 3D Studio (step 6), a number that changes on each arrival there, so the
+ * camera turns once per arrival; null otherwise.
+ */
+export function useTourOrbit(): number | null {
+  const tour = useTour();
+  return tour.mode === "on" && !tour.closing && tourStep(tour.step).orbit ? tour.visit : null;
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

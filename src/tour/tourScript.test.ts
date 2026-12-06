@@ -80,6 +80,17 @@ describe("Tour script", () => {
     expect(guardianTipStatus(state)).toBe("Done");
   });
 
+  it("step 6 shows the chosen venue in 3D, naming it and the plan's 14 features, with one orbit and no coming soon", () => {
+    const step = tourStep(6);
+    const state = replayTo(6, { venue: "venue-terraco-lagoa-rental", sound: "sound-onda-small" });
+    expect(step.captionFor?.(state, "/platform/studio")).toBe("This is Terraço da Lagoa with your 14 features, the night of the party.");
+    expect(step.captionFor?.(state, "/platform/event")).toBeNull();
+    expect(step.orbit).toBe(true);
+    expect(step.target).toEqual(["studioCanvas"]);
+    expect(step.caption).not.toMatch(/coming soon/i);
+    expect(TOUR_STEPS.filter((s) => s.orbit)).toEqual([step]);
+  });
+
   it("replaying the script to step n gives the same state as running it forward to step n", () => {
     // Forward as the visitor lives it: each step runs on arrival with the answers given so far, and at
     // a Choice point or Action point the visitor clicks in the real screens. A Choice point's pick is

@@ -8,7 +8,7 @@
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { OrbitControls } from "@react-three/drei";
-import { Color, Matrix4, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
+import { Color, Matrix4, Vector3, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
 import type { SceneObject, SpeakerSize, StudioScene } from "../../event-state/studioScene";
 import { GUESTS } from "../../guests";
 import { Block, COLOURS, Highlighted, Matte, PARTY_COLOURS, SELECTED_COLOUR } from "./modelParts";
@@ -31,6 +31,11 @@ export interface StudioCanvasProps {
   people: boolean;
   /** The visitor started turning the camera themselves, so it has left the preset view. */
   onOrbit: () => void;
+  /**
+   * Tour step 6 (ticket 46): the camera turns once, slowly, around the room; a new number turns it again. Null: the
+   * camera never moves by itself. Under reduced motion it stays still.
+   */
+  orbit: number | null;
   /** The selected feature's id (its objects show in the selection colour), or null. */
   selected: string | null;
   /** Clicking a feature's object selects it; clicking empty space clears the selection (null). */
@@ -39,12 +44,14 @@ export interface StudioCanvasProps {
 
 /** How long the camera takes to glide to a preset view (instant under reduced motion). */
 const VIEW_SECONDS = 1.2;
+/** How long Tour step 6's one slow turn around the room takes. */
+const ORBIT_SECONDS = 24;
 /** How long each party colour holds on a light rig before the next takes over. */
 const COLOUR_SECONDS = 3;
 /** A chair's seat height, where a seated token sits. */
 const SEAT_HEIGHT = 0.48;
 
-export default function StudioCanvas({ scene, label, view, time, people, onOrbit, selected, onSelect }: StudioCanvasProps) {
+export default function StudioCanvas({ scene, label, view, time, people, onOrbit, orbit, selected, onSelect }: StudioCanvasProps) {
   const layout = useMemo(() => twinLayout(scene), [scene]);
   const reduced = usePrefersReducedMotion();
   const night = time === "night";
@@ -71,7 +78,7 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
       >
         <Selection.Provider value={selection}>
         <OrbitControls makeDefault enableDamping {...ORBIT} />
-        <CameraRig layout={layout} view={view} reduced={reduced} onOrbit={onOrbit} />
+        <CameraRig layout={layout} view={view} orbit={orbit} reduced={reduced} onOrbit={onOrbit} />
         {night ? (
           <>
             <color attach="background" args={[COLOURS.night]} />
@@ -209,24 +216,44 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-type Controls = { target: { set: (x: number, y: number, z: number) => void; toArray: () => number[] }; update: () => void } & {
+type Controls = { target: Vector3; update: () => void } & {
   addEventListener: (type: "start", listener: () => void) => void;
   removeEventListener: (type: "start", listener: () => void) => void;
 };
 
+const UP = new Vector3(0, 1, 0);
+/** Scratch vector for the turn (no allocation per frame). */
+const turnOffset = new Vector3();
+
 /**
  * Moves the camera to the preset view the visitor chose: at once when the Studio opens and under reduced motion,
  * otherwise in an eased glide. The orbit controls stay on throughout; turning the camera mid-glide stops the glide.
+ * At Tour step 6 it also turns the camera once around the room, easing in and out and ending where it began; the
+ * visitor turning the camera or choosing a view stops the turn.
  */
-function CameraRig({ layout, view, reduced, onOrbit }: { layout: TwinLayout; view: ViewRequest; reduced: boolean; onOrbit: () => void }) {
+function CameraRig({
+  layout,
+  view,
+  orbit,
+  reduced,
+  onOrbit,
+}: {
+  layout: TwinLayout;
+  view: ViewRequest;
+  orbit: number | null;
+  reduced: boolean;
+  onOrbit: () => void;
+}) {
   const { camera, size, invalidate } = useThree();
   const controls = useThree((state) => state.controls) as unknown as Controls | null;
   const glide = useRef<{ from: Pose; to: Pose; start: number } | null>(null);
+  const turn = useRef<{ offset: Vector3; start: number } | null>(null);
   const placed = useRef(false);
 
   useLayoutEffect(() => {
     if (!controls) return;
     const to = studioView(view.id, layout, size.width / size.height);
+    turn.current = null;
     if (!placed.current || reduced) {
       placed.current = true;
       glide.current = null;
@@ -241,10 +268,21 @@ function CameraRig({ layout, view, reduced, onOrbit }: { layout: TwinLayout; vie
     // Only a new ask moves the camera: a resize or a change of reduced motion leaves it where it is.
   }, [view, controls]);
 
+  // Runs after the view is placed (a layout effect), so the turn starts from Overview.
+  useEffect(() => {
+    if (!controls || orbit === null || reduced) {
+      turn.current = null;
+      return;
+    }
+    turn.current = { offset: camera.position.clone().sub(controls.target), start: performance.now() };
+    invalidate();
+  }, [orbit, controls, reduced]);
+
   useEffect(() => {
     if (!controls) return;
     const start = () => {
       glide.current = null;
+      turn.current = null;
       onOrbit();
     };
     controls.addEventListener("start", start);
@@ -252,6 +290,16 @@ function CameraRig({ layout, view, reduced, onOrbit }: { layout: TwinLayout; vie
   }, [controls, onOrbit]);
 
   useFrame(() => {
+    const turning = turn.current;
+    if (turning && controls) {
+      const progress = Math.min(1, (performance.now() - turning.start) / (ORBIT_SECONDS * 1000));
+      const eased = (1 - Math.cos(progress * Math.PI)) / 2;
+      turnOffset.copy(turning.offset).applyAxisAngle(UP, eased * Math.PI * 2);
+      camera.position.copy(controls.target).add(turnOffset);
+      controls.update();
+      if (progress < 1) invalidate();
+      else turn.current = null;
+    }
     const current = glide.current;
     if (!current || !controls) return;
     const progress = Math.min(1, (performance.now() - current.start) / (VIEW_SECONDS * 1000));

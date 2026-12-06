@@ -17,12 +17,20 @@ const SELECTORS: Record<TourTarget, string> = {
   // The pills and the lines that explain them: the choice depends on both (critique 4c F3).
   paymentMode: '.segmented[aria-label="Payment mode"], .mode-notes',
   guardianCard: ".guardian-card",
-  // The canvas, or the line standing in for it (not scanned, no WebGL); ticket 46 settles step 6.
-  studioCard: ".studio-stage",
+  // The canvas, or the line standing in for it (not scanned, no WebGL).
+  studioCanvas: ".studio-stage",
   featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
   walletBalance: ".stat-grid > *",
   checkIn: ".live-card",
   commission: ".commission",
+};
+
+/**
+ * What the callout stays clear of besides the target, though the spotlight leaves it dimmed: the 3D Studio's toolbar
+ * at step 6, so the caption never sits on the controls the visitor reaches for next.
+ */
+const KEEP_CLEAR: Partial<Record<TourTarget, string>> = {
+  studioCanvas: ".studio-toolbar",
 };
 
 /** Room between the target and the edge of the spotlight's hole (outside the ring's 9px pulse). None
@@ -239,6 +247,13 @@ export function TourGuide({
         if (holeTarget) {
           // The target's own elements, not the box around them: a gap in a grid of venues can hold the callout.
           const avoid = targetBoxes.map((b) => inflate(b, padding));
+          const keepClear = target.name && KEEP_CLEAR[target.name];
+          if (keepClear) {
+            for (const element of document.querySelectorAll(keepClear)) {
+              const box = rectOf(element);
+              if (box.width > 0) avoid.push(inflate(box, HOLE_PADDING));
+            }
+          }
           // Any ring on screen too (Approve, while the time jump still shows): the visitor's turn is never covered.
           for (const ring of document.querySelectorAll(RING)) {
             const ringBox = rectOf(ring);

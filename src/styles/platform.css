@@ -894,6 +894,12 @@
   text-wrap: balance;
 }
 
+/* What the Studio will show (ticket 46): the chosen venue and the feature count, read first. */
+.platform-main .studio-preview p.studio-preview-venue {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .over-budget {
   display: inline-flex;
   align-items: center;
