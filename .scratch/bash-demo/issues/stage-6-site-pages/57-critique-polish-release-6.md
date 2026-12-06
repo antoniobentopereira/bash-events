@@ -10,6 +10,7 @@
 
 **Status:** ready-for-agent
 
+- [ ] Site nav contrast fixed (see the comment of 2026-12-06)
 - [ ] Critique saved under `.impeccable/`, score noted in `docs/status.md`
 - [ ] Antonio's picked findings fixed; the rest listed as deferred
 - [ ] DESIGN.md refreshed; light code review done
@@ -17,3 +18,5 @@
 - [ ] Synced into `mysite/public/bash/`; status says Antonio commits and deploys; stage 6 marked done
 
 ## Comments
+
+- 2026-12-06 (from ticket 51, Antonio's call): fix the fixed Site nav's contrast in this polish. Its mist links nearly vanish over light bands (paper, mist), and over the closing red band its red Open Bash disappears into the band. Direction: give the nav a background that changes with the band it sits over, so it always contrasts.
