@@ -8,11 +8,13 @@
 
 **Blocked by:** 48 (Site copy doc), 49 (Site shell)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Shape done; five phase bands and the suppliers band built from the copy doc
-- [ ] Each phase has one coded visual
-- [ ] Responsive and reduced motion checked by looking
-- [ ] `npm run build` passes
+- [x] Shape done; five phase bands and the suppliers band built from the copy doc
+- [x] Each phase has one coded visual
+- [x] Responsive and reduced motion checked by looking
+- [x] `npm run build` passes
 
 ## Comments
+
+- 2026-12-06: Built. Shape with Antonio: alternating split bands, a phase strip that sticks under the nav and marks the phase being read, suppliers as the page's one red band. Hero adds the 12 steps grouped by phase; each band has a steps line with a 12-tick ruler. Six coded visuals in `src/site/PhaseVisuals.tsx`; page in `src/site/HowItWorks.tsx`, styles in `src/styles/how.css`, DESIGN.md "Site How it works". Checked in headless Chrome at 1440, 1024 and 390, and under reduced motion. Code review (standards and spec) done; fixes applied (28 Sep 2035 is a Friday, copy kept as written, jump-to-title clears the strip).

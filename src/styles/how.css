@@ -1,0 +1,1447 @@
+/*
+ * How it works (ticket 52; src/site/HowItWorks.tsx, PhaseVisuals.tsx). DESIGN.md "Site How it works".
+ * A night hero with the 12 steps by phase, the phase strip that sticks under the nav, five phase bands
+ * (words on five columns, the visual on six, alternating sides) and the suppliers band in red.
+ */
+
+/* --- Hero: the title, the lead and the 12 steps grouped by phase, bottom-left on night blue --- */
+.how-hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: 88svh;
+  padding: 8rem var(--site-gutter) var(--space-9);
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+.how-hero-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.how-title {
+  max-width: 14ch;
+  color: var(--white);
+  font-size: clamp(3rem, 7vw, 6rem);
+  text-wrap: balance;
+}
+
+.how-lead {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* The 12 steps by phase: one row of five phases, each as wide as its steps, on mist hairlines. One column on phones. */
+.how-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-steps-phase {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.how-steps-name {
+  color: var(--white);
+  font-size: var(--s-text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.how-steps-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+.how-steps-number {
+  margin-right: 2px;
+  color: color-mix(in srgb, var(--mist) 70%, var(--night-blue));
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .how-steps {
+    flex-direction: row;
+    gap: var(--space-5);
+  }
+
+  .how-steps-phase {
+    flex-basis: 0;
+    grid-template-columns: 1fr;
+    border-top-color: var(--mist);
+  }
+
+  .how-steps-steps {
+    flex-direction: column;
+  }
+}
+
+/* --- The phase strip: a night blue pill that sticks under the nav through the five bands --- */
+/* The strip's place under the nav, shared by the strip, the sticky visuals and the jump to a title. */
+.how-phases {
+  --strip-top: calc(var(--space-4) + 3.25rem);
+  --strip-height: 3rem;
+  --strip-clear: calc(var(--strip-top) + var(--strip-height) + var(--space-5));
+}
+
+.how-strip {
+  position: sticky;
+  top: var(--strip-top);
+  z-index: 5;
+  width: fit-content;
+  height: var(--strip-height);
+  margin: var(--space-5) var(--site-gutter) calc(-1 * (var(--strip-height) + var(--space-5)));
+}
+
+@media (min-width: 60rem) {
+  .how-strip {
+    margin-inline: max(var(--site-gutter), (100% - 90rem) / 2);
+  }
+}
+
+.how-strip ul {
+  display: flex;
+  gap: 2px;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-pill);
+  background: var(--night-blue);
+  list-style: none;
+}
+
+.how-strip button {
+  height: 100%;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.how-strip button:hover {
+  background: var(--wash-on-dark);
+  color: var(--white);
+}
+
+/* The phase being read: a mist pill with night blue text, not colour alone (aria-current says it too). */
+.how-strip button.is-current {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+@media (max-width: 26rem) {
+  .how-strip button {
+    padding-inline: var(--space-3);
+  }
+}
+
+/* A phase's title clears the nav and the strip when it is jumped to. */
+.band-phase .band-title {
+  scroll-margin-top: var(--strip-clear);
+}
+
+/* --- Phase bands: title, the steps, the features and who does what; the visual sticks beside them --- */
+.band-phase .band-title {
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+}
+
+.band-phase .band-lead {
+  max-width: 34rem;
+}
+
+.phase-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-5) 0 var(--space-7);
+  font-size: var(--s-text-sm);
+}
+
+.phase-steps-range {
+  color: var(--grey-700);
+}
+
+.phase-steps-names {
+  font-weight: var(--weight-medium);
+}
+
+/* Twelve ticks, this phase's lit: where the band sits in the event. */
+.phase-ruler {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.phase-ruler span {
+  width: 0.75rem;
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--grey-200);
+}
+
+.phase-ruler span.is-lit {
+  background: var(--deep-blue);
+}
+
+.band-mist .phase-ruler span:not(.is-lit) {
+  background: var(--white);
+}
+
+.band-night .phase-steps-range {
+  color: var(--mist);
+}
+
+.band-night .phase-ruler span {
+  background: var(--border-on-dark);
+}
+
+.band-night .phase-ruler span.is-lit {
+  background: var(--mist);
+}
+
+.phase-features {
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase-features li {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--grey-700);
+  text-wrap: pretty;
+}
+
+.phase-features strong {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.band-mist .phase-features li {
+  border-top-color: var(--grey-300);
+}
+
+.band-night .phase-features li {
+  border-top-color: var(--border-on-dark);
+  color: var(--mist);
+}
+
+.band-night .phase-features strong {
+  color: var(--white);
+}
+
+/* Who does what: three short columns under a stronger rule. */
+.phase-who {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--ink);
+  font-size: var(--s-text-sm);
+  line-height: 1.4;
+}
+
+@media (min-width: 36rem) {
+  .phase-who {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.phase-who dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+.phase-who dt svg {
+  color: var(--deep-blue);
+}
+
+.phase-who dd {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+.band-night .phase-who {
+  border-top-color: var(--mist);
+}
+
+.band-night .phase-who dt {
+  color: var(--white);
+}
+
+.band-night .phase-who dt svg,
+.band-night .phase-who dd {
+  color: var(--mist);
+}
+
+/* The visual sits under the steps on phones and tablets. */
+.band-phase .visual-card {
+  margin-top: 0;
+}
+
+/*
+ * From 60rem: the words on five columns, the visual on six, sticky under the strip while the words scroll.
+ * A last 1fr row takes the visual's extra height, so the words never spread apart.
+ */
+@media (min-width: 60rem) {
+  .band-phase .band-inner {
+    grid-template-rows: repeat(5, auto) 1fr;
+    align-items: start;
+  }
+
+  .band-phase .band-body {
+    display: contents;
+  }
+
+  .band.band-phase .band-title,
+  .band.band-phase .band-lead,
+  .band-phase .phase-steps,
+  .band-phase .phase-features,
+  .band-phase .phase-who,
+  .band-phase .suppliers-actions {
+    grid-column: 1 / span 5;
+  }
+
+  .band-phase .phase-steps {
+    margin-bottom: 0;
+  }
+
+  .band-phase .visual-card {
+    position: sticky;
+    top: var(--strip-clear);
+    grid-column: 7 / -1;
+    grid-row: 1 / -1;
+  }
+
+  .band.band-phase-mirror .band-title,
+  .band.band-phase-mirror .band-lead,
+  .band-phase-mirror .phase-steps,
+  .band-phase-mirror .phase-features,
+  .band-phase-mirror .phase-who {
+    grid-column: 8 / -1;
+  }
+
+  .band-phase-mirror .visual-card {
+    grid-column: 1 / span 6;
+  }
+}
+
+/* --- Suppliers: the page's one red band; white text and white hairlines --- */
+.band-suppliers .band-title {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+}
+
+.band-suppliers .phase-features li {
+  border-top-color: color-mix(in srgb, var(--white) 45%, var(--bash-red));
+  color: var(--white);
+}
+
+.band-suppliers .phase-features strong {
+  color: var(--white);
+}
+
+.suppliers-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.suppliers-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.band-suppliers .soon-note-button:hover {
+  background: var(--action-hover);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * The visuals: idealised 2035 screens at Platform size in a paper card (as Home's Wallet).
+ * ---------------------------------------------------------------------------------------------- */
+.how-visual .visual-card-frame {
+  padding: clamp(var(--space-4), 3cqi, var(--space-6));
+  background: var(--paper);
+}
+
+:where(.how-visual) p,
+:where(.how-visual) ul,
+:where(.how-visual) ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-visual-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.how-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.how-title-line {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.how-meta {
+  color: var(--grey-600);
+}
+
+.how-number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.how-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+/* Pills in the visuals' heads: a tint and a word, never colour alone. */
+.how-insured,
+.how-closed,
+.how-verified,
+.how-live {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-teal);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.how-live {
+  background: var(--tint-red);
+}
+
+/* A white panel inside the paper card. */
+.how-summary,
+.how-milestones,
+.how-ratings,
+.how-sheet,
+.how-request,
+.how-checkin,
+.how-chipin {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+/* A stand-in button inside a visual: night blue, so the page's red stays rare. */
+.how-sign-button,
+.how-advance-button,
+.how-again {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--night-blue);
+  color: var(--white);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.how-track {
+  display: block;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+}
+
+.how-track span {
+  display: block;
+  height: 100%;
+  background: var(--deep-blue);
+  scale: var(--share) 1;
+  transform-origin: left;
+  transition: scale var(--duration-base) var(--ease);
+}
+
+/* --- Plan: the venue beside the checks --- */
+.how-plan {
+  --model-floor: #eef2f8;
+  --model-blush: #e3aeb0;
+  --model-gold: #c9a45c;
+}
+
+.how-plan-body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@container (min-width: 36rem) {
+  .how-plan-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+.how-plan-stage {
+  position: relative;
+  aspect-ratio: 840 / 580;
+}
+
+.how-plan-stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The neighbours' wall: a dashed ring past the back of the room, and its tag. */
+.how-plan-noise {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.how-plan-noise-ring {
+  display: block;
+  width: 5rem;
+  height: 2.5rem;
+  border: 2px dashed color-mix(in srgb, var(--yellow) 60%, var(--night-blue));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--yellow) 22%, transparent);
+}
+
+.how-plan-tag {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-yellow);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.how-checks li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  line-height: 1.35;
+}
+
+.how-checks li > svg {
+  margin-top: 1px;
+  color: var(--deep-blue);
+}
+
+.how-checks li > span {
+  display: flex;
+  flex-direction: column;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.how-checks strong {
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.how-checks li.how-check-warn {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 0;
+  border-radius: var(--radius-input);
+  background: var(--tint-yellow);
+}
+
+.how-checks li.how-check-warn > svg,
+.how-checks li.how-check-warn > span {
+  color: var(--ink);
+}
+
+/* --- Book: the thread, the Mandate, the one-page summary --- */
+.how-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.how-thread li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 86%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--space-1) var(--radius-card) var(--radius-card) var(--radius-card);
+  background: var(--white);
+}
+
+.how-thread li.is-ours {
+  align-self: flex-end;
+  border-color: var(--night-blue);
+  border-radius: var(--radius-card) var(--space-1) var(--radius-card) var(--radius-card);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.how-thread-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.how-thread li.is-ours .how-thread-from {
+  color: var(--mist);
+}
+
+.how-mandate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-teal);
+}
+
+.how-mandate p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.how-mandate p svg {
+  color: var(--deep-blue);
+}
+
+.how-mandate-track {
+  position: relative;
+  display: block;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+}
+
+.how-mandate-track span {
+  position: absolute;
+  inset: 0;
+  scale: var(--share) 1;
+  transform-origin: left;
+}
+
+.how-mandate-venue {
+  background: var(--deep-blue);
+}
+
+.how-summary-head,
+.how-ratings-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.how-summary-plain,
+.how-ratings-note {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.how-summary li,
+.how-ratings li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  padding-block: 6px;
+  border-top: 1px solid var(--divider);
+}
+
+.how-summary-name {
+  font-weight: var(--weight-medium);
+}
+
+.how-summary-feature {
+  grid-row: 2;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.how-summary li > .how-number,
+.how-rating {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+@container (min-width: 30rem) {
+  .how-summary li,
+  .how-ratings li {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 6.5rem;
+  }
+
+  .how-summary li > .how-number,
+  .how-rating {
+    justify-self: end;
+  }
+
+  .how-summary-feature {
+    grid-row: auto;
+  }
+
+  .how-summary li > .how-number,
+  .how-rating {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+.how-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--grey-300);
+}
+
+.how-sign-line {
+  flex: 1;
+  font-weight: var(--weight-medium);
+}
+
+/* --- Pay: balance, chip in, milestones --- */
+.how-pay-top {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@container (min-width: 30rem) {
+  .how-pay-top {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+.how-balance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.how-balance .how-label,
+.how-balance-note {
+  color: var(--mist);
+  font-size: var(--p-text-xs);
+}
+
+/* The two balances share one cell: before Tia Lúcia's chip in, then after. Only "after" shows by default. */
+.how-balance-figure {
+  display: grid;
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+}
+
+.how-balance-figure > span {
+  grid-area: 1 / 1;
+}
+
+.how-balance-before {
+  opacity: 0;
+}
+
+.how-chipin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.how-chipin .how-label svg {
+  color: var(--magenta);
+}
+
+.how-chipin-text strong {
+  font-weight: var(--weight-semibold);
+}
+
+.how-milestones li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  padding-block: 6px;
+  border-top: 1px solid var(--divider);
+}
+
+.how-milestones li:first-child {
+  border-top: 0;
+}
+
+.how-milestone-name {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / span 2;
+  font-weight: var(--weight-medium);
+}
+
+.how-milestone-name span {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-regular);
+}
+
+.how-milestones li > .how-number {
+  justify-self: end;
+}
+
+.how-milestone-state {
+  display: inline-flex;
+  justify-self: end;
+  align-items: center;
+  gap: 4px;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.how-milestones li.is-paid .how-milestone-state {
+  color: var(--ink);
+}
+
+.how-milestones li.is-paid .how-milestone-state svg {
+  color: var(--deep-blue);
+}
+
+@container (min-width: 30rem) {
+  .how-milestones li {
+    grid-template-columns: minmax(0, 1fr) auto 7rem;
+  }
+
+  .how-milestone-name {
+    grid-row: auto;
+  }
+}
+
+/* --- Run: check-in, the map, the run sheet, the alert --- */
+.how-run-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-areas: "checkin" "map" "sheet" "alert";
+}
+
+@container (min-width: 34rem) {
+  .how-run-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "checkin map"
+      "sheet map"
+      "alert alert";
+  }
+}
+
+.how-checkin {
+  grid-area: checkin;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.how-checkin-figure strong {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+/* A schematic venue: three halls on a mist ground, supplier vans arriving at their pins. */
+.how-map {
+  position: relative;
+  grid-area: map;
+  min-height: 13rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--tint-mist);
+}
+
+.how-map-hall {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--grey-300);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  color: var(--grey-600);
+  font-family: var(--font-numbers);
+  font-size: var(--p-text-xs);
+}
+
+.how-map-a {
+  inset: 10% 52% 34% 8%;
+}
+
+.how-map-b {
+  inset: 10% 10% 52% 54%;
+}
+
+.how-map-c {
+  inset: 52% 10% 34% 54%;
+}
+
+/* The service road along the bottom, where supplier vans arrive at the dock. */
+.how-map-road {
+  position: absolute;
+  right: 0;
+  bottom: 16%;
+  left: 0;
+  border-top: 2px dashed var(--grey-300);
+}
+
+.how-map-dock {
+  position: absolute;
+  bottom: calc(16% + 6px);
+  left: 52%;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  translate: -50% 0;
+}
+
+.how-map-pin {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--night-blue);
+  color: var(--white);
+  font-size: var(--p-text-xs);
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+
+.how-sheet {
+  grid-area: sheet;
+}
+
+.how-sheet li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: var(--space-2);
+  padding-block: 6px;
+  line-height: 1.35;
+}
+
+.how-sheet li.is-done {
+  color: var(--grey-600);
+}
+
+.how-sheet-time {
+  font-size: var(--p-text-sm);
+}
+
+/* The now line: a deep blue rule with its time, above the next item. */
+.how-sheet li.is-next {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+}
+
+.how-sheet-now {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--deep-blue);
+}
+
+.how-sheet-now span {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--deep-blue);
+  color: var(--white);
+  font-size: var(--p-text-xs);
+  translate: 0 -50%;
+}
+
+.how-alert {
+  grid-area: alert;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-teal);
+}
+
+.how-alert p {
+  display: flex;
+  flex-direction: column;
+}
+
+.how-alert-done {
+  color: var(--deep-blue);
+}
+
+/* --- Wrap up: margin, ratings, the memory --- */
+.how-margin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-teal);
+}
+
+.how-margin .how-label {
+  color: var(--ink);
+}
+
+.how-margin-figure {
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+}
+
+.how-margin-note {
+  font-size: var(--p-text-xs);
+}
+
+.how-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: var(--weight-semibold);
+}
+
+.how-rating svg {
+  color: var(--deep-blue);
+  fill: currentColor;
+}
+
+.how-memory {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-yellow);
+}
+
+.how-memory .how-label {
+  color: var(--ink);
+}
+
+.how-memory-text {
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.how-again-for {
+  margin-left: var(--space-1);
+  color: var(--mist);
+  font-weight: var(--weight-regular);
+}
+
+/* --- Suppliers: Marcos's month, a request, an advance --- */
+.how-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.how-calendar-weekday {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  text-align: center;
+}
+
+.how-day {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  font-family: var(--font-numbers);
+  font-size: var(--p-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.how-day.is-booked {
+  border-color: var(--night-blue);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.how-day.is-corporate {
+  border-color: var(--deep-blue);
+  background: var(--deep-blue);
+  color: var(--white);
+}
+
+.how-day.is-request {
+  border: 2px dashed var(--deep-blue);
+  background: var(--tint-yellow);
+  font-weight: var(--weight-semibold);
+}
+
+.how-calendar-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+}
+
+.how-calendar-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.how-calendar-key span::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.how-calendar-key .is-booked::before {
+  background: var(--night-blue);
+}
+
+.how-calendar-key .is-corporate::before {
+  background: var(--deep-blue);
+}
+
+.how-calendar-key .is-request::before {
+  border: 2px dashed var(--deep-blue);
+  background: var(--tint-yellow);
+}
+
+.how-supplier-cards {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@container (min-width: 30rem) {
+  .how-supplier-cards {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.how-request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.how-request-text {
+  font-weight: var(--weight-medium);
+}
+
+.how-quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.how-quote strong {
+  font-size: var(--p-text-lg);
+}
+
+.how-quote span {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.how-advance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-teal);
+}
+
+.how-advance .how-label {
+  color: var(--ink);
+}
+
+.how-advance-figure {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.how-advance-button {
+  margin-top: var(--space-1);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Builds: each visual comes together once as it enters, in its own way. Content is visible by default;
+ * only a visual still below the fold gets .reveal. Never under reduced motion.
+ * ---------------------------------------------------------------------------------------------- */
+
+/* Plan: the checks tick in one by one, the neighbours' warning last, its ring spreading. */
+.how-plan.reveal .how-checks li {
+  opacity: 0;
+  translate: var(--space-3) 0;
+}
+
+.how-plan.reveal .how-plan-noise-ring,
+.how-plan.reveal .how-plan-tag {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.how-plan.reveal.is-revealed .how-checks li {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 500ms var(--ease-reveal);
+  transition-delay: calc(400ms + var(--i) * 280ms);
+}
+
+.how-plan.reveal.is-revealed .how-plan-noise-ring,
+.how-plan.reveal.is-revealed .how-plan-tag {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 500ms var(--ease-reveal) 1800ms,
+    scale 900ms var(--ease-reveal) 1800ms;
+}
+
+/* Book: the messages arrive in turn, then the Mandate fills, then the page opens. */
+.how-book.reveal .how-thread li,
+.how-book.reveal .how-mandate {
+  opacity: 0;
+  translate: 0 var(--space-2);
+}
+
+.how-book.reveal .how-mandate-track span {
+  scale: 0 1;
+}
+
+.how-book.reveal .how-summary {
+  clip-path: inset(0 0 100% 0 round var(--radius-card));
+}
+
+.how-book.reveal.is-revealed .how-thread li,
+.how-book.reveal.is-revealed .how-mandate {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 500ms var(--ease-reveal);
+  transition-delay: calc(300ms + var(--i) * 380ms);
+}
+
+.how-book.reveal.is-revealed .how-mandate {
+  transition-delay: 1850ms;
+}
+
+.how-book.reveal.is-revealed .how-mandate-track span {
+  scale: var(--share) 1;
+  transition: scale 900ms var(--ease-reveal) 2000ms;
+}
+
+.how-book.reveal.is-revealed .how-summary {
+  clip-path: inset(0 0 0 0 round var(--radius-card));
+  transition: clip-path 900ms var(--ease-reveal) 2300ms;
+}
+
+/* Pay: Tia Lúcia's chip in lands and the balance turns over to its new figure. */
+.how-pay.reveal .how-chipin {
+  opacity: 0;
+  translate: var(--space-5) 0;
+}
+
+.how-pay.reveal .how-balance-before {
+  opacity: 1;
+}
+
+.how-pay.reveal .how-balance-after {
+  opacity: 0;
+  translate: 0 0.4em;
+}
+
+.how-pay.reveal.is-revealed .how-chipin {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 500ms var(--ease-reveal) 600ms,
+    translate 700ms var(--ease-reveal) 600ms;
+}
+
+.how-pay.reveal.is-revealed .how-balance-before {
+  opacity: 0;
+  translate: 0 -0.4em;
+  transition:
+    opacity 300ms var(--ease-reveal) 1300ms,
+    translate 500ms var(--ease-reveal) 1300ms;
+}
+
+.how-pay.reveal.is-revealed .how-balance-after {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-reveal) 1400ms,
+    translate 600ms var(--ease-reveal) 1400ms;
+}
+
+/* Run: the vans drive in to their pins while the check-in count ticks up. */
+.how-run.reveal .how-map-pin {
+  opacity: 0;
+  translate: calc(-50% - 2.5rem) -50%;
+}
+
+.how-run.reveal .how-alert {
+  opacity: 0;
+}
+
+.how-run.reveal.is-revealed .how-map-pin {
+  opacity: 1;
+  translate: -50% -50%;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 1400ms var(--ease-reveal);
+  transition-delay: calc(400ms + var(--i) * 500ms);
+}
+
+.how-run.reveal.is-revealed .how-alert {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-reveal) 1600ms;
+}
+
+/* Wrap up: the ratings come in one by one, then the memory. */
+.how-wrap.reveal .how-ratings li,
+.how-wrap.reveal .how-memory {
+  opacity: 0;
+  translate: 0 var(--space-2);
+}
+
+.how-wrap.reveal.is-revealed .how-ratings li,
+.how-wrap.reveal.is-revealed .how-memory {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 500ms var(--ease-reveal);
+  transition-delay: calc(400ms + var(--i) * 180ms);
+}
+
+.how-wrap.reveal.is-revealed .how-memory {
+  transition-delay: 1500ms;
+}
+
+/* Suppliers: the month fills in day by day, then the request and the advance. */
+.how-suppliers.reveal .how-day,
+.how-suppliers.reveal .how-supplier-cards > * {
+  opacity: 0;
+}
+
+.how-suppliers.reveal.is-revealed .how-day {
+  opacity: 1;
+  transition: opacity 300ms var(--ease-reveal);
+  transition-delay: calc(200ms + var(--i) * 25ms);
+}
+
+.how-suppliers.reveal.is-revealed .how-supplier-cards > * {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-reveal) 1300ms;
+}
+
+.how-suppliers.reveal.is-revealed .how-advance {
+  transition-delay: 1700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-visual.reveal :is(li, .how-mandate, .how-summary, .how-chipin, .how-map-pin, .how-alert, .how-memory, .how-day, .how-supplier-cards > *, .how-plan-noise-ring, .how-plan-tag),
+  .how-visual.reveal .how-balance-after {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    clip-path: none;
+  }
+
+  .how-run.reveal .how-map-pin,
+  .how-plan.reveal .how-plan-tag {
+    translate: -50% -50%;
+  }
+
+  .how-visual.reveal .how-mandate-track span {
+    scale: var(--share) 1;
+  }
+
+  .how-visual.reveal .how-balance-before {
+    opacity: 0;
+  }
+}

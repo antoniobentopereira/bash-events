@@ -2,12 +2,16 @@ import { lazy, Suspense } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout, ComingSoon, SITE_PAGES } from "./site/Site";
 import { SiteHome } from "./site/Home";
+import { HowItWorks } from "./site/HowItWorks";
 import SignIn from "./signin/SignIn";
 import { Announcer } from "./ui/Announcer";
 import { ScreenTitle } from "./ui/ScreenTitle";
 
 // The Platform is its own chunk: the Site loads without it (audit 4c N9).
 const PlatformRoutes = lazy(() => import("./platform/PlatformRoutes"));
+
+// Site pages built so far; the rest show the coming-soon page.
+const BUILT_PAGES = new Set(["/", "/how-it-works"]);
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -18,7 +22,8 @@ export default function App() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<SiteHome />} />
-          {SITE_PAGES.filter((page) => page.path !== "/").map((page) => (
+          <Route path="/how-it-works" element={<HowItWorks />} />
+          {SITE_PAGES.filter((page) => !BUILT_PAGES.has(page.path)).map((page) => (
             <Route key={page.path} path={page.path} element={<ComingSoon title={page.label} />} />
           ))}
         </Route>

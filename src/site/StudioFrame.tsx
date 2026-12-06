@@ -43,8 +43,8 @@ const pts = (...points: [number, number, number][]) =>
 const VIEW = { x: -350, y: -110, width: 840, height: 580 };
 const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 
-/** Where a point in the venue lands on the stage, in percent: for the HTML tags over the drawing. */
-function at(x: number, y: number, z = 0): CSSProperties {
+/** Where a point in the venue lands on the stage, in percent: for the HTML tags over the drawing (How it works uses it too). */
+export function at(x: number, y: number, z = 0): CSSProperties {
   const [px, py] = iso(x, y, z);
   return { left: `${((px - VIEW.x) / VIEW.width) * 100}%`, top: `${((py - VIEW.y) / VIEW.height) * 100}%` };
 }

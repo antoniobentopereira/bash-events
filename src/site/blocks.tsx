@@ -21,9 +21,11 @@ export function Band({
   title,
   lead,
   align = "start",
+  id,
   className,
   children,
 }: {
+  id?: string;
   tone?: BandTone;
   title?: ReactNode;
   lead?: ReactNode;
@@ -36,6 +38,7 @@ export function Band({
   return (
     <section
       ref={ref}
+      id={id}
       className={["band", `band-${tone}`, `band-align-${align}`, className].filter(Boolean).join(" ")}
       aria-labelledby={title ? titleId : undefined}
     >

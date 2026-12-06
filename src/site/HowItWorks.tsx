@@ -1,0 +1,329 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Bot, Store, UserRound, type LucideIcon } from "lucide-react";
+import { Band, ComingSoonNote, TakeTourLink } from "./blocks";
+import { BookVisual, PayVisual, PlanVisual, RunVisual, SuppliersVisual, WrapUpVisual } from "./PhaseVisuals";
+
+/*
+ * How it works (ticket 52, stage 6). Words from docs/site-copy.md, "2. How it works"; styles in
+ * src/styles/how.css. A night hero with the 12 steps grouped by Event phase, a phase strip that sticks
+ * under the nav and marks the phase being read, five phase bands (words on one side, one coded visual on
+ * the other, alternating), then the suppliers band as the page's one red band.
+ * Band rhythm: night hero, paper, mist, paper, night, mist, red, then the night footer.
+ */
+
+/** A product capability (the copy doc's "features"; not an Event feature). */
+type Capability = { name: string; text: string };
+type Phase = {
+  id: string;
+  name: string;
+  steps: string[];
+  title: string;
+  features: Capability[];
+  who: { agent: string; guardian: string; suppliers: string };
+  tone: "paper" | "mist" | "night";
+  visual: ReactNode;
+};
+
+const PHASES: Phase[] = [
+  {
+    id: "plan",
+    name: "Plan",
+    steps: ["Brief", "Plan", "Design"],
+    title: "Plan: from a sentence to a whole event.",
+    features: [
+      {
+        name: "Brief from anything.",
+        text: 'A sentence, a voice note, a moodboard, last year\'s event or just a budget. Bash turns intent into supplier requirements: "elite open bar" becomes a spirits list, a bartender count and the ice.',
+      },
+      { name: "Date intelligence.", text: "Which dates are free, which cost less, and what else is on in the city that weekend." },
+      { name: "Photoreal 3D Studio.", text: "Your event in a measured twin of the venue, at the hour it happens." },
+      { name: "Feasibility checks.", text: "Power per circuit, exits, capacity, floor load, sound coverage and a neighbour-noise check, before anyone signs." },
+      { name: "Crowd flow simulation.", text: "Watch 250 guests arrive, queue at the bar and leave; move the bar if the line blocks an exit." },
+    ],
+    who: { agent: "Drafts the plan and the budget.", guardian: "Reviews it and flags what the agent missed.", suppliers: "Comment on the 3D model." },
+    tone: "paper",
+    visual: <PlanVisual />,
+  },
+  {
+    id: "book",
+    name: "Book",
+    steps: ["Hold", "Contract"],
+    title: "Book: no chats, no PDFs.",
+    features: [
+      {
+        name: "Agent-to-agent negotiation.",
+        text: "Your agent talks to the venue's and suppliers' agents, inside the Mandate you set: a spending limit, what it may sign, what always needs you.",
+      },
+      {
+        name: "The requirements graph.",
+        text: "Every supplier is checked against the others and the venue: the sound needs 40 A, the venue gives 63 A; the cake table needs shade at 15:00.",
+      },
+      {
+        name: "One signature, plain language.",
+        text: "Standard contracts for each supplier type, summarised in a page you can read. Suppliers confirm on Bash; some ask for a sinal to hold the date.",
+      },
+      { name: "Change orders that cascade.", text: "12 fewer guests: catering, chairs and transport adjust in every contract at once." },
+    ],
+    who: { agent: "Negotiates and prepares the contracts.", guardian: "Checks anything unusual.", suppliers: "Confirm and countersign." },
+    tone: "mist",
+    visual: <BookVisual />,
+  },
+  {
+    id: "pay",
+    name: "Pay",
+    steps: ["Fund", "Sell", "Pay"],
+    title: "Pay: money held safely until the work is done.",
+    features: [
+      { name: "Protected Wallet.", text: "One deposit; payments leave on the contract's milestones. Withdraw what isn't committed, any time." },
+      { name: "Chip in.", text: "Family and friends add money by link, with a note. The couple sees who gave what." },
+      { name: "Insurance at checkout.", text: "Cancellation, rain and liability cover, bound with the booking." },
+      { name: "Ticketing in the same Wallet.", text: "Batches, promoters, meia-entrada rules; ticket money pays the suppliers." },
+    ],
+    who: { agent: "Schedules the payments.", guardian: "Mediates if a payment is disputed.", suppliers: "See committed money before they buy stock." },
+    tone: "paper",
+    visual: <PayVisual />,
+  },
+  {
+    id: "run",
+    name: "Run",
+    steps: ["Run"],
+    title: "Run: the night is covered.",
+    features: [
+      { name: "Live run sheet.", text: "Minute by minute, shared with every supplier, with live arrival: you see the buffet van 6 minutes out." },
+      {
+        name: "24/7 ops centre.",
+        text: "Watches every event live. A supplier late or a generator down: a replacement is on the way, from a backup network that is already booked.",
+      },
+      { name: "Guest concierge.", text: "Guests ask the event's assistant where to park, what's vegetarian, when the valsa starts." },
+      { name: "QR check-in.", text: "Phones at the door, a live count, meia-entrada checked for ticketed events." },
+    ],
+    who: { agent: "Keeps the run sheet current.", guardian: "Handles exceptions, with the ops centre.", suppliers: "Check in and follow the sheet." },
+    tone: "night",
+    visual: <RunVisual />,
+  },
+  {
+    id: "wrap-up",
+    name: "Wrap up",
+    steps: ["Finalise", "Learn", "Repeat"],
+    title: "Wrap up: closed, rated, remembered.",
+    features: [
+      {
+        name: "Proof of delivery.",
+        text: "Photos, check-ins and timestamps close each milestone. Disputes are protected: money stays held while the Guardian mediates under the contract.",
+      },
+      { name: "Ratings that can't be faked.", text: "Only from paid, completed events, on punctuality, quality and communication." },
+      { name: "Plan it again.", text: "Clone the event, rebook the same suppliers, or scale it up." },
+      { name: "Event memory.", text: "What worked, what ran out, who people loved: kept for next time, yours and nobody else's." },
+    ],
+    who: { agent: "Reconciles and exports.", guardian: "Closes the event.", suppliers: "Get paid and rated." },
+    tone: "mist",
+    visual: <WrapUpVisual />,
+  },
+];
+
+/** Where each phase's steps start in the 12 (1-based). */
+const FIRST_STEP = PHASES.map((_, i) => 1 + PHASES.slice(0, i).reduce((sum, phase) => sum + phase.steps.length, 0));
+const STEP_COUNT = PHASES.reduce((sum, phase) => sum + phase.steps.length, 0);
+
+const WHO: { key: keyof Phase["who"]; label: string; Icon: LucideIcon }[] = [
+  { key: "agent", label: "Agent", Icon: Bot },
+  { key: "guardian", label: "Guardian", Icon: UserRound },
+  { key: "suppliers", label: "Suppliers", Icon: Store },
+];
+
+export function HowItWorks() {
+  return (
+    <>
+      <section className="how-hero" aria-labelledby="how-title">
+        <div className="how-hero-inner">
+          <h1 id="how-title" className="site-display how-title">
+            How an event happens on Bash.
+          </h1>
+          <p className="how-lead">
+            Five phases, from the first idea to the last payment. Your agent does the work, suppliers deliver, and a Guardian answers for
+            it all the way.
+          </p>
+          <StepsByPhase />
+        </div>
+      </section>
+
+      <div className="how-phases">
+        <PhaseStrip />
+        {PHASES.map((phase, i) => (
+          <PhaseBand key={phase.id} phase={phase} index={i} />
+        ))}
+      </div>
+
+      <SuppliersBand />
+    </>
+  );
+}
+
+/** The 12 steps of an event, grouped under the five Event phases: the map of the page. */
+function StepsByPhase() {
+  return (
+    <ol className="how-steps" aria-label={`The ${STEP_COUNT} steps of an event, by phase`}>
+      {PHASES.map((phase, i) => (
+        <li key={phase.id} className="how-steps-phase" style={{ flexGrow: phase.steps.length }}>
+          <span className="how-steps-name">{phase.name}</span>
+          <ol className="how-steps-steps" start={FIRST_STEP[i]}>
+            {phase.steps.map((step, j) => (
+              <li key={step}>
+                <span className="how-steps-number">{FIRST_STEP[i] + j}</span> {step}
+              </li>
+            ))}
+          </ol>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Scrolls to a phase band and puts focus on its title, so the keyboard continues from there. */
+function goToPhase(id: string) {
+  const band = document.getElementById(id);
+  if (!band) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const title = band.querySelector<HTMLElement>(".band-title");
+  if (!title) return;
+  title.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+}
+
+/** The phase band crossing the middle of the viewport, or null above the first one. */
+function useCurrentPhase() {
+  const [current, setCurrent] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setCurrent(entry.target.id);
+          // Scrolling back up above the first band clears the mark.
+          else if (entry.target.id === PHASES[0].id && entry.boundingClientRect.top > 0) setCurrent(null);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const phase of PHASES) {
+      const band = document.getElementById(phase.id);
+      if (band) observer.observe(band);
+    }
+    return () => observer.disconnect();
+  }, []);
+  return current;
+}
+
+/** The phase strip: sticks under the nav through the five bands and marks the phase being read. */
+function PhaseStrip() {
+  const current = useCurrentPhase();
+  return (
+    <nav className="how-strip" aria-label="Event phases">
+      <ul>
+        {PHASES.map((phase) => (
+          <li key={phase.id}>
+            <button
+              type="button"
+              className={current === phase.id ? "is-current" : undefined}
+              aria-current={current === phase.id ? "location" : undefined}
+              onClick={() => goToPhase(phase.id)}
+            >
+              {phase.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function PhaseBand({ phase, index }: { phase: Phase; index: number }) {
+  const first = FIRST_STEP[index];
+  const last = first + phase.steps.length - 1;
+  return (
+    <Band
+      id={phase.id}
+      tone={phase.tone}
+      align={index % 2 ? "end" : "start"}
+      className={["band-phase", index % 2 ? "band-phase-mirror" : undefined].filter(Boolean).join(" ")}
+      title={phase.title}
+    >
+      <p className="phase-steps">
+        <span className="phase-steps-range">
+          {first === last ? `Step ${first}` : `Steps ${first} to ${last}`} of {STEP_COUNT}
+        </span>
+        <span className="phase-steps-names">{phase.steps.join(", ")}</span>
+        <span className="phase-ruler" aria-hidden="true">
+          {Array.from({ length: STEP_COUNT }, (_, i) => (
+            <span key={i} className={i + 1 >= first && i + 1 <= last ? "is-lit" : undefined} />
+          ))}
+        </span>
+      </p>
+      {phase.visual}
+      <CapabilityList items={phase.features} />
+      <dl className="phase-who">
+        {WHO.map(({ key, label, Icon }) => (
+          <div key={key}>
+            <dt>
+              <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+              {label}
+            </dt>
+            <dd>{phase.who[key]}</dd>
+          </div>
+        ))}
+      </dl>
+    </Band>
+  );
+}
+
+/** What Bash does in a phase, as the copy doc lists it: the name in bold, then the line. */
+function CapabilityList({ items }: { items: Capability[] }) {
+  return (
+    <ul className="phase-features">
+      {items.map((item) => (
+        <li key={item.name}>
+          <strong>{item.name}</strong> {item.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const SUPPLIER_FEATURES: Capability[] = [
+  { name: "Calendar sync.", text: "One calendar, kept true for every agent that asks." },
+  { name: "Price rules.", text: "Set prices by date, size and distance; quotes come out instantly." },
+  { name: "Quote assistant.", text: "Answers requests in minutes, in your voice, from your profile." },
+  { name: "Scans and a verified badge.", text: "Bash checks you in person and scans your venue or gear." },
+  { name: "Crew scheduling.", text: "Who works which event, with call times from the run sheet." },
+  { name: "Advances.", text: "Committed money paid early, before the event." },
+  { name: "Shared gear pool.", text: "Rent generators, tents and staging from other suppliers when yours are out." },
+];
+
+/** Marcos's side, as the page's one red band: the supplier features, his calendar and the ways in. */
+function SuppliersBand() {
+  return (
+    <Band
+      tone="red"
+      className="band-phase band-suppliers"
+      title="Bash has two sides."
+      lead="Suppliers run their business on Bash too: fewer useless quotes, money they can count on and a reputation that only grows."
+    >
+      <SuppliersVisual />
+      <CapabilityList items={SUPPLIER_FEATURES} />
+      <div className="suppliers-actions">
+        <ComingSoonNote
+          label="Join Bash as a supplier"
+          note="The supplier side of Bash is coming soon. Open Bash to see the organiser's side."
+        />
+        <div className="suppliers-ways">
+          <Link to="/sign-in" className="btn site-pill site-pill-light">
+            Open Bash
+          </Link>
+          <TakeTourLink className="btn-on-dark" />
+        </div>
+      </div>
+    </Band>
+  );
+}
