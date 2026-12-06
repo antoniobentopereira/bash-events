@@ -4,12 +4,12 @@
 //
 //   node scripts/unsplash-candidates.mjs search <name> "<query>" [count]
 //     -> .scratch/photo-candidates/<name>/ : small previews and candidates.json (id, author, page, alt)
-//   node scripts/unsplash-candidates.mjs get <photo id> <stem>
+//   node scripts/unsplash-candidates.mjs get <name> <photo id> <stem>
 //     -> .scratch/photo-candidates/picked/<stem>.jpg at 2000 px, and its credit line for src/visuals/credits.ts
 //
 // Only free photos (no Unsplash+). "get" tells Unsplash about the download, as its API guidelines ask.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const env = Object.fromEntries(
   readFileSync(new URL("../.env.local", import.meta.url), "utf8")
@@ -40,6 +40,8 @@ const credit = (photo) => ({
   page: photo.links.html,
   alt: photo.alt_description ?? photo.description ?? "",
   size: `${photo.width}x${photo.height}`,
+  raw: photo.urls.raw,
+  downloadLocation: photo.links.download_location,
 });
 
 const [command, ...args] = process.argv.slice(2);
@@ -49,17 +51,24 @@ if (command === "search") {
   const dir = new URL(`${name}/`, OUT);
   mkdirSync(dir, { recursive: true });
   const { results } = await api(`/search/photos?query=${encodeURIComponent(query)}&per_page=${count}&orientation=landscape&content_filter=high`);
-  const free = results.filter((photo) => !photo.premium && !photo.plus);
-  for (const [i, photo] of free.entries()) await download(photo.urls.small, new URL(`${String(i).padStart(2, "0")}-${photo.id}.jpg`, dir));
-  writeFileSync(new URL("candidates.json", dir), JSON.stringify(free.map(credit), null, 2));
-  console.log(`${name}: ${free.length} free candidates for "${query}"`);
+  // A second search for the same name adds to the candidates, numbered on from the first.
+  const listFile = new URL("candidates.json", dir);
+  const known = existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : [];
+  const free = results.filter((photo) => !photo.premium && !photo.plus && !known.some((k) => k.id === photo.id));
+  for (const [i, photo] of free.entries()) await download(photo.urls.small, new URL(`${String(known.length + i).padStart(2, "0")}-${photo.id}.jpg`, dir));
+  writeFileSync(listFile, JSON.stringify([...known, ...free.map(credit)], null, 2));
+  console.log(`${name}: ${free.length} new free candidates for "${query}"`);
 } else if (command === "get") {
-  const [id, stem] = args;
-  const photo = await api(`/photos/${id}`);
-  await api(new URL(photo.links.download_location).pathname + new URL(photo.links.download_location).search);
+  // From a search's candidates.json, so a pick costs one API request (the download event).
+  const [name, id, stem] = args;
+  const candidates = JSON.parse(readFileSync(new URL(`${name}/candidates.json`, OUT), "utf8"));
+  const photo = candidates.find((c) => c.id === id);
+  if (!photo) throw new Error(`${id} is not among ${name}'s candidates`);
+  const location = new URL(photo.downloadLocation);
+  await api(location.pathname + location.search);
   mkdirSync(new URL("picked/", OUT), { recursive: true });
-  await download(`${photo.urls.raw}&w=2000&fm=jpg&q=90`, new URL(`picked/${stem}.jpg`, OUT));
-  const { author, page, alt } = credit(photo);
+  await download(`${photo.raw}&w=2000&fm=jpg&q=90`, new URL(`picked/${stem}.jpg`, OUT));
+  const { author, page, alt } = photo;
   console.log(JSON.stringify({ [stem]: { alt, source: page, author, licence: "Unsplash License" } }));
 } else {
   console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(0, 11).join("\n"));
