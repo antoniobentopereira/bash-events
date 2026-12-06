@@ -8,11 +8,13 @@
 
 **Blocked by:** 48 (Site copy doc), 49 (Site shell)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Shape done; opening with cited sources, timeline, numbers and pillars built from the copy doc
-- [ ] Sticky year works; big moments have coded objects
-- [ ] Responsive and reduced motion checked by looking
-- [ ] `npm run build` passes
+- [x] Shape done; opening with cited sources, timeline, numbers and pillars built from the copy doc
+- [x] Sticky year works; big moments have coded objects
+- [x] Responsive and reduced motion checked by looking
+- [x] `npm run build` passes
 
 ## Comments
+
+- 2026-12-06: Done. Shaped with Antonio (night hero, evidence band with footnotes, big sticky year on one rail, principles as the red band). Words beyond the copy doc to confirm: the big figures above each fact ("R$141.1 bn", "62%", "52% · 69%", "13", "10 to 20%", "In chat"), the source link titles, the contract stamp's "Sinal pago".
