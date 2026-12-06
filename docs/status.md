@@ -1,11 +1,11 @@
 # Status
 
-**Last updated:** 2026-12-06 (ticket 48 drafted: `docs/site-copy.md` waits for Antonio's review; next: review it, apply changes, close 48, then ticket 49 Site shell)
+**Last updated:** 2026-12-06 (ticket 48 done: Antonio approved `docs/site-copy.md`; next: implement ticket 49, Site shell)
 
 **Side task (2026-12-06): Bash brand film.** 90 s brand film made with Higgsfield; decisions and script in `docs/film.md`. Next: Antonio approves the script, then key frames.
 ## Now
 
-**Ticket 48 drafted (2026-12-06).** All Site copy is in `docs/site-copy.md`: the 2035 figures list, Home, How it works, Pricing (with Ana's worked example from the Demo's real numbers: plan R$122,500, fee R$0, commission R$13,460), Our story (cited 2027 evidence, 41 milestones, 7 big moments with their coded objects, six principles), For agents (example MCP session), footer, coming-soon notes and 3 Higgsfield prompts for the Studio band (not run). **Antonio: review the doc in one sitting.** Next session applies his changes and closes 48; ticket 49 (Site shell) can start in parallel since it has no blockers.
+**Ticket 48 done (2026-12-06; Antonio approved the copy as written).** All Site copy is in `docs/site-copy.md`: the 2035 figures list, Home, How it works, Pricing (with Ana's worked example from the Demo's real numbers: plan R$122,500, fee R$0, commission R$13,460), Our story (cited 2027 evidence, 41 milestones, 7 big moments with their coded objects, six principles), For agents (example MCP session), footer, coming-soon notes and 3 Higgsfield prompts for the Studio band (not run). Pages take their words from it. Next: implement ticket 49 (Site shell) in a fresh session.
 
 **Stage 6 grill and `to-spec` are done (2026-12-06).** Decisions under "Stage 6 decisions"; spec: story 113 revised, stories 243 to 275, "Site pages (stage 6)" (the Site shows 2035 Bash, not frozen Demo components). `to-tickets` done: tickets in `.scratch/bash-demo/issues/stage-6-site-pages/`: 48 Site copy doc and 49 Site shell (no blockers) → 50 Home first half (after 48, 49) → 51 Home second half; 52 How it works, 53 Pricing, 54 Our story, 55 For agents (each after 48, 49); 56 Studio renders (after 51 and the film); 57 critique, polish and release 6 (after 52 to 56; ends stage 6). Next: `implement` ticket 48 in a fresh session; Antonio reviews the copy doc. **Higgsfield jobs go last**, after Antonio's film production finishes (about 2 hours from the grill), so they never compete with it.
 

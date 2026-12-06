@@ -8,14 +8,15 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human (draft done; waiting for Antonio's review)
+**Status:** done
 
 - [x] Founding document read in full before drafting
 - [x] Every page and the footer drafted band by band, with each product visual described
 - [x] 2035 figures list, timeline (about 40 milestones, big moments and their objects), Pricing worked example and For agents session included
 - [x] Studio render prompts listed at the end (not generated)
-- [ ] Antonio reviewed and approved the doc (changes applied)
+- [x] Antonio reviewed and approved the doc (changes applied)
 
 ## Comments
 
 - 2026-12-06: Draft written in `docs/site-copy.md`. 41 milestones, 7 big moments. Ana's worked example computed from the Demo's event state on the Tour path (Guardian's tip applied, Casa Amendoeira): plan R$122,500, R$7,500 under budget, 12 suppliers paid, commission R$13,460, suppliers received R$109,040. Hero keeps its current headline. Waiting for Antonio's review; apply his changes, then close.
+- 2026-12-06: Antonio approved the draft as written, no changes.
