@@ -27,3 +27,9 @@ export function formatDayMonth(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
 }
+
+/** "2035-03-07" → "7 Mar": how the Agents timeline dates an entry. */
+export function formatShortDayMonth(isoDate: string): string {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)}`;
+}

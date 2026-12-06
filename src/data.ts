@@ -30,6 +30,31 @@ export const ACTIVE_EVENT = {
 
 export const PAST_EVENTS = ["Ana's 40th birthday (2031)", "Pedro's baptism (2033)"];
 
+/**
+ * What Ana lets her Agent do on Bash for this event (ticket 32). Static: the Demo has no way to change it.
+ * The spending limit is her budget; signing happens only once she approves, so the contracts read
+ * "Signed by Ana Ribeiro via Ana's agent mandate".
+ */
+export const MANDATE = {
+  /** The day Ana gave her Agent the brief and the Mandate, before it drafted the event. */
+  grantedOn: "2035-03-03",
+  spendingLimit: ACTIVE_EVENT.budget,
+  may: [
+    "Search venues and suppliers on Bash",
+    "Draft the event and change the draft",
+    "Ask suppliers if your date is free, without holding it",
+    "Sign Standard contracts within the limit, once you approve them",
+  ],
+  alwaysNeedsYou: [
+    "Choosing the venue",
+    "Anything over the spending limit",
+    "Any contract that is not a Standard contract",
+    "Paying from the Wallet",
+    "Cancelling a contract",
+    "Withdrawing money",
+  ],
+};
+
 /** Ana's event is over about R$50k on the Personal Bash plan, so her Guardian is a named person. */
 export const GUARDIAN = {
   name: "Juliana Costa",

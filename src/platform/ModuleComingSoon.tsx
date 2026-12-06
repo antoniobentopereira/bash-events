@@ -3,7 +3,7 @@ import { BackLink } from "../ui/BackLink";
 
 /**
  * A screen that is not built, or not used for this event: a short state with a way back, never a dead end.
- * Used by the 3D Studio, Ticketing and Agents.
+ * Used by the 3D Studio and Ticketing.
  */
 export default function ModuleComingSoon({
   title,

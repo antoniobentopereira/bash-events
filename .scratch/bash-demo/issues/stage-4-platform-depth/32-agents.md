@@ -10,10 +10,14 @@ Design with Impeccable: `/impeccable shape` before building.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Agents screen with the Mandate and the timeline; no "coming soon" left on it
-- [ ] Wording follows the glossary (Agent, Mandate, Agent's draft)
-- [ ] Keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] Agents screen with the Mandate and the timeline; no "coming soon" left on it
+- [x] Wording follows the glossary (Agent, Mandate, Agent's draft)
+- [x] Keyboard and screen reader usable; usable at 390
+- [x] `/impeccable document` updates DESIGN.md
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+
+## Comments
+
+**Done (2026-12-05).** `/impeccable shape` with Antonio decided: the Mandate as a card beside the timeline (first on phones); the Mandate as proposed (limit R$130.000, Ana's budget; it may search, draft, ask suppliers if the date is free without holding it, sign Standard contracts within the limit once Ana approves; always needs Ana: the venue, anything over the limit, non-Standard contracts, paying, cancelling, withdrawing); the timeline adds one entry per day contracts are signed via the Mandate. The draft's numbers come from the catalogue: 14 venues searched, 5 fit, 3 shortlisted (Bash's Choice ranking, `venueShortlist` in the event state), 46 suppliers in 10 categories, R$126.500, R$3.500 under budget. Open edge: if Ana adds features and signs past R$130.000, the signed entry still says "via the Mandate" (the Demo has no over-limit path yet).

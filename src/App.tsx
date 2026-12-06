@@ -1,4 +1,4 @@
-import { Bot, Ticket } from "lucide-react";
+import { Ticket } from "lucide-react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SiteLayout, SiteHome, ComingSoon, SITE_PAGES } from "./site/Site";
 import SignIn from "./signin/SignIn";
@@ -12,6 +12,7 @@ import Wallet from "./platform/Wallet";
 import Financials from "./platform/Financials";
 import GuestsAndRunSheet from "./platform/GuestsAndRunSheet";
 import ModuleComingSoon from "./platform/ModuleComingSoon";
+import Agents from "./platform/Agents";
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -49,9 +50,7 @@ export default function App() {
           />
           <Route
             path="agents"
-            element={
-              <ModuleComingSoon title="Agents" label="Coming soon" text="Ana's connected Agent and its mandate." Icon={Bot} />
-            }
+            element={<Agents />}
           />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

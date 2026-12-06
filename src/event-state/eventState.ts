@@ -822,6 +822,13 @@ export function bashsChoiceToAdd(state: EventState, category: CategoryId): Bashs
   return choicesFor(category)[count];
 }
 
+/** The venues Ana's agent shortlisted: the first 3 of Bash's Choice ranking for venues, best first. */
+export function venueShortlist(): Supplier[] {
+  return choicesFor("venue")
+    .slice(0, 3)
+    .map((choice) => allSuppliers("venue").find((s) => s.id === choice.supplierId)!);
+}
+
 /** Bash's Choice for the 1st, 2nd, ... feature in a category: one per supplier, best first. */
 function choicesFor(category: CategoryId): BashsChoice[] {
   const fitting = suppliersThatFit(category);

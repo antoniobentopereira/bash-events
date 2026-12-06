@@ -1882,3 +1882,120 @@
     justify-items: center;
   }
 }
+
+/*
+ * Agents (ticket 32): the Mandate as a card on the right (first on phones), the timeline of what the
+ * Agent did as the main column. The timeline reuses the alert timeline, with a wider date column.
+ */
+.agents-layout {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .agents-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-areas: "work mandate";
+  }
+
+  .agents-layout .mandate {
+    grid-area: mandate;
+    position: sticky;
+    top: var(--space-5);
+  }
+
+  .agents-layout .agent-work {
+    grid-area: work;
+  }
+}
+
+.platform-main .mandate-since {
+  margin: 0 0 var(--space-5);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.mandate-limit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.mandate-limit-value {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.1;
+}
+
+.mandate-limit-note {
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.platform-main .mandate-subhead {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--p-text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.mandate-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mandate-list li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.mandate-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+}
+
+/* What the Agent may do sits on mist; what needs Ana is an outline, so the two lists never look alike. */
+.mandate-icon-may {
+  background: var(--tint-mist);
+  color: var(--deep-blue);
+}
+
+.mandate-icon-you {
+  border: 1px solid var(--deep-blue);
+  color: var(--deep-blue);
+}
+
+.platform-main .agent-work h2 {
+  margin-bottom: var(--space-5);
+}
+
+.agent-timeline li {
+  grid-template-columns: 3.5rem 1.5rem 1fr;
+  padding-bottom: var(--space-4);
+}
+
+.agent-timeline li:not(:last-child)::before {
+  left: calc(3.5rem + var(--space-3) + 0.75rem - 1px);
+}
+
+@media (max-width: 36rem) {
+  .agent-timeline li {
+    grid-template-columns: 2.75rem 1.5rem 1fr;
+    gap: var(--space-2);
+  }
+
+  .agent-timeline li:not(:last-child)::before {
+    left: calc(2.75rem + var(--space-2) + 0.75rem - 1px);
+  }
+}
