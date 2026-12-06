@@ -83,7 +83,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Feasibility checked before anyone signs.
   - Suppliers comment on the model, not in a chat.
 
-**Visual:** a Studio frame (toolbar, layers panel with Experience and Infrastructure on) around a venue ready for a party; overlays: measurement lines ("18.4 m"), a circuit tag ("40 A circuit, 31 A used"), a sound coverage heat map over the dance floor, crowd flow arrows toward the exits. *(Coded massing-model venue first; 2 or 3 Higgsfield renders replace it at the end of the stage.)*
+**Visual:** a Studio frame (toolbar, layers panel with Experience and Infrastructure on) around a venue ready for a party; overlays: measurement lines ("18.4 m"), a circuit tag ("40 A circuit, 31 A used"), a sound coverage heat map over the dance floor, crowd flow arrows toward the exits. *(The venue is a Higgsfield render, prompt 1 in section 8.)*
 
 ### 1.7 Money that waits for the work
 
@@ -505,7 +505,7 @@ bash  ◂ Signed within Mandate (R$148,000 of R$420,000 used).
 
 ---
 
-## 8. Higgsfield prompts for the 3D Studio band (not run yet)
+## 8. Higgsfield prompts for the 3D Studio band (run 2026-12-06; Antonio picked prompt 1)
 
 *Run last in the stage, after the film production ends (Nano Banana Pro, 2 credits each, from the credits already in the account). Show these to Antonio before running. 16:9, elevated three-quarter view so the coded overlays sit on clear floor.*
 

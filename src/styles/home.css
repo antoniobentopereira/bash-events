@@ -1047,7 +1047,7 @@
   background: var(--pink);
 }
 
-.site-studio-sound ellipse {
+.site-studio-sound polygon {
   opacity: 0.28;
 }
 
@@ -1133,6 +1133,11 @@
   color: var(--white);
 }
 
+/* An exit at the frame's edge sits to the left of its door. */
+.site-studio-tag-exit.is-end {
+  translate: -100% -50%;
+}
+
 .site-studio-legend-flow {
   margin-top: var(--space-2);
 }
@@ -1145,6 +1150,10 @@
   flex-direction: column;
   gap: 4px;
   translate: none;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-input);
+  background: var(--white);
   font-size: var(--p-text-xs);
 }
 

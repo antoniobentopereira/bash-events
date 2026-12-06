@@ -12,6 +12,7 @@ import {
   Sunset,
 } from "lucide-react";
 import { VisualCard, useReveal } from "./blocks";
+import studioRender from "../assets/site/studio-render.webp";
 
 /*
  * "See the party before you pay for it" (Home, ticket 51): an idealised 2035 3D Studio, coded for the Site
@@ -19,9 +20,10 @@ import { VisualCard, useReveal } from "./blocks";
  * an isometric massing model, with the overlays on top: measurements, a circuit's amps, sound coverage,
  * crowd flow to the exits and a supplier's comment.
  *
- * The venue is one layer and the overlays another. Overlays are anchored in the venue's metres and placed
- * with `iso()`, so ticket 56 can pass a photoreal render as `venue` (framed to the same view) and keep the
- * overlays; if the render's framing differs, move the anchors in OVERLAY, not the drawing.
+ * The venue is one layer and the overlays another. Overlays are anchored in the venue's metres and drawn
+ * through the view's projection. Home's Studio shows a photoreal render (ticket 56) with a perspective
+ * projection calibrated on the picture (RENDER below); the massing model and `iso()` stay for How it
+ * works and For agents. To move an overlay, move its anchor in RENDER_OVERLAY, never the picture.
  */
 
 /** Metres to drawing units, and the isometric projection (x to the lower right, y to the lower left, z up). */
@@ -39,20 +41,27 @@ const isoRadius = (r: number) => ({ rx: Math.SQRT2 * COS * r * S, ry: Math.SQRT2
 const pts = (...points: [number, number, number][]) =>
   points.map(([x, y, z]) => iso(x, y, z).map((n) => n.toFixed(1)).join(",")).join(" ");
 
-/** The drawing's frame: the stage keeps this aspect ratio, so overlay tags can sit at percentages. */
-const VIEW = { x: -350, y: -110, width: 840, height: 580 };
+/** A view's frame: the stage keeps its aspect ratio, so overlay tags can sit at percentages. */
+type Frame = { x: number; y: number; width: number; height: number };
+type Projection = (x: number, y: number, z?: number) => [number, number];
+
+const VIEW: Frame = { x: -350, y: -110, width: 840, height: 580 };
 export const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 
-/** Where a point in the venue lands on the stage, in percent: for the HTML tags over the drawing (How it works uses it too). */
+/** Where a point lands on a view's stage, in percent: for the HTML tags over the picture. */
+function place(frame: Frame, project: Projection, x: number, y: number, z = 0): CSSProperties {
+  const [px, py] = project(x, y, z);
+  return { left: `${((px - frame.x) / frame.width) * 100}%`, top: `${((py - frame.y) / frame.height) * 100}%` };
+}
+
+/** Where a point in the massing model lands on its stage (How it works uses it too). */
 export function at(x: number, y: number, z = 0): CSSProperties {
-  const [px, py] = iso(x, y, z);
-  return { left: `${((px - VIEW.x) / VIEW.width) * 100}%`, top: `${((py - VIEW.y) / VIEW.height) * 100}%` };
+  return place(VIEW, iso, x, y, z);
 }
 
 /** The room: 26 by 18.4 m, walls on the two far sides, an exit in the left wall, the front open to the view. */
 const ROOM = { width: 26, depth: 18.4 };
 const DANCE = { x0: 8.5, x1: 17.5, y0: 2.4, y1: 9.2 };
-const DANCE_CENTRE: [number, number] = [(DANCE.x0 + DANCE.x1) / 2, (DANCE.y0 + DANCE.y1) / 2];
 
 const TABLES: [number, number][] = [
   [4.6, 4.8],
@@ -70,40 +79,91 @@ const TABLES: [number, number][] = [
   [19.2, 15.4],
 ];
 
-/** A measurement line on the floor; its label sits `labelAt` of the way along (clear of the exit tags). */
-type Measure = { from: [number, number]; to: [number, number]; label: string; labelAt: number };
+type Point = [number, number, number?];
 
-/** Everything placed over the venue, in the venue's metres (see the note at the top). */
-const OVERLAY = {
-  circuit: { anchor: [16.1, 0.9, 2.2] as const, tag: [10, -6, 5.5] as const },
-  comment: { anchor: [23.7, 7.4, 1.1] as const },
-  sound: [9, 6.5, 4.5, 2.6],
+/** A measurement line; its label sits `labelAt` of the way along. `open`: the far end runs out of the frame. */
+type Measure = { from: Point; to: Point; label: string; labelAt: number; open?: boolean };
+
+/** Everything placed over a venue, in the venue's metres (x across, y deep, z up). */
+type Overlay = {
+  /** The floor, for clipping the sound contours. */
+  floor: [number, number][];
+  circuit: { anchor: Point; tag: Point };
+  comment: { anchor: Point; text: string };
+  sound: { centre: [number, number]; radii: number[] };
+  flows: [number, number][][];
+  exits: { label: string; at: Point; end?: boolean }[];
+  measures: Measure[];
+};
+
+type Light = "Day" | "Sunset" | "Night";
+
+/** A venue picture with the projection that places the overlays on it. */
+type StudioView = { frame: Frame; project: Projection; overlay: Overlay; light: Light; venue: ReactNode; label: string };
+
+/*
+ * The render (src/assets/site/studio-render.webp): the glass-roofed hall seen from a raised point near the
+ * front, one-point perspective. Calibrated on the picture in a frame 840 units wide: the vanishing point,
+ * the back wall's 26 m between the side walls, and round tables about 2 m across. y is measured from the
+ * back wall (the big glass doors) towards the camera; the bar is on the left wall, the DJ on the right.
+ */
+const CAMERA = { x: 12.44, height: 4.26, toBackWall: 17.33, focal: 260.9, vanish: [412.2, 208.4] as const };
+const RENDER_FRAME: Frame = { x: 0, y: 0, width: 840, height: 468.8 };
+
+function perspective(x: number, y: number, z = 0): [number, number] {
+  const depth = CAMERA.toBackWall - y;
+  return [
+    CAMERA.vanish[0] + (CAMERA.focal * (x - CAMERA.x)) / depth,
+    CAMERA.vanish[1] + (CAMERA.focal * (CAMERA.height - z)) / depth,
+  ];
+}
+
+const RENDER_OVERLAY: Overlay = {
+  floor: [
+    [0, 0],
+    [26, 0],
+    [26, 15],
+    [0, 15],
+  ],
+  circuit: { anchor: [24, 7.9, 2.4], tag: [21, 3, 6.2] },
+  comment: { anchor: [2.5, 8.1, 1.1], text: "Moving the bar 1 m back, so the queue clears Exit 2." },
+  sound: { centre: [13, 4.7], radii: [8, 6, 4, 2.4] },
   flows: [
     [
-      [13, 10],
-      [13, 14],
-      [13, 20.2],
+      [13, 7.6],
+      [13, 4.6],
+      [13, 0.4],
     ],
     [
-      [8, 9.8],
-      [2.6, 12.6],
-      [-1.8, 14.2],
+      [8.4, 6.6],
+      [4.6, 3.6],
+      [0.6, 1.6],
     ],
     [
-      [18, 9.8],
-      [24, 12.4],
-      [28.2, 14],
+      [17.8, 6.8],
+      [21.5, 9.4],
+      [25.4, 8.9],
     ],
-  ] as [number, number][][],
+  ],
   exits: [
-    { label: "Exit 1", at: [13, 22] },
-    { label: "Exit 2", at: [-1.4, 11.4] },
-    { label: "Exit 3", at: [29.4, 14] },
-  ] as { label: string; at: [number, number] }[],
-  measures: {
-    depth: { from: [27.2, 0], to: [27.2, ROOM.depth], label: "18.4 m", labelAt: 0.5 },
-    width: { from: [0, 19.6], to: [ROOM.width, 19.6], label: "26.0 m", labelAt: 0.25 },
-  } as Record<"depth" | "width", Measure>,
+    { label: "Exit 1", at: [13, -0.6, 1.2] },
+    { label: "Exit 2", at: [-0.4, 1.4, 1.2] },
+    { label: "Exit 3", at: [25.9, 8.6, 2.2], end: true },
+  ],
+  measures: [
+    { from: [0, 0, 3.4], to: [26, 0, 3.4], label: "26.0 m", labelAt: 0.22 },
+    { from: [25.4, 0], to: [25.4, 13.6], label: "18.4 m", labelAt: 0.12, open: true },
+  ],
+};
+
+const RENDER: StudioView = {
+  frame: RENDER_FRAME,
+  project: perspective,
+  overlay: RENDER_OVERLAY,
+  light: "Sunset",
+  venue: <img src={studioRender} alt="" />,
+  label:
+    "The 3D Studio on Ana's 15 anos at Salão Maré Alta: a photoreal render of the glass-roofed hall set for the party at blue hour, with the bar, the dance floor, the DJ, round tables and string lights. Over it, the room's measurements (26.0 by 18.4 m), the stage on a 40 A circuit using 31 A, sound coverage over the dance floor, crowd flow arrows to three exits and a comment from the bar supplier. Every feasibility check passes: power, exits, capacity, floor load and noise at the neighbours.",
 };
 
 const LAYERS: { group: string; items: { name: string; on: boolean }[] }[] = [
@@ -134,22 +194,21 @@ const CHECKS = [
   { name: "Neighbours", value: "48 dB at the gate at 23:00, limit 55" },
 ];
 
-export function StudioVisual({ venue = <MassingVenue /> }: { venue?: ReactNode }) {
+/** The Studio frame on Home, over the photoreal render. */
+export function StudioVisual() {
   const ref = useReveal<HTMLElement>();
+  const view = RENDER;
   return (
     <VisualCard className="site-studio-visual" ref={ref}>
-      <div
-        role="img"
-        aria-label="The 3D Studio on Ana's 15 anos at Salão Maré Alta: the room set for the party with its stage, dance floor, tables and bar. Over it, the room's measurements (26.0 by 18.4 m), the stage on a 40 A circuit using 31 A, sound coverage over the dance floor, crowd flow arrows to three exits and a comment from the bar supplier. Every feasibility check passes: power, exits, capacity, floor load and noise at the neighbours."
-      >
+      <div role="img" aria-label={view.label}>
         <div className="site-studio-app" aria-hidden="true">
-          <StudioToolbar />
+          <StudioToolbar light={view.light} />
           <div className="site-studio-body">
             <StudioLayers />
-            <div className="site-studio-stage">
-              <div className="site-studio-venue">{venue}</div>
-              <StudioOverlay />
-              <StudioTags />
+            <div className="site-studio-stage" style={{ aspectRatio: `${view.frame.width} / ${view.frame.height}` }}>
+              <div className="site-studio-venue">{view.venue}</div>
+              <StudioOverlay view={view} />
+              <StudioTags view={view} />
             </div>
             <StudioChecks />
           </div>
@@ -159,7 +218,13 @@ export function StudioVisual({ venue = <MassingVenue /> }: { venue?: ReactNode }
   );
 }
 
-function StudioToolbar() {
+const LIGHTS: { name: Light; icon: ReactNode }[] = [
+  { name: "Day", icon: <Sun size={14} /> },
+  { name: "Sunset", icon: <Sunset size={14} /> },
+  { name: "Night", icon: <Moon size={14} /> },
+];
+
+function StudioToolbar({ light }: { light: Light }) {
   return (
     <div className="site-studio-toolbar">
       <p className="site-studio-title">
@@ -172,18 +237,12 @@ function StudioToolbar() {
         <span className="site-studio-tool">Dance floor</span>
       </span>
       <span className="site-studio-group">
-        <span className="site-studio-tool is-on">
-          <Sun size={14} />
-          Day
-        </span>
-        <span className="site-studio-tool">
-          <Sunset size={14} />
-          Sunset
-        </span>
-        <span className="site-studio-tool">
-          <Moon size={14} />
-          Night
-        </span>
+        {LIGHTS.map((l) => (
+          <span key={l.name} className={l.name === light ? "site-studio-tool is-on" : "site-studio-tool"}>
+            {l.icon}
+            {l.name}
+          </span>
+        ))}
       </span>
       <span className="site-studio-group">
         <span className="site-studio-tool site-studio-tool-icon">
@@ -314,14 +373,23 @@ export function MassingVenue() {
 
 /* --- The overlays: drawn over any venue (the massing model now, a render later) --- */
 
-function StudioOverlay() {
-  const [cx, cy] = iso(...DANCE_CENTRE, 0.1);
-  const floor = pts([0, 0, 0], [ROOM.width, 0, 0], [ROOM.width, ROOM.depth, 0], [0, ROOM.depth, 0]);
-  const circuit = OVERLAY.circuit;
-  const [ax, ay] = iso(...circuit.anchor);
-  const [tx, ty] = iso(...circuit.tag);
+function StudioOverlay({ view }: { view: StudioView }) {
+  const { frame, project, overlay } = view;
+  const xy = (p: Point) => project(p[0], p[1], p[2] ?? 0);
+  const [cx, cy] = project(...overlay.sound.centre, 0.1);
+  const floor = overlay.floor.map(([x, y]) => project(x, y).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const [ax, ay] = xy(overlay.circuit.anchor);
+  const [tx, ty] = xy(overlay.circuit.tag);
+  // A circle on the floor, traced through the projection (an ellipse in iso, foreshortened in perspective).
+  const contour = (r: number) =>
+    Array.from({ length: 48 }, (_, i) => {
+      const a = (i / 48) * Math.PI * 2;
+      return project(overlay.sound.centre[0] + r * Math.cos(a), overlay.sound.centre[1] + r * Math.sin(a), 0.1)
+        .map((n) => n.toFixed(1))
+        .join(",");
+    }).join(" ");
   return (
-    <svg className="site-studio-overlay" viewBox={VIEW_BOX}>
+    <svg className="site-studio-overlay" viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}>
       <defs>
         <clipPath id="site-studio-floor">
           <polygon points={floor} />
@@ -333,35 +401,35 @@ function StudioOverlay() {
 
       {/* Sound coverage: stepped contours round the dance floor, loudest in the middle. */}
       <g className="site-studio-sound" clipPath="url(#site-studio-floor)" style={{ transformOrigin: `${cx}px ${cy}px` }}>
-        {OVERLAY.sound.map((r, i) => (
-          <ellipse key={r} className={`site-studio-sound-${i}`} cx={cx} cy={cy} {...isoRadius(r)} />
+        {overlay.sound.radii.map((r, i) => (
+          <polygon key={r} className={`site-studio-sound-${i}`} points={contour(r)} />
         ))}
       </g>
 
       {/* Crowd flow to the three exits. */}
       <g className="site-studio-flows">
-        {OVERLAY.flows.map((flow, i) => (
+        {overlay.flows.map((flow, i) => (
           <polyline
             key={i}
             pathLength={1}
             style={{ "--i": i } as CSSProperties}
-            points={flow.map(([x, y]) => iso(x, y, 0.1).join(",")).join(" ")}
+            points={flow.map(([x, y]) => project(x, y, 0.1).join(",")).join(" ")}
             markerEnd="url(#site-studio-arrow)"
           />
         ))}
       </g>
 
-      {/* Measurements along the right and front edges. */}
+      {/* Measurements, with a tick at each end that is in the frame. */}
       <g className="site-studio-measures">
-        {Object.values(OVERLAY.measures).map((m) => {
-          const [x1, y1] = iso(...m.from);
-          const [x2, y2] = iso(...m.to);
+        {overlay.measures.map((m) => {
+          const [x1, y1] = xy(m.from);
+          const [x2, y2] = xy(m.to);
           return <line key={m.label} x1={x1} y1={y1} x2={x2} y2={y2} />;
         })}
-        {Object.values(OVERLAY.measures).flatMap((m) =>
-          [m.from, m.to].map(([x, y]) => {
-            const [px, py] = iso(x, y);
-            return <line key={`${m.label}-${x}-${y}`} x1={px} y1={py - 7} x2={px} y2={py + 7} />;
+        {overlay.measures.flatMap((m) =>
+          (m.open ? [m.from] : [m.from, m.to]).map((p) => {
+            const [px, py] = xy(p);
+            return <line key={`${m.label}-${p.join()}`} x1={px} y1={py - 7} x2={px} y2={py + 7} />;
           }),
         )}
       </g>
@@ -375,20 +443,22 @@ function StudioOverlay() {
   );
 }
 
-function StudioTags() {
-  const { measures, circuit, comment, exits } = OVERLAY;
-  const along = (m: Measure) =>
-    at(m.from[0] + (m.to[0] - m.from[0]) * m.labelAt, m.from[1] + (m.to[1] - m.from[1]) * m.labelAt);
+function StudioTags({ view }: { view: StudioView }) {
+  const { measures, circuit, comment, exits } = view.overlay;
+  const spot = (p: Point) => place(view.frame, view.project, p[0], p[1], p[2] ?? 0);
+  const along = (m: Measure): CSSProperties => {
+    const mix = (i: number) => (m.from[i] ?? 0) + ((m.to[i] ?? 0) - (m.from[i] ?? 0)) * m.labelAt;
+    return spot([mix(0), mix(1), mix(2)]);
+  };
   return (
     <div className="site-studio-tags">
-      <span className="site-studio-tag site-studio-tag-measure" style={along(measures.depth)}>
-        {measures.depth.label}
-      </span>
-      <span className="site-studio-tag site-studio-tag-measure" style={along(measures.width)}>
-        {measures.width.label}
-      </span>
+      {measures.map((m) => (
+        <span key={m.label} className="site-studio-tag site-studio-tag-measure" style={along(m)}>
+          {m.label}
+        </span>
+      ))}
 
-      <span className="site-studio-tag site-studio-tag-circuit" style={at(...circuit.tag)}>
+      <span className="site-studio-tag site-studio-tag-circuit" style={spot(circuit.tag)}>
         <strong>40 A circuit, 31 A used</strong>
         <span className="site-studio-meter">
           <span style={{ "--share": 31 / 40 } as CSSProperties} />
@@ -396,7 +466,7 @@ function StudioTags() {
       </span>
 
       {exits.map((exit) => (
-        <span key={exit.label} className="site-studio-tag site-studio-tag-exit" style={at(...exit.at)}>
+        <span key={exit.label} className={`site-studio-tag site-studio-tag-exit${exit.end ? " is-end" : ""}`} style={spot(exit.at)}>
           {exit.label}
         </span>
       ))}
@@ -417,11 +487,11 @@ function StudioTags() {
         <span>Room clear in 3 min 40 s</span>
       </span>
 
-      <span className="site-studio-comment" style={at(...comment.anchor)}>
+      <span className="site-studio-comment" style={spot(comment.anchor)}>
         <span className="site-studio-comment-pin">BS</span>
         <span className="site-studio-comment-text">
           <strong>Balcão Sereno, bar</strong>
-          Moving the bar 1 m back, so the queue clears Exit 3.
+          {comment.text}
         </span>
       </span>
     </div>
