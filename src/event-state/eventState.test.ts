@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   addFeature,
+  canAddFeature,
+  featureToChange,
+  fitProblem,
   allSuppliers,
   bashsChoiceToAdd,
   canRemove,
@@ -1140,5 +1143,53 @@ describe("budget against cost by category", () => {
   it("counts what has been paid in each category", () => {
     const state = paySinal(fundWallet(confirmed("buffet")), "buffet");
     expect(row(state, "Buffet")).toMatchObject({ paid: 9_600 });
+  });
+});
+
+describe("what a Marketplace page can do with a supplier", () => {
+  const byId = (id: string) => allSuppliers("venue").concat(allSuppliers("bar"), allSuppliers("sound")).find((s) => s.id === id)!;
+
+  it("says why a supplier does not fit, and nothing for one that does", () => {
+    expect(fitProblem(byId("venue-amendoeira"))).toBeNull();
+    expect(fitProblem(byId("venue-clube-pontal"))).toBe("Booked on 21 April");
+    const elsewhere = allSuppliers("venue").find((v) => !v.areas.includes("West Zone"))!;
+    expect(fitProblem(elsewhere)).toBe("Does not work in the West Zone");
+    const small = allSuppliers("venue").find((v) => v.venue!.capacity < 250 && v.areas.includes("West Zone") && !v.bookedDates.length);
+    if (small) expect(fitProblem(small)).toBe("Too small for 250 guests");
+  });
+
+  it("says when one Package is too small for the guests", () => {
+    const tooSmall = allSuppliers("sound").flatMap((s) => s.packages.map((p) => ({ s, p }))).find(({ s, p }) => !s.bookedDates.length && p.maxGuests !== undefined && p.maxGuests < 250)!;
+    expect(fitProblem(tooSmall.s, tooSmall.p)).toBe("Too small for 250 guests");
+    expect(fitProblem(tooSmall.s)).toBeNull();
+  });
+
+  it("Choose replaces the feature it was opened from, while that one can still be chosen", () => {
+    const draft = agentsDraft();
+    expect(featureToChange(draft, "dj", "dj-2")).toBe("dj-2");
+    // Opened from nothing: the first DJ that can still change.
+    expect(featureToChange(draft, "dj")).toBe("dj-1");
+    // A requested feature cannot change; the next one can.
+    expect(featureToChange(requestFeature(draft, "dj-1"), "dj")).toBe("dj-2");
+    expect(featureToChange(requestFeature(draft, "dj-2"), "dj", "dj-2")).toBe("dj-1");
+  });
+
+  it("nothing is there to change when every feature in the category is booked or included", () => {
+    const draft = agentsDraft();
+    expect(featureToChange(draft, "generator")).toBeUndefined();
+    expect(featureToChange(draft, "valet")).toBeUndefined();
+    expect(featureToChange(requestFeature(draft, "venue"), "venue")).toBeUndefined();
+  });
+
+  it("a feature id from another category is ignored", () => {
+    expect(featureToChange(agentsDraft(), "dj", "venue")).toBe("dj-1");
+  });
+
+  it("any category can add a feature except a second venue, and not once finalised", () => {
+    const draft = agentsDraft();
+    expect(canAddFeature(draft, "dj")).toBe(true);
+    expect(canAddFeature(draft, "valet")).toBe(true);
+    expect(canAddFeature(draft, "venue")).toBe(false);
+    expect(canAddFeature({ ...draft, finalised: true }, "dj")).toBe(false);
   });
 });

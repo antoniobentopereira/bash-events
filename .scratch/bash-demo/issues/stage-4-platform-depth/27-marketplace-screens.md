@@ -12,11 +12,11 @@ Design with Impeccable: `/impeccable shape` before building.
 
 **Blocked by:** 25 (The catalogue in the event state), 26 (Visuals)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Category tiles, the filtered category view with Show all, "In your event", supplier cards, supplier page with Packages
-- [ ] Choose replaces the feature's choice (while it can still be chosen); Add to event adds a Not booked feature; removing it works while Not booked
-- [ ] Tour steps 4 and 5 ring their targets and run to the end; Back keeps the choices
-- [ ] Keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] Category tiles, the filtered category view with Show all, "In your event", supplier cards, supplier page with Packages
+- [x] Choose replaces the feature's choice (while it can still be chosen); Add to event adds a Not booked feature; removing it works while Not booked
+- [x] Tour steps 4 and 5 ring their targets and run to the end; Back keeps the choices
+- [x] Keyboard and screen reader usable; usable at 390
+- [x] `/impeccable document` updates DESIGN.md
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

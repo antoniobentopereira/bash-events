@@ -63,8 +63,3 @@
 .blueprint .bp-dim line {
   stroke-opacity: 0.55;
 }
-
-/* The current choice's card is wide: its picture keeps a card's size (ticket 27 redesigns the Marketplace). */
-.listing-current .picture {
-  max-width: 24rem;
-}

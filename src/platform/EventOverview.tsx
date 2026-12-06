@@ -18,6 +18,7 @@ import { BackLink } from "../ui/BackLink";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
 import { InfoPopover } from "../ui/InfoPopover";
 import { GuardianTip } from "./GuardianTip";
+import { featureMarketplacePath } from "./marketplace/links";
 import { useOpenGuardianPanel } from "./GuardianPanel";
 import { BudgetGap } from "./BudgetGap";
 import { ContractButton } from "./ContractDrawer";
@@ -110,7 +111,7 @@ export default function EventOverview() {
                 </td>
                 <td>
                   <Link
-                    to={`/platform/marketplace/${feature.id}`}
+                    to={featureMarketplacePath(feature)}
                     className={ringsSupplier(feature.id) ? "choice-target" : undefined}
                   >
                     {feature.choiceName}

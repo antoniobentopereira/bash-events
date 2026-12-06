@@ -883,6 +883,32 @@ function fittingPackages(supplier: Supplier): Package[] {
   return supplier.packages.filter((p) => p.maxGuests === undefined || p.maxGuests >= ACTIVE_EVENT.guests);
 }
 
+/**
+ * Why a supplier (or one of its Packages) does not fit Ana's event, in a short phrase for "Show all",
+ * or null when it fits.
+ */
+export function fitProblem(supplier: Supplier, pkg?: Package): string | null {
+  if (supplier.bookedDates.includes(ACTIVE_EVENT.date)) return `Booked on ${formatDayMonth(ACTIVE_EVENT.date)}`;
+  if (!supplier.areas.includes(ACTIVE_EVENT.area)) return `Does not work in the ${ACTIVE_EVENT.area}`;
+  const fits = pkg ? fittingPackages(supplier).includes(pkg) : fittingPackages(supplier).length > 0;
+  return fits ? null : `Too small for ${ACTIVE_EVENT.guests} guests`;
+}
+
+/**
+ * The feature a Marketplace "Choose" replaces in a category: the one the visitor came from (an Event
+ * feature's supplier link) when it can still be chosen, else the first in the category that can.
+ * None when the event has no such feature there (then the page offers only "Add to event").
+ */
+export function featureToChange(state: EventState, category: CategoryId, fromFeatureId?: string): string | undefined {
+  const changeable = featuresInCategory(state, category).filter((f) => canChoose(state, f.id));
+  return (changeable.find((f) => f.id === fromFeatureId) ?? changeable[0])?.id;
+}
+
+/** Whether "Add to event" is offered in a category: not once finalised, and an event has one venue. */
+export function canAddFeature(state: EventState, category: CategoryId): boolean {
+  return !state.finalised && category !== "venue";
+}
+
 function categoryOf(id: CategoryId): Category {
   return CATEGORIES.find((c) => c.id === id)!;
 }

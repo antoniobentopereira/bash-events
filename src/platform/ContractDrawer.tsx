@@ -19,6 +19,7 @@ import { StatusBadge } from "../ui/StatusBadge";
 import { CONTRACT_CLAUSES, ORGANISER_NAME } from "../data";
 import { formatDayMonthYear } from "../dates";
 import { cancellationText, describeRule } from "./contractTerms";
+import { featureMarketplacePath } from "./marketplace/links";
 
 /**
  * A feature's name as the button that opens its contract drawer: the whole Standard contract
@@ -225,7 +226,7 @@ function ContractAction({ feature, run }: { feature: Feature; run: (action: () =
     return (
       <div className="contract-actions">
         {canChoose(state, feature.id) && (
-          <Link to={`/platform/marketplace/${feature.id}`} className="btn">
+          <Link to={featureMarketplacePath(feature)} className="btn">
             Change supplier
           </Link>
         )}

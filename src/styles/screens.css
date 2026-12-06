@@ -206,124 +206,12 @@
   }
 }
 
-/* Feature marketplace: each supplier as a card; the current choice outlined in deep blue. */
-.listings {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--space-4);
-  align-items: stretch;
-}
-
-.listing {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  border: 2px solid transparent;
-}
-
-.listing-chosen {
-  border-color: var(--deep-blue);
-}
-
-.listing-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 1.5rem; /* the "Chosen" badge's height, so every card's title sits on the same line */
-}
-
-.platform-main .listing h3 {
-  margin: 0;
-  font-size: var(--p-text-md);
-}
-
-.listing-main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  width: 100%;
-}
-
-/*
- * The current choice: its own wide card at the top of the screen, on a mist tint, with a bigger
- * name and price. On wide screens the facts sit beside the name.
- */
-.listing-current {
-  background: var(--tint-mist);
-  padding: var(--space-6);
-}
-
-.platform-main .listing-current h3 {
-  font-size: var(--p-text-xl);
-}
-
-.platform-main .listing.listing-current .listing-price {
-  font-size: var(--p-text-2xl);
-}
-
-@media (min-width: 48rem) {
-  .listing-current {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: var(--space-6);
-    align-items: start;
-  }
-
-  .listing-current > .listing-main {
-    grid-row: span 3;
-  }
-
-  .listing-current button {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-.platform-main .listing .listing-package {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.platform-main .listing .listing-price {
-  margin: 0;
-  font-size: var(--p-text-lg);
-  font-weight: var(--weight-medium);
-}
-
-.listing-facts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--grey-700);
-  text-wrap: pretty;
-}
-
-.listing button {
-  margin-top: auto;
-}
-
 /*
  * Bash's Choice: the AI's recommendation. A red outline, a red sticker tag riding the top edge with a
  * twinkling sparkle and a match score, and a "why" note set like the AI's reasoning.
  * The Choose button inside it is the screen's one filled action. Twinkle is off under reduced motion.
  */
-.listings:has(.listing-bashs-choice) {
-  padding-top: var(--space-3);
-}
-
-.listing-current.listing-bashs-choice {
-  margin-top: var(--space-5);
-}
-
-.listing-bashs-choice,
-.listing-bashs-choice.listing-chosen {
+.listing-bashs-choice {
   position: relative;
   border-color: var(--bash-red);
 }

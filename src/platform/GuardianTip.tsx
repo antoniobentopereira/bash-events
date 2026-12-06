@@ -1,12 +1,13 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { GUARDIAN_TIP } from "../data";
+import { GUARDIAN_TIP, type CategoryId } from "../data";
 import { applyGuardianTip, budgetGap, getFeature, guardianTipSaving, guardianTipStatus } from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { BudgetGap } from "./BudgetGap";
+import { categoryPath } from "./marketplace/links";
 
 /**
  * The Guardian's tip and what Ana can do about it, by status (Open, Applied, Done, Kept). The Guardian
@@ -17,7 +18,7 @@ export function GuardianTip({ afterApply }: { afterApply?: () => void }) {
   const state = useEventState();
   const navigate = useNavigate();
   const status = guardianTipStatus(state);
-  const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
+  const marketplace = categoryPath(GUARDIAN_TIP.featureId as CategoryId, GUARDIAN_TIP.featureId);
   const ring = useRingedFeature() === GUARDIAN_TIP.featureId ? " choice-target" : "";
 
   // Kept reads as a plain fact, never as a reproach: no tip text, no Apply.

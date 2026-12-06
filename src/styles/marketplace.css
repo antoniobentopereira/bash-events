@@ -1,0 +1,406 @@
+/* The Marketplace (ticket 27): category tiles, a category's supplier cards, a supplier's page and its Packages. */
+
+.page-lead {
+  max-width: 60ch;
+  margin: 0 0 var(--space-5);
+  color: var(--grey-700);
+}
+
+/* Category tiles. */
+.category-tiles,
+.supplier-cards,
+.package-cards {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.category-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+
+.category-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  border: 2px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.category-tile:hover {
+  border-color: var(--deep-blue);
+}
+
+.category-tile-name {
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.category-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--grey-700);
+}
+
+/* "In your event": what the event already has in this category. */
+.in-event {
+  margin: 0 0 var(--space-5);
+}
+
+.platform-main .in-event h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--p-text-md);
+}
+
+.in-event ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.in-event li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.in-event-name {
+  min-width: 6rem;
+  color: var(--grey-700);
+}
+
+.in-event li > :last-child:not(.in-event-name) {
+  margin-left: auto;
+}
+
+/* "Showing 5 of 14 venues that fit ...", and Show all. */
+.fit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-5);
+}
+
+.fit-line p {
+  margin: 0;
+}
+
+/* Supplier cards: the whole card opens the supplier's page, through the name's link. */
+.supplier-cards {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  padding-top: var(--space-3); /* room for Bash's Choice tag riding the top edge */
+}
+
+.supplier-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border: 2px solid transparent;
+}
+
+.platform-main .supplier-card h3 {
+  margin: var(--space-1) 0 0;
+  font-size: var(--p-text-md);
+}
+
+.supplier-card .card-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.supplier-card .card-link:focus-visible {
+  outline: none; /* the whole card shows the focus ring instead */
+}
+
+.supplier-card:has(.card-link:focus-visible) {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-gap);
+}
+
+.supplier-card .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.supplier-card:hover:not(.listing-bashs-choice) {
+  border-color: var(--deep-blue);
+}
+
+.supplier-card .badge,
+.supplier-card .bashs-choice-reason {
+  position: relative; /* above the card's stretched link */
+}
+
+.platform-main .supplier-card p,
+.platform-main .package-card p {
+  margin: 0;
+}
+
+.platform-main .supplier-card .bashs-choice-tag {
+  margin: 0;
+}
+
+.platform-main .supplier-meta {
+  color: var(--grey-700);
+}
+
+.supplier-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-medium);
+}
+
+.rate svg {
+  color: var(--ink);
+  fill: currentColor;
+}
+
+.fit-note {
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.platform-main .fit-note-block {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--grey-100);
+}
+
+.supplier-card-unfit .picture {
+  opacity: 0.55;
+}
+
+/* The ring around a card marks a Tour Choice point: a card, not a pill. */
+.supplier-card.choice-target::after {
+  border-radius: calc(var(--radius-card) + 5px);
+}
+
+/* A supplier's page. */
+.supplier-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.supplier-header h1 {
+  margin-bottom: var(--space-1);
+}
+
+.platform-main .supplier-header .supplier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.platform-main .supplier-style {
+  max-width: 48ch;
+  margin: var(--space-2) 0 0;
+  color: var(--grey-700);
+}
+
+/* Capacity as a small figure: the most guests, and how much of it Ana's party takes. */
+.capacity {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  min-width: 14rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-input);
+  background: var(--tint-mist);
+}
+
+.capacity svg {
+  align-self: center;
+}
+
+.capacity-figure {
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.capacity-unit {
+  color: var(--grey-700);
+}
+
+.capacity-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  overflow: hidden;
+}
+
+.capacity-bar span {
+  display: block;
+  height: 100%;
+  background: var(--deep-blue);
+}
+
+.capacity figcaption {
+  grid-column: 1 / -1;
+  font-size: var(--p-text-sm);
+}
+
+/* The gallery: a venue's three photos (the first large), or the one picture. */
+.gallery {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 48rem;
+}
+
+.gallery .picture {
+  height: 100%;
+}
+
+@media (min-width: 40rem) {
+  .gallery-many {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .gallery-many .picture:first-child {
+    grid-row: span 2;
+  }
+}
+
+.supplier-choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 48rem;
+  margin-top: var(--space-5);
+  padding-top: var(--space-1);
+}
+
+.supplier-choice .bashs-choice-tag {
+  position: static;
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
+  transform: none;
+}
+
+/* Packages side by side. */
+.package-cards {
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  padding-top: var(--space-3);
+  align-items: stretch;
+}
+
+.package-card {
+  position: relative;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 2px solid transparent;
+}
+
+.package-card.listing-chosen {
+  border-color: var(--deep-blue);
+}
+
+.package-card.listing-bashs-choice {
+  border-color: var(--bash-red);
+}
+
+.platform-main .package-card h3 {
+  margin: 0;
+  font-size: var(--p-text-lg);
+}
+
+.package-card h3:focus {
+  outline: none;
+}
+
+.package-price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-medium);
+}
+
+.platform-main .package-price {
+  margin: 0;
+}
+
+.include-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.include-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  font-size: var(--p-text-sm);
+}
+
+.include-chips svg {
+  flex: none;
+  color: var(--deep-blue);
+}
+
+.package-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--grey-700);
+}
+
+.package-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.platform-main .package-actions p {
+  margin: 0;
+}

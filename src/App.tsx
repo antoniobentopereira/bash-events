@@ -6,7 +6,9 @@ import PlatformShell from "./platform/PlatformShell";
 import WorkspaceHome from "./platform/WorkspaceHome";
 import EventOverview from "./platform/EventOverview";
 import StudioComingSoon from "./platform/StudioComingSoon";
-import FeatureMarketplace from "./platform/FeatureMarketplace";
+import CategoryPage from "./platform/marketplace/CategoryPage";
+import MarketplaceHome from "./platform/marketplace/MarketplaceHome";
+import SupplierPage from "./platform/marketplace/SupplierPage";
 import Contracts from "./platform/Contracts";
 import Wallet from "./platform/Wallet";
 import Financials from "./platform/Financials";
@@ -31,7 +33,9 @@ export default function App() {
         <Route path="/platform" element={<PlatformShell />}>
           <Route index element={<WorkspaceHome />} />
           <Route path="event" element={<EventOverview />} />
-          <Route path="marketplace/:featureId" element={<FeatureMarketplace />} />
+          <Route path="marketplace" element={<MarketplaceHome />} />
+          <Route path="marketplace/:categoryId" element={<CategoryPage />} />
+          <Route path="marketplace/:categoryId/:supplierId" element={<SupplierPage />} />
           <Route path="studio" element={<StudioComingSoon />} />
           <Route path="contracts" element={<Contracts />} />
           <Route path="wallet" element={<Wallet />} />

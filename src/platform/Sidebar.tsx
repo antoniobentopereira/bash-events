@@ -27,11 +27,11 @@ interface Item {
   currentOn?: string;
 }
 
-/** The modules by Event phase. Until the Marketplace module exists (4b), it opens the venue marketplace. */
+/** The modules by Event phase. */
 const PHASE_ITEMS: Record<EventPhase, Item[]> = {
   Plan: [
     { to: "/platform/event", label: "Event overview", Icon: LayoutDashboard },
-    { to: "/platform/marketplace/venue", label: "Marketplace", Icon: Store, currentOn: "/platform/marketplace/" },
+    { to: "/platform/marketplace", label: "Marketplace", Icon: Store, currentOn: "/platform/marketplace/" },
     { to: "/platform/studio", label: "3D Studio", Icon: Box },
   ],
   Book: [{ to: "/platform/contracts", label: "Contracts", Icon: FilePenLine }],
