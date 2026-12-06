@@ -10,7 +10,8 @@ import { announce } from "../ui/Announcer";
 
 /**
  * The marketplace for one feature category (venue, sound, ...): each supplier's Packages as cards,
- * with a Choose button per Package. Its full redesign comes in release 4b.
+ * with a Choose button per Package: the current choice on top, the other options below. Its full
+ * redesign is ticket 27.
  */
 export default function FeatureMarketplace() {
   const { featureId = "" } = useParams();
@@ -50,6 +51,72 @@ export default function FeatureMarketplace() {
   const buttonClass = (packageId: string) =>
     [primaryId === packageId && "btn-primary", ringed && "choice-target"].filter(Boolean).join(" ") || undefined;
 
+  // The chosen Package gets its own section at the top; every other Package is an option below.
+  const current = offers.find(({ pkg }) => pkg.id === feature.package.id);
+  const others = offers.filter(({ pkg }) => pkg.id !== feature.package.id);
+
+  const included = feature.includedWithVenue;
+
+  function listing({ supplier, pkg }: (typeof offers)[number], isCurrent: boolean) {
+    const recommended = choice?.packageId === pkg.id;
+    const name = choiceName(supplier, pkg);
+    const classes = ["card", "listing", isCurrent && "listing-chosen listing-current", recommended && "listing-bashs-choice"];
+    return (
+      <section key={pkg.id} className={classes.filter(Boolean).join(" ")}>
+        {recommended && choice && (
+          <p className="bashs-choice-tag">
+            <Sparkles size={14} className="bashs-choice-spark" aria-hidden="true" />
+            Bash's Choice
+            <span className="bashs-choice-match">
+              <span className="numbers">{choice.match}%</span> match
+            </span>
+          </p>
+        )}
+        <div className="listing-main">
+          <div className="listing-head">
+            <h3>{supplier.name}</h3>
+            {isCurrent && (
+              <span className="badge badge-mist">
+                <Check size={14} aria-hidden="true" />
+                Chosen
+              </span>
+            )}
+          </div>
+          {!included && <p className="listing-package">{pkg.name} package</p>}
+          <p className="listing-price">
+            {included ? "Included with venue" : <span className="numbers">{formatMoney(pkg.price)}</span>}
+          </p>
+        </div>
+        <ul className="listing-facts">
+          {supplier.venue && (
+            <li>
+              Capacity: <span className="numbers">{supplier.venue.capacity}</span> guests
+            </li>
+          )}
+          {pkg.includes.length > 0 && <li>Includes: {pkg.includes.join(", ")}</li>}
+          {!included && (
+            <>
+              <li>{pkg.requiresSinal ? "Sinal required" : "No sinal"}</li>
+              <li>Payment rule: {pkg.paymentRule}</li>
+            </>
+          )}
+        </ul>
+        {recommended && choice && (
+          <p className="bashs-choice-reason">
+            <span className="bashs-choice-reason-label">Why Bash picked it</span>
+            {choice.reason}
+          </p>
+        )}
+        {canPick(pkg.id) && (
+          // The card already names the supplier; screen readers still hear which one.
+          <button type="button" className={buttonClass(pkg.id)} aria-label={`Choose ${name}`} onClick={() => choose(name, pkg.id)}>
+            Choose this one
+          </button>
+        )}
+      </section>
+    );
+  }
+
   function choose(name: string, packageId: string) {
     act(choosePackage, feature!.id, packageId);
     announce(`${feature!.name}: ${name} chosen.`);
@@ -73,65 +140,14 @@ export default function FeatureMarketplace() {
           Already requested from {feature.choiceName}: its contract is signed, so the choice can no longer change here.
         </p>
       )}
-      <div className="listings">
-        {offers.map(({ supplier, pkg }) => {
-          const chosen = pkg.id === feature.package.id;
-          const recommended = choice?.packageId === pkg.id;
-          const name = choiceName(supplier, pkg);
-          const classes = ["card", "listing", chosen && "listing-chosen", recommended && "listing-bashs-choice"];
-          return (
-            <section key={pkg.id} className={classes.filter(Boolean).join(" ")}>
-              {recommended && choice && (
-                <p className="bashs-choice-tag">
-                  <Sparkles size={14} className="bashs-choice-spark" aria-hidden="true" />
-                  Bash's Choice
-                  <span className="bashs-choice-match">
-                    <span className="numbers">{choice.match}%</span> match
-                  </span>
-                </p>
-              )}
-              <div className="listing-head">
-                <h2>{supplier.name}</h2>
-                {chosen && (
-                  <span className="badge badge-mist">
-                    <Check size={14} aria-hidden="true" />
-                    Chosen
-                  </span>
-                )}
-              </div>
-              {!feature.includedWithVenue && <p className="listing-package">{pkg.name} package</p>}
-              <p className="listing-price">
-                {feature.includedWithVenue ? "Included with venue" : <span className="numbers">{formatMoney(pkg.price)}</span>}
-              </p>
-              <ul className="listing-facts">
-                {supplier.venue && (
-                  <li>
-                    Capacity: <span className="numbers">{supplier.venue.capacity}</span> guests
-                  </li>
-                )}
-                {pkg.includes.length > 0 && <li>Includes: {pkg.includes.join(", ")}</li>}
-                {!feature.includedWithVenue && (
-                  <>
-                    <li>{pkg.requiresSinal ? "Sinal required" : "No sinal"}</li>
-                    <li>Payment rule: {pkg.paymentRule}</li>
-                  </>
-                )}
-              </ul>
-              {recommended && choice && (
-                <p className="bashs-choice-reason">
-                  <span className="bashs-choice-reason-label">Why Bash picked it</span>
-                  {choice.reason}
-                </p>
-              )}
-              {canPick(pkg.id) && (
-                <button type="button" className={buttonClass(pkg.id)} onClick={() => choose(name, pkg.id)}>
-                  Choose {name}
-                </button>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <h2 className="section-heading">Current {feature.name}</h2>
+      {current && listing(current, true)}
+      {others.length > 0 && (
+        <>
+          <h2 className="section-heading">Other options</h2>
+          <div className="listings">{others.map((offer) => listing(offer, false))}</div>
+        </>
+      )}
     </>
   );
 }

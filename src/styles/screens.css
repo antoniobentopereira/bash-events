@@ -158,8 +158,51 @@
   min-height: 1.5rem; /* the "Chosen" badge's height, so every card's title sits on the same line */
 }
 
-.platform-main .listing h2 {
+.platform-main .listing h3 {
   margin: 0;
+  font-size: var(--p-text-md);
+}
+
+.listing-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/*
+ * The current choice: its own wide card at the top of the screen, on a mist tint, with a bigger
+ * name and price. On wide screens the facts sit beside the name.
+ */
+.listing-current {
+  background: var(--tint-mist);
+  padding: var(--space-6);
+}
+
+.platform-main .listing-current h3 {
+  font-size: var(--p-text-xl);
+}
+
+.platform-main .listing.listing-current .listing-price {
+  font-size: var(--p-text-2xl);
+}
+
+@media (min-width: 48rem) {
+  .listing-current {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .listing-current > .listing-main {
+    grid-row: span 3;
+  }
+
+  .listing-current button {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .platform-main .listing .listing-package {
@@ -195,6 +238,10 @@
  */
 .listings:has(.listing-bashs-choice) {
   padding-top: var(--space-3);
+}
+
+.listing-current.listing-bashs-choice {
+  margin-top: var(--space-5);
 }
 
 .listing-bashs-choice,
