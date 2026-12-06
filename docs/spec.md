@@ -159,10 +159,10 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 
 ### Site landing (vision for stages 6 and 7)
 
-109. As an evaluator, I want the Site Home hero to show a Hero world, an isometric world drawn as a blueprint (fine wireframe lines on deep navy) that cycles through the events Bash runs (backyard birthday, wedding, mid-sized corporate event, business convention, brand launch, sports tournament, ticketed concert, huge music festival), so that I see the range of Bash at a glance.
+109. As an evaluator, I want the Site Home hero to show a Hero world, an isometric world drawn as a blueprint (fine wireframe lines on deep navy) that cycles through the events Bash runs (backyard birthday, wedding, mid-sized corporate event, business convention, brand launch, sports tournament, ticketed concert, huge music festival), so that I see the range of Bash at a glance. *(Revised in the stage 7 grill: four scenes, see stories 276 to 279.)*
 110. As an evaluator, I want each change of scene to be built by cursors (Agent cursors drop a brief, the Bash swarm builds the venue piece by piece in blueprint wireframe, and only when the whole build is done does it turn into the complete, solid scene, as a Guardian cursor gives the final tick), so that I understand "AI plans, Bash makes it real, and a human answers for it" without reading.
-111. As an evaluator, I want the camera to zoom out as events grow, and the characters to shrink into crowds of dots streaming through the gates, so that I feel the scale Bash handles.
-112. As an evaluator, I want the rest of the landing to continue with smooth scroll animations and view changes, so that the story keeps flowing below the hero.
+111. As an evaluator, I want the camera to zoom out as events grow, and the characters to shrink into crowds of dots streaming through the gates, so that I feel the scale Bash handles. *(Revised in the stage 7 grill: no characters, people are dots from the start.)*
+112. As an evaluator, I want the rest of the landing to continue with smooth scroll animations and view changes, so that the story keeps flowing below the hero. *(Dropped in the stage 7 grill: no smooth scroll takeover; the stage 6 ease-in on scroll stays.)*
 113. As an evaluator, I want the Site to show the Bash of 2035 in clean, contained product visuals (idealised 2035 screens coded for the Site, not Demo screenshots or frozen Demo components), so that I picture the full state-of-the-art product, not one demo event. *(Revised in the stage 6 grill.)*
 114. As an evaluator, I want How it works, Pricing, Our story and For agents to keep the same fun feel while staying clean and informative, so that I can actually learn from them.
 
@@ -371,6 +371,25 @@ Release 4c (added in the 4c grill)
 274. As Antonio, I want all Site copy drafted in one copy doc that I review before any page is built, so that the words are right before the code.
 275. As Antonio, I want the Site built almost entirely in HTML, CSS and JS, with very few AI images, so that it is fast to make and does not depend on image tools.
 
+### Hero world (added in the stage 7 grill)
+
+276. As an evaluator, I want the Home hero's world to cycle through four events that grow in scale (a festa de 15 for 250 guests in Rio, a wedding for 150 in Santa Teresa, an amateur tennis open with 1,200 a day in Rio, a convention with 10,000 a day in São Paulo), so that I see that the same Bash runs a party and a convention.
+277. As an evaluator, I want each scene to start with one or two Agent cursors dropping a brief, labelled only by their role (suppliers, finance), each role in its own colour (suppliers, finance, the Bash swarm and the Guardian all differ), so that I see outside agents bringing the work to Bash without a story to read.
+278. As an evaluator, I want the red Bash swarm, labelled "Bash" once, to build the venue piece by piece in blueprint wireframe (for the festa de 15: hall, dance floor, DJ stage, round tables, bar, cake table, light rig), so that I see Bash making the plan real.
+279. As an evaluator, I want a Guardian cursor carrying the Guardian's name (Juliana, Beatriz, Marina, the Enterprise team) to give the final tick, so that I see a person answers for every event.
+280. As an evaluator, I want the scene to turn solid at the tick, in the 3D Studio's massing-model style (matte paper-white volumes, flat Bash palette accents, soft shading on the isometric faces, on the navy ground), so that the hero promises what the 3D Studio delivers.
+281. As an evaluator, I want people to appear only as dots that stream through the gates and fill the floor once the scene is solid, so that the world feels alive and elegant, never gamified.
+282. As an evaluator, I want each finished scene to fade back to wireframe and clear while the camera pulls back for the next, bigger event (the floor grows, the dots get smaller and denser), and the convention to fade softly back into the festa de 15, so that the loop reads as one growing story.
+283. As an evaluator, I want a small mist caption at the top right of the world naming the event (for example "Festa de 15 · 250 guests · Rio") with a second line that follows the beats ("Brief from Ana's agents", "Bash is booking 14 suppliers", "Checked by Juliana · Guardian", "Confirmed"), so that I know what I am watching.
+284. As an evaluator, I want each scene to take about 10 to 12 seconds and the loop to keep playing by itself, so that I get the whole idea in under a minute without touching anything.
+285. As an evaluator, I want the world to pause when the hero is off screen or the tab is hidden, so that it costs nothing while I read the rest of the page.
+286. As an evaluator who prefers reduced motion, I want one finished, solid scene that does not move, so that I still see the idea without animation.
+287. As an evaluator on a phone, I want the same scenes running above the headline with a lighter swarm, so that the hero works on mobile too.
+288. As an evaluator, I want the hero headline, lead and buttons to stay readable and clickable over the world, so that the motion never gets in the way of Open Bash and Take the tour.
+289. As Antonio, I want the Hero world code to load only on the Site Home, so that the Platform and the other Site pages stay fast.
+290. As Antonio, I want to review the feel of the first scene's full cycle before the other three are drawn, so that we fix the motion once, not four times.
+291. As Antonio, I want more scenes to be addable later from the same parts (a scene is its pieces, its cast and its caption), so that the world can grow without a rewrite.
+
 ### Hosting and quality
 
 75. As Antonio, I want the Demo to be static files with relative paths and hash routes, so that it works under antoniobento.me/<slug>/.
@@ -422,7 +441,7 @@ The binding design brief is "Stage 3 decisions" in `docs/status.md`; product con
 
 ### Site landing (stages 6 and 7)
 
-- **Hero world (stage 7, its own grill).** Blueprint aesthetic (chosen 2026-12-04): every scene is drawn in fine wireframe lines; the swarm builds each piece as wireframe, and only when the whole build is done does the scene transform into the complete, solid object. Whether characters stay, and how playful they are, is open for the stage 7 grill (the Site should feel elegant and professional, not gamified). Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
+- **Hero world (stage 7, its own grill).** *(Superseded by "Hero world (stage 7)" below where they differ: no characters, four scenes, no ScrollTrigger or Lenis.)* Blueprint aesthetic (chosen 2026-12-04): every scene is drawn in fine wireframe lines; the swarm builds each piece as wireframe, and only when the whole build is done does the scene transform into the complete, solid object. Whether characters stay, and how playful they are, is open for the stage 7 grill (the Site should feel elegant and professional, not gamified). Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
 - **Landing structure (stage 6).** The hero's world bleeds off its bottom edge into the next section, which rises over it as a paper card with an arched top. Then full-bleed bands about one viewport tall, with asymmetric display titles (Clash Grotesk, the Editorial direction; Tanker is no longer used on the Site) that bleed off the edge; the background shifts between paper, mist and night blue; at most one red band per page, red otherwise only on CTAs and key words. Diagrams use a restricted set (world blue, night blue and one red accent).
 - **The Platform on the Site.** *(Replaced in stage 6: see "Site pages (stage 6)". The Site shows idealised 2035 product visuals coded for the Site, not Demo components.)* One big visual per section, in a clean contained card.
 - **Other Site pages.** Same fun feel, but clean and informative.
@@ -506,6 +525,30 @@ The binding record of the grill is "Stage 6 decisions" in `docs/status.md`. This
 - **Responsive.** The Site is responsive (desktop-first, every band readable at 390 px).
 - **Release.** One big release at the end of the stage. Impeccable `shape` before each page; one light `critique` and polish pass before the release.
 
+### Hero world (stage 7)
+
+The binding record of the grill is "Stage 7 decisions" in `docs/status.md`. ADR 0003 (amended) holds the technique.
+
+- **Where.** The Hero world replaces the static blueprint stage inside the Site Home hero's world slot; the hero copy, headline and buttons are unchanged and stay on top. It answers critique F9 (empty top half).
+- **Technique (ADR 0003, amended).** Isometric SVG for the scenes, a canvas layer on top for the cursors, the swarm and the crowd dots, one GSAP timeline per cycle. No Lenis, no ScrollTrigger. GSAP is a new dependency loaded only with the Site Home (code-split from the Platform and the other Site pages).
+- **Scenes as data.** Each scene is described by data: its caption (event line and the beat lines), its cast (the organiser's Agent role labels, the Guardian's name), its pieces (isometric volumes on the floor grid, each with its wireframe and solid look), its floor size (camera scale) and its gates and crowd size. The cycle code is shared, so a new scene is new data plus any new piece shapes.
+
+| # | Event line | Agents | Guardian | Pieces |
+|---|---|---|---|---|
+| 1 | Festa de 15 · 250 guests · Rio | Ana's agents (suppliers, finance) | Juliana | hall, dance floor, DJ stage, round tables, bar, cake table, light rig |
+| 2 | Wedding · 150 guests · Santa Teresa | Clara and Rafael's agent | Beatriz | garden, arch, rows of chairs, tent, long tables, bar |
+| 3 | Amateur tennis open · 1,200 a day · Rio | the club's agent | Marina | court lines, net, grandstands, clubhouse, food court, gates |
+| 4 | Convention · 10,000 a day · São Paulo | the promoter's agent | Enterprise team | main stage, exhibitor hall, artist alley, food courts, gates |
+
+Clara, Rafael, Beatriz and Marina are invented.
+- **One cycle, about 10 to 12 s.** Brief (the Agent cursors arrive and drop a brief card) → build (the red swarm flies to each piece in turn and its wireframe draws in) → tick (the Guardian cursor arrives, a tick) → solid (wireframe gives way to the massing-model fill) → crowd (dots stream through the gates and spread over the floor) → hold → clear (back to wireframe, pieces fade) while the camera pulls back to the next scene's floor size. After scene 4, a soft fade into scene 1 at its own scale.
+- **Cursors.** Agent cursors are abstract stand-ins for the organiser's Agents (outside AIs, per the glossary), labelled by role only (suppliers, finance); the organiser is named in the caption. The swarm is labelled "Bash" once. The Guardian cursor carries the Guardian's name. Each role has its own colour, so the eye can follow who does which part (Antonio, after the grill): the suppliers Agent teal, the finance Agent yellow, the Bash swarm Bash red, the Guardian white; each label sits in a small pill of its cursor's colour. Neon coral is not used for cursors (the wordmark is the Site's one glow).
+- **Solid look.** The 3D Studio's massing-model style flattened to isometric SVG: paper-white volumes with three face tones for soft light, flat Bash palette accents (dance floor, stage, court), on the navy ground. Blueprint lines are the existing hero stage's fine mist lines.
+- **Caption.** Small mist text at the top right of the world: the event line and one beat line that changes with the timeline. The world itself stays hidden from screen readers; the caption is decorative too (the hero headline carries the meaning), so it does not announce changes.
+- **Motion rules.** Pauses when the hero leaves the viewport and when the tab is hidden; resumes where it stopped. Under reduced motion: scene 1 finished and solid with its crowd, still, with its "Confirmed" caption. Phones: same scenes, about half the swarm and fewer crowd dots; the world sits above the headline as today.
+- **Build order.** Impeccable `shape` as a quick confirmation; a tracer ticket with scene 1's full cycle (timeline, canvas swarm and dots, caption, reduced motion, off-screen pause) that Antonio reviews; then scenes 2 to 4 and the camera between them; last, an Impeccable critique of the Hero world only.
+- **Release.** No release of its own: it ships with stage 6's ticket 57 (combined critique and release 6).
+
 ## Testing Decisions
 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
@@ -519,6 +562,7 @@ The binding record of the grill is "Stage 6 decisions" in `docs/status.md`. This
 - **Release 4c keeps both seams and adds few tests (Antonio: keep test count small).** Event state: the dates the time jump stops on (under Ask me first, 14 April and 21 April; none under the other modes); "Party day" possible only once something is booked. Tour script: the Tour runs to the end under each Payment mode, approving at each stop under Ask me first. The spotlight, callout, glide, overlays, focus handling, titles and the polish are checked by looking and with critique and audit.
 - **Stage 5 keeps the one seam and adds few tests.** The scene read is tested through the event state's public actions, in the glossary's words: "each venue that fits Ana's event has a Venue twin"; "a venue without a Venue twin reads as not scanned"; "applying the Guardian's tip makes the speakers the Small system"; "a removed feature leaves the scene and an added one joins it, or is listed as not in 3D"; "every feature in the plan is either in the scene or listed as not in 3D". The Tour script tests keep passing (step 6 adds no actions). The 3D rendering, camera, views, lights, people tokens, selection and fallback are checked by looking, and with Impeccable critique and audit at the end of the stage.
 - **Stage 6 adds no seam and almost no tests (Antonio: speed first).** Site pages are content, checked by looking. If a page computes a number (for example the Pricing worked example), that calculation is a small pure function tested directly; otherwise no new tests. Existing tests must keep passing; code review stays light.
+- **Stage 7 adds no seam and no tests (Antonio: time first).** The Hero world is motion and drawing, with no event state and no number logic; it is checked by eye in headless Chrome at desktop and phone sizes, including reduced motion and the off-screen pause. If a pure helper with real logic appears (for example the isometric projection or the cycle's beat timings), a small direct test is allowed but not required. The existing tests must keep passing.
 - **Prior art.** The event state tests and the Tour script tests already in the repo (Vitest, ADR 0001) are the pattern for every new test.
 
 ## Out of Scope
@@ -530,6 +574,7 @@ The binding record of the grill is "Stage 6 decisions" in `docs/status.md`. This
 - In stage 4: the Hero world (stage 7) and the landing structure (stage 6); the intro clip's design (a separate session); the 3D Studio itself (stage 5); real Ticketing; the Planner as a screen (the Agents timeline stands in); "Plan it again" (coming soon); Bash plans in the Demo (Site Pricing page, stage 6); real venue names, or photos of real businesses without their permission; any image API.
 - In release 4c: jumping straight to any Tour step (critique 4a F20; Back and Next are enough); the "card growing into its page" transition; a Wallet balance ticker in the time jump; the intro clip's design (its accessibility is in).
 - In stage 5: the Infrastructure layer (power, exits, feasibility checks; only a disabled toggle), walk mode, dragging or editing the layout, sunset, comments from venues and suppliers, people with faces or motion, realistic textures or downloaded 3D models, Venue twins for venues that do not fit Ana's event, a live 3D canvas in the Studio preview card.
+- In stage 7: scroll-driven animation, Lenis or ScrollTrigger anywhere on the Site; characters or figures in the Hero world; more than four scenes; interaction with the world (hover, click, drag); sound; reading the event state; changes to the hero copy or to other Site pages.
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
 - Ticketing beyond a "not used for this event" state.

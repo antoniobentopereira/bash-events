@@ -21,7 +21,7 @@ The predefined route through the real Platform screens, moved on by the visitor 
 _Avoid_: Tutorial, walkthrough, guided demo
 
 **Hero world**:
-The animated isometric world at the top of the Site's home page, cycling through the kinds of events Bash runs; each change of scene is built by cursors: Agent cursors drop a brief, the Bash swarm builds the venue in blueprint wireframe, and when the build is complete the scene turns solid as a Guardian cursor gives the final tick.
+The animated isometric world at the top of the Site's home page, cycling through the kinds of events Bash runs; each change of scene is built by cursors: Agent cursors drop a brief, the Bash swarm builds the venue in blueprint wireframe, and when the build is complete the scene turns solid as a Guardian cursor gives the final tick. People appear only as dots, never as characters.
 _Avoid_: Simulation, hero animation, 3D world (the 3D Studio is the only 3D)
 
 **Choice point**:

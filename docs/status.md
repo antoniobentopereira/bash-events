@@ -1,9 +1,11 @@
 # Status
 
-**Last updated:** 2026-12-06 (ticket 55 done; stage 6 paused, stage 7 opens next with its grill)
+**Last updated:** 2026-12-06 (stage 7 grill, spec and tickets done; next: `implement` 58)
 
-**Side task (2026-12-06): Bash brand film.** 90 s brand film made with Higgsfield; decisions and script in `docs/film.md`. Next: Antonio approves the script, then key frames.
+**Side task (2026-12-06): Bash brand film, done.** 86 s brand film in `.scratch/film/bash-film.mp4` with `bash-film.en.srt`; decisions and how it was made in `docs/film.md`. Next: place it on the landing page in stage 6 (Site pages).
 ## Now
+
+**Stage 7 (Hero world) grill done (2026-12-06).** Decisions are under "Stage 7 decisions" below; ADR 0003 is amended (GSAP only, no Lenis or ScrollTrigger) and the glossary's Hero world says people appear only as dots. `to-spec` done: `docs/spec.md` has stories 276 to 291, a "Hero world (stage 7)" decisions section (scenes as data, the cycle, cursors, motion rules), no new test seam and no tests, and stage 7 out of scope; stories 109, 111 and 112 are marked revised. Tickets are in `.scratch/bash-demo/issues/stage-7-hero-world/`: 58 scene 1 tracer (ends with Antonio reviewing the feel) → 59 wedding and the camera between scenes → 60 tennis open and convention → 61 critique and polish (adds itself to 57's blockers). Next: `implement` ticket 58 in a fresh session.
 
 **Stage 6 paused, stage 7 starts (2026-12-06, Antonio's call).** All five Site pages are built (tickets 48 to 55). Tickets 56 (Studio renders) and 57 (critique, polish and release 6) wait until Antonio confirms the film production is done; then do 56, then 57, and only then mark stage 6 done. Until 57 ships, `antoniobento.me/bash/` keeps the last release (none of the new Site pages are live). 57's critique will also see whatever stage 7 has changed by then. Next: open stage 7 (Hero world) with `grill-with-docs` in a fresh session.
 
@@ -335,6 +337,20 @@ Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough
 - **Images.** HTML, CSS and JS for almost everything. The 3D Studio band uses 2 or 3 photoreal renders made through the Higgsfield MCP in a Claude Code session (Nano Banana Pro, 2 credits each, from the 10 credits already in the account; no new charge), prompts shown to Antonio first, with coded overlays (measurements, "40 A circuit", sound coverage, crowd flow, layers panel); a fully coded Studio mock is the placeholder. **Higgsfield jobs run last in the stage, after the film production ends.** Google AI Pro is not connected (no API without a separately billed key).
 - **Shape of the stage.** One big release (the Site is the most important deliverable): `shape` before each page, one light critique and polish pass and the release at the end. Tests only for new number logic (likely none); light code review.
 - **No ADR, no glossary change.**
+
+## Stage 7 decisions (grill done, 2026-12-06)
+
+- **Scope.** The Hero world only, in the Home hero's `.hero-world` slot. GSAP drives its timed loop; Lenis and ScrollTrigger are dropped (ADR 0003 amended). The stage 6 CSS ease-in stays for the rest of the Site.
+- **No characters.** People are only dots: they stream through the gates and fill the floor once a scene is solid.
+- **Four scenes, growing in scale.** (1) Festa de 15 · 250 guests · Rio: Ana's agents, Guardian Juliana; hall, dance floor, DJ stage, round tables, bar, cake table, light rig. (2) Wedding · 150 guests · Santa Teresa: Clara and Rafael's agent, Guardian Beatriz; garden, arch, rows of chairs, tent, long tables, bar. (3) Amateur tennis open · 1,200 a day · Rio: the club's agent, Guardian Marina; court lines, net, grandstands, clubhouse, food court, gates. (4) Convention · 10,000 a day · São Paulo: the promoter's agent, Guardian is the Enterprise team; main stage, exhibitor hall, artist alley, food courts, gates. Clara, Rafael, Beatriz and Marina are invented. More scenes can come later from the same parts.
+- **Solid look.** When the wireframe build is complete the scene turns solid in the 3D Studio's massing-model style: matte paper-white volumes, flat Bash palette accents, soft shading on the isometric faces, on the navy ground.
+- **Cycle.** A timed loop, about 10 to 12 s per scene: brief → the red Bash swarm builds in wireframe → Guardian tick → solid with crowd dots → hold → the scene fades back to wireframe and clears while the camera pulls back for the bigger next event (floor grows, dots smaller and denser); after the convention a soft fade back to the festa de 15. Pauses when the hero is off screen or the tab is hidden. Reduced motion: one finished solid scene, still.
+- **Cursors.** One or two Agent cursors drop the brief: they are the organiser's Agents (outside AIs, as in the glossary), shown as an abstract concept, with short role labels (suppliers, finance) rather than literal products. The swarm is labelled "Bash" once. The Guardian cursor carries the Guardian's name. Each role has its own colour so the eye follows who does which part: suppliers Agent teal, finance Agent yellow, Bash swarm red, Guardian white.
+- **Caption.** Small, mist, top-right of the world: the event line (e.g. "Festa de 15 · 250 guests · Rio") and a second line that follows the beats ("Brief from Ana's agents" → "Bash is booking 14 suppliers" → "Checked by Juliana · Guardian" → "Confirmed"). It also answers critique F9 (empty top half).
+- **Phones.** The same scenes run above the headline, with about half the swarm.
+- **Build order.** Impeccable `shape` as a quick confirmation; ticket 1 is a tracer with scene 1's full cycle (GSAP timeline, canvas swarm and dots, caption, reduced motion, off-screen pause) for Antonio to review the feel; then the other three scenes and the zoom between them; last, a critique of the Hero world only.
+- **Weight and tests.** Hero world code loads only on the Site Home. Tests kept to a minimum (none unless real logic turns up); checked by eye in headless Chrome at desktop and phone sizes.
+- **Release.** No release of its own: it ships together with stage 6's ticket 57, which does the combined critique and release.
 
 ## Ideas to develop when we get there
 
