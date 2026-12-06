@@ -1,5 +1,9 @@
-import { useDeferredValue, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import {
+  ChevronDown,
+  Download,
+  FileText,
+  FileType,
   Headset,
   Hourglass,
   Info,
@@ -17,7 +21,9 @@ import { ACTIVE_EVENT, GUARDIAN, PARTY_NIGHT, RUN_SHEET, type AlertStep } from "
 import { formatLongDate } from "../dates";
 import { PAYMENT_DATES, getFeature, getToday, isFinalised } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
-import { GUESTS, RSVPS, filterGuests, rsvpCounts, type Rsvp } from "../guests";
+import { downloadGuestDocx, downloadGuestPdf, guestDocument } from "../guestExport";
+import { GUESTS, RSVPS, filterGuests, rsvpCounts, type Guest, type Rsvp } from "../guests";
+import { announce } from "../ui/Announcer";
 import { BackLink } from "../ui/BackLink";
 
 /** Where the event is, for this screen: the copy never says "tonight" before or after the night (F24). */
@@ -56,14 +62,14 @@ export default function GuestsAndRunSheet() {
 
       {moment === "before" ? (
         <>
-          <GuestList />
+          <GuestList venue={venue} />
           <RunSheet moment={moment} />
         </>
       ) : (
         <>
           <TheNight moment={moment} bar={bar} />
           <RunSheet moment={moment} />
-          <GuestList />
+          <GuestList venue={venue} />
         </>
       )}
     </>
@@ -241,7 +247,7 @@ function PillLabel({ rsvp }: { rsvp: Rsvp }) {
 }
 
 /** The guest list: search, RSVP filter pills (each removed with its X) and the table, all 250 rows. */
-function GuestList() {
+function GuestList({ venue }: { venue: string }) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Rsvp[]>([]);
   const deferredQuery = useDeferredValue(query);
@@ -308,6 +314,7 @@ function GuestList() {
             ),
           )}
         </div>
+        <ExportMenu guests={shown} query={deferredQuery} rsvps={filters} venue={venue} />
       </div>
       <p className="guest-count" aria-live="polite">
         {filtered ? (
@@ -381,5 +388,103 @@ function GuestList() {
         </table>
       </div>
     </section>
+  );
+}
+
+const FORMATS = [
+  { id: "pdf", label: "PDF", note: ".pdf, to print or send", Icon: FileText, download: downloadGuestPdf },
+  { id: "docx", label: "Word", note: ".docx, to edit", Icon: FileType, download: downloadGuestDocx },
+] as const;
+
+/**
+ * "Export list": a small ghost pill that opens a menu of two file types. It exports the guests on
+ * screen (search and filters applied), made in the browser; Escape or a press outside closes it.
+ */
+function ExportMenu({ guests, query, rsvps, venue }: { guests: Guest[]; query: string; rsvps: Rsvp[]; venue: string }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  // Focus goes back to the button once it is enabled again (a disabled button cannot take it).
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!busy && refocus.current) {
+      refocus.current = false;
+      button.current?.focus();
+    }
+  }, [busy]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        button.current?.focus();
+      }
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!wrapper.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  async function exportAs(format: (typeof FORMATS)[number]) {
+    setBusy(true);
+    const doc = guestDocument(guests, {
+      total: GUESTS.length,
+      query,
+      rsvps,
+      eventName: ACTIVE_EVENT.name,
+      when: `${formatLongDate(ACTIVE_EVENT.date)} at ${venue}`,
+    });
+    try {
+      await format.download(doc);
+      announce(`Downloaded the guest list as ${format.label}: ${guests.length} guests.`);
+    } catch {
+      announce(`The ${format.label} file could not be made. Try again.`);
+    } finally {
+      refocus.current = true;
+      setBusy(false);
+      setOpen(false);
+    }
+  }
+
+  return (
+    <div className="export-menu" ref={wrapper}>
+      <button
+        type="button"
+        ref={button}
+        className="btn-small"
+        aria-expanded={open}
+        aria-controls={menuId}
+        disabled={guests.length === 0 || busy}
+        onClick={() => setOpen(!open)}
+      >
+        <Download size={14} aria-hidden="true" />
+        {busy ? "Exporting…" : "Export list"}
+        <ChevronDown size={14} aria-hidden="true" className="export-chevron" />
+      </button>
+      {open && (
+        <ul id={menuId} className="export-options" aria-label="Export the list as">
+          {FORMATS.map((format) => (
+            <li key={format.id}>
+              <button type="button" className="export-option" disabled={busy} onClick={() => exportAs(format)}>
+                <format.Icon size={16} aria-hidden="true" />
+                <span>
+                  <span className="export-option-label">{format.label}</span>
+                  <span className="export-option-note">{format.note}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

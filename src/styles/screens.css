@@ -714,6 +714,70 @@
   background: var(--mist);
 }
 
+/* Export list: a small ghost pill at the toolbar's end and a small white menu under it. */
+.export-menu {
+  position: relative;
+  margin-left: auto;
+}
+
+.export-chevron {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+[aria-expanded="true"] > .export-chevron {
+  transform: rotate(180deg);
+}
+
+.export-options {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 2;
+  min-width: 15rem;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  list-style: none;
+}
+
+.export-option {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+  white-space: normal;
+}
+
+.export-option svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--deep-blue);
+}
+
+.export-option-label {
+  display: block;
+  font-weight: var(--weight-medium);
+}
+
+.export-option-note {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-regular);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-chevron {
+    transition: none;
+  }
+}
+
 .platform-main .guest-count {
   margin: 0 0 var(--space-2);
   color: var(--text-muted);
