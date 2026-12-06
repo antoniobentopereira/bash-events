@@ -114,7 +114,8 @@
   gap: var(--space-2);
 }
 
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed="true"],
+.studio-toolbar button[aria-pressed="true"] {
   border-color: var(--deep-blue);
   background: var(--tint-mist);
   color: var(--ink);
@@ -2175,9 +2176,35 @@
   align-items: start;
 }
 
-/* The canvas takes the height the screen has left under the top bar and the heading row. */
+/*
+ * The slim toolbar over the canvas (ticket 44): the views, Day / Night, People and Infrastructure (coming soon).
+ * Plain pill buttons; pressed ones share the Payment mode picker's look (deep blue border, mist tint; .segmented).
+ */
+.studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.studio-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.studio-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+/* The canvas takes the height the screen has left under the top bar, the heading row and the toolbar. */
 .studio-canvas {
-  height: clamp(26rem, calc(100dvh - var(--top-bar-height) - 11rem), 52rem);
+  height: clamp(26rem, calc(100dvh - var(--top-bar-height) - 14rem), 52rem);
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--night-blue);
@@ -2185,6 +2212,13 @@
 
 .studio-canvas canvas {
   touch-action: none;
+}
+
+/* Day: soft daylight on paper, edged so the box still reads on the page. */
+.studio-canvas.is-day {
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+  background: var(--paper);
 }
 
 .studio-canvas canvas:focus-visible {

@@ -2,78 +2,200 @@
 // route loads (Studio.tsx imports it lazily), so the Site and the rest of the Platform download none of it.
 // Every model is made here from simple shapes: an architectural massing model, matte paper-white volumes
 // and flat colours from Bash's palette, no textures. Units are metres. The chosen venue's twin comes from
-// TwinModel; where the event's objects stand in it comes from twinLayout (tested).
+// TwinModel; where the event's objects stand in it comes from twinLayout, the preset views from studioViews
+// and the people from studioPeople (all three tested).
 
-import { Canvas, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { OrbitControls } from "@react-three/drei";
+import { Color, Matrix4, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
 import type { SceneObject, SpeakerSize, StudioScene } from "../../event-state/studioScene";
-import { Block, COLOURS, Matte } from "./modelParts";
+import { GUESTS } from "../../guests";
+import { Block, COLOURS, Matte, PARTY_COLOURS } from "./modelParts";
+import { CHAIR_RADIUS, studioPeople, type Person, type StudioTime } from "./studioPeople";
+import { ORBIT, studioView, type Pose, type StudioViewId } from "./studioViews";
 import { TwinModel } from "./TwinModel";
-import { centre as middle, twinLayout, type Rect } from "./twinLayout";
+import { centre as middle, twinLayout, type Rect, type TwinLayout } from "./twinLayout";
 
-/** Where the camera starts: above the entrance, looking at the whole room, for a room of OVERVIEW_ROOM's size. */
-const OVERVIEW: [number, number, number] = [0, 27, 37];
-/** The room size OVERVIEW frames; a twin wider or deeper than this starts the camera proportionally further back. */
-const OVERVIEW_ROOM = { width: 32, depth: 22 };
+/** A preset view the visitor asked for; `ask` counts the asks, so choosing the same view again moves the camera back. */
+export interface ViewRequest {
+  id: StudioViewId;
+  ask: number;
+}
 
-export default function StudioCanvas({ scene, label }: { scene: StudioScene; label: string }) {
+export interface StudioCanvasProps {
+  scene: StudioScene;
+  label: string;
+  view: ViewRequest;
+  time: StudioTime;
+  people: boolean;
+  /** The visitor started turning the camera themselves, so it has left the preset view. */
+  onOrbit: () => void;
+}
+
+/** How long the camera takes to glide to a preset view (instant under reduced motion). */
+const VIEW_SECONDS = 1.2;
+/** How long each party colour holds on a light rig before the next takes over. */
+const COLOUR_SECONDS = 3;
+/** A chair's seat height, where a seated token sits. */
+const SEAT_HEIGHT = 0.48;
+
+export default function StudioCanvas({ scene, label, view, time, people, onOrbit }: StudioCanvasProps) {
   const layout = useMemo(() => twinLayout(scene), [scene]);
+  const reduced = usePrefersReducedMotion();
+  const night = time === "night";
   const objects = scene.inScene.map((item) => item.object);
   const has = (kind: SceneObject["kind"]) => objects.some((o) => o.kind === kind);
   const venue = objects.find((o): o is Extract<SceneObject, { kind: "venue" }> => o.kind === "venue");
   const speakers = objects.find((o): o is Extract<SceneObject, { kind: "speakers" }> => o.kind === "speakers");
   const decorated = has("decoration");
-  const scale = Math.max(layout.twin.width / OVERVIEW_ROOM.width, layout.twin.depth / OVERVIEW_ROOM.depth);
+  const crowd = useMemo(() => (venue ? studioPeople(layout, GUESTS, time) : []), [layout, time, venue]);
 
   return (
-    <div className="studio-canvas" role="img" aria-label={label}>
-      <Canvas camera={{ position: OVERVIEW, fov: 38 }} dpr={[1, 2]} frameloop="demand">
-        <FitOverview key={scene.venueTwin} scale={scale} />
-        <color attach="background" args={[COLOURS.night]} />
-        <hemisphereLight args={[COLOURS.white, COLOURS.mist, 1.1]} />
-        <directionalLight position={[12, 20, 10]} intensity={1.6} />
-        <directionalLight position={[-14, 10, -6]} intensity={0.4} />
-        <OrbitControls makeDefault enableDamping target={[0, 0, 0]} minDistance={8} maxDistance={90} maxPolarAngle={Math.PI / 2.15} />
+    <div className={night ? "studio-canvas" : "studio-canvas is-day"} role="img" aria-label={label}>
+      {/* At night the lights move, so frames run all the time; otherwise only when something changes. */}
+      <Canvas camera={{ fov: 38, position: studioView("overview", layout, 16 / 9).position }} dpr={[1, 2]} frameloop={night && !reduced ? "always" : "demand"}>
+        <OrbitControls makeDefault enableDamping {...ORBIT} />
+        <CameraRig layout={layout} view={view} reduced={reduced} onOrbit={onOrbit} />
+        {night ? (
+          <>
+            <color attach="background" args={[COLOURS.night]} />
+            <hemisphereLight args={[COLOURS.mist, COLOURS.night, 0.55]} />
+            <directionalLight position={[12, 20, 10]} intensity={0.35} color={COLOURS.mist} />
+          </>
+        ) : (
+          <>
+            <color attach="background" args={[COLOURS.paper]} />
+            <hemisphereLight args={[COLOURS.white, COLOURS.mist, 1.1]} />
+            <directionalLight position={[12, 20, 10]} intensity={1.6} />
+            <directionalLight position={[-14, 10, -6]} intensity={0.4} />
+          </>
+        )}
 
         <TwinModel layout={layout} />
-        {venue && <DanceFloor rect={layout.danceFloor} />}
+        {venue && <DanceFloor rect={layout.danceFloor} night={night} moving={!reduced} />}
         {venue && layout.tables.map(([x, z], i) => <RoundTable key={i} x={x} z={z} seats={venue.seatsPerTable} decorated={decorated} />)}
         {layout.booth && <DjBooth rect={layout.booth} />}
         {speakers && layout.speakers.map((rect) => <SpeakerStack key={rect.x0} rect={rect} size={speakers.size} />)}
         {layout.bars.map((rect) => <Bar key={rect.z0} rect={rect} />)}
         {layout.buffets.map((rect) => <Buffet key={rect.z0} rect={rect} />)}
         {layout.cake && <CakeTable rect={layout.cake} />}
-        {has("light-rigs") && <LightRigs rect={layout.danceFloor} />}
+        {has("light-rigs") && <LightRigs rect={layout.danceFloor} night={night} moving={!reduced} />}
         {decorated && (
           <group>
             <Arch x={0} z={layout.floor.z1 - 0.6} width={5} />
             <Arch x={middle(layout.danceFloor)[0]} z={layout.danceFloor.z1 + 0.3} width={4} />
           </group>
         )}
+        {people && <People crowd={crowd} />}
       </Canvas>
     </div>
   );
 }
 
-/**
- * Starts the camera over the entrance, further back for a bigger twin and on a canvas narrower than it is wide
- * enough for the room (a phone held upright). Runs when the Studio opens or the venue changes: afterwards the
- * camera is the visitor's.
- */
-function FitOverview({ scale }: { scale: number }) {
-  const { camera, size } = useThree();
-  useLayoutEffect(() => {
-    const stepBack = scale * Math.max(1, 1.5 / (size.width / size.height));
-    camera.position.set(OVERVIEW[0], OVERVIEW[1] * stepBack, OVERVIEW[2] * stepBack);
-    camera.lookAt(0, 0, 0);
+function usePrefersReducedMotion(): boolean {
+  const query = "(prefers-reduced-motion: reduce)";
+  const [reduced, setReduced] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const list = matchMedia(query);
+    const change = () => setReduced(list.matches);
+    list.addEventListener("change", change);
+    return () => list.removeEventListener("change", change);
   }, []);
+  return reduced;
+}
+
+type Controls = { target: { set: (x: number, y: number, z: number) => void; toArray: () => number[] }; update: () => void } & {
+  addEventListener: (type: "start", listener: () => void) => void;
+  removeEventListener: (type: "start", listener: () => void) => void;
+};
+
+/**
+ * Moves the camera to the preset view the visitor chose: at once when the Studio opens and under reduced motion,
+ * otherwise in an eased glide. The orbit controls stay on throughout; turning the camera mid-glide stops the glide.
+ */
+function CameraRig({ layout, view, reduced, onOrbit }: { layout: TwinLayout; view: ViewRequest; reduced: boolean; onOrbit: () => void }) {
+  const { camera, size, invalidate } = useThree();
+  const controls = useThree((state) => state.controls) as unknown as Controls | null;
+  const glide = useRef<{ from: Pose; to: Pose; start: number } | null>(null);
+  const placed = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!controls) return;
+    const to = studioView(view.id, layout, size.width / size.height);
+    if (!placed.current || reduced) {
+      placed.current = true;
+      glide.current = null;
+      camera.position.set(...to.position);
+      controls.target.set(...to.target);
+      controls.update();
+    } else {
+      const from: Pose = { position: camera.position.toArray(), target: controls.target.toArray() as Pose["target"] };
+      glide.current = { from, to, start: performance.now() };
+    }
+    invalidate();
+    // Only a new ask moves the camera: a resize or a change of reduced motion leaves it where it is.
+  }, [view, controls]);
+
+  useEffect(() => {
+    if (!controls) return;
+    const start = () => {
+      glide.current = null;
+      onOrbit();
+    };
+    controls.addEventListener("start", start);
+    return () => controls.removeEventListener("start", start);
+  }, [controls, onOrbit]);
+
+  useFrame(() => {
+    const current = glide.current;
+    if (!current || !controls) return;
+    const progress = Math.min(1, (performance.now() - current.start) / (VIEW_SECONDS * 1000));
+    const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+    const mix = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] - v) * eased) as Pose["position"];
+    camera.position.set(...mix(current.from.position, current.to.position));
+    controls.target.set(...mix(current.from.target, current.to.target));
+    controls.update();
+    if (progress < 1) invalidate();
+    else glide.current = null;
+  });
   return null;
 }
 
-function DanceFloor({ rect }: { rect: Rect }) {
+const nextColour = new Color();
+
+/**
+ * A party colour at a time in seconds, fading from one to the next; `offset` shifts each light along the cycle (a
+ * whole number at time 0 gives a pure party colour, which is how the lights hold still under reduced motion).
+ */
+function partyColour(target: Color, seconds: number, offset: number): Color {
+  const step = seconds / COLOUR_SECONDS + offset;
+  const i = Math.floor(step);
+  const at = (n: number) => PARTY_COLOURS[n % PARTY_COLOURS.length];
+  const fade = Math.min(1, (step - i) * 3); // hold, then a short fade into the next colour
+  return target.set(at(i)).lerp(nextColour.set(at(i + 1)), fade);
+}
+
+/** The dance floor in mist; at night it glows gently, breathing slowly unless motion is reduced. */
+function DanceFloor({ rect, night, moving }: { rect: Rect; night: boolean; moving: boolean }) {
   const [x, z] = middle(rect);
-  return <Block x={x} z={z} w={rect.x1 - rect.x0} h={0.08} d={rect.z1 - rect.z0} color={COLOURS.mist} />;
+  const material = useRef<MeshStandardMaterial>(null);
+  useFrame(({ clock }) => {
+    if (material.current && night) material.current.emissiveIntensity = moving ? 0.45 + 0.15 * Math.sin(clock.elapsedTime * 1.1) : 0.45;
+  });
+  return (
+    <mesh position={[x, 0.04, z]}>
+      <boxGeometry args={[rect.x1 - rect.x0, 0.08, rect.z1 - rect.z0]} />
+      <meshStandardMaterial
+        ref={material}
+        color={COLOURS.mist}
+        roughness={0.95}
+        metalness={0}
+        emissive={night ? COLOURS.mist : "#000000"}
+        emissiveIntensity={night ? 0.45 : 0}
+      />
+    </mesh>
+  );
 }
 
 function RoundTable({ x, z, seats, decorated }: { x: number; z: number; seats: number; decorated: boolean }) {
@@ -86,8 +208,8 @@ function RoundTable({ x, z, seats, decorated }: { x: number; z: number; seats: n
       {Array.from({ length: seats }, (_, i) => {
         const angle = (i / seats) * Math.PI * 2;
         return (
-          <mesh key={i} position={[Math.cos(angle) * 1.12, 0.24, Math.sin(angle) * 1.12]} rotation={[0, -angle, 0]}>
-            <boxGeometry args={[0.36, 0.48, 0.36]} />
+          <mesh key={i} position={[Math.cos(angle) * CHAIR_RADIUS, SEAT_HEIGHT / 2, Math.sin(angle) * CHAIR_RADIUS]} rotation={[0, -angle, 0]}>
+            <boxGeometry args={[0.36, SEAT_HEIGHT, 0.36]} />
             <Matte color={COLOURS.paper} />
           </mesh>
         );
@@ -172,8 +294,12 @@ function CakeTable({ rect }: { rect: Rect }) {
   );
 }
 
-/** A truss over the dance floor with spotlights hanging from it. Lit only at night (ticket 44). */
-function LightRigs({ rect }: { rect: Rect }) {
+/**
+ * A truss over the dance floor with spotlights hanging from it. By day the lights are off (world blue heads); at
+ * night each head glows in one of Bash's party colours and slowly moves through them, and two coloured lights wash
+ * the dance floor. Under reduced motion the colours hold still.
+ */
+function LightRigs({ rect, night, moving }: { rect: Rect; night: boolean; moving: boolean }) {
   const [x, z] = middle(rect);
   const width = rect.x1 - rect.x0;
   const depth = rect.z1 - rect.z0;
@@ -184,6 +310,23 @@ function LightRigs({ rect }: { rect: Rect }) {
     [rect.x0, rect.z1],
     [rect.x1, rect.z1],
   ];
+  const heads = [-0.375, -0.125, 0.125, 0.375].flatMap((f) => [-1, 1].map((side): [number, number] => [x + f * width, z + (side * depth) / 2]));
+  const materials = useRef<(MeshStandardMaterial | null)[]>([]);
+  const washes = useRef<(PointLight | null)[]>([]);
+  const colour = useMemo(() => new Color(), []);
+
+  useFrame(({ clock }) => {
+    if (!night) return;
+    const seconds = moving ? clock.elapsedTime : 0;
+    materials.current.forEach((m, i) => {
+      if (!m) return;
+      partyColour(colour, seconds, moving ? i * 0.6 : i);
+      m.color.copy(colour);
+      m.emissive.copy(colour);
+    });
+    washes.current.forEach((light, i) => light && partyColour(light.color, seconds, moving ? i * 2.5 : i * 2));
+  });
+
   return (
     <group>
       {corners.map(([cx, cz]) => (
@@ -193,15 +336,76 @@ function LightRigs({ rect }: { rect: Rect }) {
       <Block x={x} z={rect.z1} w={width} h={0.2} d={0.2} y={top} color={COLOURS.mist} />
       <Block x={rect.x0} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.mist} />
       <Block x={rect.x1} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.mist} />
-      {[-0.375, -0.125, 0.125, 0.375].flatMap((f) =>
-        [-1, 1].map((side) => (
-          <mesh key={`${f}${side}`} position={[x + f * width, top - 0.3, z + (side * depth) / 2]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.22, 0.4, 12]} />
-            <Matte color={COLOURS.worldBlue} />
-          </mesh>
-        )),
-      )}
+      {heads.map(([hx, hz], i) => (
+        <mesh key={`${hx}${hz}`} position={[hx, top - 0.3, hz]} rotation={[Math.PI, 0, 0]}>
+          <coneGeometry args={[0.22, 0.4, 12]} />
+          {/* A new material at the change of day and night, so the day's starts unlit. */}
+          <meshStandardMaterial
+            key={night ? "night" : "day"}
+            ref={(m) => {
+              materials.current[i] = m;
+            }}
+            color={night ? PARTY_COLOURS[i % PARTY_COLOURS.length] : COLOURS.worldBlue}
+            emissive={night ? PARTY_COLOURS[i % PARTY_COLOURS.length] : "#000000"}
+            emissiveIntensity={night ? 1.2 : 0}
+            roughness={0.95}
+            metalness={0}
+          />
+        </mesh>
+      ))}
+      {night &&
+        [-1, 1].map((side, i) => (
+          <pointLight
+            key={side}
+            ref={(light) => {
+              washes.current[i] = light;
+            }}
+            position={[x + (side * width) / 4, top - 0.6, z]}
+            intensity={40}
+            distance={12}
+            decay={1.6}
+          />
+        ))}
     </group>
+  );
+}
+
+/** The guests as simple rounded tokens, no faces, no motion: one instanced shape for those sitting, one for those dancing. */
+function People({ crowd }: { crowd: Person[] }) {
+  const seated = crowd.filter((p) => p.seated);
+  const dancing = crowd.filter((p) => !p.seated);
+  return (
+    <>
+      {/* Sitting on a chair: a short token. Standing on the dance floor: a taller one. */}
+      <Tokens people={seated} radius={0.17} length={0.42} y={SEAT_HEIGHT + 0.17 + 0.21} />
+      <Tokens people={dancing} radius={0.18} length={1.05} y={0.08 + 0.18 + 0.525} />
+    </>
+  );
+}
+
+function Tokens({ people, radius, length, y }: { people: Person[]; radius: number; length: number; y: number }) {
+  const mesh = useRef<InstancedMesh>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const place = new Matrix4();
+    const tone = new Color();
+    people.forEach((p, i) => {
+      m.setMatrixAt(i, place.makeTranslation(p.x, y, p.z));
+      m.setColorAt(i, tone.set(p.tone === "mist" ? COLOURS.mist : COLOURS.worldBlue));
+    });
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    invalidate();
+  }, [people, y, invalidate]);
+  if (people.length === 0) return null;
+  return (
+    // A new mesh when the count changes (day and night), since an instanced mesh's size is fixed.
+    <instancedMesh key={people.length} ref={mesh} args={[undefined, undefined, people.length]} frustumCulled={false}>
+      <capsuleGeometry args={[radius, length, 4, 12]} />
+      <Matte />
+    </instancedMesh>
   );
 }
 

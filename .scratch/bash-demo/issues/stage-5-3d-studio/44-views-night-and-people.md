@@ -8,14 +8,17 @@
 
 **Blocked by:** 42 (3D Studio tracer bullet)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Three preset views work and the camera can still orbit after
-- [ ] Opens on Overview, Night, People on, whatever the date
-- [ ] Night: rigs cycle colours, dance floor glows; reduced motion holds the lights still and makes view changes instant
-- [ ] People tokens: 238, read from the guest list's confirmed count; seated by day, a third dancing at night; People toggle hides them
-- [ ] Infrastructure toggle disabled with a coming soon note
-- [ ] Toolbar usable by keyboard with pressed states; usable at 390
-- [ ] Frame rate acceptable on a laptop with people on (checked by looking); `npm test` and `npm run build` pass
+- [x] Three preset views work and the camera can still orbit after
+- [x] Opens on Overview, Night, People on, whatever the date
+- [x] Night: rigs cycle colours, dance floor glows; reduced motion holds the lights still and makes view changes instant
+- [x] People tokens: 238, read from the guest list's confirmed count; seated by day, a third dancing at night; People toggle hides them
+- [x] Infrastructure toggle disabled with a coming soon note
+- [x] Toolbar usable by keyboard with pressed states; usable at 390
+- [ ] Frame rate acceptable on a laptop with people on (checked by looking); `npm test` and `npm run build` pass (tests and build pass; the frame rate was only seen in headless Chrome with software rendering, so Antonio should glance at it on his laptop)
 
 ## Comments
+
+Done 2026-12-06. Tested seams agreed with Antonio: `studioPeople.ts` (238 tokens from the guest list's confirmed guests, each at their own table by day, every third on the dance floor at night, no two in one place, fixed) and `studioViews.ts` (the three views; entrance at eye height in the doorway; every view inside the orbit limits). The toolbar sits in its own row across the canvas and the list so it fits one line at 1440. Checked by screenshot at 1440 (each view, Day, Night, People off) and 390 with reduced motion. Code review (standards and spec) fixes applied; DESIGN.md now names the Studio's night glow as a sanctioned exception to "no glow".
+

@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from "react";
-import { Box, ChevronDown, MonitorX } from "lucide-react";
+import { Component, lazy, Suspense, useCallback, useMemo, useState, type ReactNode } from "react";
+import { Box, ChevronDown, Moon, MonitorX, Sun, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT } from "../../data";
 import type { Feature } from "../../event-state/eventState";
@@ -7,6 +7,9 @@ import { useEventState } from "../../event-state/store";
 import { studioScene } from "../../event-state/studioScene";
 import { BackLink } from "../../ui/BackLink";
 import { AiPicture } from "../../visuals/SupplierPicture";
+import type { StudioTime } from "./studioPeople";
+import type { ViewRequest } from "./StudioCanvas";
+import { STUDIO_VIEWS } from "./studioViews";
 
 /** The 3D code (three.js, react-three-fiber, drei) loads only when the Studio opens (spec story 242). */
 const StudioCanvas = lazy(() => import("./StudioCanvas"));
@@ -15,12 +18,22 @@ const StudioCanvas = lazy(() => import("./StudioCanvas"));
  * The 3D Studio (stage 5): the event in 3D in its chosen venue, read from the event state. Inside the Platform
  * shell: a compact heading row, the canvas filling the main area, the "In this scene" list beside it (below it on
  * phones) with the Moodboard. A venue without a Venue twin, or a browser without WebGL, still gets the list and the
- * Moodboard, never a blank box.
+ * Moodboard, never a blank box. It always opens on Overview at Night with People on, whatever the date: nothing is
+ * remembered between visits.
  */
 export default function Studio() {
-  const scene = studioScene(useEventState());
+  const state = useEventState();
+  // Read once per event state, so a toolbar toggle does not lay the twin out again.
+  const scene = useMemo(() => studioScene(state), [state]);
   const [webgl] = useState(canShow3D);
   const label = `3D view of ${scene.venueName} with your event's features`;
+  const [view, setView] = useState<ViewRequest>({ id: "overview", ask: 0 });
+  /** The preset view the camera is at; null once the visitor has turned it themselves. */
+  const [atView, setAtView] = useState<ViewRequest["id"] | null>("overview");
+  const [time, setTime] = useState<StudioTime>("night");
+  const [people, setPeople] = useState(true);
+  const onOrbit = useCallback(() => setAtView(null), []);
+  const show3D = scene.venueTwin !== null && webgl;
 
   return (
     <div className="studio">
@@ -28,8 +41,48 @@ export default function Studio() {
       <header className="studio-header">
         <h1>3D Studio</h1>
         <p className="studio-venue">{scene.venueName}</p>
-        {scene.venueTwin && webgl && <p className="studio-hint">{hint()}</p>}
+        {show3D && <p className="studio-hint">{hint()}</p>}
       </header>
+      {show3D && (
+        <div className="studio-toolbar">
+          <div className="studio-tools" role="group" aria-label="View">
+            {STUDIO_VIEWS.map(({ id, label: name }) => (
+              <button
+                key={id}
+                type="button"
+                className="btn-small"
+                aria-pressed={atView === id}
+                onClick={() => {
+                  setView({ id, ask: view.ask + 1 });
+                  setAtView(id);
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="studio-tools" role="group" aria-label="Time of day">
+            {TIMES.map(({ id, label: name, Icon }) => (
+              <button key={id} type="button" className="btn-small" aria-pressed={time === id} onClick={() => setTime(id)}>
+                <Icon size={14} aria-hidden="true" />
+                {name}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn-small" aria-pressed={people} onClick={() => setPeople(!people)}>
+            <Users size={14} aria-hidden="true" />
+            People
+          </button>
+          <span className="studio-soon">
+            <button type="button" className="btn-small" disabled aria-describedby="studio-infrastructure-soon">
+              Infrastructure
+            </button>
+            <span id="studio-infrastructure-soon" className="badge badge-outline">
+              Coming soon
+            </span>
+          </span>
+        </div>
+      )}
       <div className="studio-layout">
         <div className="studio-stage">
           {!scene.venueTwin ? (
@@ -44,7 +97,7 @@ export default function Studio() {
           ) : (
             <CanvasBoundary fallback={<No3D />}>
               <Suspense fallback={<div className="studio-canvas studio-loading" aria-label={label} role="img" />}>
-                <StudioCanvas scene={scene} label={label} />
+                <StudioCanvas scene={scene} label={label} view={view} time={time} people={people} onOrbit={onOrbit} />
               </Suspense>
             </CanvasBoundary>
           )}
@@ -64,6 +117,11 @@ export default function Studio() {
     </div>
   );
 }
+
+const TIMES: { id: StudioTime; label: string; Icon: typeof Sun }[] = [
+  { id: "day", label: "Day", Icon: Sun },
+  { id: "night", label: "Night", Icon: Moon },
+];
 
 function FeatureList({ features }: { features: Feature[] }) {
   return (

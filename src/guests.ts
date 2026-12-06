@@ -16,7 +16,7 @@ export type Guest = {
 };
 
 /** How many guests sit at one table. */
-const SEATS_PER_TABLE = 10;
+export const SEATS_PER_TABLE = 10;
 
 // 50 first names and 31 surnames: i mod 50 and i mod 31 together tell every i under 1550 apart, so no
 // two of the 250 guests share a name.

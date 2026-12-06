@@ -25,6 +25,9 @@ export const COLOURS = {
   gold: "#c9a45c",
 };
 
+/** Bash's party colours, the ones the light rigs cycle through at night (copied from tokens.css like COLOURS: --pink, --violet, --world-blue, --teal, --yellow). */
+export const PARTY_COLOURS = ["#f4a6c8", "#8b3aa1", COLOURS.worldBlue, COLOURS.canopy, "#f2d94e"];
+
 export function Matte({ color = COLOURS.white }: { color?: string }) {
   return <meshStandardMaterial color={color} roughness={0.95} metalness={0} />;
 }
