@@ -58,6 +58,8 @@ export const MANDATE = {
 /** Ana's event is over about R$50k on the Personal Bash plan, so her Guardian is a named person. */
 export const GUARDIAN = {
   name: "Juliana Costa",
+  /** When she takes calls; Bash's ops centre covers the night. */
+  callHours: "9:00 to 18:00",
 };
 
 /** "JC" for Juliana Costa: her avatar in the sidebar and on the Guardian card. */

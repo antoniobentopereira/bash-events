@@ -1,28 +1,25 @@
-import { ArrowRight, Box, MessageCircle, Phone, Sparkles, TriangleExclamationPoint } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Box, MessageCircle, Phone } from "lucide-react";
+import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import {
-  applyGuardianTip,
-  canChoose,
   daysToParty,
   getFeatures,
   getPaymentMode,
-  guardianTipSaving,
-  guardianTipStatus,
   isEventReady,
   planTotal,
   readyCount,
   budgetGap,
 } from "../event-state/eventState";
-import { act, useEventState } from "../event-state/store";
+import { useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
 import { PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
-import { announce } from "../ui/Announcer";
 import { InfoPopover } from "../ui/InfoPopover";
-import { useArrivalFocus } from "../ui/useArrivalFocus";
+import { GuardianTip } from "./GuardianTip";
+import { useOpenGuardianPanel } from "./GuardianPanel";
+import { BudgetGap } from "./BudgetGap";
 import { ContractButton } from "./ContractDrawer";
 import { NextStepCard } from "./NextStepCard";
 
@@ -31,8 +28,7 @@ export default function EventOverview() {
   // At the venue Choice point the venue's supplier link gets the ring; the Guardian's tip has its own.
   const ringedFeature = useRingedFeature();
   const ringsSupplier = (featureId: string) => ringedFeature === featureId && featureId !== GUARDIAN_TIP.featureId;
-  // The sidebar's Guardian avatar lands here (until the Guardian panel exists in 4b): show and focus her card.
-  const guardianHeading = useArrivalFocus<HTMLHeadingElement>("guardian");
+  const openGuardianPanel = useOpenGuardianPanel();
 
   return (
     <>
@@ -63,7 +59,7 @@ export default function EventOverview() {
         </div>
 
         <section className="card guardian-card" aria-labelledby="guardian-title">
-          <h2 id="guardian-title" ref={guardianHeading} tabIndex={-1}>
+          <h2 id="guardian-title">
             Your named Guardian
           </h2>
           <p className="guardian-name">
@@ -75,13 +71,18 @@ export default function EventOverview() {
           </p>
           <GuardianTip />
           <div className="button-row">
-            <button type="button" className="btn-small" disabled>
+            <button type="button" className="btn-small" aria-haspopup="dialog" onClick={(e) => openGuardianPanel(e.currentTarget)}>
               <MessageCircle size={16} aria-hidden="true" />
-              Chat (coming soon)
+              Chat
             </button>
-            <button type="button" className="btn-small" disabled>
+            <button
+              type="button"
+              className="btn-small"
+              aria-haspopup="dialog"
+              onClick={(e) => openGuardianPanel(e.currentTarget, { call: true })}
+            >
               <Phone size={16} aria-hidden="true" />
-              Call (coming soon)
+              Call
             </button>
           </div>
         </section>
@@ -198,80 +199,5 @@ function Vitals() {
         </dd>
       </div>
     </dl>
-  );
-}
-
-function BudgetGap({ amount }: { amount: number }) {
-  if (amount >= 0) {
-    return (
-      <>
-        <span className="numbers">{formatMoney(amount)}</span> under the budget
-      </>
-    );
-  }
-  return (
-    <span className="over-budget">
-      <TriangleExclamationPoint size={16} aria-hidden="true" />
-      <span className="numbers">{formatMoney(-amount)}</span> over the budget
-    </span>
-  );
-}
-
-/** The Guardian's tip: Apply leads to the Sound marketplace to pick the smaller system. */
-function GuardianTip() {
-  const state = useEventState();
-  const navigate = useNavigate();
-  const status = guardianTipStatus(state);
-  const marketplace = `/platform/marketplace/${GUARDIAN_TIP.featureId}`;
-  const tooLate = status !== "Done" && !canChoose(state, GUARDIAN_TIP.featureId);
-  const ring = useRingedFeature() === GUARDIAN_TIP.featureId ? " choice-target" : "";
-
-  const tip = (
-    <p className="guardian-tip-text">
-      <Sparkles size={16} aria-hidden="true" />
-      <span>
-        <strong>Tip:</strong> {GUARDIAN_TIP.text}
-      </span>
-    </p>
-  );
-
-  if (tooLate) {
-    return (
-      <div className="guardian-tip">
-        {tip}
-        <p>Sound is already requested, so this tip can no longer be applied.</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="guardian-tip">
-      {tip}
-      {status === "Open" && (
-        <button
-          type="button"
-          className={ring.trim() || undefined}
-          onClick={() => {
-            act(applyGuardianTip);
-            announce("Tip applied. Pick the smaller sound system.");
-            navigate(marketplace);
-          }}
-        >
-          Apply
-        </button>
-      )}
-      {status === "Applied" && (
-        <Link to={marketplace} className={`btn${ring}`}>
-          Pick the smaller sound system
-          <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      )}
-      {status === "Done" && (
-        <p>
-          Applied: the smaller sound system saves <span className="numbers">{formatMoney(guardianTipSaving())}</span>.
-          The plan is now <BudgetGap amount={budgetGap(state)} />.
-        </p>
-      )}
-    </div>
   );
 }

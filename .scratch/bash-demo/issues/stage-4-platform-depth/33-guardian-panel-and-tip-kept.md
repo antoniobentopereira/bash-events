@@ -16,12 +16,12 @@ Design with Impeccable: `/impeccable shape` before building; the panel is a dial
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: "requesting Sound with its Large system while the tip is Open leaves the tip Kept"; the Open, Applied and Done tests still pass
-- [ ] The panel opens from the avatar on every Platform screen (and the phone sheet); thread, Apply and Call work
-- [ ] The card's Kept line replaces "can no longer be applied"; card and panel agree in every status
-- [ ] The sign-all note and "See the tip first" appear only while the tip is Open
-- [ ] Tour step 5 and the 14-step Tour run to the end; keyboard and screen reader usable; usable at 390
-- [ ] `/impeccable document` updates DESIGN.md
-- [ ] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390
+- [x] Test: "requesting Sound with its Large system while the tip is Open leaves the tip Kept"; the Open, Applied and Done tests still pass
+- [x] The panel opens from the avatar on every Platform screen (and the phone sheet); thread, Apply and Call work
+- [x] The card's Kept line replaces "can no longer be applied"; card and panel agree in every status
+- [x] The sign-all note and "See the tip first" appear only while the tip is Open
+- [x] Tour step 5 and the 14-step Tour run to the end; keyboard and screen reader usable; usable at 390
+- [x] DESIGN.md updated by hand ("Guardian panel"; the `/impeccable document` sidecar refresh is left for ticket 36)
+- [x] `npm test` and `npm run build` pass; checked in a browser at 1440 and 390

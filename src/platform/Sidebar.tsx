@@ -17,6 +17,7 @@ import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS } from "../data";
 import { formatLongDate } from "../dates";
 import { daysToParty, eventPhases, type EventPhase, type PhaseMarker } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
+import { useOpenGuardianPanel } from "./GuardianPanel";
 
 interface Item {
   to: string;
@@ -52,6 +53,7 @@ const TOOLS: Item[] = [
 export function Sidebar({ idPrefix }: { idPrefix: string }) {
   const state = useEventState();
   const { pathname } = useLocation();
+  const openGuardianPanel = useOpenGuardianPanel();
   const isCurrent = ({ to, currentOn }: Item) => pathname === to || (!!currentOn && pathname.startsWith(currentOn));
 
   return (
@@ -97,8 +99,17 @@ export function Sidebar({ idPrefix }: { idPrefix: string }) {
             </li>
           ))}
         </ul>
-        {/* Until the Guardian panel exists (4b), the avatar opens the Guardian card on the Event overview. */}
-        <Link to="/platform/event" state={{ focus: "guardian" }} data-focus="guardian" className="sidebar-guardian">
+        <button
+          type="button"
+          className="sidebar-guardian"
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            // In the phone sheet, close it first: the panel opens over the screen, and closing returns to the Menu button.
+            const sheet = event.currentTarget.closest("dialog");
+            sheet?.close();
+            openGuardianPanel(sheet ? document.querySelector<HTMLElement>(".sidebar-menu-button") : event.currentTarget);
+          }}
+        >
           <span className="avatar" aria-hidden="true">
             {GUARDIAN_INITIALS}
           </span>
@@ -106,7 +117,7 @@ export function Sidebar({ idPrefix }: { idPrefix: string }) {
             <span className="sidebar-guardian-name">{GUARDIAN.name}</span>
             <span className="sidebar-guardian-role">Your Guardian</span>
           </span>
-        </Link>
+        </button>
       </div>
     </nav>
   );

@@ -361,6 +361,22 @@ describe("the Guardian's tip", () => {
     expect(guardianTipStatus(applyGuardianTip(agentsDraft()))).toBe("Applied");
   });
 
+  it("is Kept when Sound is requested with its Large system while the tip is Open", () => {
+    const state = requestFeature(agentsDraft(), "sound");
+    expect(getFeature(state, "sound").package.name).toBe("Large system");
+    expect(guardianTipStatus(state)).toBe("Kept");
+  });
+
+  it("is Kept too when it was Applied but Sound is then requested with another Package", () => {
+    const state = requestFeature(applyGuardianTip(agentsDraft()), "sound");
+    expect(guardianTipStatus(state)).toBe("Kept");
+  });
+
+  it("stays Done when Sound is requested with the smaller Package", () => {
+    const state = requestFeature(choosePackage(agentsDraft(), "sound", "sound-onda-small"), "sound");
+    expect(guardianTipStatus(state)).toBe("Done");
+  });
+
   it("saves R$4k, the Large system (R$10k) against the Small system (R$6k)", () => {
     expect(guardianTipSaving()).toBe(4_000);
   });

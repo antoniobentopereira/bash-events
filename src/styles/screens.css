@@ -1999,3 +1999,145 @@
     left: calc(2.75rem + var(--space-2) + 0.75rem - 1px);
   }
 }
+
+/* Juliana's tip, said once above the contracts while it is Open (signing would book the Large system). */
+.sign-all-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+  background: var(--tint-mist);
+}
+
+.sign-all-tip p {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.sign-all-tip svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--deep-blue);
+}
+
+.sign-all-tip button {
+  flex: none;
+}
+
+@media (max-width: 40rem) {
+  .sign-all-tip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* The Guardian panel: Juliana's scripted thread in a drawer from the right, on any Platform screen. */
+.guardian-panel {
+  width: min(26rem, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.guardian-panel::backdrop {
+  background: color-mix(in srgb, var(--night-blue) 55%, transparent);
+}
+
+.guardian-panel[open] {
+  animation: drawer-in var(--duration-base) var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guardian-panel[open] {
+    animation: none;
+  }
+}
+
+.guardian-panel-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.guardian-panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--divider);
+}
+
+.guardian-panel-header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.guardian-panel-header h2 {
+  margin: 0;
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.guardian-panel-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--p-text-sm);
+}
+
+.guardian-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-5);
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+
+/* Her messages are cards on paper, like the screens' other cards, not chat bubbles. */
+.guardian-message {
+  max-width: 92%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  border: 1px solid var(--divider);
+}
+
+.guardian-message p {
+  margin: 0;
+}
+
+.guardian-message .guardian-tip {
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.guardian-panel-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--divider);
+}
+
+.guardian-call-note {
+  margin: 0;
+  text-wrap: pretty;
+}

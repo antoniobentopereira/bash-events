@@ -26,7 +26,7 @@ export type PaymentStatus = "Payment due" | "Up to date" | "Paid in full" | "Inc
 export type PaymentMode = "Automatic" | "Ask me first" | "Pay everything now";
 export const PAYMENT_MODES: PaymentMode[] = ["Automatic", "Ask me first", "Pay everything now"];
 /** Open: shown with Apply. Applied: Ana pressed Apply but has not picked the smaller Package yet. Done: it is picked. */
-export type GuardianTipStatus = "Open" | "Applied" | "Done";
+export type GuardianTipStatus = "Open" | "Applied" | "Done" | "Kept";
 
 interface FeatureEntry {
   name: string;
@@ -761,9 +761,15 @@ export function venueName(state: EventState): string {
   return getFeatures(state).find((f) => f.category === "venue")?.supplier.name ?? "the venue";
 }
 
-/** Done as soon as the sound supplier's smaller Package is the chosen one, however Ana got there. */
+/**
+ * Done as soon as the sound supplier's smaller Package is the chosen one, however Ana got there;
+ * Kept once Sound is requested with any other Package (Ana kept what she had).
+ */
 export function guardianTipStatus(state: EventState): GuardianTipStatus {
   if (state.features[GUARDIAN_TIP.featureId].packageId === GUARDIAN_TIP.packageId) return "Done";
+  // Sound is requested with another Package: the choice is locked, so the tip can no longer apply.
+  const sound = state.features[GUARDIAN_TIP.featureId];
+  if (!sound.includedWithVenue && sound.status !== "Not booked") return "Kept";
   return state.guardianTipApplied ? "Applied" : "Open";
 }
 
@@ -771,6 +777,13 @@ export function guardianTipStatus(state: EventState): GuardianTipStatus {
 export function guardianTipSaving(): number {
   const draft = DRAFT_FEATURES.find((f) => f.id === GUARDIAN_TIP.featureId)!;
   return packageById(draft.packageId).price - packageById(GUARDIAN_TIP.packageId).price;
+}
+
+/** What the tip suggests, named as screens do ("Onda Sonora, Small system"), for the sign-all note. */
+export function guardianTipOffer(): { name: string; package: string; saving: number } {
+  const pack = packageById(GUARDIAN_TIP.packageId);
+  const supplier = supplierOf(GUARDIAN_TIP.featureId as CategoryId, false, GUARDIAN_TIP.packageId);
+  return { name: supplier.name, package: pack.name, saving: guardianTipSaving() };
 }
 
 /** How screens name a supplier and Package: the supplier, plus the Package where it sells more than one. */

@@ -1,13 +1,21 @@
-import { PenLine, X } from "lucide-react";
+import { PenLine, Sparkles, X } from "lucide-react";
 import { useId, useRef } from "react";
-import { CANCELLATION_RULES, ORGANISER_NAME } from "../data";
+import { CANCELLATION_RULES, GUARDIAN, GUARDIAN_TIP, ORGANISER_NAME } from "../data";
 import { formatLongDate } from "../dates";
-import { contractsToSign, getToday, reviewAndSignAll } from "../event-state/eventState";
+import {
+  contractsToSign,
+  getFeature,
+  getToday,
+  guardianTipOffer,
+  guardianTipStatus,
+  reviewAndSignAll,
+} from "../event-state/eventState";
 import { act, useEventState } from "../event-state/store";
 import { formatMoney } from "../format";
 import { useActionPointTarget } from "../tour/tourStore";
 import { announce } from "../ui/Announcer";
 import { describeRule } from "./contractTerms";
+import { useOpenGuardianPanel } from "./GuardianPanel";
 
 /**
  * "Review and sign all": a button that opens one summary of every contract Ana's agent prepared
@@ -18,6 +26,8 @@ import { describeRule } from "./contractTerms";
 export function SignAllButton({ primary = false, afterSign }: { primary?: boolean; afterSign: () => void }) {
   const state = useEventState();
   const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const openGuardianPanel = useOpenGuardianPanel();
   const titleId = useId();
   const summaryId = useId();
   const sharedId = useId();
@@ -34,6 +44,16 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   const withSinal = contracts.some((f) => f.requiresSinal);
   const withoutSinal = contracts.some((f) => !f.requiresSinal);
 
+  // While Juliana's tip is Open, signing books the Large system: say so, and let Ana see the tip first.
+  const tipOpen = guardianTipStatus(state) === "Open";
+  const offer = guardianTipOffer();
+  const soundNow = getFeature(state, GUARDIAN_TIP.featureId);
+
+  function seeTip() {
+    dialog.current?.close();
+    openGuardianPanel(opener.current);
+  }
+
   function sign() {
     act(reviewAndSignAll);
     dialog.current?.close();
@@ -44,6 +64,7 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
   return (
     <>
       <button
+        ref={opener}
         type="button"
         className={[primary && "btn-primary", ringed && "choice-target"].filter(Boolean).join(" ") || undefined}
         aria-haspopup="dialog"
@@ -74,6 +95,22 @@ export function SignAllButton({ primary = false, afterSign }: { primary?: boolea
               Close
             </button>
           </header>
+
+          {tipOpen && (
+            <div className="sign-all-tip">
+              <p>
+                <Sparkles size={16} aria-hidden="true" />
+                <span>
+                  {GUARDIAN.name} suggested {offer.name}'s {offer.package} (saves{" "}
+                  <span className="numbers">{formatMoney(offer.saving)}</span>). Signing now books the{" "}
+                  {soundNow.package.name}.
+                </span>
+              </p>
+              <button type="button" className="btn-small" onClick={seeTip}>
+                See the tip first
+              </button>
+            </div>
+          )}
 
           <div className="sign-all-body">
             <section className="sign-all-shared" aria-labelledby={sharedId}>

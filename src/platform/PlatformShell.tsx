@@ -10,9 +10,19 @@ import { useEventState } from "../event-state/store";
 import { TourButton, TourController } from "../tour/Tour";
 import { Announcer } from "../ui/Announcer";
 import { DemoControl, DemoHelpers, MENU_SHEET_ID, SHEET_HELPERS } from "./DemoControl";
+import { GuardianPanelProvider } from "./GuardianPanel";
 import { Sidebar } from "./Sidebar";
 
+/** The Guardian panel is available from every Platform screen, so its provider wraps the whole shell. */
 export default function PlatformShell() {
+  return (
+    <GuardianPanelProvider>
+      <Shell />
+    </GuardianPanelProvider>
+  );
+}
+
+function Shell() {
   const today = getToday(useEventState());
   const { pathname } = useLocation();
   const navigate = useNavigate();
