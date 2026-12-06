@@ -8,11 +8,13 @@
 
 **Blocked by:** 50 (Home, first half)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Studio band looks like a professional tool, with the venue swappable for a render
-- [ ] Money, Guardian, who uses Bash, numbers and red closing band built from the copy doc
-- [ ] At most one red band; responsive and reduced motion checked by looking
-- [ ] `npm run build` passes
+- [x] Studio band looks like a professional tool, with the venue swappable for a render
+- [x] Money, Guardian, who uses Bash, numbers and red closing band built from the copy doc
+- [x] At most one red band; responsive and reduced motion checked by looking
+- [x] `npm run build` passes
 
 ## Comments
+
+- 2026-12-06 (done): Studio band in `src/site/StudioFrame.tsx`: the venue (an SVG isometric massing model, `MassingVenue`) and the overlays (SVG contours, flows and measures; HTML tags placed with `at()`) are separate layers over a fixed 840:580 stage; the overlay anchors live in `OVERLAY`, in the venue's metres, so ticket 56 passes the render as `venue` and moves anchors only if its framing differs. Money in `WalletFlow.tsx` (all figures derived: 1,200 x R$80 = R$96,000; suppliers R$65,600; sinal R$13,120 paid, R$52,480 held; margin R$30,400; the last tickets tick in on view), Guardian in `GuardianThread.tsx`, the rest in `Home.tsx`. Event range: 15 anos (Studio), wedding (agent band), ticketed party (money), tennis tournament (Guardian), offsite and convention (Who cards). Band rhythm: Studio night, money paper, Guardian mist, who paper, numbers mist, closing red. No new tests (no new number logic beyond sums in the visuals). Code review (standards and spec) applied: Studio date set to Ana's party (Sat 21 Apr, 20:00 to 03:00), no full-strength teal or pink on light surfaces outside the sound heat map, no inset shadows, model colours named once, class names prefixed `site-studio-`/`site-guardian-` (the Platform already had `.guardian-message` and `.studio-stage`), `BandPoints` shared with the agent band. Not changed: the fixed nav over light and red bands (pre-existing; for ticket 57). Optional mysite sync not done.

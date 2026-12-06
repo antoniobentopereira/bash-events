@@ -52,6 +52,17 @@ export function Band({
   );
 }
 
+/** Short points on hairlines, beside or under a band's lead. */
+export function BandPoints({ points }: { points: string[] }) {
+  return (
+    <ul className="band-points">
+      {points.map((point) => (
+        <li key={point}>{point}</li>
+      ))}
+    </ul>
+  );
+}
+
 /** The arched card: a doorway-shaped panel (round top, card corners below) for one idea told in a few lines. */
 export function ArchedCard({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={["arched-card", className].filter(Boolean).join(" ")}>{children}</div>;

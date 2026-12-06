@@ -1,12 +1,19 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { Briefcase, Cake, Landmark, Speaker, Ticket, type LucideIcon } from "lucide-react";
 import { AgentDraftVisual } from "./AgentDraft";
-import { ArchedCard, Band, TakeTourLink } from "./blocks";
+import { ArchedCard, Band, BandPoints, TakeTourLink } from "./blocks";
 import { FilmBand } from "./FilmBand";
+import { GuardianThreadVisual } from "./GuardianThread";
 import { HeroStage } from "./HeroStage";
+import { StudioVisual } from "./StudioFrame";
+import { WalletFlowVisual } from "./WalletFlow";
 
 /*
  * The Site's Home (stage 6). Words from docs/site-copy.md, "1. Home"; styles in src/styles/home.css.
- * Ticket 50 builds the first half: hero, arched card, film, brand line, the agent drafts it.
+ * Ticket 50 built the first half (hero, arched card, film, brand line, the agent drafts it); ticket 51 the
+ * second (3D Studio, money, Guardian, who uses Bash, numbers, the closing red band).
+ * Band rhythm: night, mist, paper, night, paper, night, paper, mist, paper, mist, red, then the night footer.
  */
 export function SiteHome() {
   return (
@@ -33,6 +40,12 @@ export function SiteHome() {
       <FilmBand />
       <BrandLineBand />
       <AgentBand />
+      <StudioBand />
+      <MoneyBand />
+      <GuardianBand />
+      <WhoBand />
+      <NumbersBand />
+      <ClosingBand />
     </>
   );
 }
@@ -100,12 +113,132 @@ function AgentBand() {
         </>
       }
     >
-      <ul className="agent-points">
-        {AGENT_POINTS.map((point) => (
-          <li key={point}>{point}</li>
+      <BandPoints points={AGENT_POINTS} />
+      <AgentDraftVisual />
+    </Band>
+  );
+}
+
+const STUDIO_POINTS = ["Day, sunset or night, from any seat in the room.", "Feasibility checked before anyone signs.", "Suppliers comment on the model, not in a chat."];
+
+/** The 3D Studio on night blue: the words above, the Studio frame across the band below. */
+function StudioBand() {
+  return (
+    <Band
+      tone="night"
+      className="band-studio"
+      title="See the party before you pay for it."
+      lead="Every venue on Bash has a venue twin: a measured, photoreal copy of the real room. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach."
+    >
+      <BandPoints points={STUDIO_POINTS} />
+      <StudioVisual />
+    </Band>
+  );
+}
+
+const MONEY_POINTS = ["Held safely, released on milestones.", "Pay by hand, on a schedule, or let Bash pay for you.", "No Pix on trust. Ever."];
+
+/** Money: the Wallet on the left, the words on the right (mirrors the agent band). */
+function MoneyBand() {
+  return (
+    <Band
+      tone="paper"
+      align="end"
+      className="band-split band-split-mirror band-money"
+      title="Money that waits for the work."
+      lead="Money goes into the event's Wallet once. It leaves when the work is done: a sinal to hold the date, the rest on the milestones in the contract. Suppliers can see their money is there. You can take back what isn't committed, any time. Selling tickets? Ticket money lands in the same Wallet and pays the suppliers."
+    >
+      <BandPoints points={MONEY_POINTS} />
+      <WalletFlowVisual />
+    </Band>
+  );
+}
+
+const GUARDIAN_POINTS = [
+  "A named Guardian on events above R$50k; a team on Business and Enterprise.",
+  "The ops centre covers nights and weekends.",
+  "Included on every plan, Personal too.",
+];
+
+function GuardianBand() {
+  return (
+    <Band
+      tone="mist"
+      className="band-split band-guardian"
+      title="A person answers for it."
+      lead="AI does the work. People own the outcome. Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice."
+    >
+      <BandPoints points={GUARDIAN_POINTS} />
+      <GuardianThreadVisual />
+    </Band>
+  );
+}
+
+/** Who uses Bash, by size: each card's scale bar is on a log scale from 1 to 10,000. */
+const PEOPLE: { name: string; line: string; why: string; scale: number; unit: string; Icon: LucideIcon }[] = [
+  { name: "Ana, mother.", line: "A festa de 15 anos for 250 guests in Barra.", why: "She sees the party before paying and has one person to call.", scale: 250, unit: "guests", Icon: Cake },
+  { name: "Lucas, producer.", line: "Monthly parties for 800 to 2,000 people.", why: "Ticket money pays his suppliers; he sees his margin live.", scale: 2_000, unit: "a night", Icon: Ticket },
+  { name: "Fernanda, executive assistant.", line: "Offsites for 150 at a fintech.", why: "Her company agent books them within policy, invoices included.", scale: 150, unit: "people", Icon: Briefcase },
+  { name: "Marcos, sound and lighting.", line: "A gear warehouse in Jacarepaguá.", why: "Prepaid bookings instead of 40 quotes a week.", scale: 60, unit: "bookings a year", Icon: Speaker },
+  { name: "A convention promoter.", line: "10,000 visitors a day, hundreds of suppliers.", why: "One system for zoning, permits, exhibitors and money.", scale: 10_000, unit: "a day", Icon: Landmark },
+];
+
+function WhoBand() {
+  return (
+    <Band tone="paper" className="band-who" title="Every size, one place." lead="Bash enters by size, not type. The same tools run a backyard birthday and a convention.">
+      <ul className="who-cards">
+        {PEOPLE.map(({ name, line, why, scale, unit, Icon }) => (
+          <li key={name} className="who-card">
+            <Icon size={22} strokeWidth={1.5} className="who-icon" aria-hidden="true" />
+            <p className="who-scale">
+              <span className="who-number">{scale.toLocaleString("en-US")}</span> {unit}
+            </p>
+            <span className="who-bar" aria-hidden="true">
+              <span style={{ "--share": Math.log10(scale) / 4 } as CSSProperties} />
+            </span>
+            <h3>{name}</h3>
+            <p className="who-line">{line}</p>
+            <p className="who-why">{why}</p>
+          </li>
         ))}
       </ul>
-      <AgentDraftVisual />
+    </Band>
+  );
+}
+
+const FIGURES = [
+  { figure: "R$8 billion", label: "booked in 2034" },
+  { figure: "110,000", label: "events a year" },
+  { figure: "38,000", label: "verified venues and suppliers" },
+  { figure: "6 in 10", label: "bookings start with an agent" },
+  { figure: "Every event", label: "has a person who answers for it", words: true },
+];
+
+function NumbersBand() {
+  return (
+    <Band tone="mist" className="band-numbers" title="Bash today.">
+      <dl className="numbers">
+        {FIGURES.map((item) => (
+          <div key={item.figure} className={item.words ? "numbers-words" : undefined}>
+            <dt>{item.figure}</dt>
+            <dd>{item.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </Band>
+  );
+}
+
+/** The page's one red band. */
+function ClosingBand() {
+  return (
+    <Band tone="red" className="band-closing" title="Your next event starts here." lead="Open Bash, or take a guided tour through a real party.">
+      <div className="closing-actions">
+        <Link to="/sign-in" className="btn site-pill site-pill-light">
+          Open Bash
+        </Link>
+        <TakeTourLink className="btn-on-dark" />
+      </div>
     </Band>
   );
 }

@@ -211,19 +211,6 @@
   font-size: clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.agent-points {
-  display: grid;
-  gap: var(--space-3);
-  margin: var(--space-6) 0 var(--space-7);
-  padding: 0;
-  list-style: none;
-}
-
-.agent-points li {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
-
 @media (min-width: 60rem) {
   .band-agent .band-inner {
     align-items: start;
@@ -247,9 +234,10 @@
     display: contents;
   }
 
-  .agent-points {
+  .band-agent .band-points {
     grid-column: 1 / span 5;
     grid-row: 3;
+    margin-top: var(--space-6);
     margin-bottom: 0;
   }
 
@@ -635,4 +623,1249 @@
   .agent-visual.reveal .agent-budget-fill {
     scale: var(--share) 1;
   }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Home, second half (ticket 51): the 3D Studio, money, the Guardian, who uses Bash, the numbers and
+ * the closing red band.
+ * ---------------------------------------------------------------------------------------------- */
+
+/* Three points on hairlines (BandPoints): beside the visual in the agent, money and Guardian bands, across the band in the Studio band. */
+.band-points {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+}
+
+.band-points li {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+
+.band-mist .band-points li {
+  border-top-color: var(--grey-300);
+}
+
+.band-night .band-points li {
+  border-top-color: var(--border-on-dark);
+  color: var(--mist);
+}
+
+/*
+ * Split bands (money, Guardian): words on five columns, the visual on six, from 60rem. The mirror puts
+ * the visual first (columns 1 to 6) and the words on 8 to 12. One column below 60rem, visual last.
+ */
+.band-split .band-title {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 60rem) {
+  .band-split .band-inner {
+    align-items: start;
+  }
+
+  .band-split .band-title,
+  .band-split .band-lead,
+  .band-split .band-points {
+    grid-column: 1 / span 5;
+  }
+
+  .band-split .band-title {
+    grid-row: 1;
+  }
+
+  .band-split .band-lead {
+    grid-row: 2;
+  }
+
+  .band-split .band-body {
+    display: contents;
+  }
+
+  /* The points follow the lead, as in the agent band. */
+  .band-split .band-points {
+    grid-row: 3;
+    margin-top: var(--space-6);
+    margin-bottom: 0;
+  }
+
+  .band-split .visual-card {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 4;
+  }
+
+  .band-split-mirror .band-title,
+  .band-split-mirror .band-lead,
+  .band-split-mirror .band-points {
+    grid-column: 8 / -1;
+  }
+
+  .band-split-mirror .visual-card {
+    grid-column: 1 / span 6;
+  }
+}
+
+/* --- 3D Studio band: the words, three points across, then the Studio frame across the band --- */
+.band-studio .band-title {
+  font-size: clamp(2.5rem, 5.4vw, 5rem);
+}
+
+@media (min-width: 48rem) {
+  .band-studio .band-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+}
+
+.site-studio-visual .visual-card-frame {
+  padding: 0;
+  font-size: var(--p-text-sm);
+}
+
+/* :where() keeps these resets weaker than any class below. */
+:where(.site-studio-visual) p,
+:where(.site-studio-visual) ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-studio-app {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The toolbar: the event on the left, three groups of small pills. */
+.site-studio-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.site-studio-title {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  line-height: 1.25;
+}
+
+.site-studio-title strong {
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.site-studio-title span {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.site-studio-group {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.site-studio-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.875rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-pill);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.site-studio-tool.is-on {
+  border-color: var(--deep-blue);
+  background: var(--tint-mist);
+}
+
+.site-studio-tool-icon {
+  padding: 0;
+  width: 1.875rem;
+  justify-content: center;
+}
+
+.site-studio-tool-main {
+  border-color: var(--night-blue);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+/* The body: layers, the canvas, the checks. Panels drop under the canvas when the frame is narrow. */
+.site-studio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Under 64rem the canvas comes first, the panels under it. */
+.site-studio-stage {
+  order: -1;
+  position: relative;
+  aspect-ratio: 840 / 580;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.site-studio-venue,
+.site-studio-overlay,
+.site-studio-tags {
+  position: absolute;
+  inset: 0;
+}
+
+.site-studio-venue > svg,
+.site-studio-venue > img,
+.site-studio-overlay {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.site-studio-venue > img {
+  object-fit: cover;
+}
+
+.site-studio-panel {
+  padding: var(--space-4);
+}
+
+.site-studio-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.site-studio-layers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  align-content: start;
+  border-top: 1px solid var(--divider);
+}
+
+.site-studio-layers .site-studio-panel-head {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.site-studio-layer-name {
+  margin-bottom: var(--space-1);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.site-studio-layer-group li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 3px;
+  color: var(--grey-600);
+}
+
+.site-studio-layer-group li.is-on {
+  color: var(--ink);
+}
+
+.site-studio-layer-group li.is-on svg {
+  color: var(--deep-blue);
+}
+
+.site-studio-checks {
+  border-top: 1px solid var(--divider);
+}
+
+.site-studio-checks li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+  line-height: 1.35;
+}
+
+.site-studio-checks li svg {
+  margin-top: 1px;
+  color: var(--deep-blue);
+}
+
+.site-studio-checks li span {
+  display: flex;
+  flex-direction: column;
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.site-studio-checks li strong {
+  color: var(--ink);
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.site-studio-checks-all {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--tint-teal);
+  font-weight: var(--weight-medium);
+}
+
+@container (min-width: 64rem) {
+  .site-studio-body {
+    grid-template-columns: 11rem minmax(0, 1fr) 14rem;
+  }
+
+  .site-studio-stage {
+    order: 0;
+  }
+
+  .site-studio-layers {
+    display: block;
+    border-top: 0;
+    border-right: 1px solid var(--divider);
+  }
+
+  .site-studio-layers .site-studio-panel-head {
+    margin-bottom: var(--space-3);
+  }
+
+  .site-studio-layer-group + .site-studio-layer-group {
+    margin-top: var(--space-4);
+  }
+
+  .site-studio-checks {
+    border-top: 0;
+    border-left: 1px solid var(--divider);
+  }
+}
+
+@container (min-width: 36rem) and (max-width: 63.99rem) {
+  .site-studio-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .site-studio-stage {
+    grid-column: 1 / -1;
+  }
+
+  .site-studio-checks {
+    border-left: 1px solid var(--divider);
+  }
+}
+
+/*
+ * The massing model: one matte colour per part, the side faces a step and two darker. Colours as the
+ * Platform's 3D Studio (DESIGN.md): the floor a step greyer than paper, the decoration in the party's
+ * blush and gold.
+ */
+.site-studio-visual {
+  --model-floor: #eef2f8;
+  --model-blush: #e3aeb0;
+  --model-gold: #c9a45c;
+}
+
+.iso-box {
+  --c: var(--white);
+  stroke: var(--grey-300);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+.iso-top {
+  fill: var(--c);
+}
+
+.iso-right {
+  fill: color-mix(in srgb, var(--c) 90%, var(--night-blue));
+}
+
+.iso-front {
+  fill: color-mix(in srgb, var(--c) 82%, var(--night-blue));
+}
+
+.tone-floor {
+  --c: var(--model-floor);
+}
+
+.tone-mist {
+  --c: var(--mist);
+}
+
+.tone-deep {
+  --c: var(--deep-blue);
+  stroke: var(--deep-blue);
+}
+
+.tone-night {
+  --c: var(--night-blue);
+  stroke: var(--night-blue);
+}
+
+.tone-blue {
+  --c: var(--world-blue);
+  stroke: var(--world-blue);
+}
+
+.tone-pink {
+  --c: var(--model-blush);
+  stroke: color-mix(in srgb, var(--model-blush) 85%, var(--night-blue));
+}
+
+.tone-gold {
+  --c: var(--model-gold);
+  stroke: color-mix(in srgb, var(--model-gold) 85%, var(--night-blue));
+}
+
+/* Overlays. Sound coverage: four stepped contours, loudest (pink) at the dance floor, quietest (teal). */
+.site-studio-sound-0 {
+  fill: var(--teal);
+  background: var(--teal);
+}
+
+.site-studio-sound-1 {
+  fill: var(--yellow);
+  background: var(--yellow);
+}
+
+.site-studio-sound-2 {
+  fill: var(--peach);
+  background: var(--peach);
+}
+
+.site-studio-sound-3 {
+  fill: var(--pink);
+  background: var(--pink);
+}
+
+.site-studio-sound ellipse {
+  opacity: 0.28;
+}
+
+.site-studio-flows polyline {
+  fill: none;
+  stroke: var(--deep-blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.04 0.03;
+}
+
+.site-studio-arrowhead {
+  fill: var(--deep-blue);
+}
+
+.site-studio-measures line {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.site-studio-leader line {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.site-studio-leader circle {
+  fill: var(--white);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Tags: HTML over the drawing, centred on their anchor, so they stay readable at any size. */
+.site-studio-tags > * {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.site-studio-tag {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.site-studio-tag-measure {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-studio-tag-circuit {
+  padding: var(--space-2) var(--space-3);
+  border-color: var(--ink);
+  border-radius: var(--radius-input);
+}
+
+.site-studio-meter {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+}
+
+.site-studio-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--deep-blue);
+  scale: var(--share) 1;
+  transform-origin: left;
+}
+
+.site-studio-tag-exit {
+  border-color: var(--deep-blue);
+  background: var(--deep-blue);
+  color: var(--white);
+}
+
+.site-studio-legend-flow {
+  margin-top: var(--space-2);
+}
+
+/* The legend keeps the canvas's top left corner, whatever the venue under it. */
+.site-studio-tags > .site-studio-legend {
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  translate: none;
+  font-size: var(--p-text-xs);
+}
+
+.site-studio-legend-scale {
+  display: flex;
+  width: 8rem;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.site-studio-legend-scale span {
+  flex: 1;
+  opacity: 0.6;
+}
+
+.site-studio-legend-ends {
+  display: flex;
+  justify-content: space-between;
+  width: 8rem;
+  color: var(--grey-600);
+  font-family: var(--font-numbers);
+}
+
+.site-studio-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  translate: -0.9rem -0.9rem;
+}
+
+.site-studio-comment-pin {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--white);
+  border-radius: 50% 50% 50% 4px;
+  background: var(--violet);
+  color: var(--white);
+  font-size: 0.625rem;
+  font-weight: var(--weight-semibold);
+}
+
+.site-studio-comment-text {
+  display: flex;
+  flex-direction: column;
+  max-width: 13rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  color: var(--grey-700);
+  font-size: var(--p-text-xs);
+  line-height: 1.35;
+}
+
+.site-studio-comment-text strong {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+/* On a small canvas the drawing carries the overlays alone: the wordy tags step back. */
+@container (max-width: 40rem) {
+  .site-studio-tags > .site-studio-comment .site-studio-comment-text,
+  .site-studio-tags > .site-studio-legend {
+    display: none;
+  }
+
+  .site-studio-tag {
+    font-size: 0.625rem;
+  }
+}
+
+/*
+ * The build, once, as the Studio scrolls into view: the contours spread from the dance floor, the crowd
+ * flows draw towards the exits, then the tags land. Never under reduced motion.
+ */
+.site-studio-visual.reveal .site-studio-sound {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.site-studio-visual.reveal .site-studio-flows polyline {
+  stroke-dasharray: 0 1;
+}
+
+.site-studio-visual.reveal .site-studio-tags > *,
+.site-studio-visual.reveal .site-studio-leader,
+.site-studio-visual.reveal .site-studio-checks li {
+  opacity: 0;
+}
+
+.site-studio-visual.reveal.is-revealed .site-studio-sound {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 900ms var(--ease-reveal) 400ms,
+    scale 1400ms var(--ease-reveal) 400ms;
+}
+
+.site-studio-visual.reveal.is-revealed .site-studio-flows polyline {
+  stroke-dasharray: 0.04 0.03;
+  animation: site-studio-flow-draw 1100ms var(--ease-reveal) both;
+  animation-delay: calc(900ms + var(--i) * 150ms);
+}
+
+@keyframes site-studio-flow-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+.site-studio-visual.reveal.is-revealed .site-studio-tags > *,
+.site-studio-visual.reveal.is-revealed .site-studio-leader {
+  opacity: 1;
+  transition: opacity 500ms var(--ease-reveal) 1500ms;
+}
+
+.site-studio-visual.reveal.is-revealed .site-studio-checks li {
+  opacity: 1;
+  transition: opacity 400ms var(--ease-reveal);
+  transition-delay: calc(1700ms + var(--i) * 120ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-studio-visual.reveal .site-studio-sound,
+  .site-studio-visual.reveal .site-studio-tags > *,
+  .site-studio-visual.reveal .site-studio-leader,
+  .site-studio-visual.reveal .site-studio-checks li {
+    opacity: 1;
+    scale: none;
+  }
+
+  .site-studio-visual.reveal .site-studio-flows polyline {
+    stroke-dasharray: 0.04 0.03;
+    animation: none;
+  }
+}
+
+/* --- Money: Lucas's Wallet, at Platform size in a paper card --- */
+.wallet-visual .visual-card-frame,
+.site-guardian-visual .visual-card-frame {
+  padding: clamp(var(--space-4), 3cqi, var(--space-6));
+  background: var(--paper);
+}
+
+:where(.wallet-visual, .site-guardian-visual) p {
+  margin: 0;
+}
+
+.wallet-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wallet-title,
+.site-guardian-title {
+  font-size: var(--p-text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.wallet-meta {
+  color: var(--grey-600);
+}
+
+.wallet-number {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.wallet-tickets,
+.wallet-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.wallet-box {
+  border-color: var(--night-blue);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.wallet-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.wallet-box .wallet-label,
+.wallet-note {
+  color: var(--mist);
+}
+
+.wallet-figure strong {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.wallet-tickets .wallet-number {
+  font-size: var(--p-text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.wallet-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--p-text-xs);
+}
+
+.wallet-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--grey-500);
+}
+
+.wallet-track {
+  display: block;
+  height: 0.375rem;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+}
+
+.wallet-fill {
+  display: block;
+  height: 100%;
+  background: var(--deep-blue);
+  scale: var(--share) 1;
+  transform-origin: left;
+  transition: scale var(--duration-base) var(--ease);
+}
+
+.wallet-suppliers {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.wallet-suppliers-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.wallet-auto {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.wallet-suppliers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wallet-suppliers li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--divider);
+}
+
+.wallet-supplier {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.wallet-supplier-name {
+  font-weight: var(--weight-medium);
+}
+
+.wallet-supplier-feature {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.wallet-amount {
+  font-size: var(--p-text-sm);
+}
+
+/* The milestone bar: three segments sized by their share; paid in teal, held in mist. */
+.wallet-milestones {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 3px;
+  height: 0.5rem;
+}
+
+/* One swatch look for the bar and its key: held is a mist tint with a hairline, paid is deep blue. */
+.wallet-milestones span,
+.wallet-key span::before {
+  border: 1px solid var(--grey-200);
+  border-radius: 2px;
+  background: var(--tint-mist);
+}
+
+.wallet-milestones span {
+  flex: var(--share);
+}
+
+.wallet-milestones span.is-paid,
+.wallet-key span.is-paid::before {
+  border-color: var(--deep-blue);
+  background: var(--deep-blue);
+}
+
+@container (min-width: 30rem) {
+  .wallet-suppliers li {
+    grid-template-columns: minmax(0, 1fr) 9rem auto;
+  }
+
+  .wallet-milestones {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.wallet-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+}
+
+.wallet-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wallet-key span::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.wallet-margin {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-teal);
+  font-weight: var(--weight-medium);
+}
+
+.wallet-margin strong {
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+/* --- Guardian: the tennis final's thread, at Platform size in a paper card --- */
+.site-guardian-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.site-guardian-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-guardian-live {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-red);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.site-guardian-alert {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--tint-yellow);
+}
+
+.site-guardian-alert p {
+  display: flex;
+  flex-direction: column;
+}
+
+.site-guardian-alert strong {
+  color: var(--ink);
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.site-guardian-message {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+}
+
+.site-guardian-avatar {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--deep-blue);
+  color: var(--white);
+  font-size: var(--p-text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.site-guardian-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.site-guardian-badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-mist);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.site-guardian-bubble {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--space-1) var(--radius-card) var(--radius-card) var(--radius-card);
+  background: var(--night-blue);
+  color: var(--white);
+  font-size: var(--p-text-md);
+  line-height: 1.4;
+}
+
+/* The timeline: times on the left, dots on a hairline, the last step solved in teal. */
+.site-guardian-steps {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  list-style: none;
+}
+
+.site-guardian-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem 1rem 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.site-guardian-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-2) + 1rem);
+  bottom: calc(-1 * var(--space-2) + 0.25rem);
+  left: calc(2.75rem + var(--space-3) + 0.5rem - 0.5px);
+  width: 1px;
+  background: var(--grey-200);
+}
+
+.site-guardian-time {
+  color: var(--grey-600);
+  font-family: var(--font-numbers);
+  font-size: var(--p-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.site-guardian-dot {
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1.25rem;
+}
+
+.site-guardian-dot:empty::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--grey-300);
+}
+
+.site-guardian-steps li.is-done .site-guardian-dot {
+  color: var(--deep-blue);
+}
+
+.site-guardian-steps li.is-done .site-guardian-step {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-teal);
+  font-weight: var(--weight-semibold);
+}
+
+/* The thread lands step by step as it scrolls into view; never under reduced motion. */
+.site-guardian-visual.reveal .site-guardian-alert,
+.site-guardian-visual.reveal .site-guardian-message,
+.site-guardian-visual.reveal .site-guardian-steps li {
+  opacity: 0;
+  translate: 0 var(--space-2);
+}
+
+.site-guardian-visual.reveal.is-revealed .site-guardian-alert,
+.site-guardian-visual.reveal.is-revealed .site-guardian-message,
+.site-guardian-visual.reveal.is-revealed .site-guardian-steps li {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 500ms var(--ease-reveal),
+    translate 600ms var(--ease-reveal);
+}
+
+.site-guardian-visual.reveal.is-revealed .site-guardian-alert {
+  transition-delay: 300ms;
+}
+
+.site-guardian-visual.reveal.is-revealed .site-guardian-message {
+  transition-delay: 800ms;
+}
+
+.site-guardian-visual.reveal.is-revealed .site-guardian-steps li {
+  transition-delay: calc(1300ms + var(--i) * 350ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-guardian-visual.reveal .site-guardian-alert,
+  .site-guardian-visual.reveal .site-guardian-message,
+  .site-guardian-visual.reveal .site-guardian-steps li {
+    opacity: 1;
+    translate: none;
+  }
+
+  .wallet-fill {
+    transition: none;
+  }
+}
+
+/* --- Who uses Bash: five white cards, each with its scale on a log bar from 1 to 10,000 --- */
+.who-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 75rem) {
+  .who-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.who-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+.who-icon {
+  color: var(--deep-blue);
+}
+
+.who-scale {
+  margin: var(--space-6) 0 var(--space-2);
+  color: var(--grey-600);
+  font-size: var(--s-text-sm);
+}
+
+.who-number {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-numbers);
+  font-size: var(--s-text-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.who-bar {
+  display: block;
+  height: 3px;
+  margin-bottom: var(--space-5);
+  background: var(--grey-100);
+}
+
+.who-bar span {
+  display: block;
+  height: 100%;
+  background: var(--night-blue);
+  scale: var(--share) 1;
+  transform-origin: left;
+}
+
+.who-card h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--s-text-base);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+
+.who-line {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.who-why {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+  color: var(--grey-700);
+  font-size: var(--s-text-sm);
+  line-height: 1.45;
+}
+
+/* --- Bash today: five figures in a row on hairlines (two columns on tablets, one on phones) --- */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-6) var(--space-5);
+  margin: 0;
+}
+
+.numbers > div {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--night-blue);
+}
+
+.numbers dt {
+  font-family: var(--font-numbers);
+  font-size: clamp(2.5rem, 3.3vw, 3.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.numbers .numbers-words dt {
+  font-family: var(--font-text);
+  letter-spacing: -0.02em;
+}
+
+.numbers dd {
+  margin: var(--space-2) 0 0;
+  color: var(--grey-700);
+  font-size: var(--s-text-base);
+  line-height: 1.35;
+}
+
+@media (min-width: 75rem) {
+  .numbers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* --- The closing red band: the title huge, the two ways in --- */
+.band-closing .band-title {
+  font-size: clamp(3rem, 7.4vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.band-closing .band-body {
+  margin-top: var(--space-7);
 }
