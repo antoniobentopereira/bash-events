@@ -8,11 +8,13 @@
 
 **Blocked by:** 51 (Home, second half); Antonio confirms the film production is done
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
-- [ ] Antonio confirmed the film is done and approved the prompts
+- [x] Antonio confirmed the film is done and approved the prompts
 - [ ] Renders generated, picked by Antonio, bundled as WebP
 - [ ] Overlays line up with the render; checked by looking
 - [ ] `npm run build` passes
 
 ## Comments
+
+- 2026-12-06: Film placed on Home (separate commit). Prompts 1 to 3 approved; 0.4 credits in the account, so renders run on the free unlimited allowance only. Job ids in `docs/status.md`.

@@ -2,6 +2,8 @@
 
 **Last updated:** 2026-12-06 (stage 7 grill, spec and tickets done; next: `implement` 58)
 
+**Ticket 56 in progress (2026-12-06).** The final film (from Antonio's Downloads, 86.2 s, 18 MB) is in `src/assets/film/` with `bash-film.en.vtt` made from the srt; the Home film band now plays it ("Play the film (1:26)"), committed. Antonio confirmed the film is done and approved all three render prompts (copy doc section 8). The account has 0.4 credits, so the renders run on the free unlimited allowance only (`use_unlim: true`; never credits). Jobs queued on Higgsfield: prompt 1 `a8da7001-b21b-48b5-8583-524563e9ddde`, prompt 3 `a9dd4acf-e304-4991-adde-204c685a7b14`; prompt 2 still to submit (max 2 concurrent jobs). Next: wait for them, Antonio picks, WebP under 200 KB in `src/assets/studio/`, pass it as `venue` to `StudioVisual` and move the anchors in `OVERLAY` until the overlays sit on the render.
+
 **Side task (2026-12-06): Bash brand film, done.** 86 s brand film in `.scratch/film/bash-film.mp4` with `bash-film.en.srt`; decisions and how it was made in `docs/film.md`. Next: place it on the landing page in stage 6 (Site pages).
 ## Now
 
