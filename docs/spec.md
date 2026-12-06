@@ -15,6 +15,8 @@ A static Demo with two connected parts:
 
 Inside the Platform, a **Take the tour** button starts the **Tour**: a predefined route through the real Platform screens that tells Ana's story from her Agent's draft to the party night and its finalisation. The visitor moves it on with Next; it waits at three **Choice points** (venue, the Guardian's tip, payment mode), where the visitor decides, and at **Action points** (sign, fund, pay sinais, approve payments), where the visitor does the step themselves. The visitor's choices carry through to every later screen. The visitor can leave the Tour at any time, explore freely, and continue the Tour later.
 
+Since stage 6, the Site presents the full Bash of 2035 (more than the Platform's one event shows), with its own coded product visuals.
+
 Since stage 5, "View in Studio" opens the **3D Studio**: the chosen venue's **Venue twin** with the event's features placed in it, seen in 3D at night or by day, read from the same event state.
 
 All data is fake and lives in the frontend. Ana's event, its Event features and their statuses live in one **event state** module that both the screens and the Tour change only through its actions.
@@ -161,7 +163,7 @@ All data is fake and lives in the frontend. Ana's event, its Event features and 
 110. As an evaluator, I want each change of scene to be built by cursors (Agent cursors drop a brief, the Bash swarm builds the venue piece by piece in blueprint wireframe, and only when the whole build is done does it turn into the complete, solid scene, as a Guardian cursor gives the final tick), so that I understand "AI plans, Bash makes it real, and a human answers for it" without reading.
 111. As an evaluator, I want the camera to zoom out as events grow, and the characters to shrink into crowds of dots streaming through the gates, so that I feel the scale Bash handles.
 112. As an evaluator, I want the rest of the landing to continue with smooth scroll animations and view changes, so that the story keeps flowing below the hero.
-113. As an evaluator, I want the Site to show real Platform screens in clean cards, so that what the Site promises is exactly what the Platform does.
+113. As an evaluator, I want the Site to show the Bash of 2035 in clean, contained product visuals (idealised 2035 screens coded for the Site, not Demo screenshots or frozen Demo components), so that I picture the full state-of-the-art product, not one demo event. *(Revised in the stage 6 grill.)*
 114. As an evaluator, I want How it works, Pricing, Our story and For agents to keep the same fun feel while staying clean and informative, so that I can actually learn from them.
 
 ### Platform depth (added in the stage 4 grill)
@@ -333,6 +335,42 @@ Release 4c (added in the 4c grill)
 241. As Ana, I want the Studio preview card to name my venue and show it ("Casa Amendoeira in 3D, with 9 of your 14 features", with a still picture), so that I know what the Studio will show.
 242. As Antonio, I want the 3D code to load only when the Studio opens, so that the rest of the Platform stays fast.
 
+### Site pages (added in the stage 6 grill)
+
+243. As an evaluator, I want every Site page to describe the full Bash of 2035, more than the Platform's one event shows, so that I see the whole company; the Platform stays Ana's event, with its existing "coming soon" states for the rest.
+244. As an evaluator, I want a discreet line in the footer of every page saying Bash is a fictional company imagined for 2035, a case study by Antonio Bento for Norte Ventures Compass, so that nobody mistakes it for a real company while the fiction holds everywhere else.
+245. As an evaluator, I want Bash's 2035 figures stated as present-day facts, so that the Site reads like a real company's site.
+246. As an evaluator, I want real-world evidence (Abrape, Cvent, The Knot and the like) only on Our story, cited, as "the 2027 problem", so that the fiction and the facts stay apart.
+247. As an evaluator, I want a "Take the tour" button beside "Open Bash" in the Home hero, the closing band and the footer, which signs in as Ana and starts the Tour, so that I reach the guided path in one click.
+248. As an evaluator, I want sections to ease in gently as I scroll, and to appear instantly under reduced motion, so that the Site feels alive without getting in my way.
+249. As an evaluator, I want the Home hero, then an arched paper card that states the problem in one line and gives three beats (AI plans, Bash makes it real, a person answers for it), so that I get the thesis in seconds.
+250. As an evaluator, I want a film band on Home with Bash's 90 second brand film (play on demand, poster first), so that I can watch the company's story; until the file exists, a styled "film coming soon" poster, never a broken player.
+251. As an evaluator, I want "AI plans. Bash makes it real." in huge type on its own night blue band, with "And a person answers for it." below, so that the brand line sticks.
+252. As an evaluator, I want Home bands on the agent drafting the event, the 3D Studio, money that waits for the work and the person who answers for it, each with one product visual, so that I see the four things Bash does differently.
+253. As an evaluator, I want the Home 3D Studio band to look like a state-of-the-art professional tool (a photoreal render of a venue ready for a party, with measurements, a circuit's amps, sound coverage, crowd flow and a layers panel over it), so that "see it before you pay" is believable.
+254. As an evaluator, I want a "Who uses Bash" band with Ana, Lucas, Fernanda, Marcos and the convention promoter, each with its scale, so that I see Bash serves events of every size.
+255. As an evaluator, I want a short band of Bash's numbers in 2035, so that I see the company's scale.
+256. As an evaluator, I want Home to end on the page's one red band with "Open Bash" and "Take the tour", so that I know what to do next.
+257. As an evaluator, I want the Site's visuals to show a range of events (Ana's 15 anos, a wedding, a company offsite, a ticketed party, a tennis tournament, a convention), so that I believe Bash enters by size, not type.
+258. As an evaluator, I want How it works organised by the five Event phases (Plan, Book, Pay, Run, Wrap up), with what the agent, the Guardian and the suppliers do in each, so that the page matches the Platform's sidebar.
+259. As an evaluator, I want the Plan band to show brief from anything, date intelligence, the photoreal 3D Studio, feasibility checks (power, exits, capacity, floor load, sound coverage and a neighbour-noise check) and crowd flow simulation, so that I see planning in 2035.
+260. As an evaluator, I want the Book band to show agent-to-agent negotiation within the Mandate, the requirements graph (suppliers checked against each other and the venue) and one signature in plain language with change orders that cascade, so that I see booking without WhatsApp.
+261. As an evaluator, I want the Pay band to show the protected wallet, chip in (family and friends add money by link) and insurance at checkout, so that I see money that waits for the work.
+262. As an evaluator, I want the Run band to show the live run sheet with live supplier arrival, the 24/7 ops centre with replacements, the guest concierge and QR check-in, so that I see the night covered.
+263. As an evaluator, I want the Wrap up band to show proof of delivery with protected disputes, ratings that can't be faked, plan it again and Event memory, so that I see how an event closes and feeds the next one.
+264. As an evaluator, I want a closing suppliers band on How it works (calendar sync, price rules, quote assistant, scans and a verified badge, crew scheduling, advances, a shared gear pool), so that I see Bash has two sides.
+265. As an evaluator, I want Pricing to show the three Bash plans (Personal free, Business from R$1,500 a month, Enterprise custom) as cards, so that I see who pays what.
+266. As an evaluator, I want a "How Bash earns" band that is open about the supplier commission inside prices (12%, 10% verified or high volume, about 5% on a supplier's own repeat clients) and the 0 to 5% ticket fee, so that I trust the model.
+267. As an evaluator, I want a worked example with Ana's party (no fee for Ana, the commission suppliers paid Bash), supplier pricing and a short FAQ on Pricing, so that the numbers are concrete.
+268. As an evaluator, I want Our story to open with why Bash exists (the WhatsApp and Pix-on-trust world of 2027, with cited real-world evidence), so that I understand the problem it solved.
+269. As an evaluator, I want a vertical timeline from January 2027 to 2035 with about 40 milestones (month, tag, one line), the year staying in view as I scroll, and big moments marked by coded objects, so that I believe the path to 2035.
+270. As an evaluator, I want Our story to end with Bash in 2035 in numbers and its six principles, so that I see what it became and what it stands for.
+271. As an evaluator, I want For agents to read like a developer landing page: a hero line, a static example MCP session clearly marked as an example (an agent searches venues, places a request and signs within its Mandate), the capabilities, Mandates and machine-readable Venue twins, so that I understand why agents are Bash's fastest-growing customers.
+272. As an evaluator, I want "Read the docs" and "Get an API key" to open a coming-soon note, so that nothing is a dead end.
+273. As an evaluator, I want a real Site footer (wordmark, the five pages, Open Bash, Take the tour, the cities Bash runs in, the fiction note, the link back to antoniobento.me), so that the Site feels complete.
+274. As Antonio, I want all Site copy drafted in one copy doc that I review before any page is built, so that the words are right before the code.
+275. As Antonio, I want the Site built almost entirely in HTML, CSS and JS, with very few AI images, so that it is fast to make and does not depend on image tools.
+
 ### Hosting and quality
 
 75. As Antonio, I want the Demo to be static files with relative paths and hash routes, so that it works under antoniobento.me/<slug>/.
@@ -386,7 +424,7 @@ The binding design brief is "Stage 3 decisions" in `docs/status.md`; product con
 
 - **Hero world (stage 7, its own grill).** Blueprint aesthetic (chosen 2026-12-04): every scene is drawn in fine wireframe lines; the swarm builds each piece as wireframe, and only when the whole build is done does the scene transform into the complete, solid object. Whether characters stay, and how playful they are, is open for the stage 7 grill (the Site should feel elegant and professional, not gamified). Built in 2.5D: isometric SVG scenes and characters animated with GSAP, plus a canvas layer for the cursor swarms and crowds of dots (ADR 0003). GSAP ScrollTrigger and Lenis for scroll. Scenes cycle through the events Bash runs; each change is built by one or two labelled Agent cursors dropping a brief, the red Bash swarm building the venue piece by piece, and a single Guardian cursor giving the final tick. Bigger events zoom the camera out, and characters shrink into dots that stream through the gates. Example: a small wedding (arch, rows of guests, cake table, dancing) gives way to a tennis tournament (court lines, grandstands, food court, reception, entrance gates).
 - **Landing structure (stage 6).** The hero's world bleeds off its bottom edge into the next section, which rises over it as a paper card with an arched top. Then full-bleed bands about one viewport tall, with asymmetric display titles (Clash Grotesk, the Editorial direction; Tanker is no longer used on the Site) that bleed off the edge; the background shifts between paper, mist and night blue; at most one red band per page, red otherwise only on CTAs and key words. Diagrams use a restricted set (world blue, night blue and one red accent).
-- **The Platform on the Site.** One big visual per section, in a clean contained card: real Platform screens rendered frozen and inert from a fixed event state, not screenshots.
+- **The Platform on the Site.** *(Replaced in stage 6: see "Site pages (stage 6)". The Site shows idealised 2035 product visuals coded for the Site, not Demo components.)* One big visual per section, in a clean contained card.
 - **Other Site pages.** Same fun feel, but clean and informative.
 
 ### Platform depth (stage 4)
@@ -449,6 +487,25 @@ The binding record of the grill is "Stage 5 decisions" in `docs/status.md`.
 - **Build.** react-three-fiber with drei (ADR 0001), in its own chunk loaded only on the Studio route, so the Site and the rest of the Platform download none of it. Every model is made in code from simple shapes.
 - **Impeccable.** `shape` for the Studio page before building; the release ends with `critique`, `audit` and polish on the findings Antonio picks (that ticket also asks him about the still pictures). One release (5) to mysite at the end of the stage.
 
+### Site pages (stage 6)
+
+The binding record of the grill is "Stage 6 decisions" in `docs/status.md`. This section replaces "The Platform on the Site" above.
+
+- **The Site sells the Bash of 2035, not the Demo.** No Demo screenshots and no frozen Platform components. Product visuals are idealised 2035 screens (Wallet, Guardian thread, contracts, run sheet, the agent's Mandate and so on) designed in HTML, CSS and JS for the Site only, in Bash's design system, readable and lightly animated. The Site may promise more than the Platform shows; no new Platform stubs.
+- **Copy first.** All Site copy lives in one copy doc in `docs/` drafted from a full read of the founding document, approved by Antonio before building. The pages take their words from it. Stated in the present tense of 2035; figures as facts; real-world sources only on Our story, cited. The film's files are never touched, and exact consistency with the film is not required. Invented milestones may use real names (e.g. Rio Open, ATP); the footer's fiction note covers them.
+- **Pages and routes.** The existing Site routes (Home, How it works, Pricing, Our story, For agents) replace their "coming soon" pages. Each page is a stack of full-bleed bands (the landing structure above), canvas shifting between paper, mist and night blue, at most one red band per page.
+- **Home band order.** Hero (keeps the static blueprint stage until stage 7; its own headline) → arched paper card (the problem, three beats) → film band → brand line band → the agent drafts it → 3D Studio (night blue) → money that waits for the work → a person answers for it → who uses Bash → 2035 numbers → closing red band.
+- **Film band.** A poster with a play button; the 90 s brand film is a bundled mp4 (under 25 MiB, Cloudflare's per-file limit), loaded only when played, with its English captions. Until the file exists the band shows a styled "film coming soon" poster.
+- **Take the tour from the Site.** A button that goes through the fake sign-in as Ana and starts the Tour (same result as signing in and pressing Take the tour; asks first if there is Tour progress to replace, as the Platform already does).
+- **3D Studio band.** A coded Studio frame (toolbar, layers panel, measurement lines, a circuit's amps, a sound coverage heat map, crowd flow arrows) around a coded isometric venue in the massing-model style. At the end of the stage, 2 or 3 photoreal renders made through Higgsfield (Nano Banana Pro, from the credits already in the account; prompts shown to Antonio first) replace the coded venue under the same overlays. **Higgsfield jobs run last, after the film production ends.** No live 3D canvas on the Site.
+- **Images.** Almost none. Big moments on the timeline and the event range are symbolised by coded objects (SVG and CSS), never real logos or recognisable real people. Bundled images, if any, are WebP and checked by eye.
+- **Our story timeline.** Vertical, January 2027 to 2035; each milestone has a month, a tag (Product, Market, Money, Event, People) and one line; the current year sticks to the side while scrolling (CSS sticky).
+- **For agents code panel.** Static styled text (no live demo), labelled as an example; no real endpoints. Docs and API key buttons open a coming-soon note.
+- **Footer.** Shared by every Site page: wordmark, pages, Open Bash, Take the tour, cities, fiction note, link back to `../`.
+- **Motion.** Sections ease in when they enter the viewport (plain CSS plus one small in-view observer); instant under reduced motion. GSAP, ScrollTrigger and Lenis wait for stage 7.
+- **Responsive.** The Site is responsive (desktop-first, every band readable at 390 px).
+- **Release.** One big release at the end of the stage. Impeccable `shape` before each page; one light `critique` and polish pass before the release.
+
 ## Testing Decisions
 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
@@ -461,13 +518,14 @@ The binding record of the grill is "Stage 5 decisions" in `docs/status.md`.
 - **Not covered by automated tests in stage 4.** The sidebar, View Transitions, the spotlight and callout, the time jump animation, the Guardian panel, the static Guests data, the CSV download itself and the visuals: checked by looking and with Impeccable critique and audit at the end of each release.
 - **Release 4c keeps both seams and adds few tests (Antonio: keep test count small).** Event state: the dates the time jump stops on (under Ask me first, 14 April and 21 April; none under the other modes); "Party day" possible only once something is booked. Tour script: the Tour runs to the end under each Payment mode, approving at each stop under Ask me first. The spotlight, callout, glide, overlays, focus handling, titles and the polish are checked by looking and with critique and audit.
 - **Stage 5 keeps the one seam and adds few tests.** The scene read is tested through the event state's public actions, in the glossary's words: "each venue that fits Ana's event has a Venue twin"; "a venue without a Venue twin reads as not scanned"; "applying the Guardian's tip makes the speakers the Small system"; "a removed feature leaves the scene and an added one joins it, or is listed as not in 3D"; "every feature in the plan is either in the scene or listed as not in 3D". The Tour script tests keep passing (step 6 adds no actions). The 3D rendering, camera, views, lights, people tokens, selection and fallback are checked by looking, and with Impeccable critique and audit at the end of the stage.
+- **Stage 6 adds no seam and almost no tests (Antonio: speed first).** Site pages are content, checked by looking. If a page computes a number (for example the Pricing worked example), that calculation is a small pure function tested directly; otherwise no new tests. Existing tests must keep passing; code review stays light.
 - **Prior art.** The event state tests and the Tour script tests already in the repo (Vitest, ADR 0001) are the pattern for every new test.
 
 ## Out of Scope
 
 - The Supplier view (Marcos) and its sign-in option: a future idea, only if time allows.
 - Until stage 5: the 3D Studio itself (only its "coming soon" entry).
-- The detailed content of each Site page (stage 6).
+- In stage 6: the Hero world and GSAP / Lenis scroll storytelling (stage 7); Demo screenshots or frozen Platform components on the Site; new Platform stubs for features only the Site describes; a live 3D canvas on the Site; real logos or recognisable real people in images; Careers, Press or Legal pages; real API docs or keys; changes to the brand film or its files.
 - In stage 3: the animated Hero world and scroll animations, a Platform sidebar, the search input and filter pills, dark mode (not planned at all), and any layout or content redesign.
 - In stage 4: the Hero world (stage 7) and the landing structure (stage 6); the intro clip's design (a separate session); the 3D Studio itself (stage 5); real Ticketing; the Planner as a screen (the Agents timeline stands in); "Plan it again" (coming soon); Bash plans in the Demo (Site Pricing page, stage 6); real venue names, or photos of real businesses without their permission; any image API.
 - In release 4c: jumping straight to any Tour step (critique 4a F20; Back and Next are enough); the "card growing into its page" transition; a Wallet balance ticker in the time jump; the intro clip's design (its accessibility is in).
