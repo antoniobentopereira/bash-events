@@ -160,7 +160,8 @@ export type TourTarget =
   // Not targets of their own: what a caption stays clear of (`clear`).
   | "studioToolbar"
   | "contractsTable"
-  | "financialsVitals";
+  | "financialsVitals"
+  | "financialsChart";
 
 export interface TourStep {
   /** The hash route the step shows, e.g. "/platform/event". */
@@ -329,19 +330,18 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     screen: "/platform/financials",
-    caption:
-      "The day after, Ana finalised the event: her one approval sent the final payments. She rated her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission.",
+    // Two lines at most, so the caption fits above the stat cards at 1440, clear of everything it names (critique F12).
+    caption: "The day after, Ana finalised the event. She paid no fee: suppliers paid Bash's commission.",
     // Under Pay everything now nothing was left to send: finalising only closed the event.
     captionFor: (state) =>
       getPaymentMode(state) === "Pay everything now"
-        ? "The day after, Ana finalised the event: everything was already paid, so it simply closed. She rated her suppliers, and Financials shows where her money went. Ana paid no fee: the suppliers paid Bash its commission."
+        ? "The day after, the event closed. Ana paid no fee: suppliers paid Bash's commission."
         : null,
     actions: (state) => finalise(state),
     target: ["commission"],
-    // The final numbers stay in view above; the chart's heading and its first rows too, the caption takes the
-    // corner below them.
-    place: ["bottomRight"],
-    clear: ["financialsVitals"],
+    // Top right, above the stat cards: the final numbers, the commission and the chart all stay in view.
+    place: ["topRight"],
+    clear: ["financialsVitals", "financialsChart"],
   },
 ];
 

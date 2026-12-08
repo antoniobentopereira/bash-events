@@ -26,6 +26,7 @@ const SELECTORS: Record<TourTarget, string> = {
   studioToolbar: ".studio-toolbar",
   contractsTable: '.table-scroll[aria-label="Contracts"]',
   financialsVitals: "dl.vitals",
+  financialsChart: 'section[aria-labelledby="budget-heading"]',
 };
 
 /** Room between the target and the edge of the spotlight's hole (outside the ring's 9px pulse). None
