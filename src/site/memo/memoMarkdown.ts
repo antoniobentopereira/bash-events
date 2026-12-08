@@ -18,6 +18,9 @@ export type Block =
   | { kind: "note"; text: string }
   | { kind: "rule" };
 
+/** The runs' text without emphasis. */
+export const plainText = (runs: Run[]) => runs.map((run) => run.text).join("");
+
 /** Splits a line into runs: `**bold**` and `*italic*`; an asterisk with no partner stays text. */
 export function parseInline(text: string): Run[] {
   const runs: Run[] = [];

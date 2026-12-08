@@ -84,8 +84,9 @@ describe("MEMO, from docs/founding-memo.md", () => {
       "What we are building.",
       "Why it wins.",
       "The plan.",
-      "In one line.",
     ]);
+    expect(MEMO.oneLine.lead).toBe("In one line.");
+    expect(MEMO.cover.buttons).toEqual(["Read the summary", "Download PDF"]);
   });
 
   it("reads the sixteen numbered sections, with no build notes left", () => {
@@ -94,6 +95,8 @@ describe("MEMO, from docs/founding-memo.md", () => {
     const kinds = MEMO.sections.flatMap((section) => section.blocks.map((block) => block.kind));
     expect(kinds).not.toContain("note");
     expect(kinds).not.toContain("rule");
+    // Every section opens with its claim but the closing one, 16.
+    for (const section of MEMO.sections.slice(0, 15)) expect(section.blocks[0].kind).toBe("claim");
     expect(MEMO.sections.flatMap((s) => s.blocks).filter((b) => b.kind === "visual")).toHaveLength(5);
   });
 
@@ -104,11 +107,17 @@ describe("MEMO, from docs/founding-memo.md", () => {
 
   it("links every source", () => {
     expect(MEMO.sources.list).toHaveLength(29);
-    for (const source of MEMO.sources.list) expect(source.url).toMatch(/^https?:\/\//);
+    for (const source of MEMO.sources.list) for (const link of source.links) expect(link.url).toMatch(/^https?:\/\//);
+    expect(MEMO.sources.list[28].links.map((link) => link.text)).toEqual([
+      "Brazil, Lei 13.709/2018 (LGPD)",
+      "Lei 12.865/2013 (payment arrangements and institutions)",
+      "Lei 12.933/2013 (meia-entrada)",
+      "PL 2338/2023 (the AI bill)",
+    ]);
   });
 
   it("reads Bash in 2035, with its lead and sign-off, and stops before the build notes", () => {
-    expect(MEMO.bash2035.lead).toMatch(/^Eight years later/);
+    expect(MEMO.bash2035.lead[0].text).toMatch(/^ Eight years later/);
     expect(MEMO.bash2035.blocks.at(-1)).toEqual({ kind: "signature", text: "Bash, Rio de Janeiro, 2035" });
     const headings = MEMO.bash2035.blocks.filter((b) => b.kind === "heading").map((b) => (b.kind === "heading" ? b.text : ""));
     expect(headings).toContain("Where Bash stands");

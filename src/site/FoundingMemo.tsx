@@ -6,7 +6,7 @@ import { ScenePieces } from "./heroWorld/ScenePieces";
 import { TENNIS } from "./heroWorld/scene";
 import { Band, ClosingActions, useScrollFrame } from "./blocks";
 import { MEMO, type MemoBlock } from "./memo/memoContent";
-import type { Run } from "./memo/memoMarkdown";
+import { plainText, type Run } from "./memo/memoMarkdown";
 
 /*
  * The Founding memo (ticket 68, stage 8): the founders' memo of January 2027, published on the Site in 2035, then
@@ -46,7 +46,7 @@ export default function FoundingMemo() {
       <MemoCover />
       <MemoSummary />
       <MemoBody />
-      <Band tone="red" className="band-memo-close" title={plainText(MEMO.summary.at(-1)?.body ?? []).trim()}>
+      <Band tone="red" className="band-memo-close" title={plainText(MEMO.oneLine.body).trim()}>
         <ClosingActions />
       </Band>
     </div>
@@ -71,11 +71,11 @@ function MemoCover() {
         <div className="memo-cover-actions">
           <button type="button" className="btn btn-primary site-pill" onClick={() => goTo(SUMMARY_ID)}>
             <ArrowDown size={18} aria-hidden="true" />
-            Read the summary
+            {cover.buttons[0]}
           </button>
           <a href={PDF} download className="btn btn-on-dark site-pill">
             <Download size={18} aria-hidden="true" />
-            Download PDF
+            {cover.buttons[1]}
           </a>
           <span className="memo-cover-time">{cover.readingTime}</span>
         </div>
@@ -114,8 +114,7 @@ function CoverBlueprint() {
 /* --- Summary --- */
 
 function MemoSummary() {
-  const blocks = MEMO.summary.slice(0, -1);
-  const oneLine = MEMO.summary.at(-1);
+  const { summary: blocks, oneLine } = MEMO;
   return (
     <section className="memo-summary" aria-labelledby={SUMMARY_ID}>
       <div className="memo-summary-inner">
@@ -133,19 +132,17 @@ function MemoSummary() {
         <dl className="memo-summary-blocks">
           {blocks.map((block) => (
             <div key={block.lead}>
-              <dt>{block.lead.replace(/\.$/, "")}</dt>
+              <dt>{withoutStop(block.lead)}</dt>
               <dd>
                 <Runs runs={block.body} />
               </dd>
             </div>
           ))}
         </dl>
-        {oneLine && (
-          <p className="memo-one-line">
-            <span>{oneLine.lead.replace(/\.$/, "")}</span>
-            <Runs runs={oneLine.body} />
-          </p>
-        )}
+        <p className="memo-one-line">
+          <span>{withoutStop(oneLine.lead)}</span>
+          <Runs runs={oneLine.body} />
+        </p>
       </div>
     </section>
   );
@@ -162,7 +159,7 @@ function MemoBody() {
         {MEMO.sections.map((section) => (
           <section key={section.id} className="memo-section" aria-labelledby={section.id}>
             <h2 id={section.id} className="memo-section-title">
-              <span className="memo-section-number">{section.number.padStart(2, "0")}</span>
+              <span className="memo-section-number">{twoDigits(section.number)}</span>
               {section.title}
             </h2>
             <Blocks blocks={section.blocks} />
@@ -176,20 +173,26 @@ function MemoBody() {
           <ol>
             {MEMO.sources.list.map((source) => (
               <li key={source.number}>
-                <a href={source.url} target="_blank" rel="noreferrer">
-                  <Runs runs={source.runs} />
-                </a>
+                {source.links.map((link, i) => (
+                  <Fragment key={link.url}>
+                    {i > 0 && "; "}
+                    <a href={link.url} target="_blank" rel="noreferrer">
+                      {link.text}
+                    </a>
+                  </Fragment>
+                ))}
               </li>
             ))}
           </ol>
         </section>
 
         <section className="memo-2035" aria-labelledby={MEMO.bash2035.id}>
-          <p className="memo-2035-eyebrow">Eight years later</p>
           <h2 id={MEMO.bash2035.id} className="memo-2035-title">
             {MEMO.bash2035.title}
           </h2>
-          <p className="memo-2035-lead">{MEMO.bash2035.lead}</p>
+          <p className="memo-2035-lead">
+            <Runs runs={MEMO.bash2035.lead} />
+          </p>
           <Blocks blocks={MEMO.bash2035.blocks} />
         </section>
       </article>
@@ -263,7 +266,7 @@ function MemoContents({ current }: { current: string }) {
                 pick(part.id);
               }}
             >
-              {part.number && <span className="memo-contents-number">{part.number.padStart(2, "0")}</span>}
+              {part.number && <span className="memo-contents-number">{twoDigits(part.number)}</span>}
               {part.title}
             </a>
           </li>
@@ -289,22 +292,19 @@ function renderBlock(block: MemoBlock): ReactNode {
   switch (block.kind) {
     case "heading":
       return <h3 className="memo-subtitle">{block.text}</h3>;
-    case "paragraph": {
-      const [first, ...rest] = block.runs;
-      if (first?.bold && first.text === "Our claim.") {
-        return (
-          <p className="memo-claim">
-            <span className="memo-claim-label">Our claim</span>
-            <Runs runs={rest} />
-          </p>
-        );
-      }
+    case "claim":
+      return (
+        <p className="memo-claim">
+          <span className="memo-claim-label">Our claim</span>
+          <Runs runs={block.runs} />
+        </p>
+      );
+    case "paragraph":
       return (
         <p>
           <Runs runs={block.runs} />
         </p>
       );
-    }
     case "list": {
       const List = block.ordered ? "ol" : "ul";
       return (
@@ -369,7 +369,11 @@ function MemoVisual({ number, title }: { number: number; title: string }) {
   );
 }
 
-const plainText = (runs: Run[]) => runs.map((run) => run.text).join("");
+/** A lead without its full stop: "The problem." → "The problem". */
+const withoutStop = (lead: string) => lead.replace(/\.$/, "");
+
+/** A section's number as the page sets it: "2" → "02". */
+const twoDigits = (number: string) => number.padStart(2, "0");
 
 function Runs({ runs }: { runs: Run[] }) {
   return (

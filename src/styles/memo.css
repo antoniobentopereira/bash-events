@@ -471,6 +471,15 @@
   scroll-margin-top: calc(var(--nav-foot) + var(--space-5));
 }
 
+/* Below 60rem the contents bar sticks under the nav too: a heading jumped to lands below both. */
+@media (max-width: 59.99rem) {
+  .memo-section-title,
+  .memo-sources-title,
+  .memo-2035-title {
+    scroll-margin-top: calc(var(--nav-foot) + 2.75rem + var(--space-6));
+  }
+}
+
 .memo-section-title:focus,
 .memo-sources-title:focus,
 .memo-2035-title:focus,
@@ -681,16 +690,8 @@
   margin-top: var(--space-5);
 }
 
-.memo-2035-eyebrow {
-  color: var(--pink);
-  font-size: var(--s-text-sm);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .memo-2035 .memo-2035-title {
-  margin-top: var(--space-3);
+  margin-top: 0;
   color: var(--white);
   font-size: clamp(3rem, 7vw, 6rem);
   font-weight: var(--weight-medium);

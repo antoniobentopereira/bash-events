@@ -8,12 +8,12 @@
 
 **Blocked by:** 67 (Founding memo text)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] "Founding memo" is the last Site nav item; linked from Our story and the footer
-- [ ] Cover: night blue, neon wordmark, title, place and date, tagline, blueprint drawing in; still under reduced motion
-- [ ] Summary, all sections and "Bash in 2035" render from a content module
-- [ ] Sticky table of contents marks the current section; a menu on phones
-- [ ] Fiction line on the cover; Download PDF button in place
-- [ ] Glossary terms; readable at 1440 and 390; no console errors
-- [ ] `npm run build` and existing tests pass
+- [x] "Founding memo" is the last Site nav item; linked from Our story and the footer
+- [x] Cover: night blue, neon wordmark, title, place and date, tagline, blueprint drawing in; still under reduced motion
+- [x] Summary, all sections and "Bash in 2035" render from a content module
+- [x] Sticky table of contents marks the current section; a menu on phones
+- [x] Fiction line on the cover; Download PDF button in place
+- [x] Glossary terms; readable at 1440 and 390; no console errors
+- [x] `npm run build` and existing tests pass
