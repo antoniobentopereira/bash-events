@@ -8,12 +8,12 @@
 
 **Blocked by:** 68 (Founding memo page)
 
-**Status:** ready-for-human (built; waiting for Antonio's review of the page and the PDF, then release 9)
+**Status:** ready-for-human (approved; release 9 synced into mysite, its commit and push waiting for Antonio's OK)
 
 - [x] Five visuals in place, readable at 1440 and 390, accessible (text alternatives)
 - [x] Print layout: cover as page 1, no nav, sensible page breaks, visuals kept
 - [x] PDF made by a script that runs with the release; the button downloads it under a `/bash/` subpath
-- [ ] Antonio reviewed the page and the PDF
+- [x] Antonio reviewed the page and the PDF
 - [ ] Release 9: tests and build pass, checked from a `/bash/` subpath, synced into mysite and deployed
 
 ## Comment (2026-12-08, build)

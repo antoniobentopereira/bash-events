@@ -142,9 +142,15 @@ try {
   console.error(error.message);
   failed = true;
 } finally {
+  // Wait for Chrome to let go of its profile before deleting it; a leftover temp folder never fails the release.
+  const exited = new Promise((done) => chrome.once("exit", done));
   chrome.kill();
   server.close();
-  await wait(300);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  await Promise.race([exited, wait(5000)]);
+  try {
+    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    console.warn(`Could not delete Chrome's temporary profile at ${profile}; it is safe to delete by hand.`);
+  }
 }
 process.exit(failed ? 1 : 0);
