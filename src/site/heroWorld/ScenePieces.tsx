@@ -239,6 +239,48 @@ function Flag({ prop, p }: { prop: Extract<Prop, { kind: "flag" }>; p: Projector
   );
 }
 
+/** A cluster of flowers: a few round blooms about a point, each in one of the tones, darker ones behind. */
+function Bloom({ prop, p, unit }: { prop: Extract<Prop, { kind: "bloom" }>; p: Projector; unit: number }) {
+  const [cx, cy] = p(prop.x, prop.y, prop.z);
+  const r = prop.r * unit;
+  // Five blooms: two behind, two either side, one in front and lower.
+  const spots = [
+    [-0.45, -0.35, 0.5],
+    [0.4, -0.4, 0.48],
+    [-0.6, 0.1, 0.46],
+    [0.55, 0.12, 0.46],
+    [0, 0.2, 0.55],
+  ];
+  return (
+    <g className="hw-bloom">
+      {spots.map(([dx, dy, size], i) => (
+        <circle key={i} className={`hw-bloom-${prop.tones[i % prop.tones.length]}`} cx={cx + dx * r} cy={cy + dy * r} r={size * r} />
+      ))}
+    </g>
+  );
+}
+
+/** A string of lights: a thin wire hanging between its two ends, bulbs along it with a soft glow. */
+function StringLights({ prop, p, unit }: { prop: Extract<Prop, { kind: "string" }>; p: Projector; unit: number }) {
+  const { from, to, sag, bulbs } = prop;
+  const at = (t: number) => p(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t - sag * 4 * t * (1 - t));
+  const wire = Array.from({ length: 13 }, (_, i) => at(i / 12).map((n) => n.toFixed(1)).join(",")).join(" ");
+  // Bulbs are a fixed share of a metre, but never under half an SVG unit, so a big floor's still read.
+  const r = Math.max(0.09 * unit, 0.6);
+  const lamps = Array.from({ length: bulbs }, (_, i) => at((i + 0.5) / bulbs));
+  return (
+    <g className="hw-string">
+      <polyline className="hw-string-wire" points={wire} />
+      {lamps.map(([x, y], i) => (
+        <circle key={`g${i}`} className="hw-bulb-glow" cx={x} cy={y} r={r * 2.6} />
+      ))}
+      {lamps.map(([x, y], i) => (
+        <circle key={i} className="hw-bulb" cx={x} cy={y} r={r} />
+      ))}
+    </g>
+  );
+}
+
 function PropSolid({ prop, ctx }: { prop: Prop; ctx: Drawing }) {
   const { p, unit } = ctx;
   switch (prop.kind) {
@@ -259,6 +301,10 @@ function PropSolid({ prop, ctx }: { prop: Prop; ctx: Drawing }) {
       return <Tree prop={prop} p={p} unit={unit} />;
     case "flag":
       return <Flag prop={prop} p={p} />;
+    case "bloom":
+      return <Bloom prop={prop} p={p} unit={unit} />;
+    case "string":
+      return <StringLights prop={prop} p={p} unit={unit} />;
   }
 }
 

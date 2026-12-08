@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bouncePoint, queueAt, RALLY, rallyAt, strikePoint } from "./moment";
+import { aisleAt, beamTarget, bouncePoint, cakeAt, queueAt, RALLY, rallyAt, sparksAt, strikePoint } from "./moment";
+import type { Aisle, Cake, Lights } from "./scene";
 
 const rally = { x: 43, y: 39, z: 0.35 };
 const court = { halfLength: 23.77 / 2, singlesHalf: 8.23 / 2 };
@@ -49,5 +50,58 @@ describe("a queue at a stall", () => {
     const sameOneLater = after.find((p) => p.id === second.id)!;
     expect(sameOneLater.x).toBeCloseTo(queue.x);
     expect(after.some((p) => p.id === before[0].id)).toBe(false);
+  });
+});
+
+const lights: Lights = {
+  heads: [0, 1, 2].map((i) => ({ x: 12 + i * 3, y: 7, z: 4, colour: "pink" as const })),
+  sweep: { x0: 11, x1: 20, y0: 7, y1: 14 },
+  floor: 0.35,
+  focus: { x: 7, y: 5, z: 1.7, at: 4 },
+};
+
+describe("the festa's moving heads", () => {
+  it("sweep inside the dance floor until the cake moment, then all land on the cake", () => {
+    for (let t = 0; t < 3.9; t += 0.05) {
+      lights.heads.forEach((_, i) => {
+        const b = beamTarget(lights, i, t);
+        expect(b.x).toBeGreaterThanOrEqual(11);
+        expect(b.x).toBeLessThanOrEqual(20);
+        expect(b.y).toBeGreaterThanOrEqual(7);
+        expect(b.y).toBeLessThanOrEqual(14);
+      });
+    }
+    lights.heads.forEach((_, i) => {
+      const b = beamTarget(lights, i, 5.5);
+      expect(b.x).toBeCloseTo(lights.focus!.x);
+      expect(b.y).toBeCloseTo(lights.focus!.y);
+      expect(b.z).toBeCloseTo(lights.focus!.z);
+    });
+  });
+
+  it("brings the birthday girl to the cake before the sparklers light", () => {
+    const cake: Cake = { x: 7, y: 5, z: 1.7, from: [15, 10], to: [8, 6], at: 4 };
+    expect(cakeAt(cake, 0).girl).toMatchObject({ x: 15, y: 10, dancing: true });
+    expect(cakeAt(cake, cake.at).girl).toMatchObject({ x: 8, y: 6, dancing: false });
+    expect(sparksAt(cakeAt(cake, cake.at - 0.1).lit)).toEqual([]);
+    expect(sparksAt(cakeAt(cake, cake.at + 1).lit).some((s) => s.bright > 0)).toBe(true);
+  });
+});
+
+describe("the wedding's aisle", () => {
+  const aisle: Aisle = { from: [17, 21], to: [6, 21], z: 0.25, gap: 0.8, start: 2, walk: 3.4 };
+
+  it("walks the couple side by side from the back of the aisle to the arch", () => {
+    const begin = aisleAt(aisle, 0);
+    expect(begin.progress).toBe(0);
+    expect(begin.turn).toBe(0);
+    expect(begin.walkers.map((w) => [w.x, w.y])).toEqual([
+      [17, 21 - 0.4],
+      [17, 21 + 0.4],
+    ]);
+    const end = aisleAt(aisle, aisle.start + aisle.walk);
+    expect(end.progress).toBe(1);
+    expect(end.turn).toBe(1);
+    end.walkers.forEach((w) => expect(w.x).toBeCloseTo(6));
   });
 });

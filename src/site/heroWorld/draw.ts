@@ -1,11 +1,12 @@
 import { STAGE } from "../HeroStage";
 import type { Point } from "./buildPlan";
-import { queueAt, RALLY, rallyAt } from "./moment";
-import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Rally, type Scene } from "./scene";
+import { aisleAt, beamTarget, cakeAt, queueAt, RALLY, rallyAt, sparksAt } from "./moment";
+import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Aisle, type BeamColour, type Rally, type Scene } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
- * card, the crowd dots and the scene's signature moment (Hero 2.0: the rally, the queues). The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
+ * card, the crowd dots and the scene's signature moment (Hero 2.0: the rally, the queues, the festa's beams and
+ * cake, the wedding's walk down the aisle). The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
  * every frame. Positions are in the stage's SVG units, so the canvas lines up with the SVG under it; cursors
  * and their labels are drawn at a fixed size in CSS pixels, whatever the world's scale.
  */
@@ -41,8 +42,11 @@ export type Dot = {
   rise: number;
   colour: number; // index into the palette's crowd colours
   phase: number;
-  /** Once seated it follows the moment's ball along this axis (a grandstand spectator), a beat behind. */
-  watches?: "x" | "y";
+  /**
+   * Once seated it follows the moment's ball along this axis (a grandstand spectator), a beat behind; or turns
+   * toward the couple walking the aisle (`aisle`).
+   */
+  watches?: "x" | "y" | "aisle";
 };
 
 /** The world's colours, read from the design tokens (a canvas cannot use CSS variables). */
@@ -58,6 +62,8 @@ export type Palette = {
   crowd: string[];
   /** The rally's ball (tennis yellow); its players are paper dots with night blue rackets. */
   ball: string;
+  /** The moving heads' beams. */
+  beams: Record<BeamColour, string>;
   font: string;
 };
 
@@ -74,6 +80,7 @@ export function readPalette(el: Element): Palette {
     mist: token("mist"),
     crowd: ["pink", "peach", "world-blue", "magenta", "violet", "deep-blue"].map(token),
     ball: token("yellow"),
+    beams: { pink: token("pink"), yellow: token("yellow"), blue: token("world-blue") },
     font: `500 12px ${token("font-text")}`,
   };
 }
@@ -104,10 +111,12 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
   const [gateWidth, approach] = [scene.floor / 20, scene.floor / 8];
   const dots: Dot[] = [];
   areas.forEach((area) => {
-    const n = Math.round(count * area.share);
+    // An area with set places (chairs) seats one dot on each; drawing fewer dots (phones), it spreads them out.
+    const places = area.spots;
+    const n = places ? Math.round((places.length * count) / scene.crowd.count) : Math.round(count * area.share);
     for (let i = 0; i < n; i++) {
-      let spot: [number, number] = [area.x0, area.y0];
-      for (let tries = 0; tries < 30; tries++) {
+      let spot: [number, number] = places ? places[Math.floor((i * places.length) / n)] : [area.x0, area.y0];
+      for (let tries = 0; !places && tries < 30; tries++) {
         spot = [area.x0 + rand() * (area.x1 - area.x0), area.y0 + rand() * (area.y1 - area.y0)];
         if (!keepClear.some((c) => Math.hypot(c.x - spot[0], c.y - spot[1]) < c.r)) break;
       }
@@ -157,14 +166,20 @@ export function drawWorld(view: View, colours: Palette, scene: Scene, state: Wor
   const unit = view.width / STAGE.width;
   ctx.setTransform(k, 0, 0, k, unit * cx * (1 - zoom), unit * (STAGE.headroom + cy * (1 - zoom)));
 
-  // The grandstands follow the rally's ball, each spectator a beat behind (up to 0.3 s, from their phase).
-  const rally = scene.moment?.rally;
-  const lean =
-    rally && state.moment.opacity > 0
-      ? (axis: "x" | "y", phase: number) => leanToward(rally, axis, state.moment.t - (phase / (Math.PI * 2)) * 0.3, state.moment.opacity)
+  // The grandstands follow the rally's ball, each spectator a beat behind (up to 0.3 s, from their phase); the
+  // wedding's seated guests turn toward the couple.
+  const { rally, aisle } = scene.moment ?? {};
+  const { t, opacity } = state.moment;
+  const lean: Lean | undefined =
+    opacity > 0 && (rally || aisle)
+      ? (d, x, y) => {
+          if (d.watches === "aisle") return aisle ? turnToward(aisle, x, y, t, opacity) : [0, 0];
+          return d.watches && rally ? leanToward(rally, d.watches, t - (d.phase / (Math.PI * 2)) * 0.3, opacity) : [0, 0];
+        }
       : undefined;
+  drawBeams(ctx, colours, scene, state, pxPerUnit);
   drawCrowd(ctx, colours, scene, state, dots, clock, pxPerUnit, lean);
-  drawMoment(ctx, colours, scene, state, pxPerUnit);
+  drawMoment(ctx, colours, scene, state, clock, pxPerUnit);
   drawRing(ctx, colours, scene, state, pxPerUnit);
   drawCard(ctx, colours, scene, state, pxPerUnit);
 
@@ -393,7 +408,7 @@ function drawCrowd(
   dots: Dot[],
   clock: number,
   pxPerUnit: number,
-  lean?: (axis: "x" | "y", phase: number) => [number, number],
+  lean?: Lean,
 ) {
   const { crowd } = state;
   if (crowd.opacity <= 0 || crowd.t <= 0) return;
@@ -418,7 +433,7 @@ function drawCrowd(
     }
     if (d.dances && p >= 1) z += Math.max(0, Math.sin(clock * 5 + d.phase)) * 0.25;
     if (d.watches && lean && p >= 1) {
-      const [lx, ly] = lean(d.watches, d.phase);
+      const [lx, ly] = lean(d, x, y);
       x += lx;
       y += ly;
     }
@@ -445,8 +460,34 @@ function drawCrowd(
   ctx.globalAlpha = 1;
 }
 
+/** How a seated dot leans, given where it sits (metres): its offset on the floor. */
+type Lean = (dot: Dot, x: number, y: number) => [number, number];
+
 /** How far a seated spectator leans after the ball, in metres at most: enough to read as heads turning. */
 const LEAN = 0.5;
+
+/** How far a wedding guest turns toward the couple, in metres: less than the tennis lean, the chairs are close. */
+const TURN = 0.2;
+
+/** How far ahead (metres along the aisle) a guest starts to turn as the couple come down it. */
+const TURN_AHEAD = 5;
+
+/**
+ * A seated guest at `x`, `y` turned toward the couple walking the aisle, `t` s into the moment: each row turns
+ * as the couple come within `TURN_AHEAD` metres of it, and keeps following them once they have passed.
+ */
+function turnToward(aisle: Aisle, x: number, y: number, t: number, opacity: number): [number, number] {
+  const { walkers, turn } = aisleAt(aisle, t);
+  const [cx, cy] = [(walkers[0].x + walkers[1].x) / 2, (walkers[0].y + walkers[1].y) / 2];
+  // How far the couple still have to walk to reach this guest's row, along the aisle.
+  const [ax, ay] = [aisle.to[0] - aisle.from[0], aisle.to[1] - aisle.from[1]];
+  const aLen = Math.hypot(ax, ay) || 1;
+  const toGo = ((x - cx) * ax + (y - cy) * ay) / aLen;
+  const near = clamp01(1 - toGo / TURN_AHEAD);
+  const len = Math.hypot(cx - x, cy - y) || 1;
+  const k = (TURN * turn * near * opacity) / len;
+  return [(cx - x) * k, (cy - y) * k];
+}
 
 /**
  * A spectator's lean after where the rally's ball was `t` s into the moment, faded in with the moment: along x
@@ -457,18 +498,80 @@ function leanToward(rally: Rally, axis: "x" | "y", t: number, opacity: number): 
   return axis === "x" ? [((LEAN * (ball.x - rally.x)) / RALLY.baseline) * opacity, 0] : [0, ((LEAN * (ball.y - rally.y)) / RALLY.spread) * opacity];
 }
 
+/** A `#rrggbb` token at opacity `a`, for gradients (a canvas gradient's stops cannot take a separate opacity). */
+function withAlpha(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+}
+
+/**
+ * The moving heads' beams, under the crowd: a cone from each head to a soft pool of light where it lands, the
+ * cone strongest at the head. `BEAM.pool` is the pool's radius in metres, the rest opacities.
+ */
+const BEAM = { pool: 1.3, mouth: 0.18, head: 0.6, floor: 0.14, glow: 0.45 };
+
+function drawBeams(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, pxPerUnit: number) {
+  const lights = scene.moment?.lights;
+  const { moment } = state;
+  if (!lights || moment.opacity <= 0) return;
+  const unit = floorUnit(scene.floor);
+  ctx.save();
+  ctx.globalAlpha = moment.opacity;
+  lights.heads.forEach((head, i) => {
+    const target = beamTarget(lights, i, moment.t);
+    const colour = colours.beams[head.colour];
+    const [hx, hy] = project(scene.floor, head.x, head.y, head.z);
+    const [tx, ty] = project(scene.floor, target.x, target.y, target.z);
+    // The pool is a circle on the floor (an ellipse twice as wide as tall); the cone meets it at its widest across
+    // the beam, and leaves the head `mouth` metres wide.
+    const rx = BEAM.pool * unit * Math.SQRT2;
+    const len = Math.hypot(tx - hx, ty - hy) || 1;
+    const [nx, ny] = [-(ty - hy) / len, (tx - hx) / len];
+    const across = Math.hypot(rx * nx, (rx / 2) * ny);
+    const mouth = Math.max(BEAM.mouth * unit, 0.5 / pxPerUnit);
+    const cone = ctx.createLinearGradient(hx, hy, tx, ty);
+    cone.addColorStop(0, withAlpha(colour, BEAM.head));
+    cone.addColorStop(1, withAlpha(colour, BEAM.floor));
+    ctx.beginPath();
+    ctx.moveTo(hx + nx * mouth, hy + ny * mouth);
+    ctx.lineTo(tx + nx * across, ty + ny * across);
+    ctx.lineTo(tx - nx * across, ty - ny * across);
+    ctx.lineTo(hx - nx * mouth, hy - ny * mouth);
+    ctx.closePath();
+    ctx.fillStyle = cone;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(1, 0.5);
+    const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    pool.addColorStop(0, withAlpha(colour, BEAM.glow));
+    pool.addColorStop(1, withAlpha(colour, 0));
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fillStyle = pool;
+    ctx.fill();
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
 /** The rally's people and the queues' people are a little larger than the crowd's, so the moment reads first. */
 const PLAYER_RADIUS = 0.75;
 const BALL_RADIUS = 0.38;
+/** The festa's birthday girl and the wedding's couple. */
+const PERSON_RADIUS = 0.32;
 /** The smallest the ball and the players get, in CSS pixels. */
 const MIN_BALL = 1.8;
 const MIN_PLAYER = 2.4;
 
 /**
- * The signature moment (Hero 2.0), from the crowd beat to the clear: the queues at the stalls, then the rally (the
- * ball's shadow on the court, the far player, the ball, the near player), all faded with `state.moment`.
+ * The signature moment (Hero 2.0), from the crowd beat to the clear, over the crowd: the queues at the stalls, then
+ * the rally (the ball's shadow on the court, the far player, the ball, the near player); the birthday girl and the
+ * sparklers on the cake; the couple walking the aisle. All faded with `state.moment` (the beams are under the
+ * crowd, `drawBeams`).
  */
-function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, pxPerUnit: number) {
+function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, clock: number, pxPerUnit: number) {
   const { moment } = state;
   const parts = scene.moment;
   if (!parts || moment.opacity <= 0) return;
@@ -537,6 +640,64 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
     ctx.fillStyle = colours.ball;
     ctx.fill();
     drawPlayer(1);
+  }
+
+  // A person the moment is about (the birthday girl, the couple): a crowd-sized dot, a little larger, edged in
+  // night blue so a paper dot holds on a light floor.
+  const personR = Math.max(PERSON_RADIUS * unit, MIN_PLAYER / pxPerUnit);
+  const drawPerson = (x: number, y: number, z: number, colour: string) => {
+    const [px, py] = project(scene.floor, x, y, z);
+    ctx.beginPath();
+    ctx.arc(px, py - personR, personR, 0, Math.PI * 2);
+    ctx.fillStyle = colour;
+    ctx.fill();
+    ctx.lineWidth = 0.8 / pxPerUnit;
+    ctx.strokeStyle = colours.night;
+    ctx.stroke();
+  };
+
+  const cake = parts.cake;
+  if (cake) {
+    const { girl, lit } = cakeAt(cake, moment.t);
+    ctx.globalAlpha = moment.opacity;
+    // She dances with the dance floor (the crowd's bob) until she sets off for the cake.
+    const bob = girl.dancing ? Math.max(0, Math.sin(clock * 5)) * 0.25 : 0;
+    drawPerson(girl.x, girl.y, FLOOR_TOP + 0.2 + bob, colours.paper);
+    if (lit > 0) {
+      // A warm glow over the cake, then the sparks, each a short streak.
+      const [cx, cy] = project(scene.floor, cake.x, cake.y, cake.z + 0.2);
+      const glowR = 1.4 * unit;
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+      glow.addColorStop(0, withAlpha(colours.ball, 0.55 * Math.min(1, lit * 3)));
+      glow.addColorStop(1, withAlpha(colours.ball, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+      const sparkR = Math.max(0.08 * unit, 0.9 / pxPerUnit);
+      for (const spark of sparksAt(lit)) {
+        if (spark.bright <= 0) continue;
+        const [sx, sy] = project(scene.floor, cake.x + spark.dx, cake.y + spark.dy, cake.z + 0.2 + spark.dz);
+        ctx.globalAlpha = moment.opacity * spark.bright;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sparkR, 0, Math.PI * 2);
+        ctx.fillStyle = spark.bright > 0.6 ? colours.paper : colours.ball;
+        ctx.fill();
+      }
+    }
+  }
+
+  const aisle = parts.aisle;
+  if (aisle) {
+    const { walkers, progress } = aisleAt(aisle, moment.t);
+    // They come in at the back of the aisle as the walk begins.
+    ctx.globalAlpha = moment.opacity * clamp01((moment.t - aisle.start + 0.5) / 0.5);
+    if (ctx.globalAlpha > 0) {
+      // A small step in their walk while they move.
+      const step = progress > 0 && progress < 1 ? Math.abs(Math.sin(moment.t * 6)) * 0.08 : 0;
+      drawPerson(walkers[0].x, walkers[0].y, aisle.z + step, colours.paper);
+      drawPerson(walkers[1].x, walkers[1].y, aisle.z + step, colours.night);
+    }
   }
   ctx.globalAlpha = 1;
 }

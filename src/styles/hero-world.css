@@ -9,9 +9,8 @@
   --hw-floor: #eef2f8; /* the massing model's floor (as --model-floor on Home's Studio band) */
   --hw-blush: #e3aeb0;
   --hw-gold: #c9a45c;
-  /* The wedding's garden: a pale sage lawn and deeper hedges (not teal, the suppliers Agent's colour). */
-  --hw-lawn: #e5ebdf;
-  --hw-hedge: #b8c7ad;
+  /* The wedding's hedges: Hero 2.0 lays the tennis open's mown grass on its lawn, so they are a deeper green. */
+  --hw-hedge: #1d4a35;
   /*
    * Hero 2.0's richer palette (stage 8): still Bash's own (its reds, blues, yellow and teal), deeper than the
    * stage 7 pastels so the finished scene reads as a night out. Materials (materials.tsx) and props use these.
@@ -30,6 +29,13 @@
   --hw-tree: #22573f;
   --hw-tree-light: #3a7f59;
   --hw-trunk: #6b4a33;
+  /* The festa (ticket 63): parquet, the hall's plum carpet, flowers, warm bulbs. */
+  --hw-wood-light: #b57d55;
+  --hw-wood-joint: #8a5a39;
+  --hw-carpet: #4f2d4e;
+  --hw-carpet-motif: #6e4566;
+  --hw-flower-red: #d2344f;
+  --hw-bulb: #ffe3a3;
 }
 
 /* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
@@ -88,10 +94,6 @@
   --c: var(--hw-gold);
 }
 
-.hw-tone-lawn {
-  --c: var(--hw-lawn);
-}
-
 .hw-tone-hedge {
   --c: var(--hw-hedge);
 }
@@ -126,6 +128,10 @@
 
 .hw-tone-concrete {
   --c: var(--hw-concrete);
+}
+
+.hw-tone-carpet {
+  --c: var(--hw-carpet);
 }
 
 /* Hero 2.0 props (ScenePieces.tsx): boards, banners, lit windows, poles, trees. */
@@ -184,6 +190,39 @@
 
 .hw-crown-light {
   fill: var(--hw-tree-light);
+}
+
+/* Flowers (in the scene's tones) and string lights. */
+.hw-bloom circle {
+  stroke: color-mix(in srgb, var(--night-blue) 35%, transparent);
+  stroke-width: 0.4;
+}
+
+.hw-bloom-pink {
+  fill: var(--hw-blush);
+}
+
+.hw-bloom-white {
+  fill: var(--white);
+}
+
+.hw-bloom-red {
+  fill: var(--hw-flower-red);
+}
+
+.hw-string-wire {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mist) 45%, var(--night-blue));
+  stroke-width: 0.5;
+}
+
+.hw-bulb {
+  fill: var(--hw-bulb);
+}
+
+.hw-bulb-glow {
+  fill: var(--hw-bulb);
+  fill-opacity: 0.22;
 }
 
 /* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */

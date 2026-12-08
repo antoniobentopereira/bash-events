@@ -72,6 +72,32 @@ const TILES: Record<Material, Tile> = {
       </>
     ),
   },
+  // Boards along x, 0.25 m wide and 2 m long, every other row's joints halfway along.
+  parquet: {
+    w: 2,
+    h: 0.5,
+    draw: (
+      <>
+        <rect width={2} height={0.5} style={fill("wood")} />
+        <rect y={0.25} width={2} height={0.25} style={fill("wood-light")} />
+        <rect y={0.23} width={2} height={0.03} style={fill("wood-joint")} />
+        <rect y={0.48} width={2} height={0.03} style={fill("wood-joint")} />
+        <rect x={1.98} width={0.04} height={0.25} style={fill("wood-joint")} />
+        <rect x={0.98} y={0.25} width={0.04} height={0.25} style={fill("wood-joint")} />
+      </>
+    ),
+  },
+  // A plum carpet with a small lighter diamond every metre.
+  carpet: {
+    w: 1,
+    h: 1,
+    draw: (
+      <>
+        <rect width={1} height={1} style={fill("carpet")} />
+        <polygon points="0.5,0.38 0.62,0.5 0.5,0.62 0.38,0.5" style={fill("carpet-motif")} />
+      </>
+    ),
+  },
 };
 
 /** One use of a material: on a face at height `z`, its tiles starting at the floor point `x`, `y`. */

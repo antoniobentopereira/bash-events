@@ -425,7 +425,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     updateRef.current = update;
     setMoving(true);
     // In development only: the timeline, so a scene can be looked at in headless Chrome (`__heroWorld.seek(t)`).
-    if (import.meta.env.DEV) Object.assign(window, { __heroWorld: { tl, starts: worlds.map((w) => w.start) } });
+    if (import.meta.env.DEV) Object.assign(window, { __heroWorld: { tl, starts: worlds.map((w) => w.start), moments: worlds.map((w) => w.start + w.C.crowd) } });
 
     return () => {
       updateRef.current = undefined;

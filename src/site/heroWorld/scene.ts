@@ -18,7 +18,6 @@ export type Tone =
   | "night"
   | "pink"
   | "gold"
-  | "lawn"
   | "hedge"
   | "clay"
   | "red"
@@ -27,17 +26,21 @@ export type Tone =
   | "stone"
   | "wood"
   | "grass"
-  | "concrete";
+  | "concrete"
+  | "carpet";
 
 /**
  * A pattern drawn in code over a shape's top face (Hero 2.0), in metres on the floor (materials.tsx): mown grass,
- * brushed clay, paving, rows of seats running along x or y.
+ * brushed clay, paving, rows of seats running along x or y, a parquet of boards along x, a patterned carpet.
  */
-export type Material = "grass" | "clay" | "paving" | "seats-x" | "seats-y";
+export type Material = "grass" | "clay" | "paving" | "seats-x" | "seats-y" | "parquet" | "carpet";
 
 export type Shape =
   | { kind: "box"; x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone; material?: Material }
   | { kind: "drum"; x: number; y: number; r: number; h: number; z0?: number; tone?: Tone; material?: Material };
+
+/** The flowers' colours (hero-world.css has a `.hw-bloom-*` class for each). */
+export type FlowerTone = "pink" | "white" | "red";
 
 /** The upright plane x = `at` (facing +x) or y = `at` (facing +y). */
 export type Plane = { plane: "x" | "y"; at: number };
@@ -52,7 +55,9 @@ type Panel = Plane & { from: number; to: number; z0: number; z1: number };
  * - `awning`: a striped canopy sloping down `drop` metres from `z` at the stall's face (`at`) out to `out` metres in front;
  * - `board`: a menu board or sign, night blue with lines of light text;
  * - `banner`: a coloured banner with a light stripe; `windows`: a row of lit windows;
- * - `parasol`: a striped sunshade on a pole; `tree`: a trunk and a round crown; `flag`: a flag on a pole.
+ * - `parasol`: a striped sunshade on a pole; `tree`: a trunk and a round crown; `flag`: a flag on a pole;
+ * - `bloom`: a cluster of flowers centred `z` metres up, `r` metres across, in its tones;
+ * - `string`: a string of lights hanging from `from` to `to` (floor points with heights), sagging `sag` metres.
  */
 export type Prop =
   | Shape
@@ -62,7 +67,9 @@ export type Prop =
   | (Panel & { kind: "windows"; count: number })
   | { kind: "parasol"; x: number; y: number; r: number; z: number; tones: [Tone, Tone] }
   | { kind: "tree"; x: number; y: number; r: number; h: number }
-  | { kind: "flag"; x: number; y: number; h: number; tone: Tone };
+  | { kind: "flag"; x: number; y: number; h: number; tone: Tone }
+  | { kind: "bloom"; x: number; y: number; z: number; r: number; tones: FlowerTone[] }
+  | { kind: "string"; from: [number, number, number]; to: [number, number, number]; sag: number; bulbs: number };
 
 /** One thing the swarm builds: drawn in wireframe first, then solid (with its props). Shapes are listed back to front. */
 export type Piece = { name: string; shapes: Shape[]; props?: Prop[] };
@@ -80,11 +87,39 @@ export type Rally = { x: number; y: number; z: number };
  */
 export type Queue = { x: number; y: number; dx: number; dy: number; length: number; every: number; offset: number };
 
+/** A moving head's beam colour (draw.ts reads it from the design tokens). */
+export type BeamColour = "pink" | "yellow" | "blue";
+
+/**
+ * Moving-head lights (the festa's rig, later the convention's stage): each head hangs at `x`, `y`, `z` and sweeps
+ * its beam over `sweep` (a floor area at height `floor`), each on its own path; from `focus.at` seconds into the
+ * moment every beam swings onto the `focus` point and stays there.
+ */
+export type Lights = {
+  heads: { x: number; y: number; z: number; colour: BeamColour }[];
+  sweep: { x0: number; x1: number; y0: number; y1: number };
+  floor: number;
+  focus?: { x: number; y: number; z: number; at: number };
+};
+
+/**
+ * The cake moment (the festa): the birthday girl's dot, there on the dance floor from the start at `from`, walks
+ * to `to` in front of the cake just before `at` seconds into the moment; at `at` the sparklers on the cake's top
+ * (`x`, `y`, `z`) light.
+ */
+export type Cake = { x: number; y: number; z: number; from: [number, number]; to: [number, number]; at: number };
+
+/**
+ * An aisle walk (the wedding): two dots side by side, `gap` metres apart across the aisle, walk from `from` to `to`
+ * between `start` and `start + walk` seconds into the moment; the seated guests turn toward them.
+ */
+export type Aisle = { from: [number, number]; to: [number, number]; z: number; gap: number; start: number; walk: number };
+
 /**
  * The scene's signature moment (Hero 2.0): plays on the canvas from the crowd beat to the clear, over the crowd
  * dots and the props. Each part is optional, so a scene picks the ones it needs (the other scenes add theirs).
  */
-export type Moment = { rally?: Rally; queues?: Queue[] };
+export type Moment = { rally?: Rally; queues?: Queue[]; lights?: Lights; cake?: Cake; aisle?: Aisle };
 
 /**
  * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
@@ -104,9 +139,15 @@ export type CrowdArea = {
   via?: [number, number][];
   /**
    * Its dots follow the moment's ball with a small lean once seated (the tennis grandstands): along x for a stand
-   * beside the court, along y for one at its end, which sees the ball move across its view.
+   * beside the court, along y for one at its end, which sees the ball move across its view. `aisle`: they turn
+   * toward the couple walking the aisle (the wedding's seated rows).
    */
-  watch?: "x" | "y";
+  watch?: "x" | "y" | "aisle";
+  /**
+   * Exact places for its dots (chairs), in metres, instead of random spots in the area: one dot per spot (phones,
+   * drawing fewer dots, take every other one).
+   */
+  spots?: [number, number][];
 };
 
 /**
@@ -185,7 +226,28 @@ export function pieceDistance(piece: Piece, x: number, y: number): number {
   return Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
 }
 
-/* Scene 1: Ana's festa de 15. A hall 26 by 22 m on a 32 m floor; the front stays open to the view. */
+/** Shapes (boxes or drums) sorted back to front (by x + y), so overlapping volumes paint in the right order. */
+const backToFront = <T extends Shape>(shapes: T[]) =>
+  [...shapes].sort((a, b) => {
+    const depth = (s: Shape) => (s.kind === "box" ? s.x0 + s.y0 : s.x + s.y);
+    return depth(a) - depth(b);
+  });
+
+/** A string of lights in scallops: from `from` to `to` (floor points with their height), hung at `every` metres. */
+function scallops(from: [number, number, number], to: [number, number, number], spans: number, sag: number, bulbs: number): Prop[] {
+  return Array.from({ length: spans }, (_, i) => {
+    const at = (k: number) => from.map((v, j) => v + ((to[j] - v) * k) / spans) as [number, number, number];
+    return { kind: "string", from: at(i), to: at(i + 1), sag, bulbs };
+  });
+}
+
+/*
+ * Scene 1: Ana's festa de 15. A hall 26 by 22 m on a 32 m floor; the front stays open to the view.
+ * Hero 2.0 (ticket 63): a plum carpet, a parquet dance floor under a truss of three moving heads, white
+ * tablecloths with flowers in gold vases, the DJ booth with its speakers and a sign, a three-tier cake, the bar's
+ * lit shelves, string lights along the walls and from the truss. Its moment: the dots dance under the sweeping
+ * beams; Sofia walks to the cake, every beam swings onto it and the sparklers light.
+ */
 
 const TABLE_SPOTS: [number, number][] = [
   [8, 8.5],
@@ -208,6 +270,21 @@ const tables: Shape[] = [...TABLE_SPOTS]
   .map(([x, y]) => ({ kind: "drum", x, y, r: 1.15, h: 0.75, z0: 0.25 }));
 
 const TRUSS = 4.8;
+/** The moving heads along the truss: their centres along x, and their beams' colours. */
+const HEADS: { x: number; colour: BeamColour }[] = [
+  { x: 12.8, colour: "pink" },
+  { x: 15.5, colour: "yellow" },
+  { x: 18.2, colour: "blue" },
+];
+/** The cake: its place, and the top of its top tier (the sparklers stand there). */
+const CAKE = { x: 7, y: 4.8, top: 2.35 };
+/** Where the moving heads hang: under the truss, along its middle. */
+const HEAD = { y: 6.9, z: TRUSS - 0.9 };
+const STOOLS = [11, 12.6, 14.2, 15.8, 17.4];
+/** The dance floor's top. */
+const DANCE_TOP = 0.35;
+/** The cake moment, in seconds into the festa's moment: the beams swing onto the cake and the sparklers light. */
+const CAKE_AT = 3.9;
 
 export const FESTA: Scene = {
   event: "Festa de 15 · 250 guests · Rio",
@@ -225,26 +302,76 @@ export const FESTA: Scene = {
     {
       name: "hall",
       shapes: [
-        { kind: "box", x0: 3, x1: 29, y0: 3, y1: 25, z1: 0.25, tone: "floor" },
+        { kind: "box", x0: 3, x1: 29, y0: 3, y1: 25, z1: 0.25, tone: "carpet", material: "carpet" },
         { kind: "box", x0: 2.7, x1: 3, y0: 3, y1: 25, z1: 3.4 },
         { kind: "box", x0: 3, x1: 29, y0: 2.7, y1: 3, z1: 3.4 },
       ],
+      props: [
+        // Drapes along the walls, then string lights scalloped along their tops.
+        ...[21.5, 25].map((x): Prop => ({ kind: "banner", plane: "y", at: 3, from: x, to: x + 2.6, z0: 0.6, z1: 3.2, tone: "pink" })),
+        ...[5, 21].map((y): Prop => ({ kind: "banner", plane: "x", at: 3, from: y, to: y + 2.6, z0: 0.6, z1: 3.2, tone: "pink" })),
+        ...scallops([3.6, 3.15, 3.25], [28.6, 3.15, 3.25], 6, 0.45, 9),
+        ...scallops([3.15, 3.6, 3.25], [3.15, 24.6, 3.25], 5, 0.45, 9),
+      ],
     },
-    { name: "dance floor", shapes: [{ kind: "box", x0: 11, x1: 20, y0: 7, y1: 14.5, z0: 0.25, z1: 0.35, tone: "blue" }] },
+    {
+      name: "dance floor",
+      shapes: [{ kind: "box", x0: 11, x1: 20, y0: 7, y1: 14.5, z0: 0.25, z1: DANCE_TOP, tone: "wood", material: "parquet" }],
+    },
     {
       name: "DJ stage",
       shapes: [
         { kind: "box", x0: 11.5, x1: 19.5, y0: 3, y1: 5.6, z0: 0.25, z1: 1.1, tone: "deep" },
         { kind: "box", x0: 14, x1: 17, y0: 3.6, y1: 4.8, z0: 1.1, z1: 2.1, tone: "night" },
       ],
+      props: [
+        // The sign on the wall behind, the speakers either side, the booth's lit front and its decks.
+        { kind: "board", plane: "y", at: 3, from: 13.6, to: 17.4, z0: 2.3, z1: 3.3 },
+        ...[12, 18.2].flatMap((x): Prop[] => [
+          { kind: "box", x0: x, x1: x + 1.1, y0: 3.4, y1: 4.5, z0: 1.1, z1: 2.9, tone: "night" },
+          { kind: "drum", x: x + 0.55, y: 4.5, r: 0.3, h: 0.05, z0: 1.6, tone: "deep" },
+        ]),
+        { kind: "banner", plane: "y", at: 4.8, from: 14.2, to: 16.8, z0: 1.3, z1: 1.9, tone: "red" },
+        { kind: "box", x0: 14.4, x1: 16.6, y0: 3.8, y1: 4.5, z0: 2.1, z1: 2.2, tone: "deep" },
+      ],
     },
-    { name: "round tables", shapes: tables },
-    { name: "bar", shapes: [{ kind: "box", x0: 3, x1: 4.8, y0: 10, y1: 18, z0: 0.25, z1: 1.4, tone: "gold" }] },
+    {
+      name: "round tables",
+      shapes: tables,
+      // A white tablecloth each: the table is the cloth's skirt, its top overhangs a little. Flowers in a gold
+      // vase in the middle.
+      props: tables.flatMap((t): Prop[] =>
+        t.kind === "drum"
+          ? [
+              { kind: "drum", x: t.x, y: t.y, r: t.r + 0.12, h: 0.1, z0: 0.92, tone: "white" },
+              { kind: "drum", x: t.x, y: t.y, r: 0.1, h: 0.3, z0: 1, tone: "gold" },
+              { kind: "bloom", x: t.x, y: t.y, z: 1.45, r: 0.45, tones: ["pink", "red", "white"] },
+            ]
+          : [],
+      ),
+    },
+    {
+      name: "bar",
+      shapes: [{ kind: "box", x0: 3, x1: 4.8, y0: 10, y1: 18, z0: 0.25, z1: 1.4, tone: "gold" }],
+      props: [
+        // Lit shelves on the wall behind, the counter's top, stools in front.
+        { kind: "windows", plane: "x", at: 3, from: 10.2, to: 17.8, z0: 1.7, z1: 2.6, count: 4 },
+        { kind: "box", x0: 3, x1: 5, y0: 9.9, y1: 18.1, z0: 1.4, z1: 1.5, tone: "wood" },
+        ...STOOLS.map((y): Prop => ({ kind: "drum", x: 5.6, y, r: 0.25, h: 0.75, z0: 0.25, tone: "night" })),
+      ],
+    },
     {
       name: "cake table",
       shapes: [
-        { kind: "drum", x: 7, y: 4.8, r: 1.1, h: 0.8, z0: 0.25 },
-        { kind: "drum", x: 7, y: 4.8, r: 0.6, h: 0.6, z0: 1.05, tone: "pink" },
+        { kind: "drum", x: CAKE.x, y: CAKE.y, r: 1.1, h: 0.8, z0: 0.25 },
+        { kind: "drum", x: CAKE.x, y: CAKE.y, r: 0.6, h: 0.6, z0: 1.05, tone: "pink" },
+      ],
+      // Two more tiers, and flowers on the table at the cake's foot.
+      props: [
+        { kind: "bloom", x: CAKE.x - 0.7, y: CAKE.y + 0.3, z: 1.15, r: 0.4, tones: ["pink", "white"] },
+        { kind: "drum", x: CAKE.x, y: CAKE.y, r: 0.42, h: 0.4, z0: 1.65, tone: "white" },
+        { kind: "drum", x: CAKE.x, y: CAKE.y, r: 0.26, h: CAKE.top - 2.05, z0: 2.05, tone: "pink" },
+        { kind: "bloom", x: CAKE.x + 0.6, y: CAKE.y + 0.4, z: 1.15, r: 0.4, tones: ["red", "pink"] },
       ],
     },
     {
@@ -253,9 +380,12 @@ export const FESTA: Scene = {
         { kind: "box", x0: 10.6, x1: 10.9, y0: 6.6, y1: 6.9, z0: 0.25, z1: TRUSS },
         { kind: "box", x0: 20.1, x1: 20.4, y0: 6.6, y1: 6.9, z0: 0.25, z1: TRUSS },
         { kind: "box", x0: 10.6, x1: 20.4, y0: 6.6, y1: 6.9, z0: TRUSS - 0.3, z1: TRUSS },
-        { kind: "box", x0: 12.5, x1: 13.1, y0: 6.6, y1: 7.2, z0: TRUSS - 0.9, z1: TRUSS - 0.3, tone: "pink" },
-        { kind: "box", x0: 15.2, x1: 15.8, y0: 6.6, y1: 7.2, z0: TRUSS - 0.9, z1: TRUSS - 0.3, tone: "gold" },
-        { kind: "box", x0: 17.9, x1: 18.5, y0: 6.6, y1: 7.2, z0: TRUSS - 0.9, z1: TRUSS - 0.3, tone: "pink" },
+        ...HEADS.map((h): Shape => ({ kind: "box", x0: h.x - 0.3, x1: h.x + 0.3, y0: HEAD.y - 0.3, y1: HEAD.y + 0.3, z0: HEAD.z, z1: TRUSS - 0.3, tone: "night" })),
+      ],
+      props: [
+        // String lights from the truss's ends out to the hall's front corners.
+        ...scallops([10.75, 6.9, TRUSS - 0.1], [3.4, 24.6, 3.3], 3, 0.5, 8),
+        ...scallops([20.25, 6.9, TRUSS - 0.1], [28.6, 3.4, 3.3], 2, 0.4, 7),
       ],
     },
   ],
@@ -273,7 +403,17 @@ export const FESTA: Scene = {
       { x0: 5.2, x1: 10, y0: 7, y1: 23, share: 0.075 },
       { x0: 22, x1: 27.5, y0: 6, y1: 23, share: 0.075 },
     ],
-    keepClear: [...TABLE_SPOTS.map(([x, y]) => ({ x, y, r: 1.6 })), { x: 7, y: 4.8, r: 1.6 }],
+    keepClear: [...TABLE_SPOTS.map(([x, y]) => ({ x, y, r: 1.6 })), { x: CAKE.x, y: CAKE.y, r: 1.6 }, ...STOOLS.map((y) => ({ x: 5.6, y, r: 0.6 }))],
+  },
+  moment: {
+    lights: {
+      heads: HEADS.map((h) => ({ x: h.x, y: HEAD.y, z: HEAD.z, colour: h.colour })),
+      sweep: { x0: 11.8, x1: 19.2, y0: 8, y1: 13.8 },
+      floor: DANCE_TOP,
+      // On the cake table's top, so the pools ring the cake rather than wash over it.
+      focus: { x: CAKE.x + 0.3, y: CAKE.y + 0.3, z: 1.05, at: CAKE_AT },
+    },
+    cake: { x: CAKE.x, y: CAKE.y, z: CAKE.top, from: [15.5, 10.8], to: [8.25, 6.05], at: CAKE_AT },
   },
 };
 
@@ -281,17 +421,30 @@ export const FESTA: Scene = {
  * Scene 2: Clara and Rafael's wedding in a garden, on a 40 m floor. The ceremony on the left (the arch against
  * the hedge, an aisle, rows of chairs facing it), the marquee at the back, long tables in front of it, the bar by
  * the front gate. Kept inside the part of the floor the hero shows (the world bleeds past the right and bottom).
+ * Hero 2.0 (ticket 63): mown grass, trees along the hedges, a flower arch, a blush aisle runner lined with
+ * flowers, the white marquee with string lights under its edges, the long tables dressed with gold runners and flowers, string
+ * lights on posts over them. Its moment: the guests sit on the chairs; the couple walks the aisle to the arch
+ * while the seated rows turn to follow them.
  */
 
 const CHAIR_ROWS = [8, 9.6, 11.2, 12.8, 14.4, 16];
 const CHAIR_SEATS = [16.6, 17.6, 18.6, 22.8, 23.8, 24.8];
+/** A ceremony chair's side, and its seat's height, in metres. */
+const CHAIR = { side: 0.55, seat: 0.7 };
+const AISLE_Y = 21;
 
 const chairs: Shape[] = CHAIR_ROWS.flatMap((x) => CHAIR_SEATS.map((y) => [x, y]))
   .sort((a, b) => a[0] + a[1] - (b[0] + b[1]))
-  .map(([x, y]): Shape => ({ kind: "box", x0: x, x1: x + 0.55, y0: y, y1: y + 0.55, z0: 0.2, z1: 0.7 }));
+  .map(([x, y]): Shape => ({ kind: "box", x0: x, x1: x + CHAIR.side, y0: y, y1: y + CHAIR.side, z0: 0.2, z1: CHAIR.seat }));
+
+/** The seat in the middle of each ceremony chair on one side of the aisle (before it, or after it). */
+const seats = (side: "before" | "after") =>
+  CHAIR_ROWS.flatMap((x) => CHAIR_SEATS.filter((y) => (side === "before" ? y < AISLE_Y : y > AISLE_Y)).map((y): [number, number] => [x + CHAIR.side / 2, y + CHAIR.side / 2]));
 
 const LONG_TABLES = [19.5, 23.5, 27.5];
 const TABLE_ENDS = { x0: 19.5, x1: 29.5 };
+/** Where the posts for the string lights over the long tables stand (each string runs along x between two). */
+const LIGHT_POSTS = { x0: 18.6, x1: 30.6, ys: [18.4, 22.4, 26.4, 30.4], h: 4 };
 
 const TENT = { x0: 14, x1: 27, y0: 4, y1: 14.5, pole: 3.3 };
 const tentPoles: Shape[] = [
@@ -317,9 +470,18 @@ export const WEDDING: Scene = {
     {
       name: "garden",
       shapes: [
-        { kind: "box", x0: 3, x1: 32, y0: 3, y1: 34, z1: 0.2, tone: "lawn" },
+        { kind: "box", x0: 3, x1: 32, y0: 3, y1: 34, z1: 0.2, tone: "grass", material: "grass" },
         { kind: "box", x0: 2.3, x1: 3, y0: 3, y1: 34, z1: 1.3, tone: "hedge" },
         { kind: "box", x0: 3, x1: 32, y0: 2.3, y1: 3, z1: 1.3, tone: "hedge" },
+      ],
+      props: [
+        ...[
+          [6, 5.5],
+          [10, 5.5],
+          [30, 5.5],
+          [5, 12],
+          [4.8, 27.5],
+        ].map(([x, y]): Prop => ({ kind: "tree", x, y, r: 1.6, h: 2.6 })),
       ],
     },
     {
@@ -330,6 +492,14 @@ export const WEDDING: Scene = {
         { kind: "box", x0: 4.5, x1: 5.1, y0: 19, y1: 23, z0: 3.2, z1: 3.7, tone: "pink" },
         { kind: "box", x0: 5.6, x1: 17, y0: 20.4, y1: 21.6, z0: 0.2, z1: 0.24, tone: "pink" },
       ],
+      props: [
+        // Flowers over the arch and up its posts, then along both sides of the runner, one at each row's end.
+        ...[19.3, 20.1, 20.9, 21.7, 22.5].map((y, i): Prop => ({ kind: "bloom", x: 4.8, y, z: 3.75 + (i % 2) * 0.15, r: 0.6, tones: ["pink", "white", "red"] })),
+        ...[19.4, 22.6].flatMap((y): Prop[] => [1.1, 2.2].map((z) => ({ kind: "bloom", x: 4.8, y, z, r: 0.45, tones: ["white", "pink"] }))),
+        ...CHAIR_ROWS.flatMap((x): Prop[] =>
+          [20.1, 21.9].map((y) => ({ kind: "bloom", x: x + 0.3, y, z: 0.45, r: 0.3, tones: ["white", "pink"] })),
+        ),
+      ],
     },
     { name: "rows of chairs", shapes: chairs },
     {
@@ -339,12 +509,35 @@ export const WEDDING: Scene = {
         { kind: "box", x0: TENT.x0 - 0.4, x1: TENT.x1 + 0.4, y0: TENT.y0 - 0.4, y1: TENT.y1 + 0.4, z0: TENT.pole, z1: TENT.pole + 0.35 },
         { kind: "box", x0: TENT.x0 - 0.4, x1: TENT.x1 + 0.4, y0: 7.4, y1: 11.1, z0: TENT.pole + 0.35, z1: TENT.pole + 1.4 },
       ],
+      props: [
+        // String lights along the marquee's front and right edges, just under its rim.
+        ...scallops([TENT.x0, TENT.y1 + 0.2, TENT.pole - 0.1], [TENT.x1, TENT.y1 + 0.2, TENT.pole - 0.1], 4, 0.45, 8),
+        ...scallops([TENT.x1 + 0.2, TENT.y0, TENT.pole - 0.1], [TENT.x1 + 0.2, TENT.y1, TENT.pole - 0.1], 3, 0.45, 8),
+      ],
     },
     {
       name: "long tables",
       shapes: LONG_TABLES.map((y): Shape => ({ kind: "box", ...TABLE_ENDS, y0: y, y1: y + 1.1, z0: 0.2, z1: 0.95 })),
+      props: [
+        // A gold runner and flowers down each table, then the posts and the strings of lights over them.
+        ...LONG_TABLES.flatMap((y): Prop[] => [
+          { kind: "box", ...TABLE_ENDS, y0: y + 0.35, y1: y + 0.75, z0: 0.95, z1: 0.97, tone: "gold" },
+          ...[21, 24.5, 28].map((x): Prop => ({ kind: "bloom", x, y: y + 0.55, z: 1.15, r: 0.4, tones: ["white", "pink", "red"] })),
+        ]),
+        ...LIGHT_POSTS.ys.flatMap((y): Prop[] =>
+          [LIGHT_POSTS.x0, LIGHT_POSTS.x1].map((x) => ({ kind: "box", x0: x - 0.08, x1: x + 0.08, y0: y - 0.08, y1: y + 0.08, z0: 0.2, z1: LIGHT_POSTS.h, tone: "wood" })),
+        ),
+        ...LIGHT_POSTS.ys.flatMap((y) => scallops([LIGHT_POSTS.x0, y, LIGHT_POSTS.h - 0.1], [LIGHT_POSTS.x1, y, LIGHT_POSTS.h - 0.1], 2, 0.6, 9)),
+      ],
     },
-    { name: "bar", shapes: [{ kind: "box", x0: 5, x1: 12, y0: 29.5, y1: 31.2, z0: 0.2, z1: 1.35, tone: "gold" }] },
+    {
+      name: "bar",
+      shapes: [{ kind: "box", x0: 5, x1: 12, y0: 29.5, y1: 31.2, z0: 0.2, z1: 1.35, tone: "gold" }],
+      props: [
+        { kind: "box", x0: 4.9, x1: 12.1, y0: 29.4, y1: 31.3, z0: 1.35, z1: 1.45, tone: "wood" },
+        { kind: "bloom", x: 6, y: 30.3, z: 1.6, r: 0.4, tones: ["pink", "white"] },
+      ],
+    },
   ],
   brief: { x0: 12.5, x1: 18.5, y0: 26.5, y1: 30.5 },
   crowd: {
@@ -356,24 +549,24 @@ export const WEDDING: Scene = {
       { x: 32, y: 30, dx: 1, dy: 0 },
     ],
     areas: [
-      // The guests in their seats for the ceremony, either side of the aisle.
-      { x0: 8, x1: 16.6, y0: 16.6, y1: 19.2, share: 0.17 },
-      { x0: 8, x1: 16.6, y0: 22.8, y1: 25.4, share: 0.17 },
-      { x0: 18, x1: 31, y0: 17, y1: 31.5, share: 0.4 },
+      // The guests on the ceremony's chairs, either side of the aisle (one dot per chair; they turn toward the
+      // couple), then the rest around the long tables and by the bar.
+      { x0: 8, x1: 16.6, y0: 16.6, y1: 19.2, share: 0, z: CHAIR.seat, spots: seats("before"), watch: "aisle" },
+      { x0: 8, x1: 16.6, y0: 22.8, y1: 25.4, share: 0, z: CHAIR.seat, spots: seats("after"), watch: "aisle" },
+      { x0: 18, x1: 31, y0: 17, y1: 31.5, share: 0.5 },
       { x0: 12.5, x1: 18, y0: 26.5, y1: 33.5, share: 0.26 },
     ],
-    keepClear: LONG_TABLES.flatMap((y) =>
-      Array.from({ length: 9 }, (_, i) => ({ x: TABLE_ENDS.x0 + 0.5 + (i * (TABLE_ENDS.x1 - TABLE_ENDS.x0 - 1)) / 8, y: y + 0.55, r: 1.05 })),
-    ),
+    keepClear: [
+      ...LONG_TABLES.flatMap((y) =>
+        Array.from({ length: 9 }, (_, i) => ({ x: TABLE_ENDS.x0 + 0.5 + (i * (TABLE_ENDS.x1 - TABLE_ENDS.x0 - 1)) / 8, y: y + 0.55, r: 1.05 })),
+      ),
+      ...LIGHT_POSTS.ys.flatMap((y) => [LIGHT_POSTS.x0, LIGHT_POSTS.x1].map((x) => ({ x, y, r: 0.5 }))),
+    ],
+  },
+  moment: {
+    aisle: { from: [17.6, AISLE_Y], to: [6.4, AISLE_Y], z: 0.24, gap: 0.7, start: 1.7, walk: 3.4 },
   },
 };
-
-/** Shapes (boxes or drums) sorted back to front (by x + y), so overlapping volumes paint in the right order. */
-const backToFront = (shapes: Shape[]) =>
-  [...shapes].sort((a, b) => {
-    const depth = (s: Shape) => (s.kind === "box" ? s.x0 + s.y0 : s.x + s.y);
-    return depth(a) - depth(b);
-  });
 
 /** A gate's size in metres: its pylons' side, their height, and the lintel's top. */
 type GateSize = { post: number; height: number; top: number };

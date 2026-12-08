@@ -1,9 +1,10 @@
-import type { Queue, Rally } from "./scene";
+import type { Aisle, Cake, Lights, Queue, Rally } from "./scene";
 
 /*
  * The signature moments' motion (Hero 2.0, stage 8), as pure functions of time so the canvas can paint any
  * instant and the timeline's pause stops them: the tennis rally (the ball's arc and bounce, the players moving to
- * meet it, their swings) and the queues at the food stalls. Floor coordinates in metres, as in scene.ts.
+ * meet it, their swings) and the queues at the food stalls; the festa's moving heads and its cake moment; the
+ * wedding's walk down the aisle. Floor coordinates in metres, as in scene.ts.
  */
 
 /**
@@ -114,4 +115,95 @@ export function queueAt(queue: Queue, t: number): QueueDot[] {
     const at = (k - step) * QUEUE_GAP;
     return { x: x + dx * at, y: y + dy * at, opacity: k === queue.length ? step : 1, id };
   });
+}
+
+/** How long the moving heads take to swing onto their focus, in seconds. */
+const FOCUS_SWING = 0.7;
+
+/**
+ * Where moving head `i`'s beam lands `t` seconds into the moment: sweeping its own figure over the area (each head
+ * at its own pace and phase, so the beams cross), then, from the focus's time, swung onto the focus point.
+ */
+export function beamTarget(lights: Lights, i: number, t: number): { x: number; y: number; z: number } {
+  const { x0, x1, y0, y1 } = lights.sweep;
+  const [cx, cy, ax, ay] = [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2];
+  const pace = 0.9 + 0.25 * i;
+  const phase = i * 2.1;
+  const sweep = { x: cx + ax * Math.sin(t * pace + phase), y: cy + ay * Math.sin(t * pace * 1.6 + phase * 1.3), z: lights.floor };
+  const focus = lights.focus;
+  if (!focus) return sweep;
+  const s = smooth((t - focus.at - i * 0.08) / FOCUS_SWING);
+  return { x: lerp(sweep.x, focus.x, s), y: lerp(sweep.y, focus.y, s), z: lerp(sweep.z, focus.z, s) };
+}
+
+/** The birthday girl's walk to the cake: it starts this long before the sparklers and takes this long. */
+const CAKE_WALK = { lead: 1.5, walk: 1.2 };
+
+export type CakeFrame = {
+  /** The birthday girl's dot, and whether she is dancing (until she sets off for the cake). */
+  girl: { x: number; y: number; dancing: boolean };
+  /** The sparklers: 0 before they light, then seconds since they lit. */
+  lit: number;
+};
+
+/** The cake moment `t` seconds into the moment. */
+export function cakeAt(cake: Cake, t: number): CakeFrame {
+  const setOff = cake.at - CAKE_WALK.lead;
+  const s = smooth((t - setOff) / CAKE_WALK.walk);
+  return {
+    girl: { x: lerp(cake.from[0], cake.to[0], s), y: lerp(cake.from[1], cake.to[1], s), dancing: t < setOff },
+    lit: Math.max(0, t - cake.at),
+  };
+}
+
+/** A sparkler's spark: where it is relative to the cake's top (metres), and how bright (0 to 1). */
+export type Spark = { dx: number; dy: number; dz: number; bright: number };
+
+/** How many sparks are in the air at once, and how long one lives (seconds). */
+const SPARKS = { count: 26, life: 0.6 };
+
+/** The sparks `lit` seconds after the sparklers lit: each flies out and up from the top and falls as it fades. */
+export function sparksAt(lit: number): Spark[] {
+  if (lit <= 0) return [];
+  return Array.from({ length: SPARKS.count }, (_, k) => {
+    // Each spark is reborn every `life` seconds, staggered; a new angle and speed each life.
+    const born = (k / SPARKS.count) * SPARKS.life;
+    if (lit < born) return { dx: 0, dy: 0, dz: 0, bright: 0 };
+    const age = (lit - born) % SPARKS.life;
+    const life = Math.floor((lit - born) / SPARKS.life);
+    const angle = (noise(k * 7 + life) + 1) * Math.PI;
+    const speed = 1.7 + 0.7 * noise(k * 3 + life * 5);
+    return {
+      dx: Math.cos(angle) * speed * age,
+      dy: Math.sin(angle) * speed * age,
+      dz: 2.4 * age - 4 * age * age,
+      bright: 1 - age / SPARKS.life,
+    };
+  });
+}
+
+export type AisleFrame = {
+  /** The two walkers, and how far down the aisle they are (0 to 1). */
+  walkers: { x: number; y: number }[];
+  progress: number;
+  /** How ready the seated guests are to turn: 0 before the walk, 1 shortly after it starts (each turns as the couple near its row). */
+  turn: number;
+};
+
+/** The walk down the aisle `t` seconds into the moment. */
+export function aisleAt(aisle: Aisle, t: number): AisleFrame {
+  const progress = smooth((t - aisle.start) / aisle.walk);
+  const [x, y] = [lerp(aisle.from[0], aisle.to[0], progress), lerp(aisle.from[1], aisle.to[1], progress)];
+  // Side by side across the aisle: perpendicular to the way they walk.
+  const [dx, dy] = [aisle.to[0] - aisle.from[0], aisle.to[1] - aisle.from[1]];
+  const len = Math.hypot(dx, dy) || 1;
+  const [nx, ny] = [(-dy / len) * (aisle.gap / 2), (dx / len) * (aisle.gap / 2)];
+  return {
+    walkers: [
+      { x: x + nx, y: y + ny },
+      { x: x - nx, y: y - ny },
+    ],
+    progress,
+    turn: smooth((t - aisle.start) / 0.8),
+  };
 }
