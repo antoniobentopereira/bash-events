@@ -25,7 +25,7 @@ The animated isometric world at the top of the Site's home page, cycling through
 _Avoid_: Simulation, hero animation, 3D world (the 3D Studio is where an event is seen in 3D)
 
 **Founding memo**:
-The document Bash's founders wrote in January 2027 on why every event will be planned by agents and why someone must still answer for it, published on the Site in 2035 with a short afterword on what came true.
+The document Bash's founders wrote in January 2027 on why every event will be planned by agents and why someone must still answer for it, published on the Site in 2035 and followed by "Bash in 2035", a part written by Bash on the market then and where it stands. Its words live in `docs/founding-memo.md`.
 _Avoid_: Founding document (the internal working draft it came from), white paper, pitch deck
 
 **Choice point**:

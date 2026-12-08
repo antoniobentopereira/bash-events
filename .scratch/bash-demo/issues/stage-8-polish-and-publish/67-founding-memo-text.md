@@ -8,12 +8,12 @@
 
 **Blocked by:** None (can start immediately; by Antonio's order it follows the Hero 2.0 tickets)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (text written in `docs/founding-memo.md`; waiting for Antonio's review)
 
-- [ ] Memo document written: summary, every section above, "Bash in 2035", sources
-- [ ] Cover words, tagline and fiction line written
-- [ ] Partners: real companies with what each brings, invented 2035 partners marked as such in notes; audience response framed as opt-in and aggregate
-- [ ] Visual notes for the five visuals
-- [ ] Terms follow the glossary; no em dashes; about 6 to 8 thousand words
-- [ ] Main ideas checked against the Platform and the Site
+- [x] Memo document written: summary, every section above, "Bash in 2035", sources
+- [x] Cover words, tagline and fiction line written
+- [x] Partners: real companies with what each brings, invented 2035 partners marked as such in notes; audience response framed as opt-in and aggregate
+- [x] Visual notes for the five visuals
+- [x] Terms follow the glossary; no em dashes; about 6 to 8 thousand words
+- [x] Main ideas checked against the Platform and the Site
 - [ ] Antonio reviewed and approved the text
