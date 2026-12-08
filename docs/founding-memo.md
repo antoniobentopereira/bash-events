@@ -115,7 +115,7 @@ Agents will be able to do each task on their own. What they will lack is a place
 
 Six beliefs hold the thesis up:
 
-1. **Agents become the main buyers.** Assistants already sell tickets inside chat: Ticketmaster launched inside ChatGPT, Claude and Gemini in 2026.
+1. **Agents become the main buyers.** Assistants already sell tickets inside chat: Ticketmaster launched inside ChatGPT in 2026.
 2. **Physical work stays physical.** AI makes planning nearly free. Staging, power, security and food still need people and equipment, so value moves to whoever coordinates that layer reliably.
 3. **Trust needs history.** Ratings built from paid, completed events cannot be faked or copied.
 4. **Money is the glue.** Once deposits, ticket revenue and payouts run through one Wallet, the event stays whole. Mercado Livre proved this with Mercado Pago.
@@ -179,7 +179,7 @@ A small scan team visits each venue with a phone and a laser measure and builds 
 ### Keeping them
 
 - **The Standard contract.** One contract per supplier type, the same for everyone, with clear change, cancellation and force majeure rules. Suppliers stop writing their own; agents can compare like with like.
-- **Guaranteed payment.** Once money for a contract is in the Wallet, the supplier can see it is there. It is released on the contract's rule (before, at the start, after, or split), and a disputed amount stays protected while the Guardian mediates. From 2029, suppliers can take an advance on a confirmed booking, paid before the event.
+- **Guaranteed payment.** Once money for a contract is in the Wallet, the supplier can see it is there. It is released on the contract's rule (before, at the start, after, or split), and a disputed amount stays protected while the Guardian mediates. From 2029, suppliers will be able to take an advance on a confirmed booking, paid before the event.
 - **Ratings that can't be faked.** Only paid, completed events create ratings, scored on punctuality, quality and communication. A good reputation built on Bash grows only on Bash.
 - **Demand they could not reach alone.** Agents find a supplier by live availability, so idle weekdays get filled by corporate events and the Saturday sells out sooner.
 
@@ -218,7 +218,7 @@ More than a thousand Guardians, every event with a person who answers for it, an
 
 ### The Wallet
 
-Money enters the event's Wallet once, from the organiser's deposit, from ticket sales, or both. It leaves for a supplier only on a signed contract, on that supplier's payment rule. The organiser chooses how due payments go out: automatically, after asking them first, or all at once. Anything not committed to a signed contract can be withdrawn at any time, and the Wallet warns before a withdrawal would leave less than is still owed.
+Money enters the event's Wallet once, from the organiser's deposit, from ticket sales, or both. It leaves for a supplier only on a signed contract, on that supplier's payment rule. The organiser chooses how due payments go out: automatically, after asking them first, or all at once. Any amount can be withdrawn at any time; the Wallet warns before a withdrawal would leave less than is still owed on signed contracts.
 
 Every payment moves from **funded** to **committed** (assigned to a signed contract), **due**, **released** and **closed**. A **dispute** keeps the money held while the Guardian mediates under the contract; an **advance** pays a supplier committed money early, for a fee.
 
@@ -356,8 +356,8 @@ Our first 24 months:
 | 5 to 6 | The first 20 events through contracts and the Wallet, with a Guardian on each. |
 | 7 to 12 | The planner, version one; 500 suppliers; partnerships with cerimonialistas. |
 | 13 to 15 | Ticketing joins the Wallet; the first producers. |
-| 16 to 18 | The agent API and MCP server; small corporate events. |
-| 19 to 21 | São Paulo, with the same supply-first playbook. |
+| 16 to 18 | São Paulo, with the same supply-first playbook; the agent API and MCP server. |
+| 19 to 21 | The first bookings made by agents; small corporate events and sports. |
 | 22 to 24 | A seed round on bookings, revenue per booking and repeat use. |
 
 Demand comes in three waves. First, cerimonialistas and party planners: they plan many events a year and become our power users. Second, any small event in the area: festas de 15 anos, birthdays, formaturas, small corporate events, amateur tournaments such as a tennis open or a beach volleyball cup. Third, companies: executive assistants and HR teams in Rio, then agencies, then the agents those companies run.
@@ -376,8 +376,8 @@ The team scales in three layers:
 
 - **Product and engineering** stays small and grows with the platform, not with the number of events.
 - **Supply** (verification, scans, supplier success) grows with each new city, which opens with the same playbook and a small local team.
-- **The human layer** (Guardians and the ops centre) grows with events, but more slowly every year, as agents take the routine work. From 2031, Bash Enterprise brings former big-event organisers onto the payroll.
- We hire Guardians from the trade: producers, cerimonialistas, venue managers. They know what a bad night looks like.
+- **The human layer** (Guardians and the ops centre) grows with events, but more slowly every year, as agents take the routine work. From 2031, Bash Enterprise will bring former big-event organisers onto the payroll.
+We hire Guardians from the trade: producers, cerimonialistas, venue managers. They know what a bad night looks like.
 
 ---
 
@@ -387,10 +387,10 @@ The team scales in three layers:
 
 - **Off-platform deals.** Organisers find a supplier on Bash and close on WhatsApp. *Our answer:* the organiser pays no fee, so going around Bash saves them nothing and loses the protected Wallet, the Guardian and the insurance. Suppliers pay about 5% on their own repeat clients; ratings count only for work done on Bash; contact details are shared after the contract, not before; and the free tools only work for events on Bash.
 - **Cold start.** No supply, no buyers; no buyers, no supply. *Our answer:* supply first in one dense area, with the free quote assistant and free scans as the wedge, and cerimonialistas as the first power users.
-- **Assistants become gatekeepers.** The big assistants own demand and charge for placement. *Our answer:* own what they cannot (verified supply, holds, the money flow, people), be the best-documented API and MCP server from 2028,.
+- **Assistants become gatekeepers.** The big assistants own demand and charge for placement. *Our answer:* own what they cannot (verified supply, holds, the money flow, people), be the best-documented API and MCP server from 2028.
 - **Payment regulation.** Holding client money needs a licence. *Our answer:* a licensed partner from day one, and our own licence when volume justifies it.
 - **Supply quality and no-shows.** A wrong listing causes a physical failure on the day. *Our answer:* verification in person, ratings only from completed events, a backup supplier network with the 24/7 ops centre, and money released only on delivery.
-- **Human costs that do not scale.** Guardians turn us into an agency. *Our answer:* pooled Guardians on small events, AI doing the routine work, named Guardians only where the commission or a plan pays for them, and events per Guardian measured every month.
+- **Human costs that do not scale.** Guardians turn us into an agency. *Our answer:* pooled Guardians on small events, AI doing the routine work, named Guardians only where the Supplier commission or a Business or Enterprise plan pays for them, and events per Guardian measured every month.
 - **Liability.** Who pays when something goes wrong? *Our answer:* clear Standard contracts in which Bash is the intermediary, not the producer (except on Enterprise); insurance at checkout from 2029; professional liability cover for Bash.
 - **Big-event execution.** One failed large event damages the brand. *Our answer:* large events only from 2030 and major ones from 2031, as co-producer on mid-size events first, with former big-event organisers hired to lead.
 - **A slower AI timeline.** If agents arrive later than we think, the thesis is late. *Our answer:* the product works for people today. Agents make it bigger; they are not needed for it to work.
@@ -406,8 +406,8 @@ The team scales in three layers:
 - **2028, Rio and São Paulo.** Ticketing joins the Wallet; the agent API and MCP server, version one; the 3D Studio opens to suppliers; a seed round. Medium events open. *Target: 3,000 suppliers, 6,000 events, R$ 40 million.*
 - **2029, the trust layer.** Insurance at checkout, advances to suppliers, the full 3D Studio with feasibility checks and photoreal renders on request, ratings from more than 10,000 completed events. *Target: 8,000 suppliers, 15% of bookings started by agents, R$ 150 million.*
 - **2030, agents arrive.** Agents book end to end within Mandates; every Brazilian state capital; large events open; pooled Guardians handle 60 events a month. *Target: 30% of bookings by agents, R$ 500 million.*
-- **2031, Bash Enterprise.** A big-events team of former organisers; our own payment institution licence; venues scan themselves; major events open; the first Latin American cities. *Target: R$ 1.1 billion, the first event above R$ 40 million.*
-- **2032 to 2034, Latin America.** Buenos Aires, Santiago, Bogotá and Mexico City; permits sent from Bash to city halls; conventions at full scale. *Target: from R$ 2 billion to R$ 5.4 billion.*
+- **2031, Bash Enterprise.** A big-events team of former organisers; our own payment institution licence; venues scan themselves; major events open; Buenos Aires and Santiago. *Target: R$ 1.1 billion, the first event above R$ 40 million.*
+- **2032 to 2034, Latin America.** Bogotá and Mexico City; permits sent from Bash to city halls; conventions at full scale. *Target: from R$ 2 billion to R$ 5.4 billion.*
 - **2035, global.** Most bookings start with an agent; every venue has a twin; every payment goes through the Wallet; a person still answers for every event. The first European cities, starting with Portugal, then Spain, France and England. *Target: about R$ 8 billion of bookings, about R$ 700 million of revenue, more than 60% of bookings by agents.*
 
 > **Visual 5: the roadmap.** *Placed here.* See "Visual notes".
@@ -497,12 +497,12 @@ In 2034, R$ 8 billion was booked through Bash: 110,000 events, with 38,000 verif
 
 Revenue was about R$ 720 million, roughly 9% of bookings:
 
-- **Supplier commission**, about R$ 560 million. Most suppliers now pay 10%, because most of them are verified or high volume.
+- **Supplier commission**, about R$ 560 million. Most suppliers now pay 10%, being verified or high volume, and much of the volume is repeat clients at about 5% or on Enterprise terms.
 - **Business and Enterprise plans**, about R$ 80 million, from about 4,000 companies and the big events.
 - **Advances and insurance**, about R$ 50 million. Advances start at 1.2% a month; insurance is bound at checkout on about half of all events.
 - **Ticket fees**, about R$ 30 million, free on most events that already pay Bash another way.
 
-Organisers on Personal still pay R$ 0 in fees. Ana's festa de 15 anos shows the model at the size of one family: a plan of R$ 122.500, R$ 0 in fees for Ana, R$ 109.040 to her twelve suppliers, and R$ 13.460 of Supplier commission, which pays for her named Guardian, the ops centre on the night and the protection on every payment.
+Organisers on Personal still pay R$ 0 in fees. Ana's festa de 15 anos shows the model at the size of one family: R$ 122.500 booked, R$ 0 in fees for Ana, R$ 109.040 to her twelve suppliers, and R$ 13.460 of Supplier commission, which pays for her named Guardian, the ops centre on the night and the protection on every payment.
 
 The human layer is our largest cost and our reason to exist: Guardians and the ops centre cost about a third of revenue, down from more than half in our first years. Bash has been profitable since 2032.
 
@@ -563,7 +563,7 @@ What did not change is the line we wrote in 2027. AI plans, Bash makes it real, 
 | The planner drafts the event; nothing is booked until a person says so | The Agent's draft, where the Tour starts; Home's "Your agent drafts it. You decide." |
 | Bash's Choice: best rated of what fits, then cheapest, with a reason | The Marketplace's Bash's Choice tag and match score |
 | Standard contract signed on request, countersigned on confirmation; sinais for some suppliers | Feature status (Not booked, Awaiting confirmation, Sinal needed, Ready) |
-| Wallet: deposit once, pay on each contract's rule, withdraw what isn't committed | The Wallet screen; Payment rules (Before, At the start, After, Split); Payment modes (Automatic, Ask me first, Pay everything now) |
+| Wallet: deposit once, pay on each contract's rule, withdraw any amount, with a warning | The Wallet screen; Payment rules (Before, At the start, After, Split); Payment modes (Automatic, Ask me first, Pay everything now) |
 | A Guardian on every event, pooled under R$ 50.000, named above, teams on Business and Enterprise | The Guardian card and its tip (the smaller sound system); Pricing's plans |
 | Checking the plan against itself (sound against the venue's power) | The Guardian's tip in the Tour; How it works' requirements graph |
 | The Mandate | The Platform's Mandate; For agents' Mandate band |
