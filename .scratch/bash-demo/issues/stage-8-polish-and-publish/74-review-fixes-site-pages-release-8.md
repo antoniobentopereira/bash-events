@@ -8,14 +8,14 @@
 
 **Blocked by:** 73 (Review fixes 4)
 
-**Status:** in progress (fixes done and committed; release 8 waits for Antonio's OK to commit and push in mysite)
+**Status:** done
 
 - [x] F7: the Site's coded isometrics (How it works Plan and Run halls, For agents twin, Our story objects) take Hero 2.0's materials at lower detail; at least the Plan visual is a still of the Hero festa with the feasibility checks beside it
 - [x] F24: Pricing "Ana's party, in reais.": title and lead on one column edge; the split bar's segments labelled inline
 - [x] F26: Our story and How it works heroes: an object in the empty right half (the 2027 phone chat; the phase strip as a visual)
 - [x] F27: Our story timeline: the seven big moments with objects, minor milestones folded ("N more in 2030"), year numerals sticky
 - [x] DESIGN.md updated; tests and build pass; checked in headless Chrome at 1440 and 390
-- [ ] Release 8: checked from a `/bash/` subpath, synced into mysite and deployed
+- [x] Release 8: checked from a `/bash/` subpath, synced into mysite and deployed
 
 ## Comment (2026-12-08, implementation)
 
@@ -25,3 +25,4 @@
 - **F27:** each year shows its big moments, the rest fold under "N more in 2030" in date order; own call: 2032 to 2034 (no big moment) keep one lead line in view. Years were already sticky.
 - Checked in headless Chrome at 1440 and 390, and the build served from `/bash/`; 320 tests and the build pass.
 - Code review: fixed the global button hover wash on the two new buttons, the fold's 13px text (now 18px), dead `iso()`, dead tones and `--model-*` vars, the road's surface constant, the supplier count in `ANA`, the unused `tiles` material, and the rail's red last dot (now mist, red stays rare). Left as is: the fold's chevron duplicates `.phase-more`'s (different element, a `<button>` keeps date order).
+- **Release 8** checked from a `/bash/` subpath, synced and pushed in mysite (`006fa52`, only `public/bash/`; mysite's own staged homepage changes left untouched), with Antonio's OK.
