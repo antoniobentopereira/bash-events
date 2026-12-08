@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Hourglass, Play } from "lucide-react";
-import { Wordmark } from "../brand/Wordmark";
+import poster from "../assets/film/film-poster.webp";
 import { Band } from "./blocks";
-import { HeroStage } from "./HeroStage";
 
 /*
  * The film band (Home, ticket 50). The brand film is bundled from src/assets/film/ (see the README there):
  * the glob only knows the files' URLs, so the mp4 is fetched when the visitor presses play, never before.
  * Until the file exists the poster says "Film coming soon" and there is no player at all.
+ * The poster is a frame from the film's last scene, the Guardian at the festa (critique F19: no second neon
+ * wordmark; the play button and its line in the picture's left half, clear of her face).
  */
 const FILM: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.mp4", { query: "?url", import: "default" }))[0];
 const CAPTIONS: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.en.vtt", { query: "?url", import: "default" }))[0];
@@ -37,15 +38,21 @@ export function FilmBand() {
     <Band tone="paper" align="end" title="Bash in under 90 seconds" className="band-film">
       <div className="film-frame">
         {sources ? (
-          <video ref={videoRef} className="film-video" src={sources.film} controls autoPlay playsInline aria-label="Bash in under 90 seconds">
+          <video
+            ref={videoRef}
+            className="film-video"
+            src={sources.film}
+            poster={poster}
+            controls
+            autoPlay
+            playsInline
+            aria-label="Bash in under 90 seconds"
+          >
             {sources.captions && <track kind="captions" src={sources.captions} srcLang="en" label="English" default />}
           </video>
         ) : (
           <div className="film-poster">
-            <div className="film-poster-stage" aria-hidden="true">
-              <HeroStage />
-            </div>
-            <Wordmark onDark />
+            <img className="film-poster-frame" src={poster} alt="" />
             <p className="film-poster-line">From a 15th birthday to a stadium, one place to make it real.</p>
             {FILM ? (
               <button type="button" className="film-play" onClick={play}>

@@ -63,7 +63,11 @@
   }
 }
 
-/* Film band: a 16:9 night blue poster across the band, the blueprint stage faint behind the wordmark. */
+/*
+ * Film band (critique F19): a 16:9 card holding a frame from the film (the Guardian at the festa, on the right).
+ * The play button and the line sit centred top to bottom in the card's left half, over the crowd and clear of her
+ * face, on a night blue scrim from the left.
+ */
 .film-frame {
   overflow: hidden;
   border-radius: var(--radius-card);
@@ -76,27 +80,43 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: var(--space-5);
   height: 100%;
-  padding: var(--space-6);
+  padding: var(--space-6) clamp(var(--space-6), 6vw, var(--space-9));
   color: var(--text-on-dark);
-  text-align: center;
-  --wordmark-size: clamp(3.5rem, 11vw, 9rem);
 }
 
-.film-poster-stage {
+.film-poster-frame {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 30%;
+}
+
+/* The scrim: night blue from the left, gone before the Guardian's face. */
+.film-poster::before {
+  content: "";
   position: absolute;
   z-index: -1;
-  inset: auto -8% -30% -8%;
-  opacity: 0.6;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--night-blue) 85%, transparent),
+    color-mix(in srgb, var(--night-blue) 55%, transparent) 40%,
+    transparent 62%
+  );
 }
 
 .film-poster-line {
-  max-width: 30rem;
+  order: 1;
+  max-width: 24rem;
   margin: 0;
-  color: var(--mist);
+  color: var(--white);
   font-size: var(--s-text-lg);
   line-height: 1.35;
   text-wrap: balance;
@@ -160,8 +180,19 @@
     min-height: 0;
   }
 
+  /* The button and the line at the card's foot, the scrim rising from below, so the Guardian's face stays clear. */
   .film-poster {
     min-height: 26rem;
+    justify-content: flex-end;
+  }
+
+  .film-poster::before {
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--night-blue) 90%, transparent),
+      color-mix(in srgb, var(--night-blue) 55%, transparent) 40%,
+      transparent 65%
+    );
   }
 
   .film-poster-line {
@@ -1787,74 +1818,114 @@
   }
 }
 
-/* --- Who uses Bash: five white cards, each led by its own scale --- */
-.who-cards {
+/*
+ * --- Who uses Bash: a scale strip (critique F15). Four steps, each a Hero world still above its number, who runs
+ * it and one line. The columns widen step by step (so the stills grow, bottoms on one line); a hairline under the
+ * stills joins the steps, a dot marks each. Subgrid keeps the figures, names and lines on shared rows. Two columns
+ * of equal steps on tablets, one on phones. ---
+ */
+.scale-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 75rem) {
-  .who-cards {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+@media (max-width: 40rem) {
+  .scale-strip {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.who-card {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--white);
+@media (min-width: 64rem) {
+  .scale-strip {
+    position: relative;
+    grid-template-columns: 0.82fr 0.94fr 1.06fr 1.18fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 0 var(--space-5);
+  }
 }
 
-.who-icon {
-  color: var(--deep-blue);
+.scale-step {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
 }
 
-.who-scale {
-  margin: var(--space-6) 0 var(--space-4);
-  color: var(--grey-600);
-  font-size: var(--s-text-sm);
-}
-
-.who-number {
+.scale-still {
   display: block;
+  align-self: end;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+  background: var(--night-blue);
+}
+
+/* The figure sits on the strip's hairline, a dot at its start. */
+.scale-figure {
+  position: relative;
+  margin: var(--space-5) 0 var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--night-blue);
+  color: var(--grey-700);
+  font-size: var(--s-text-base);
+}
+
+.scale-figure::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bash-red);
+}
+
+/* On wide screens the hairline runs unbroken across the strip, through the gaps between steps. */
+@media (min-width: 64rem) {
+  .scale-figure {
+    margin-right: calc(-1 * var(--space-5));
+  }
+
+  .scale-step:last-child .scale-figure {
+    margin-right: 0;
+  }
+}
+
+.scale-number {
   color: var(--ink);
   font-family: var(--font-numbers);
-  font-size: var(--s-text-2xl);
+  font-size: clamp(2.25rem, 3vw, 3rem);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
-.who-card h3 {
+.scale-step h3 {
   margin: 0 0 var(--space-1);
   font-size: var(--s-text-base);
   font-weight: var(--weight-semibold);
   line-height: 1.3;
 }
 
-.who-line {
+.scale-line {
+  max-width: 22rem;
   margin: 0;
-  line-height: 1.4;
-}
-
-.who-why {
-  margin: var(--space-3) 0 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--divider);
   color: var(--grey-700);
   font-size: var(--s-text-sm);
   line-height: 1.45;
 }
 
-/* --- Bash today: five figures in a row on hairlines; not .numbers, the global class for figures (two columns on tablets, one on phones) --- */
+/*
+ * --- Bash today: four figures in a row on hairlines, all in Switzer (critique F17); not .numbers, the global class
+ * for figures (two columns on tablets, one on phones). The promise closes the band on its own line. ---
+ */
 .home-numbers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
@@ -1876,11 +1947,6 @@
   line-height: 1;
 }
 
-.home-numbers .numbers-words dt {
-  font-family: var(--font-text);
-  letter-spacing: -0.02em;
-}
-
 .home-numbers dd {
   margin: var(--space-2) 0 0;
   color: var(--grey-700);
@@ -1888,10 +1954,20 @@
   line-height: 1.35;
 }
 
-@media (min-width: 75rem) {
+@media (min-width: 64rem) {
   .home-numbers {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+.numbers-close {
+  margin: var(--space-8) 0 0;
+  color: var(--ink);
+  font-size: var(--s-text-2xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* --- The closing red band: the title huge, the two ways in --- */

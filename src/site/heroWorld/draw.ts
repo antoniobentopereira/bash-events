@@ -560,6 +560,8 @@ function drawBeams(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
 /** The rally's people and the queues' people are a little larger than the crowd's, so the moment reads first. */
 const PLAYER_RADIUS = 0.75;
 const BALL_RADIUS = 0.38;
+/** How much larger a bright moment's people are than the crowd's dots (the convention's streams and queue, F22). */
+const BRIGHT_SCALE = 1.5;
 /** The festa's birthday girl and the wedding's couple. */
 const PERSON_RADIUS = 0.32;
 /** The smallest the ball and the players get, in CSS pixels. */
@@ -580,10 +582,27 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
   const unit = floorUnit(scene.floor);
   const dotR = Math.max(scene.crowd.radius * unit, MIN_DOT_RADIUS / pxPerUnit);
 
-  // Every crowd colour but deep blue (the last one), which all but vanishes on the night ground.
-  const walkerColour = (id: number) => colours.crowd[id % (CROWD_COLOUR_COUNT - 1)];
+  // Every crowd colour but deep blue (the last one), which all but vanishes on the night ground. A bright moment's
+  // people (the convention, critique F22) are larger paper dots ringed in night blue instead, one colour for all,
+  // so they read against the crowd on the expo hall's light tiles and the audience's dark floor alike.
+  const bright = parts.bright ?? false;
+  const walkerColour = (id: number) => (bright ? colours.paper : colours.crowd[id % (CROWD_COLOUR_COUNT - 1)]);
+  const walkerR = bright ? dotR * BRIGHT_SCALE : dotR;
+  const paintWalkers = (path: Path2D, colour: string) => {
+    ctx.fillStyle = colour;
+    if (bright) {
+      ctx.strokeStyle = colours.night;
+      ctx.lineWidth = walkerR * 0.7;
+      ctx.stroke(path);
+    }
+    ctx.fill(path);
+  };
+  const walkerAt = (path: Path2D, px: number, py: number) => {
+    path.moveTo(px + walkerR, py - walkerR);
+    path.arc(px, py - walkerR, walkerR, 0, Math.PI * 2);
+  };
   // The streams: as with the crowd, walkers in full view are gathered into one path per colour; only those
-  // fading in or out at a path's ends are filled one by one.
+  // fading in or out at a path's ends are painted one by one.
   if (parts.flows) {
     const walking = new Map<string, Path2D>();
     for (const flow of parts.flows) {
@@ -594,22 +613,17 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
         if (walker.opacity >= 1) {
           const path = walking.get(colour) ?? new Path2D();
           walking.set(colour, path);
-          path.moveTo(px + dotR, py - dotR);
-          path.arc(px, py - dotR, dotR, 0, Math.PI * 2);
+          walkerAt(path, px, py);
           continue;
         }
         ctx.globalAlpha = moment.opacity * walker.opacity;
-        ctx.beginPath();
-        ctx.arc(px, py - dotR, dotR, 0, Math.PI * 2);
-        ctx.fillStyle = colour;
-        ctx.fill();
+        const one = new Path2D();
+        walkerAt(one, px, py);
+        paintWalkers(one, colour);
       }
     }
     ctx.globalAlpha = moment.opacity;
-    walking.forEach((path, colour) => {
-      ctx.fillStyle = colour;
-      ctx.fill(path);
-    });
+    walking.forEach((path, colour) => paintWalkers(path, colour));
   }
 
   for (const queue of parts.queues ?? []) {
@@ -617,10 +631,9 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
       if (person.opacity <= 0) continue;
       const [px, py] = project(scene.floor, person.x, person.y, FLOOR_TOP + 0.1);
       ctx.globalAlpha = moment.opacity * person.opacity;
-      ctx.beginPath();
-      ctx.arc(px, py - dotR, dotR, 0, Math.PI * 2);
-      ctx.fillStyle = walkerColour(person.id);
-      ctx.fill();
+      const one = new Path2D();
+      walkerAt(one, px, py);
+      paintWalkers(one, walkerColour(person.id));
     }
   }
 

@@ -1,6 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import { Briefcase, Cake, Landmark, Speaker, Ticket, type LucideIcon } from "lucide-react";
+import scaleConvention from "../assets/site/scale-convention.webp";
+import scaleFesta from "../assets/site/scale-festa.webp";
+import scaleTennis from "../assets/site/scale-tennis.webp";
+import scaleWedding from "../assets/site/scale-wedding.webp";
 import { AgentDraftVisual } from "./AgentDraft";
 import { ArchedCard, Band, BandPoints, ClosingActions, TakeTourLink } from "./blocks";
 import { FilmBand } from "./FilmBand";
@@ -189,41 +192,67 @@ function GuardianBand() {
   );
 }
 
-/** Who uses Bash, by size: each card leads with its own scale (no shared bar: the units differ, critique F11). */
-const PEOPLE: { name: string; line: string; why: string; scale: number; unit: string; Icon: LucideIcon }[] = [
-  { name: "Ana, mother.", line: "A festa de 15 anos for 250 guests in Barra.", why: "She sees the party before paying and has one person to call.", scale: 250, unit: "guests", Icon: Cake },
-  { name: "Lucas, producer.", line: "Monthly parties for 800 to 2,000 people.", why: "Ticket money pays his suppliers; he sees his margin live.", scale: 2_000, unit: "a night", Icon: Ticket },
-  { name: "Fernanda, executive assistant.", line: "Offsites for 150 at a fintech.", why: "Her company agent books them within policy, invoices included.", scale: 150, unit: "people", Icon: Briefcase },
-  { name: "Marcos, sound and lighting.", line: "A gear warehouse in Jacarepaguá.", why: "Prepaid bookings instead of 40 quotes a week.", scale: 60, unit: "bookings a year", Icon: Speaker },
-  { name: "A convention promoter.", line: "10,000 visitors a day, hundreds of suppliers.", why: "One system for zoning, permits, exhibitors and money.", scale: 10_000, unit: "a day", Icon: Landmark },
+/**
+ * Who uses Bash, by size (critique F15): a scale strip from a garden wedding to a convention, each step one of the
+ * Hero world's four finished scenes (stills made by scripts/hero-stills.mjs), its number and who runs it. The
+ * stills grow step by step, so the strip reads as a scale before a word is read.
+ */
+const SCALE: { still: string; scale: string; unit: string; name: string; line: string }[] = [
+  {
+    still: scaleWedding,
+    scale: "150",
+    unit: "guests",
+    name: "Clara and Rafael, a wedding.",
+    line: "A garden in Santa Teresa. One brief from their agent; Bash books 11 suppliers.",
+  },
+  {
+    still: scaleFesta,
+    scale: "250",
+    unit: "guests",
+    name: "Ana, mother.",
+    line: "A festa de 15 in Barra. She sees the party before paying and has one person to call.",
+  },
+  {
+    still: scaleTennis,
+    scale: "1,200",
+    unit: "a day",
+    name: "A tennis club.",
+    line: "An amateur open: courts, stands and food stalls. Ticket money pays its 26 suppliers.",
+  },
+  {
+    still: scaleConvention,
+    scale: "10,000",
+    unit: "a day",
+    name: "A convention promoter.",
+    line: "212 suppliers in one system: zoning, permits, exhibitors and money.",
+  },
 ];
 
 function WhoBand() {
   return (
-    <Band tone="paper" className="band-who" title="Every size, one place." lead="Bash enters by size, not type. The same tools run a backyard birthday and a convention.">
-      <ul className="who-cards">
-        {PEOPLE.map(({ name, line, why, scale, unit, Icon }) => (
-          <li key={name} className="who-card">
-            <Icon size={22} strokeWidth={1.5} className="who-icon" aria-hidden="true" />
-            <p className="who-scale">
-              <span className="who-number">{scale.toLocaleString("en-US")}</span> {unit}
+    <Band tone="paper" className="band-who" title="Every size, one place." lead="Bash enters by size, not type. The same tools run a garden wedding and a convention.">
+      <ol className="scale-strip">
+        {SCALE.map(({ still, scale, unit, name, line }) => (
+          <li key={name} className="scale-step">
+            <img className="scale-still" src={still} alt="" loading="lazy" />
+            <p className="scale-figure">
+              <span className="scale-number">{scale}</span> {unit}
             </p>
             <h3>{name}</h3>
-            <p className="who-line">{line}</p>
-            <p className="who-why">{why}</p>
+            <p className="scale-line">{line}</p>
           </li>
         ))}
-      </ul>
+      </ol>
     </Band>
   );
 }
 
+/** Bash in 2035, in four figures in one face; the promise that is not a figure closes the band (critique F17). */
 const FIGURES = [
   { figure: "R$ 8 billion", label: "booked in 2034" },
   { figure: "110,000", label: "events a year" },
   { figure: "38,000", label: "verified venues and suppliers" },
   { figure: "6 in 10", label: "bookings start with an agent" },
-  { figure: "Every event", label: "has a person who answers for it", words: true },
 ];
 
 function NumbersBand() {
@@ -231,12 +260,13 @@ function NumbersBand() {
     <Band tone="mist" className="band-numbers" title="Bash today.">
       <dl className="home-numbers">
         {FIGURES.map((item) => (
-          <div key={item.figure} className={item.words ? "numbers-words" : undefined}>
+          <div key={item.figure}>
             <dt>{item.figure}</dt>
             <dd>{item.label}</dd>
           </div>
         ))}
       </dl>
+      <p className="numbers-close">Every event has a person who answers for it.</p>
     </Band>
   );
 }

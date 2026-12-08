@@ -137,17 +137,18 @@ export function TakeTourLink({ className, label = "Take the tour" }: { className
 }
 
 /**
- * The ways in at the end of a red band, the same on every page (critique F21): the page's own action first when
- * it has one (a coming-soon note), then Open Bash as a white pill and Take the tour, on one row. An opened note's
- * line wraps under the row (home.css `.closing-actions`).
+ * The ways in at the end of a red band, the same on every page (critique F21): Open Bash as a white pill first, the
+ * one filled action (critique F16), then the page's own action when it has one (a coming-soon note) and Take the
+ * tour, on one row. An opened note's line wraps under the row (site.css `.closing-actions`). The footer repeats
+ * none of them.
  */
 export function ClosingActions({ own, tourLabel, className }: { own?: ReactNode; tourLabel?: string; className?: string }) {
   return (
     <div className={["closing-actions", className].filter(Boolean).join(" ")}>
-      {own}
       <Link to="/sign-in" className="btn site-pill site-pill-light">
         Open Bash
       </Link>
+      {own}
       <TakeTourLink className="btn-on-dark" label={tourLabel} />
     </div>
   );

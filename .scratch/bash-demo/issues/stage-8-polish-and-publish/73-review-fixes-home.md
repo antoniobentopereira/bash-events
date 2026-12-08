@@ -8,14 +8,14 @@
 
 **Blocked by:** 72 (Review fixes 3)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] F6: the Hero world fits the screen at 1440: no empty upper 40%, every finished scene inside about x 620 to 1400, the slab not cut by the bottom; caption and pause follow; checked at 1280 and 1920 too
-- [ ] F22: the convention's moment reads at 1440: the five streams and the artist alley queue visible against the crowd (brighter single-file dots, or the camera closer for the moment)
-- [ ] F15: "Every size, one place" becomes a scale strip from backyard to convention using the Hero world's four finished scenes as thumbnails, each with its persona and number; no small icons
-- [ ] F17: "Bash today": every figure in one face; "Every event has a person who answers for it" leaves the grid as the band's closing line
-- [ ] F19: the film band's content centred in its card (or the card shorter), a poster frame behind the play button
-- [ ] F16: the footer drops the Open Bash / Take the tour pair that repeats the red closing band; in every cluster the filled action comes first
-- [ ] F18: the scrolled nav bar stays visible over night bands (a faint mist border or a slightly lighter fill)
-- [ ] F23: Sign in: a Hero world blueprint still behind it, a line saying the visitor signs in as Ana in a demo, a Site-size button
-- [ ] DESIGN.md updated; tests and build pass; checked in headless Chrome at 1440 and 390
+- [x] F6: the Hero world fits the screen at 1440: no empty upper 40%, every finished scene inside about x 620 to 1400, the slab not cut by the bottom; caption and pause follow; checked at 1280 and 1920 too
+- [x] F22: the convention's moment reads at 1440: the five streams and the artist alley queue visible against the crowd (brighter single-file dots, or the camera closer for the moment)
+- [x] F15: "Every size, one place" becomes a scale strip from backyard to convention using the Hero world's four finished scenes as thumbnails, each with its persona and number; no small icons
+- [x] F17: "Bash today": every figure in one face; "Every event has a person who answers for it" leaves the grid as the band's closing line
+- [x] F19: the film band's content centred in its card (or the card shorter), a poster frame behind the play button
+- [x] F16: the footer drops the Open Bash / Take the tour pair that repeats the red closing band; in every cluster the filled action comes first
+- [x] F18: the scrolled nav bar stays visible over night bands (a faint mist border or a slightly lighter fill)
+- [x] F23: Sign in: a Hero world blueprint still behind it, a line saying the visitor signs in as Ana in a demo, a Site-size button
+- [x] DESIGN.md updated; tests and build pass; checked in headless Chrome at 1440 and 390

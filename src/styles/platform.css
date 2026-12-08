@@ -557,9 +557,15 @@
   text-underline-offset: 0.25em;
 }
 
-/* Sign-in: the door into the Platform, on night blue like the Site, so the wordmark glows. */
+/*
+ * Sign in (critique F23): the Site's night blue, Ana's festa as a Hero world blueprint behind (faint, fixed to the
+ * lower right like the Home hero's world), the card centred with a demo line and a Site-size button.
+ */
 .sign-in {
   --wordmark-size: 3rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   color: var(--text-on-dark);
   background: var(--night-blue);
   display: flex;
@@ -571,19 +577,59 @@
   padding: var(--space-5);
 }
 
+.sign-in-blueprint {
+  position: absolute;
+  z-index: -1;
+  right: -6vw;
+  bottom: -4vw;
+  width: min(78vw, 80rem);
+  height: auto;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Phones: wider than the screen, so the room still reads under the card. */
+@media (max-width: 40rem) {
+  .sign-in-blueprint {
+    right: -40vw;
+    width: 150vw;
+  }
+}
+
+/* The card's own night blue, softly feathered, so the blueprint's lines never cross the words. */
 .sign-in-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  width: min(24rem, 100%);
+  width: min(30rem, 100%);
   padding: var(--space-7) var(--space-6);
   text-align: center;
+  border-radius: var(--radius-card);
+  background: radial-gradient(closest-side, var(--night-blue) 70%, transparent);
 }
 
 .sign-in-card h1 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--p-text-xl);
+  margin: 0;
+  font-size: var(--s-text-2xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.sign-in-demo {
+  max-width: 24rem;
+  margin: 0 0 var(--space-3);
+  color: var(--mist);
+  font-size: var(--s-text-base);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.sign-in .sign-in-button {
+  min-height: 3.25rem;
+  padding-inline: var(--space-6);
+  font-size: var(--s-text-base);
 }
 
 .sign-in .back-link {

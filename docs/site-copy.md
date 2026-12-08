@@ -112,20 +112,20 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 1.9 Who uses Bash
 
 - **Title:** Every size, one place.
-- **Intro:** Bash enters by size, not type. The same tools run a backyard birthday and a convention.
-- **Cards:**
-  - **Ana, mother.** A festa de 15 anos for 250 guests in Barra. *She sees the party before paying and has one person to call.*
-  - **Lucas, producer.** Monthly parties for 800 to 2,000 people. *Ticket money pays his suppliers; he sees his margin live.*
-  - **Fernanda, executive assistant.** Offsites for 150 at a fintech. *Her company agent books them within policy, invoices included.*
-  - **Marcos, sound and lighting.** A gear warehouse in Jacarepaguá. *Prepaid bookings instead of 40 quotes a week.*
-  - **A convention promoter.** 10,000 visitors a day, hundreds of suppliers. *One system for zoning, permits, exhibitors and money.*
+- **Intro:** Bash enters by size, not type. The same tools run a garden wedding and a convention.
+- **Scale strip** (ticket 73, critique F15; replaced the five persona cards), smallest to largest:
+  - **150 guests. Clara and Rafael, a wedding.** A garden in Santa Teresa. One brief from their agent; Bash books 11 suppliers.
+  - **250 guests. Ana, mother.** A festa de 15 in Barra. She sees the party before paying and has one person to call.
+  - **1,200 a day. A tennis club.** An amateur open: courts, stands and food stalls. Ticket money pays its 26 suppliers.
+  - **10,000 a day. A convention promoter.** 212 suppliers in one system: zoning, permits, exhibitors and money.
 
-**Visual:** five cards, each with a small coded scale marker (250 guests, 2,000, 150, 60 bookings a year, 10,000 a day) and a tiny line icon of the event.
+**Visual:** the Hero world's four finished scenes as stills, growing from left to right, each above its number, who runs it and one line. No icons.
 
 ### 1.10 Bash in numbers
 
 - **Title:** Bash today.
-- **Figures:** R$ 8 billion booked in 2034 · 110,000 events a year · 38,000 verified venues and suppliers · 6 in 10 bookings start with an agent · Every event has a person who answers for it.
+- **Figures:** R$ 8 billion booked in 2034 · 110,000 events a year · 38,000 verified venues and suppliers · 6 in 10 bookings start with an agent.
+- **Closing line** (under the figures, critique F17): Every event has a person who answers for it.
 
 ### 1.11 Closing band (red, the page's one red band)
 

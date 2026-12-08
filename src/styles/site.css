@@ -66,8 +66,13 @@
   justify-self: start;
 }
 
+/*
+ * Scrolled: one night blue bar behind the whole nav. A faint mist ring (inset, so nothing moves) keeps the bar's
+ * edge visible over night bands, where the fill alone would vanish (critique F18).
+ */
 .site-nav-scrolled {
   background: var(--night-blue);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mist) 18%, transparent);
   pointer-events: auto;
 }
 
@@ -248,14 +253,18 @@
 }
 
 /*
- * Wide screens: larger and higher, to fill the hero's empty top (ticket 61). Below 80rem the lead's fixed 22px
+ * Wide screens (critique F6): the whole world in view, centred in the hero's height a little below the nav, so the
+ * hero's top is not empty and the slab's front corner is not cut. Its left corner sits at 38vw, and the finished
+ * scenes (which span about 7% to 91% of the stage's width) keep inside about 43vw to 97vw: at 1440, x 614 to 1404.
+ * The height is the stage's 704:1200 ratio of 65.3vw (19.2vw is half of it). Below 80rem the lead's fixed 22px
  * lines reach past 44vw, so the world stays low there: its left corner sits below the lead, not beside it.
  */
 @media (min-width: 80rem) {
   .hero-world {
-    --hw-bleed: 14vw;
-    bottom: -3vw;
-    width: 70vw;
+    --hw-bleed: 3.3vw;
+    top: max(10rem, calc(50% - 19.2vw + 2.5rem));
+    bottom: auto;
+    width: 65.3vw;
   }
 }
 
@@ -417,12 +426,6 @@
 
 .site-footer-home {
   border-radius: var(--radius-input);
-}
-
-.site-footer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 .site-footer-heading {

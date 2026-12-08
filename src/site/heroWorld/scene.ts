@@ -132,7 +132,19 @@ export type Aisle = { from: [number, number]; to: [number, number]; z: number; g
  * The scene's signature moment (Hero 2.0): plays on the canvas from the crowd beat to the clear, over the crowd
  * dots and the props. Each part is optional, so a scene picks the ones it needs (the other scenes add theirs).
  */
-export type Moment = { rally?: Rally; queues?: Queue[]; lights?: Lights; cake?: Cake; aisle?: Aisle; flows?: Flow[] };
+export type Moment = {
+  rally?: Rally;
+  queues?: Queue[];
+  lights?: Lights;
+  cake?: Cake;
+  aisle?: Aisle;
+  flows?: Flow[];
+  /**
+   * The streams' and queues' people drawn as larger paper dots ringed in night blue, not in the crowd's colours, so
+   * they read against a big crowd at a big floor's scale (the convention, critique F22).
+   */
+  bright?: boolean;
+};
 
 /**
  * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
@@ -1013,18 +1025,20 @@ export const CONVENTION: Scene = {
       floor: FLOOR_TOP,
       pool: 7,
     },
-    // Streams between the halls, keeping to the aisles: in from the front gate up to the stage; from the stage
-    // down to the right food court; up artist alley to the stage; across the exhibitor hall to artist alley and
-    // the left food court; through the hall's back aisle and out of the side gate.
+    // Streams between the halls, in single file along the aisles (bright, so they read against the crowd, F22): in
+    // from the front gate up to the stage; from the stage down to the right food court; up artist alley to the
+    // stage; across the exhibitor hall to artist alley and the left food court; through the hall's back aisle and
+    // out of the side gate.
     flows: [
-      { path: [[72, 186], [72, 130], [80, 125], [80, 64]], count: 30, speed: 5, width: 3, seed: 1 },
-      { path: [[96, 64], [96, 148], [100, 156]], count: 22, speed: 5, width: 3, seed: 2 },
-      { path: [[30, 142], [26, 130], [26, 40], [36, 34], [48, 40]], count: 26, speed: 5, width: 2.6, seed: 3 },
-      { path: [[126, 83], [44, 83], [44, 130], [34, 140]], count: 30, speed: 5, width: 3.4, seed: 4 },
-      { path: [[44, 70], [44, 111], [130.5, 111], [131, 140], [140, 146]], count: 30, speed: 5, width: 3.4, seed: 5 },
+      { path: [[72, 186], [72, 130], [80, 125], [80, 64]], count: 30, speed: 5, width: 0.8, seed: 1 },
+      { path: [[96, 64], [96, 148], [100, 156]], count: 22, speed: 5, width: 0.8, seed: 2 },
+      { path: [[30, 142], [26, 130], [26, 40], [36, 34], [48, 40]], count: 26, speed: 5, width: 0.8, seed: 3 },
+      { path: [[126, 83], [44, 83], [44, 130], [34, 140]], count: 30, speed: 5, width: 0.8, seed: 4 },
+      { path: [[44, 70], [44, 111], [130.5, 111], [131, 140], [140, 146]], count: 30, speed: 5, width: 0.8, seed: 5 },
     ],
     // The queue at the artist's table: down the aisle toward the front, stepping up as each visitor gets a signature.
     queues: [{ x: STAR.x + ALLEY_TABLE.w + 1.2, y: STAR.y, dx: 0, dy: 1, length: 12, every: 2.2, offset: 0, gap: 2.2 }],
+    bright: true,
   },
 };
 

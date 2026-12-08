@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
-import { TakeTourLink, useScrollFrame } from "./blocks";
+import { useScrollFrame } from "./blocks";
 
 export const SITE_PAGES = [
   { path: "/", label: "Home" },
@@ -28,7 +28,10 @@ export function SiteLayout() {
 /** The cities Bash runs in, in 2035 (docs/site-copy.md, "Footer"). */
 const CITIES = ["Rio de Janeiro", "São Paulo", "Every Brazilian state capital", "Buenos Aires", "Santiago", "Bogotá", "Mexico City", "Lisbon"];
 
-/** The footer on every Site page: wordmark and the two ways in, the pages, the cities, the fiction note and the way back. */
+/**
+ * The footer on every Site page: the wordmark, the pages, the cities, the fiction note and the way back. No Open
+ * Bash / Take the tour pair: the red closing band just above it has them (critique F16).
+ */
 function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -37,12 +40,6 @@ function SiteFooter() {
           <Link to="/" className="site-footer-home">
             <Wordmark onDark />
           </Link>
-          <div className="site-footer-actions">
-            <Link to="/sign-in" className="btn site-pill site-pill-light">
-              Open Bash
-            </Link>
-            <TakeTourLink className="btn-on-dark" />
-          </div>
         </div>
 
         <nav className="site-footer-column" aria-labelledby="site-footer-pages">
