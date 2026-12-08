@@ -1,0 +1,17 @@
+# 72: Review fixes 3, the Tour
+
+**Stage:** 8 (Polish and publish)
+
+**Spec:** `docs/spec.md` (stories 292 to 336; Implementation Decisions: "Polish and publish (stage 8)"); binding record: "Stage 8 decisions" in `docs/status.md`; findings: the ticket 65 critique, `.impeccable/critique/2026-12-08T05-32-52Z__src.md` (its All Findings table has each finding's location and fix)
+
+**What to build:** The Tour's two ends and its caption: the closing card shows the party, the intro strip stays in colour, and the caption never hides what it narrates.
+
+**Blocked by:** 71 (Review fixes 2)
+
+**Status:** ready-for-agent
+
+- [ ] F3 (P1): the closing card "Sofia's party happened." shows the party, not the empty dining room (e.g. the Hero world's festa at its cake moment, beams on the cake), with one line from Juliana; the empty room stays for the pre-party workspace only
+- [ ] F12: the caption never covers its spotlit target or what it names, and never sits night on night: a preferred placement per step in `tourScript.ts` (step 3 clear of the Guardian card, step 7 clear of the columns it explains, step 14 clear of the chart labels, step 1 after the strip off the workspace hero card)
+- [ ] F13: the intro strip's earlier frames stay in full colour (a slight opacity drop at most, no tint; the current frame marked by its border); the strip's panel matches the content width, or the page behind dims
+- [ ] F21: the Platform welcome card does not cover a deep-linked screen (e.g. the 3D Studio): it shrinks to a small pill after a first click elsewhere or about 8 s; its close is grey, not red
+- [ ] Tests and build pass; all 14 steps, the strip and the closing card checked in headless Chrome at 1440
