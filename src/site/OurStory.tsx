@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { Band, ClosingActions, TakeTourLink } from "./blocks";
 import { StoryObject, type StoryObjectId } from "./StoryObjects";
 
@@ -308,6 +309,10 @@ function EvidenceBand() {
       <p className="evidence-close">
         Most of the pain was never finding a supplier. <span>It was everything after: committing, paying, and someone answering for it.</span>
       </p>
+      <Link to="/founding-memo" className="story-memo-link">
+        The whole case, as the founders wrote it in January 2027: read the Founding memo
+        <ArrowRight size={18} aria-hidden="true" />
+      </Link>
       <ol className="sources" aria-label="Sources">
         {SOURCES.map((source) => (
           <li key={source.url}>

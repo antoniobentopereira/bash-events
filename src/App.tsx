@@ -12,9 +12,11 @@ import { ScreenTitle } from "./ui/ScreenTitle";
 
 // The Platform is its own chunk: the Site loads without it (audit 4c N9).
 const PlatformRoutes = lazy(() => import("./platform/PlatformRoutes"));
+// The Founding memo (its words are about 60 kB) is its own chunk too, fetched when the page is opened.
+const FoundingMemo = lazy(() => import("./site/FoundingMemo"));
 
 // Site pages built so far; the rest show the coming-soon page.
-const BUILT_PAGES = new Set(["/", "/how-it-works", "/pricing", "/our-story", "/for-agents"]);
+const BUILT_PAGES = new Set(["/", "/how-it-works", "/pricing", "/our-story", "/for-agents", "/founding-memo"]);
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -29,6 +31,14 @@ export default function App() {
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/our-story" element={<OurStory />} />
           <Route path="/for-agents" element={<ForAgents />} />
+          <Route
+            path="/founding-memo"
+            element={
+              <Suspense fallback={<div className="memo-loading" />}>
+                <FoundingMemo />
+              </Suspense>
+            }
+          />
           {SITE_PAGES.filter((page) => !BUILT_PAGES.has(page.path)).map((page) => (
             <Route key={page.path} path={page.path} element={<ComingSoon title={page.label} />} />
           ))}

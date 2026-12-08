@@ -590,3 +590,30 @@
 .principles-actions {
   margin-top: var(--space-8);
 }
+
+/* The way into the Founding memo (ticket 68): a quiet line under the closing statement. */
+.story-memo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  color: var(--deep-blue);
+  font-size: var(--s-text-lg);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--deep-blue) 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.story-memo-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.story-memo-link svg {
+  flex: none;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.story-memo-link:hover svg {
+  transform: translateX(3px);
+}

@@ -16,7 +16,9 @@ export function ScreenTitle() {
     let tries = 0;
     let timer = 0;
     const apply = () => {
-      const name = document.querySelector("h1")?.textContent?.trim();
+      // A heading can name its screen more briefly than it reads (`data-screen-title`, the Founding memo's cover).
+      const heading = document.querySelector("h1");
+      const name = (heading?.dataset.screenTitle ?? heading?.textContent)?.trim();
       if (!name && pathname !== "/" && tries++ < 40) {
         timer = window.setTimeout(apply, 50);
         return;

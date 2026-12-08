@@ -1,0 +1,778 @@
+/*
+ * The Founding memo (ticket 68; src/site/FoundingMemo.tsx). A full-screen night cover with a blueprint drawing in,
+ * the 2-minute summary on paper, the memo on white beside a sticky contents card (a sticky bar and menu below
+ * 60rem), the sources, and "Bash in 2035" on night blue running full width behind the card.
+ */
+
+.memo {
+  --memo-measure: 44rem;
+  --memo-toc: 17rem;
+}
+
+.memo-loading {
+  min-height: 100svh;
+  background: var(--night-blue);
+}
+
+/* --- Cover --- */
+
+.memo-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: 8rem var(--site-gutter) var(--space-6);
+  overflow: hidden;
+  background: var(--night-blue);
+  color: var(--text-on-dark);
+}
+
+/* The blueprint: right of centre, large and faint, bleeding off the right edge; the words sit over its left foot. */
+.memo-cover-world {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: -16vw;
+  width: min(76vw, 150svh);
+  translate: 0 -46%;
+  opacity: 0.85;
+}
+
+/* A soft night wash from the left, so the words always read over the lines. */
+.memo-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--night-blue) 34%, color-mix(in srgb, var(--night-blue) 55%, transparent) 58%, transparent 80%);
+}
+
+.memo-cover-world .hw-solid {
+  display: none;
+}
+
+.memo-cover-world .hw-wire > * {
+  stroke-opacity: 0.75;
+  stroke-width: 1.3;
+  animation: memo-draw var(--draw-for, 1.1s) var(--ease-reveal) var(--draw-at, 0s) both;
+}
+
+.memo-cover-world .hero-stage-floor,
+.memo-cover-world .hero-stage-side,
+.memo-cover-world .hero-stage-grid {
+  animation: memo-fade 1.4s var(--ease-reveal) both;
+}
+
+@keyframes memo-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes memo-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.memo-cover-inner {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.memo-cover-inner > * {
+  max-width: 50rem;
+}
+
+.memo-cover .wordmark {
+  --wordmark-size: clamp(4rem, 9vw, 7.5rem);
+  margin-bottom: var(--space-6);
+}
+
+.memo-cover-eyebrow {
+  margin: 0 0 var(--space-4);
+  color: var(--pink);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.memo-cover-title {
+  margin: 0;
+  max-width: 16ch;
+  color: var(--white);
+  font-size: clamp(2.75rem, 5.6vw, 5.25rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  word-spacing: 0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.memo-cover-place {
+  margin: var(--space-5) 0 0;
+  color: var(--white);
+  font-family: var(--font-numbers);
+  font-size: var(--s-text-base);
+  font-weight: var(--weight-medium);
+}
+
+.memo-cover-tagline {
+  max-width: 36rem;
+  margin: var(--space-3) 0 0;
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.4;
+}
+
+.memo-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.memo-cover-time {
+  margin-left: var(--space-2);
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+/* The fiction line: small, at the cover's foot, over a hairline. */
+.memo-cover-fiction {
+  width: 100%;
+  max-width: 90rem;
+  margin: var(--space-8) auto 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-on-dark);
+  color: var(--mist);
+  font-size: var(--s-text-sm);
+}
+
+/* --- Summary: on paper, before the contents start --- */
+
+.memo-summary {
+  padding: clamp(5rem, 10vw, 8rem) var(--site-gutter);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.memo-summary-inner {
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+/* The 2035 note: set apart from the founders' words, a mist rule and a label. */
+.memo-published {
+  max-width: 40rem;
+  margin-bottom: var(--space-9);
+  padding-left: var(--space-5);
+  border-left: 3px solid var(--pink);
+  color: var(--grey-700);
+}
+
+.memo-published p {
+  margin: 0;
+  font-size: var(--s-text-lg);
+  line-height: 1.45;
+}
+
+.memo-published-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--magenta);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.memo-summary-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  scroll-margin-top: calc(var(--nav-foot) + var(--space-5));
+}
+
+.memo-summary-blocks {
+  display: grid;
+  gap: var(--space-7) var(--space-7);
+  margin: var(--space-8) 0 0;
+}
+
+@media (min-width: 48rem) {
+  .memo-summary-blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 75rem) {
+  .memo-summary-blocks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* The plan spans two columns: it carries the dates. */
+  .memo-summary-blocks > :nth-child(5) {
+    grid-column: span 2;
+  }
+}
+
+.memo-summary-blocks > div {
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+.memo-summary-blocks dt {
+  margin-bottom: var(--space-3);
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+}
+
+.memo-summary-blocks dd {
+  margin: 0;
+  color: var(--grey-700);
+}
+
+/* "In one line": the memo's whole argument, set large. */
+.memo-one-line {
+  max-width: 62rem;
+  margin: var(--space-9) 0 0;
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.memo-one-line span {
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--bash-red);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* --- The memo body: contents card and article --- */
+
+.memo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--site-gutter);
+  background: var(--white);
+  color: var(--ink);
+  overflow-x: clip; /* the 2035 band's ground runs past the article's edges */
+}
+
+@media (min-width: 60rem) {
+  .memo-body {
+    grid-template-columns: var(--memo-toc) minmax(0, var(--memo-measure));
+    justify-content: center;
+    column-gap: clamp(3rem, 7vw, 7rem);
+  }
+}
+
+/* Contents: a sticky card on desktop. */
+.memo-contents {
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 60rem) {
+  .memo-contents {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-foot) + var(--space-5));
+    margin-top: clamp(5rem, 9vw, 7rem);
+    max-height: calc(100svh - var(--nav-foot) - var(--space-7));
+    overflow-y: auto;
+    padding: var(--space-5) var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--white);
+    scrollbar-width: thin;
+  }
+
+  .memo-contents-toggle {
+    display: none;
+  }
+}
+
+.memo-contents-heading {
+  margin: 0 0 var(--space-3);
+  padding-inline: var(--space-3);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.memo-contents-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memo-contents-list a {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-input);
+  color: var(--grey-700);
+  font-size: var(--s-text-sm);
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.memo-contents-list a:hover {
+  background: var(--grey-50);
+  color: var(--ink);
+}
+
+/* The current part: ink on a mist wash, with a red tick. */
+.memo-contents-list a[aria-current] {
+  background: var(--tint-mist);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  box-shadow: inset 3px 0 0 var(--bash-red);
+}
+
+.memo-contents-number {
+  flex: none;
+  width: 1.4rem;
+  color: var(--grey-500);
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+}
+
+.memo-contents-list a[aria-current] .memo-contents-number {
+  color: var(--bash-red);
+}
+
+/* Bash in 2035 stands apart in the list, as on the page. */
+.memo-contents-2035 {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+
+/* Below 60rem: a sticky bar under the nav that names the current part and opens the list. */
+@media (max-width: 59.99rem) {
+  .memo-contents {
+    position: sticky;
+    top: calc(var(--nav-foot) + var(--space-2));
+    margin: var(--space-5) calc(var(--space-2) * -1) 0;
+  }
+
+  .memo-contents-heading {
+    display: none;
+  }
+
+  .memo-contents-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--s-text-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .memo-contents-label {
+    color: var(--grey-600);
+    font-weight: var(--weight-semibold);
+  }
+
+  .memo-contents-current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .memo-contents-toggle svg {
+    flex: none;
+    transition: rotate var(--duration-base) var(--ease);
+  }
+
+  .memo-contents.is-open .memo-contents-toggle svg {
+    rotate: 180deg;
+  }
+
+  .memo-contents-list {
+    display: none;
+    position: absolute;
+    inset: calc(100% + var(--space-2)) 0 auto;
+    max-height: min(70svh, 32rem);
+    overflow-y: auto;
+    padding: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--white);
+  }
+
+  .memo-contents.is-open .memo-contents-list {
+    display: block;
+  }
+
+  .memo-contents-list a {
+    padding-block: var(--space-2);
+  }
+}
+
+/* --- The article --- */
+
+.memo-article {
+  min-width: 0;
+  padding-bottom: 0;
+  font-size: 1.1875rem;
+  line-height: 1.62;
+}
+
+/* Zero specificity, so the sections' rhythm (`> * + *`) sets the space between blocks. */
+:where(.memo-article) :where(p, li, ul, ol, figure) {
+  margin: 0;
+}
+
+.memo-section {
+  padding-top: clamp(5rem, 9vw, 7rem);
+}
+
+.memo-section > * + * {
+  margin-top: var(--space-5);
+}
+
+.memo-section-title,
+.memo-sources-title,
+.memo-2035-title {
+  scroll-margin-top: calc(var(--nav-foot) + var(--space-5));
+}
+
+.memo-section-title:focus,
+.memo-sources-title:focus,
+.memo-2035-title:focus,
+.memo-summary-title:focus {
+  outline: none;
+}
+
+.memo-section-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.memo-section-number {
+  color: var(--bash-red);
+  font-family: var(--font-numbers);
+  font-size: var(--s-text-base);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+}
+
+.memo-section .memo-section-title + * {
+  margin-top: var(--space-6);
+}
+
+/* The claim each section opens with: larger, on a mist hairline. */
+.memo-claim {
+  padding: var(--space-5) 0;
+  border-block: 1px solid var(--mist);
+  font-size: var(--s-text-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.memo-claim-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--deep-blue);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.memo-subtitle {
+  margin-bottom: 0;
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.memo-section > .memo-subtitle {
+  margin-top: var(--space-7);
+}
+
+.memo-article strong {
+  font-weight: var(--weight-semibold);
+}
+
+.memo-list {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.4rem;
+}
+
+.memo-list li::marker {
+  color: var(--bash-red);
+  font-family: var(--font-numbers);
+}
+
+/* Tables: hairlines, numbers in Switzer, scrolling sideways on narrow screens. */
+.memo-table {
+  overflow-x: auto;
+  margin-inline: calc(var(--space-2) * -1);
+  padding-inline: var(--space-2);
+}
+
+.memo-table:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-gap);
+}
+
+.memo-table table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-size: var(--s-text-sm);
+  line-height: 1.4;
+}
+
+.memo-table th,
+.memo-table td {
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  border-bottom: 1px solid var(--divider);
+  text-align: left;
+  vertical-align: top;
+}
+
+.memo-table thead th {
+  border-bottom: 2px solid var(--ink);
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.memo-table tbody th {
+  font-weight: var(--weight-medium);
+}
+
+.memo-table td {
+  color: var(--grey-700);
+  font-family: var(--font-numbers);
+}
+
+/* A visual's slot: ticket 69 draws the visual in the frame. */
+.memo-visual {
+  margin-block: var(--space-7) !important;
+  margin-inline: 0;
+}
+
+.memo-visual-frame {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background:
+    linear-gradient(var(--grey-50) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    linear-gradient(90deg, var(--grey-50) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    var(--paper);
+}
+
+.memo-visual figcaption {
+  margin-top: var(--space-3);
+  color: var(--grey-700);
+  font-size: var(--s-text-sm);
+}
+
+.memo-visual-number {
+  color: var(--bash-red);
+  font-family: var(--font-numbers);
+  font-weight: var(--weight-medium);
+}
+
+.memo-signature {
+  margin-top: var(--space-7) !important;
+  color: var(--grey-700);
+  font-style: italic;
+}
+
+/* Sources: small, numbered, two columns are too narrow beside the card, so one. */
+.memo-sources-title {
+  margin: 0;
+  font-size: var(--s-text-xl);
+  font-weight: var(--weight-medium);
+}
+
+.memo-sources ol {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.6rem;
+  color: var(--grey-700);
+  font-size: var(--s-text-sm);
+  line-height: 1.45;
+}
+
+.memo-sources li::marker {
+  color: var(--deep-blue);
+  font-family: var(--font-numbers);
+}
+
+.memo-sources a {
+  color: var(--deep-blue);
+  text-decoration-color: color-mix(in srgb, var(--deep-blue) 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.memo-sources a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* --- Bash in 2035: night blue, full width behind the contents card --- */
+
+.memo-2035 {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(6rem, 11vw, 9rem);
+  padding-block: clamp(5rem, 10vw, 8rem);
+  color: var(--text-on-dark);
+}
+
+.memo-2035::before {
+  content: "";
+  position: absolute;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: var(--night-blue);
+}
+
+.memo-2035 > * + * {
+  margin-top: var(--space-5);
+}
+
+.memo-2035-eyebrow {
+  color: var(--pink);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.memo-2035 .memo-2035-title {
+  margin-top: var(--space-3);
+  color: var(--white);
+  font-size: clamp(3rem, 7vw, 6rem);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.memo-2035 .memo-2035-lead {
+  margin-top: var(--space-6);
+  color: var(--mist);
+  font-size: var(--s-text-lg);
+  line-height: 1.45;
+}
+
+.memo-2035 .memo-subtitle {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-on-dark);
+  color: var(--white);
+}
+
+.memo-2035 p,
+.memo-2035 li {
+  color: color-mix(in srgb, var(--mist) 70%, var(--white));
+}
+
+.memo-2035 strong {
+  color: var(--white);
+}
+
+.memo-2035 .memo-list li::marker {
+  color: var(--pink);
+}
+
+.memo-2035 .memo-table th,
+.memo-2035 .memo-table td {
+  border-color: var(--border-on-dark);
+  color: var(--mist);
+}
+
+.memo-2035 .memo-table thead th {
+  border-color: var(--mist);
+}
+
+.memo-2035 .memo-table tbody th {
+  color: var(--white);
+}
+
+.memo-2035 .memo-signature {
+  color: var(--mist);
+}
+
+/* Reduced motion: the blueprint stands drawn and still. */
+@media (prefers-reduced-motion: reduce) {
+  .memo-cover-world .hw-wire > *,
+  .memo-cover-world .hero-stage-floor,
+  .memo-cover-world .hero-stage-side,
+  .memo-cover-world .hero-stage-grid {
+    animation: none;
+  }
+}
+
+/* Phones: the blueprint above the words, smaller, so its lines never cross the title. */
+@media (max-width: 47.99rem) {
+  .memo-cover {
+    padding-top: 6.5rem;
+  }
+
+  .memo-cover-world {
+    top: 5rem;
+    right: -30vw;
+    width: 130vw;
+    translate: none;
+    opacity: 0.55;
+  }
+
+  .memo-cover::before {
+    background: linear-gradient(180deg, transparent 20%, var(--night-blue) 52%);
+  }
+
+  .memo-cover-time {
+    flex-basis: 100%;
+    margin: var(--space-2) 0 0;
+  }
+}

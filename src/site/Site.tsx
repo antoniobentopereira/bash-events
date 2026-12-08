@@ -10,6 +10,7 @@ export const SITE_PAGES = [
   { path: "/pricing", label: "Pricing" },
   { path: "/our-story", label: "Our story" },
   { path: "/for-agents", label: "For agents" },
+  { path: "/founding-memo", label: "Founding memo" },
 ];
 
 /** Site shell: the floating pill nav, the page and the footer. Styles in src/styles/site.css. */
