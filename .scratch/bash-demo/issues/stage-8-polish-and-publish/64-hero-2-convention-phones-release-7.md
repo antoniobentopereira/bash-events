@@ -8,14 +8,14 @@
 
 **Blocked by:** 63 (Hero 2.0, festa de 15 and wedding)
 
-**Status:** in progress (built and checked; release 7 waits for Antonio's OK to commit and push in mysite)
+**Status:** done
 
 - [x] Convention in the 2.0 look with its props; stage lights sweep; crowds flow between halls; artist alley queue
 - [x] Caption on its own row below about 60rem, capped width, not over the scene (F7)
 - [x] Reduced motion: scene 1 finished in the 2.0 look, still
 - [x] Home's first load: hero text and buttons show before any heavier Hero world part
 - [x] Checked in headless Chrome at 1440, 820 and 390, under reduced motion, with the pause button and the off-screen pause
-- [ ] Release 7: tests and build pass, checked from a `/bash/` subpath, synced into mysite and deployed
+- [x] Release 7: tests and build pass, checked from a `/bash/` subpath, synced into mysite and deployed
 
 ## Comment (2026-12-08, implementation)
 
@@ -27,3 +27,4 @@ Built on tickets 62 and 63's shape (`scene.ts` data, `materials.tsx`, `ScenePiec
 - **First load:** the hero text and buttons render outside the lazy Hero world; checked with the chunk held back 4 s (text, buttons and the still stage at 1.5 s). Found and fixed: with the chunk blocked the whole Home page went blank; the lazy import now falls back to the still stage.
 - **Checked:** headless Chrome at 1440, 1024, 820, 390 and 360; reduced motion (the festa, still, in 2.0, no pause button); the pause button (named, focusable, pauses and resumes) and the off-screen pause; 56 to 58 fps through the convention's moment (as the other scenes); the build from a `/bash/` subpath (Home, the four Site pages, the Platform, Take the tour; no console errors). 305 tests (4 new) and the build pass; HeroWorld chunk 46.8 kB gzipped (was 44.9).
 - **Code review** (standards and spec) fixes applied: the beam `pool` is a radius (comment and DESIGN.md corrected), the screen gradient's id is per scene like the materials', the side-gate stream kept off a kiosk's roof, the artist alley stream given an aisle without standing dots, `walkScale` named. Left as judgement calls: gate coordinates repeated in their banners and flags, a few kiosk and stage literals, the flows' batching repeating the crowd's, inline tone lists.
+- **Release 7:** synced into mysite; Claude committed and pushed it there (`14460f0`) with Antonio's OK.
