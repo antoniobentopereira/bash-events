@@ -20,7 +20,7 @@ const SELECTORS: Record<TourTarget, string> = {
   // The canvas, or the line standing in for it (not scanned, no WebGL).
   studioCanvas: ".studio-stage",
   featureStatus: "table.features th:nth-child(4), table.features td:nth-child(4)",
-  walletBalance: ".stat-grid > *",
+  walletBalance: ".wallet-balance-card",
   checkIn: ".live-card",
   commission: ".commission",
 };

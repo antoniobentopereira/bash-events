@@ -1,4 +1,4 @@
-import { ArrowRight, Box, MessageCircle, Phone } from "lucide-react";
+import { ArrowRight, Box, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ACTIVE_EVENT, GUARDIAN, GUARDIAN_INITIALS, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
@@ -18,7 +18,7 @@ import { studioSummary } from "../event-state/studioScene";
 import { formatMoney } from "../format";
 import { useRingedFeature } from "../tour/tourStore";
 import { BackLink } from "../ui/BackLink";
-import { IncludedPrice, PaymentStatusBadge, StatusBadge } from "../ui/StatusBadge";
+import { IncludedPrice, PaymentStatusBadge, SinalFirstBadge, StatusBadge } from "../ui/StatusBadge";
 import { InfoPopover } from "../ui/InfoPopover";
 import { GuardianTip } from "./GuardianTip";
 import { featureMarketplacePath } from "./marketplace/links";
@@ -128,7 +128,7 @@ export default function EventOverview() {
         Features
       </h2>
       <TableScroll label="Features">
-        <table className="data-table features stack-table">
+        <table className="data-table features stack-table row-target">
           <caption className="visually-hidden">Event features, with their supplier, status and payments</caption>
           <thead>
             <tr>
@@ -137,6 +137,9 @@ export default function EventOverview() {
               <th className="number">Price</th>
               <th>Feature status</th>
               <th>Payment status</th>
+              <th className="row-chevron">
+                <span className="visually-hidden">Contract</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -164,10 +167,13 @@ export default function EventOverview() {
                 <td data-label="Payment status">
                   {/* Sinal needed already says money is due, in red: one red badge per row (critique F4). */}
                   {feature.status === "Sinal needed" ? (
-                    <span className="row-status">Sinal first</span>
+                    <SinalFirstBadge />
                   ) : (
                     <PaymentStatusBadge status={feature.paymentStatus} />
                   )}
+                </td>
+                <td className="row-chevron">
+                  <ChevronRight size={16} aria-hidden="true" />
                 </td>
               </tr>
             ))}

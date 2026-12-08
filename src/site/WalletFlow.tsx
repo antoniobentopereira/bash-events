@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { formatMoney } from "../format";
 import { ArrowRight, Lock, Ticket, WalletCards } from "lucide-react";
 import { VisualCard } from "./blocks";
 
@@ -31,8 +32,6 @@ const MILESTONES = [
 const COMMITTED = SUPPLIERS.reduce((sum, row) => sum + row.amount, 0);
 const SINAL_PAID = SUPPLIERS.reduce((sum, row) => sum + row.amount * MILESTONES[0].share, 0);
 
-/** Site money, as the copy doc writes it: "R$96,000". */
-const money = (amount: number) => `R$${Math.round(amount).toLocaleString("en-US")}`;
 
 /** The tickets sold so far: ticks from TICKING_FROM up to TICKETS once the visual is in view. */
 function useTicketsSold() {
@@ -75,7 +74,7 @@ export function WalletFlowVisual() {
     <VisualCard className="wallet-visual" ref={ref}>
       <div
         role="img"
-        aria-label={`Lucas's party for ${TICKETS.toLocaleString("en-US")}: every ticket sold at ${money(TICKET_PRICE)}, ${money(TICKETS * TICKET_PRICE)} in the event's Wallet. Four suppliers, ${money(COMMITTED)} in all, each with its sinal paid and the rest held for the night and the morning after. Margin ${money(TICKETS * TICKET_PRICE - COMMITTED)}.`}
+        aria-label={`Lucas's party for ${TICKETS.toLocaleString("en-US")}: every ticket sold at ${formatMoney(TICKET_PRICE)}, ${formatMoney(TICKETS * TICKET_PRICE)} in the event's Wallet. Four suppliers, ${formatMoney(COMMITTED)} in all, each with its sinal paid and the rest held for the night and the morning after. Margin ${formatMoney(TICKETS * TICKET_PRICE - COMMITTED)}.`}
       >
         <div className="wallet-inner" aria-hidden="true">
           <div className="wallet-head">
@@ -105,11 +104,11 @@ export function WalletFlowVisual() {
                 Wallet
               </p>
               <p className="wallet-figure">
-                <strong className="wallet-number">{money(moneyIn)}</strong> in
+                <strong className="wallet-number">{formatMoney(moneyIn)}</strong> in
               </p>
               <p className="wallet-note">
                 <Lock size={12} />
-                {money(COMMITTED - SINAL_PAID)} held for suppliers
+                {formatMoney(COMMITTED - SINAL_PAID)} held for suppliers
               </p>
             </div>
           </div>
@@ -126,7 +125,7 @@ export function WalletFlowVisual() {
                     <span className="wallet-supplier-name">{row.supplier}</span>
                     <span className="wallet-supplier-feature">{row.feature}</span>
                   </span>
-                  <span className="wallet-number wallet-amount">{money(row.amount)}</span>
+                  <span className="wallet-number wallet-amount">{formatMoney(row.amount)}</span>
                   <span className="wallet-milestones">
                     {MILESTONES.map((step) => (
                       <span
@@ -150,7 +149,7 @@ export function WalletFlowVisual() {
 
           <div className="wallet-margin">
             <span>Your margin, live</span>
-            <strong className="wallet-number">{money(margin)}</strong>
+            <strong className="wallet-number">{formatMoney(margin)}</strong>
           </div>
         </div>
       </div>

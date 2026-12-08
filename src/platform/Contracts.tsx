@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { SINAL_RATE } from "../data";
 import { contractsToSign, getFeatures, getPaymentMode } from "../event-state/eventState";
@@ -40,7 +41,7 @@ export default function Contracts() {
         </div>
       )}
       <TableScroll label="Contracts">
-        <table className="data-table compact-table stack-table">
+        <table className="data-table compact-table stack-table row-target">
           <caption className="visually-hidden">Contracts, with their status and who signed</caption>
           <thead>
             <tr>
@@ -51,6 +52,9 @@ export default function Contracts() {
               <th>Signed</th>
               <th className="number">Sinal</th>
               <th>Payment rule</th>
+              <th className="row-chevron">
+                <span className="visually-hidden">Contract</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +63,7 @@ export default function Contracts() {
                 <td className="strong">
                   <ContractButton feature={feature} />
                 </td>
-                <td data-label="Supplier">{feature.choiceName}</td>
+                <td className="row-supplier" data-label="Supplier">{feature.choiceName}</td>
                 <td className="number" data-label="Price">
                   {feature.includedWithVenue ? <IncludedPrice className="muted-text" /> : formatMoney(feature.price)}
                 </td>
@@ -72,6 +76,9 @@ export default function Contracts() {
                   {feature.requiresSinal ? formatMoney(feature.sinal) : <span className="muted-text">None</span>}
                 </td>
                 <td data-label="Payment rule">{feature.includedWithVenue ? <span className="muted-text">None</span> : feature.paymentRule}</td>
+                <td className="row-chevron">
+                  <ChevronRight size={16} aria-hidden="true" />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { formatMoney } from "../format";
 import { ArrowDown, BadgeCheck, Mic, Play, Sparkles } from "lucide-react";
 import gardenPhoto from "../assets/photos/venue-jardins-palacete-1-640.webp";
 import { VisualCard, useReveal } from "./blocks";
@@ -9,7 +10,7 @@ import { VisualCard, useReveal } from "./blocks";
  * builds once (about 2 s; styles in src/styles/home.css); under reduced motion it is simply there.
  */
 
-/** The agent's plan: 11 features, every pick Bash's Choice, adding up to R$136,400 of a R$140,000 budget. */
+/** The agent's plan: 11 features, every pick Bash's Choice, adding up to R$ 136.400 of a R$ 140.000 budget. */
 const FEATURES = [
   { feature: "Venue", supplier: "Casa Paineira", price: 32_000 },
   { feature: "Catering", supplier: "Quinta Cozinha", price: 41_000 },
@@ -27,8 +28,6 @@ const FEATURES = [
 const BUDGET = 140_000;
 const TOTAL = FEATURES.reduce((sum, row) => sum + row.price, 0);
 
-/** Site money, as the copy doc writes it: "R$136,400". */
-const money = (amount: number) => `R$${amount.toLocaleString("en-US")}`;
 
 const VOICE_WAVE_HEIGHTS = [6, 12, 20, 14, 24, 18, 10, 22, 28, 16, 12, 20, 26, 14, 8, 18, 24, 12, 16, 22, 10, 14, 20, 8];
 
@@ -38,7 +37,7 @@ export function AgentDraftVisual() {
     <VisualCard className="agent-visual" ref={ref}>
       <div
         role="img"
-        aria-label={`A voice note asking for a wedding for 150 in Santa Teresa becomes a plan drafted by the agent: Casa Paineira, free on 28 September, ${FEATURES.length} features, all Bash's Choice, ${money(TOTAL)} of a ${money(BUDGET)} budget, waiting for review.`}
+        aria-label={`A voice note asking for a wedding for 150 in Santa Teresa becomes a plan drafted by the agent: Casa Paineira, free on 28 September, ${FEATURES.length} features, all Bash's Choice, ${formatMoney(TOTAL)} of a ${formatMoney(BUDGET)} budget, waiting for review.`}
       >
         <div className="agent-visual-inner" aria-hidden="true">
           <div className="agent-voice">
@@ -100,7 +99,7 @@ export function AgentDraftVisual() {
                       <span className="agent-feature-name">{row.feature}</span>
                       <span className="agent-feature-supplier">{row.supplier}</span>
                     </span>
-                    <span className="agent-feature-price">{money(row.price)}</span>
+                    <span className="agent-feature-price">{formatMoney(row.price)}</span>
                   </li>
                 ))}
               </ul>
@@ -109,9 +108,9 @@ export function AgentDraftVisual() {
             <div className="agent-budget">
               <p className="agent-budget-line">
                 <span>
-                  <strong className="agent-number">{money(TOTAL)}</strong> of <span className="agent-number">{money(BUDGET)}</span>
+                  <strong className="agent-number">{formatMoney(TOTAL)}</strong> of <span className="agent-number">{formatMoney(BUDGET)}</span>
                 </span>
-                <span className="agent-budget-left">{money(BUDGET - TOTAL)} to spare</span>
+                <span className="agent-budget-left">{formatMoney(BUDGET - TOTAL)} to spare</span>
               </p>
               <span className="agent-budget-track">
                 <span className="agent-budget-fill" style={{ "--share": TOTAL / BUDGET } as CSSProperties} />

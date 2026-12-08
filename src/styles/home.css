@@ -1242,7 +1242,7 @@
   border-radius: 50% 50% 50% 4px;
   background: var(--violet);
   color: var(--white);
-  font-size: 0.625rem;
+  font-size: var(--p-text-xs);
   font-weight: var(--weight-semibold);
 }
 
@@ -1272,7 +1272,7 @@
   }
 
   .site-studio-tag {
-    font-size: 0.625rem;
+    font-size: var(--p-text-xs);
   }
 }
 

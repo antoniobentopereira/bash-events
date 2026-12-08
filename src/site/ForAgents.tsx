@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { formatMoney } from "../format";
 import { Link } from "react-router-dom";
 import { ArrowDown, CheckCircle2, Clock3, Info, RotateCcw } from "lucide-react";
 import { Band, ClosingActions, ComingSoonNote, TakeTourLink, VisualCard, goToBandTitle, useReveal } from "./blocks";
@@ -41,7 +42,7 @@ const SESSION: Turn[] = [
   },
   {
     who: "bash",
-    lines: ["Venue confirmed the dates.", "Standard contract: venue v7 · R$148,000 · sinal 30% · rule: Split"],
+    lines: ["Venue confirmed the dates.", "Standard contract: venue v7 · R$ 148.000 · sinal 30% · rule: Split"],
   },
   {
     who: "agent",
@@ -51,8 +52,8 @@ const SESSION: Turn[] = [
   {
     who: "bash",
     lines: [
-      "Signed within Mandate (R$148,000 of R$420,000 used).",
-      "Sinal R$44,400 held in the Wallet.",
+      "Signed within Mandate (R$ 148.000 of R$ 420.000 used).",
+      "Sinal R$ 44.400 held in the Wallet.",
       "Guardian team notified: priority, Business plan.",
     ],
   },
@@ -86,7 +87,7 @@ const MANDATE = {
 const MANDATE_LOG: { time: string; action: string; status: "within" | "waiting" }[] = [
   { time: "09:12", action: "Searched venues in Rio de Janeiro: 7 fit", status: "within" },
   { time: "09:14", action: "Requested Sítio das Bromélias, two-day retreat", status: "within" },
-  { time: "09:31", action: "Signed the venue contract, R$148,000", status: "within" },
+  { time: "09:31", action: "Signed the venue contract, R$ 148.000", status: "within" },
   { time: "09:40", action: "Change the lunch menu after signing? Asked Fernanda", status: "waiting" },
 ];
 
@@ -95,8 +96,6 @@ const FIGURES = [
   { figure: "21,000", label: "venue twins" },
 ];
 
-/** Site money, as the copy doc writes it: "R$420,000". */
-const money = (amount: number) => `R$${amount.toLocaleString("en-US")}`;
 
 export function ForAgents() {
   return (
@@ -254,31 +253,31 @@ function MandateCard() {
   const ref = useReveal<HTMLElement>();
   const usedShare = MANDATE.used / MANDATE.limit;
   return (
-    <VisualCard className="mandate-visual" ref={ref}>
+    <VisualCard className="agents-mandate-visual" ref={ref}>
       <div
         role="img"
-        aria-label={`Mandate ${MANDATE.id}, for Fernanda's company agent. Spending limit ${money(MANDATE.limit)}, ${money(MANDATE.used)} used. May sign ${MANDATE.maySign.join(", ")}. Always asks: ${MANDATE.alwaysAsks.join("; ").toLowerCase()}. Last four actions: ${MANDATE_LOG.map((entry) => `${entry.time}, ${entry.action}${entry.status === "waiting" ? ", waiting for Fernanda" : ""}`).join("; ")}.`}
+        aria-label={`Mandate ${MANDATE.id}, for Fernanda's company agent. Spending limit ${formatMoney(MANDATE.limit)}, ${formatMoney(MANDATE.used)} used. May sign ${MANDATE.maySign.join(", ")}. Always asks: ${MANDATE.alwaysAsks.join("; ").toLowerCase()}. Last four actions: ${MANDATE_LOG.map((entry) => `${entry.time}, ${entry.action}${entry.status === "waiting" ? ", waiting for Fernanda" : ""}`).join("; ")}.`}
       >
-        <div className="mandate" aria-hidden="true">
-          <div className="mandate-head">
-            <p className="mandate-name">Mandate</p>
-            <p className="mandate-id">{MANDATE.id}</p>
-            <p className="mandate-for">Fernanda's company agent · Business plan</p>
+        <div className="agents-mandate" aria-hidden="true">
+          <div className="agents-mandate-head">
+            <p className="agents-mandate-name">Mandate</p>
+            <p className="agents-mandate-id">{MANDATE.id}</p>
+            <p className="agents-mandate-for">Fernanda's company agent · Business plan</p>
           </div>
-          <dl className="mandate-rows">
+          <dl className="agents-mandate-rows">
             <div>
               <dt>Limit</dt>
               <dd>
-                <span className="mandate-limit">{money(MANDATE.limit)}</span>
-                <span className="mandate-meter">
+                <span className="agents-mandate-limit">{formatMoney(MANDATE.limit)}</span>
+                <span className="agents-mandate-meter">
                   <span style={{ "--share": usedShare } as CSSProperties} />
                 </span>
-                <span className="mandate-used">{money(MANDATE.used)} used</span>
+                <span className="agents-mandate-used">{formatMoney(MANDATE.used)} used</span>
               </dd>
             </div>
             <div>
               <dt>May sign</dt>
-              <dd className="mandate-pills">
+              <dd className="agents-mandate-pills">
                 {MANDATE.maySign.map((item) => (
                   <span key={item}>{item}</span>
                 ))}
@@ -287,7 +286,7 @@ function MandateCard() {
             <div>
               <dt>Always asks</dt>
               <dd>
-                <ul className="mandate-asks">
+                <ul className="agents-mandate-asks">
                   {MANDATE.alwaysAsks.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
@@ -295,23 +294,23 @@ function MandateCard() {
               </dd>
             </div>
           </dl>
-          <p className="mandate-log-head">Last four actions</p>
-          <ol className="mandate-log">
+          <p className="agents-mandate-log-head">Last four actions</p>
+          <ol className="agents-mandate-log">
             {MANDATE_LOG.map((entry, i) => (
               <li
                 key={entry.time}
                 className={entry.status === "waiting" ? "is-waiting" : undefined}
                 style={{ "--i": i } as CSSProperties}
               >
-                <span className="mandate-time">{entry.time}</span>
-                <span className="mandate-action">{entry.action}</span>
+                <span className="agents-mandate-time">{entry.time}</span>
+                <span className="agents-mandate-action">{entry.action}</span>
                 {entry.status === "waiting" ? (
-                  <span className="mandate-status mandate-status-waiting">
+                  <span className="agents-mandate-status agents-mandate-status-waiting">
                     <Clock3 size={13} />
                     Waiting for Fernanda
                   </span>
                 ) : (
-                  <span className="mandate-status">
+                  <span className="agents-mandate-status">
                     <CheckCircle2 size={13} />
                     Within Mandate
                   </span>

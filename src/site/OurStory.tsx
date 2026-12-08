@@ -16,7 +16,7 @@ const SOURCES = [
   {
     id: "abrape",
     name: "Abrape, 2025",
-    title: "R$141.1 billion projection for 2025",
+    title: "R$ 141.1 billion projection for 2025",
     url: "https://www.abrape.com.br/abrape-preve-r-141-bilhoes-em-consumo-e-forte-expansao-de-empregos-no-setor-de-eventos-em-2025/",
   },
   {
@@ -62,8 +62,8 @@ const noteFor = (id: SourceId) => SOURCES.findIndex((source) => source.id === id
  */
 const FACTS: { figure: string; word?: boolean; text: string; source: SourceId }[] = [
   {
-    figure: "R$141.1 bn",
-    text: "Brazilians were expected to spend R$141.1 billion on events in 2025.",
+    figure: "R$ 141.1 bn",
+    text: "Brazilians were expected to spend R$ 141.1 billion on events in 2025.",
     source: "abrape",
   },
   {
@@ -97,7 +97,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
       { month: "May", tag: "Product", text: "The first venues are scanned in 3D, by hand, with a phone." },
       { month: "Jun", tag: "Event", text: "The first event paid through Bash: a festa de 15 anos in Recreio, 180 guests, no Pix on trust.", object: "contract" },
       { month: "Sep", tag: "Product", text: "Planner v1: describe the party in your own words, get a plan." },
-      { month: "Dec", tag: "Market", text: "Year one: 500 suppliers, 1,000 events, R$5 million booked." },
+      { month: "Dec", tag: "Market", text: "Year one: 500 suppliers, 1,000 events, R$ 5 million booked." },
     ],
   },
   {
@@ -108,7 +108,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
       { month: "Jun", tag: "Product", text: "The API and MCP server open. Three days later, the first booking made by an agent: an office lunch for 40 in Pinheiros.", object: "cursor" },
       { month: "Aug", tag: "Event", text: "The first sports event: a beach volleyball cup in Copacabana." },
       { month: "Oct", tag: "Money", text: "Seed round, on bookings and repeat customers." },
-      { month: "Dec", tag: "Market", text: "3,000 suppliers, 6,000 events, R$40 million booked." },
+      { month: "Dec", tag: "Market", text: "3,000 suppliers, 6,000 events, R$ 40 million booked." },
     ],
   },
   {
@@ -128,7 +128,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
       { month: "Apr", tag: "Product", text: "Agents book end to end, within the Mandates people give them." },
       { month: "Jun", tag: "Market", text: "Bash runs in every Brazilian state capital." },
       { month: "Sep", tag: "People", text: "The ops centre goes 24/7, with replacements in under an hour in 12 cities." },
-      { month: "Dec", tag: "Market", text: "30% of bookings by agents; R$500 million booked." },
+      { month: "Dec", tag: "Market", text: "30% of bookings by agents; R$ 500 million booked." },
     ],
   },
   {
@@ -146,7 +146,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
     milestones: [
       { month: "Mar", tag: "Product", text: "The shared gear pool: suppliers rent each other's generators, tents and staging." },
       { month: "Jul", tag: "Product", text: "Permits on Bash: the event file goes straight to city hall and the fire department." },
-      { month: "Oct", tag: "Market", text: "Bogotá and Mexico City open; R$2 billion booked in the year." },
+      { month: "Oct", tag: "Market", text: "Bogotá and Mexico City open; R$ 2 billion booked in the year." },
     ],
   },
   {
@@ -162,7 +162,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
     milestones: [
       { month: "Mar", tag: "Market", text: "Agents make more than half of all bookings." },
       { month: "Jul", tag: "Product", text: "The requirements graph: every supplier checked against the others and the venue before anyone signs." },
-      { month: "Dec", tag: "Money", text: "R$8 billion booked in the year." },
+      { month: "Dec", tag: "Money", text: "R$ 8 billion booked in the year." },
     ],
   },
   {

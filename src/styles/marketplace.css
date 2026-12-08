@@ -35,6 +35,46 @@
   border-color: var(--deep-blue);
 }
 
+/*
+ * One picture treatment for every tile (ticket 65 F9): the line drawings' night blue and mist. A photo becomes
+ * a duotone in the same two colours: grey, screened over night blue (shadows stay night blue), then multiplied
+ * by mist (highlights turn mist), so twenty tiles read as one set.
+ */
+.category-tile-picture {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-picture);
+  background: var(--night-blue);
+}
+
+.category-tile-picture img.picture {
+  border-radius: 0;
+  filter: grayscale(1) contrast(1.15) brightness(0.82);
+  mix-blend-mode: screen;
+}
+
+.category-tile-picture:has(img)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--mist);
+  mix-blend-mode: multiply;
+}
+
+.more-categories {
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.more-categories svg {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.more-categories .chevron-open {
+  transform: rotate(180deg);
+}
+
 .category-tile-name {
   font-size: var(--p-text-md);
   font-weight: var(--weight-semibold);
@@ -162,8 +202,27 @@
 
 .supplier-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-3);
+}
+
+/* The card's footer sits at its foot, under the reason when there is one. */
+.platform-main .supplier-card .supplier-line {
+  margin-top: auto;
+}
+
+.supplier-in-event {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--grey-700);
+  font-size: var(--p-text-sm);
+}
+
+.supplier-in-event svg {
+  flex: none;
+  color: var(--deep-blue);
 }
 
 .rate {

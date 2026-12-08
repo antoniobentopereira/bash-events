@@ -264,12 +264,12 @@
 }
 
 /* --- Mandate card: words on the left, the card on the right (the shared split band) --- */
-.mandate {
+.agents-mandate {
   display: grid;
   gap: var(--space-4);
 }
 
-.mandate-head {
+.agents-mandate-head {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-1) var(--space-3);
@@ -278,57 +278,57 @@
   border-bottom: 1px solid var(--grey-200);
 }
 
-.mandate-head p {
+.agents-mandate-head p {
   margin: 0;
 }
 
-.mandate-name {
+.agents-mandate-name {
   font-size: var(--p-text-lg);
   font-weight: var(--weight-semibold);
 }
 
-.mandate-id {
+.agents-mandate-id {
   justify-self: end;
   color: var(--grey-700);
   font-family: var(--font-code);
   font-size: var(--p-text-sm);
 }
 
-.mandate-for {
+.agents-mandate-for {
   grid-column: 1 / -1;
   color: var(--grey-600);
   font-size: var(--p-text-sm);
 }
 
-.mandate-rows {
+.agents-mandate-rows {
   display: grid;
   gap: var(--space-3);
   margin: 0;
 }
 
-.mandate-rows > div {
+.agents-mandate-rows > div {
   display: grid;
   gap: var(--space-1) var(--space-4);
 }
 
 @container (min-width: 30rem) {
-  .mandate-rows > div {
+  .agents-mandate-rows > div {
     grid-template-columns: 7rem minmax(0, 1fr);
     align-items: baseline;
   }
 }
 
-.mandate-rows dt {
+.agents-mandate-rows dt {
   color: var(--grey-600);
   font-size: var(--p-text-sm);
   font-weight: var(--weight-medium);
 }
 
-.mandate-rows dd {
+.agents-mandate-rows dd {
   margin: 0;
 }
 
-.mandate-limit {
+.agents-mandate-limit {
   display: block;
   font-family: var(--font-numbers);
   font-size: var(--p-text-xl);
@@ -337,7 +337,7 @@
   line-height: 1.2;
 }
 
-.mandate-meter {
+.agents-mandate-meter {
   display: block;
   height: 8px;
   margin-top: var(--space-2);
@@ -346,7 +346,7 @@
   background: var(--tint-mist);
 }
 
-.mandate-meter span {
+.agents-mandate-meter span {
   display: block;
   width: calc(var(--share) * 100%);
   height: 100%;
@@ -355,7 +355,7 @@
   transform-origin: left;
 }
 
-.mandate-used {
+.agents-mandate-used {
   display: block;
   margin-top: var(--space-1);
   color: var(--grey-600);
@@ -364,26 +364,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.mandate-pills {
+.agents-mandate-pills {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.mandate-pills span {
+.agents-mandate-pills span {
   padding: 2px var(--space-3);
   border: 1px solid var(--grey-300);
   border-radius: var(--radius-pill);
   font-size: var(--p-text-sm);
 }
 
-.mandate-asks {
+.agents-mandate-asks {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.mandate-log-head {
+.agents-mandate-log-head {
   margin: var(--space-2) 0 0;
   padding-top: var(--space-4);
   border-top: 1px solid var(--grey-200);
@@ -392,7 +392,7 @@
   font-weight: var(--weight-medium);
 }
 
-.mandate-log {
+.agents-mandate-log {
   display: grid;
   gap: var(--space-2);
   margin: 0;
@@ -400,7 +400,7 @@
   list-style: none;
 }
 
-.mandate-log li {
+.agents-mandate-log li {
   display: grid;
   grid-template-columns: 3.25rem minmax(0, 1fr);
   gap: var(--space-1) var(--space-3);
@@ -411,17 +411,17 @@
   font-size: var(--p-text-sm);
 }
 
-.mandate-log li.is-waiting {
+.agents-mandate-log li.is-waiting {
   background: var(--tint-yellow);
 }
 
-.mandate-time {
+.agents-mandate-time {
   color: var(--grey-600);
   font-family: var(--font-numbers);
   font-variant-numeric: tabular-nums;
 }
 
-.mandate-status {
+.agents-mandate-status {
   display: inline-flex;
   grid-column: 2;
   align-items: center;
@@ -430,45 +430,45 @@
   font-size: var(--p-text-xs);
 }
 
-.mandate-status svg {
+.agents-mandate-status svg {
   color: var(--deep-blue);
 }
 
-.mandate-status-waiting {
+.agents-mandate-status-waiting {
   color: var(--ink);
   font-weight: var(--weight-medium);
 }
 
-.mandate-status-waiting svg {
+.agents-mandate-status-waiting svg {
   color: var(--ink);
 }
 
 @container (min-width: 30rem) {
-  .mandate-log li {
+  .agents-mandate-log li {
     grid-template-columns: 3.25rem minmax(0, 1fr) auto;
   }
 
-  .mandate-status {
+  .agents-mandate-status {
     grid-column: auto;
   }
 }
 
 /* The build, once, as the card scrolls into view: the limit fills, then the log lands entry by entry. */
-.mandate-visual.reveal .mandate-meter span {
+.agents-mandate-visual.reveal .agents-mandate-meter span {
   scale: 0 1;
 }
 
-.mandate-visual.reveal .mandate-log li {
+.agents-mandate-visual.reveal .agents-mandate-log li {
   opacity: 0;
   translate: 0 var(--space-3);
 }
 
-.mandate-visual.reveal.is-revealed .mandate-meter span {
+.agents-mandate-visual.reveal.is-revealed .agents-mandate-meter span {
   scale: 1 1;
   transition: scale 900ms var(--ease-reveal) 300ms;
 }
 
-.mandate-visual.reveal.is-revealed .mandate-log li {
+.agents-mandate-visual.reveal.is-revealed .agents-mandate-log li {
   opacity: 1;
   translate: 0 0;
   transition:

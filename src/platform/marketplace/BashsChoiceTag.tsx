@@ -11,11 +11,17 @@ export function BashsChoiceTag() {
   );
 }
 
-/** "Why Bash picked it": the match reason. */
+/**
+ * "Why Bash picked it": the match reason, on a solid red tint with the Bash's Choice sparkle. Never dashed: a dashed
+ * edge means demo (ticket 65 F10).
+ */
 export function BashsChoiceReason({ choice }: { choice: BashsChoice }) {
   return (
     <p className="bashs-choice-reason">
-      <span className="bashs-choice-reason-label">Why Bash picked it</span>
+      <span className="bashs-choice-reason-label">
+        <Sparkles size={14} aria-hidden="true" />
+        Why Bash picked it
+      </span>
       {choice.reason}
     </p>
   );

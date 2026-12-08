@@ -254,6 +254,17 @@ function GuestList({ venue }: { venue: string }) {
   const [filters, setFilters] = useState<Rsvp[]>([]);
   const deferredQuery = useDeferredValue(query);
   const shown = filterGuests(GUESTS, deferredQuery, filters);
+  // The list scrolls in a frame with a fade at its foot while there is more below, or grows with the page once
+  // "Show all" is pressed (ticket 65 F11).
+  const [showAll, setShowAll] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  const checkEnd = () => {
+    const el = frame.current;
+    if (el) setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 2);
+  };
+  useEffect(checkEnd, [shown.length, showAll]);
+  const capped = !showAll && shown.length > GUESTS_IN_FRAME;
   // Focus follows a pill as it turns from a choice into a filter (onto its X) and back.
   const pillRefs = useRef(new Map<string, HTMLButtonElement | null>());
   const focusNext = useRef<string | null>(null);
@@ -332,7 +343,14 @@ function GuestList({ venue }: { venue: string }) {
         )}
       </p>
 
-      <div className="guest-scroll" tabIndex={0} role="region" aria-label="Guest list">
+      <div
+        ref={frame}
+        className={["guest-scroll", showAll && "guest-scroll-all", capped && !atEnd && "guest-scroll-more"].filter(Boolean).join(" ")}
+        tabIndex={showAll ? undefined : 0}
+        role="region"
+        aria-label="Guest list"
+        onScroll={checkEnd}
+      >
         <table className="data-table guest-table">
           <caption className="visually-hidden">Guests, with their RSVP and table</caption>
           <thead>
@@ -390,9 +408,24 @@ function GuestList({ venue }: { venue: string }) {
           </tbody>
         </table>
       </div>
+      {shown.length > GUESTS_IN_FRAME && (
+        <button type="button" className="btn-small guest-show-all" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+          <ChevronDown size={14} aria-hidden="true" className={showAll ? "chevron-open" : undefined} />
+          {showAll ? (
+            "Show fewer"
+          ) : (
+            <span>
+              Show all <span className="numbers">{shown.length}</span> guests
+            </span>
+          )}
+        </button>
+      )}
     </section>
   );
 }
+
+/** About as many rows as the guest frame shows before it scrolls. */
+const GUESTS_IN_FRAME = 11;
 
 const FORMATS = [
   { id: "pdf", label: "PDF", note: ".pdf, to print or send", Icon: FileText, download: downloadGuestPdf },

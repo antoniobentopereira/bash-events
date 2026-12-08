@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, Lock, WalletCards } from "lucide-react";
 import { useRef } from "react";
 import { formatLongDate } from "../dates";
 import {
@@ -20,6 +20,7 @@ import {
   paySinais,
   sinaisDue,
   sinaisShortfall,
+  heldForSuppliers,
   totalPaid,
   walletBalance,
   withdrawn,
@@ -36,7 +37,6 @@ import { FundWalletButton } from "./FundWalletDialog";
 import { FinaliseButton } from "./FinaliseDialog";
 import { PaymentsTable } from "./PaymentsTable";
 import { useArrivalFocus } from "../ui/useArrivalFocus";
-import { Stat } from "../ui/Stat";
 import { announce } from "../ui/Announcer";
 
 /** The Next steps that happen in the Wallet, and the Wallet action that does each one. */
@@ -59,6 +59,7 @@ const MODE_NOTES: Record<PaymentMode, string> = {
 export default function Wallet() {
   const state = useEventState();
   const balance = walletBalance(state);
+  const held = heldForSuppliers(state);
   const mode = getPaymentMode(state);
   const due = getPaymentsDue(state);
   const dueNow = formatMoney(amountDueNow(state));
@@ -108,24 +109,52 @@ export default function Wallet() {
         Wallet
       </h1>
 
-      <div className="stat-grid">
-        <Stat label="Balance" amount={balance} large />
-        <Stat label="Paid to suppliers" amount={totalPaid(state)} />
-        {withdrawn(state) > 0 && <Stat label="Withdrawn" amount={withdrawn(state)} />}
-      </div>
+      {/*
+        The balance as the Site draws the Wallet: a night card with the lock and what is held for suppliers; what
+        has gone out is secondary text under it, so no second figure competes on another baseline (ticket 65 F14).
+      */}
+      <section className="wallet-balance-card" aria-label="Balance">
+        <p className="wallet-balance-label">
+          <WalletCards size={16} aria-hidden="true" />
+          Balance
+        </p>
+        <p className="wallet-balance-figure numbers">{formatMoney(balance)}</p>
+        <p className="wallet-balance-held">
+          <Lock size={14} aria-hidden="true" />
+          {held > 0 ? (
+            <span>
+              <span className="numbers">{formatMoney(held)}</span> held for suppliers
+            </span>
+          ) : (
+            "Nothing held for suppliers yet"
+          )}
+        </p>
+        <dl className="wallet-balance-out">
+          <div>
+            <dt>Paid to suppliers</dt>
+            <dd className="numbers">{formatMoney(totalPaid(state))}</dd>
+          </div>
+          {withdrawn(state) > 0 && (
+            <div>
+              <dt>Withdrawn</dt>
+              <dd className="numbers">{formatMoney(withdrawn(state))}</dd>
+            </div>
+          )}
+        </dl>
+      </section>
 
       {unfunded > 0 && (
-        <p className="action-line">
+        <div className="action-line">
           <span>
             {contractsToSign(state).length > 0 ? "Your plan needs" : "Signed contracts need"}{" "}
             <span className="numbers">{formatMoney(unfunded)}</span> more in the Wallet so payments can go out.
           </span>
           <FundWalletButton primary={primary === "fund"} afterFund={() => title.current?.focus()} />
-        </p>
+        </div>
       )}
 
       {sinais > 0 && (
-        <p className="action-line">
+        <div className="action-line">
           <span>
             {sinalCount === 1 ? "1 supplier asks" : <><span className="numbers">{sinalCount}</span> suppliers ask</>} for a sinal
             to reserve their feature: <span className="numbers">{formatMoney(sinais)}</span> in all.
@@ -152,7 +181,7 @@ export default function Wallet() {
               The Wallet is <span className="numbers">{formatMoney(sinaisShortfall(state))}</span> short: fund it first.
             </span>
           )}
-        </p>
+        </div>
       )}
 
       <h2 ref={paymentModeHeading} tabIndex={-1} className="section-heading">
@@ -189,7 +218,7 @@ export default function Wallet() {
       )}
 
       {due.length > 0 && (
-        <p className="action-line">
+        <div className="action-line">
           <span>
             <span className="numbers">{due.length}</span> payment{due.length > 1 && "s"} due {due.every((p) => p.dueDate === getToday(state)) ? "today" : "now"},{" "}
             <span className="numbers">{dueNow}</span> in all.
@@ -201,7 +230,7 @@ export default function Wallet() {
               Approve <span className="numbers">{dueNow}</span>
             </span>
           </button>
-        </p>
+        </div>
       )}
 
       <h2 className="section-heading">Payments</h2>
@@ -209,7 +238,7 @@ export default function Wallet() {
 
       <h2 className="section-heading">After the party</h2>
       {!finalised && (
-        <p className="action-line">
+        <div className="action-line">
           <span className={canFinalise(state) ? undefined : "muted-text"}>
             {canFinalise(state)
               ? "The party is over. Finalising sends the final payments and closes the event."
@@ -218,7 +247,7 @@ export default function Wallet() {
                 : `Available from ${formatLongDate(PAYMENT_DATES.dayAfter)}, the day after the party.`}
           </span>
           <FinaliseButton primary={primary === "finalise"} afterFinalise={() => title.current?.focus()} />
-        </p>
+        </div>
       )}
       {finalised && <p>The event is finalised: every final payment is paid.</p>}
 

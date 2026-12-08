@@ -9,7 +9,7 @@ import { Band, ClosingActions, ComingSoonNote, TakeTourLink, VisualCard } from "
  * reais as the page's one red band, the supplier price list and an open FAQ.
  * Band rhythm: night hero, paper, red, mist, paper, then the night footer.
  * Ana's numbers are written, not computed: they are the Demo's Tour end state (Guardian's tip applied,
- * Casa Amendoeira), as tested in src/event-state/eventState.test.ts (plan R$122,500, commission R$13,460).
+ * Casa Amendoeira), as tested in src/event-state/eventState.test.ts (plan R$ 122.500, commission R$ 13.460).
  */
 
 const TALK_TO_US_NOTE =
@@ -36,7 +36,7 @@ const BASH_PLANS: BashPlan[] = [
     points: [
       "No service fee, ever.",
       "Your agent, the 3D Studio, contracts and the Wallet.",
-      "A Guardian on every event: shared under R$50k, named above it.",
+      "A Guardian on every event: shared under R$ 50.000, named above it.",
       "24/7 ops centre on the night.",
     ],
     featured: true,
@@ -47,7 +47,7 @@ const BASH_PLANS: BashPlan[] = [
     price: (
       <>
         <span className="plan-price-from">from</span>{" "}
-        <span className="plan-price-number">R$1,500</span>{" "}
+        <span className="plan-price-number">R$ 1.500</span>{" "}
         <span className="plan-price-from">a month</span>
       </>
     ),
@@ -103,9 +103,9 @@ type Recipient = "supplier" | "bash";
 const ANA_TOUR = "Take the tour of Ana's party";
 
 const ANA = {
-  plan: "R$122,500",
-  suppliers: "R$109,040",
-  commission: "R$13,460",
+  plan: "R$ 122.500",
+  suppliers: "R$ 109.040",
+  commission: "R$ 13.460",
 };
 
 /** `swatch` ties a row to its part of the bar above; `word` keeps a value that is not a number out of Switzer. */
@@ -116,8 +116,8 @@ const ANA_ROWS: {
   swatch?: Recipient;
   word?: boolean;
 }[] = [
-  { label: "Ana's plan", value: ANA.plan, note: "R$7,500 under budget" },
-  { label: "Ana's fee to Bash", value: "R$0" },
+  { label: "Ana's plan", value: ANA.plan, note: "R$ 7.500 under budget" },
+  { label: "Ana's fee to Bash", value: "R$ 0" },
   {
     label: "Suppliers paid",
     value: "12",
@@ -134,7 +134,7 @@ const ANA_ROWS: {
     label: "Her Guardian",
     value: "Named",
     word: true,
-    note: "because the event is above R$50k",
+    note: "because the event is above R$ 50.000",
   },
 ];
 
@@ -312,25 +312,25 @@ function EarnsBand() {
     >
       <VisualCard
         className="earns-visual"
-        caption="The buffet's price already holds Bash's commission. Ana pays R$32,000, as listed."
+        caption="The buffet's price already holds Bash's commission. Ana pays R$ 32.000, as listed."
       >
         <p className="earns-visual-head">
           <span>Buffet</span>
           <span>Sabor de Quintal · verified</span>
         </p>
         <SplitBar
-          label="Buffet R$32,000 = R$28,800 to the supplier + R$3,200 to Bash (10%, verified)"
-          total="R$32,000"
+          label="Buffet R$ 32.000 = R$ 28.800 to the supplier + R$ 3.200 to Bash (10%, verified)"
+          total="R$ 32.000"
           parts={[
             {
               who: "To the supplier",
-              amount: "R$28,800",
+              amount: "R$ 28.800",
               share: 90,
               to: "supplier",
             },
             {
               who: "To Bash (10%, verified)",
-              amount: "R$3,200",
+              amount: "R$ 3.200",
               share: 10,
               to: "bash",
             },
@@ -360,7 +360,7 @@ function AnaBand() {
       align="end"
       className="band-ana"
       title="Ana's party, in reais."
-      lead="Sofia's festa de 15 anos. 250 guests in Barra da Tijuca, 14 features, a budget of R$130,000, on Personal."
+      lead="Sofia's festa de 15 anos. 250 guests in Barra da Tijuca, 14 features, a budget of R$ 130.000, on Personal."
     >
       <figure className="ana-statement">
         <SplitBar

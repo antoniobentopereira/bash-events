@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { CircleCheck, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ACTIVE_EVENT, type Supplier } from "../../data";
@@ -161,15 +161,21 @@ function Category({ categoryId }: { categoryId: (typeof CATEGORIES)[number]["id"
                   </>
                 )}
               </p>
+              {problem && <p className="fit-note">{problem}</p>}
+              {recommended && shop.choice && <BashsChoiceReason choice={shop.choice} />}
+              {/* The card's footer: rating, price and, once booked, "In your event" in the same line (ticket 65 F10). */}
               <p className="supplier-line">
                 <Rating value={supplierRating(supplier)} />
                 <span>
                   from <span className="numbers">{formatMoney(lowestPrice(supplier))}</span>
                 </span>
+                {mine.length > 0 && (
+                  <span className="supplier-in-event">
+                    <CircleCheck size={14} aria-hidden="true" />
+                    In your event as {mine.map((f) => f.name).join(", ")}
+                  </span>
+                )}
               </p>
-              {mine.length > 0 && <p className="badge badge-mist">In your event as {mine.map((f) => f.name).join(", ")}</p>}
-              {problem && <p className="fit-note">{problem}</p>}
-              {recommended && shop.choice && <BashsChoiceReason choice={shop.choice} />}
             </li>
           );
         })}

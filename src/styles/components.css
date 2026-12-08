@@ -146,6 +146,11 @@ button:disabled {
   background: var(--tint-mist);
 }
 
+/* A note in a badge's place ("Sinal first"): with .badge-outline, a grey outline and grey text, quieter than any status. */
+.badge-quiet {
+  color: var(--grey-700);
+}
+
 /* Included with venue: never due, never paid. Quiet grey. */
 .badge-grey {
   background: var(--grey-100);

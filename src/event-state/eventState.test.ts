@@ -46,6 +46,7 @@ import {
   withdrawn,
   walletBalance,
   stillToPay,
+  heldForSuppliers,
   amountToFund,
   eventPhases,
   nextStep,
@@ -231,6 +232,23 @@ describe("Review and sign all", () => {
 
   it("ends the review of the Agent's draft", () => {
     expect(nextStep(reviewAndSignAll(agentsDraft()))).toBe("Waiting for suppliers");
+  });
+});
+
+describe("Held for suppliers", () => {
+  it("is nothing before any contract is signed, even with money in the Wallet", () => {
+    const state = fundWallet(agentsDraft());
+    expect(walletBalance(state)).toBeGreaterThan(0);
+    expect(heldForSuppliers(state)).toBe(0);
+  });
+
+  it("is what signed contracts still need, never more than the balance", () => {
+    const signed = getFeatures(agentsDraft()).reduce((s, f) => confirmFeature(s, f.id), reviewAndSignAll(agentsDraft()));
+    expect(heldForSuppliers(signed)).toBe(0); // nothing in the Wallet yet
+    const funded = fundWallet(signed);
+    expect(heldForSuppliers(funded)).toBe(Math.min(walletBalance(funded), stillToPay(funded)));
+    const paid = paySinais(funded);
+    expect(heldForSuppliers(paid)).toBe(stillToPay(paid));
   });
 });
 

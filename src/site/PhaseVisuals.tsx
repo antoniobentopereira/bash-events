@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { formatMoney } from "../format";
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -28,8 +29,6 @@ import { Box, MassingVenue, at, iso } from "./StudioFrame";
  * Styles in src/styles/how.css.
  */
 
-/** Site money, as the copy doc writes it: "R$148,000". */
-const money = (amount: number) => `R$${Math.round(amount).toLocaleString("en-US")}`;
 
 /* --- Plan: Ana's festa de 15 anos, feasibility checks beside the venue --- */
 
@@ -46,11 +45,11 @@ export function PlanVisual() {
     <VisualCard className="how-visual how-plan" ref={ref}>
       <div
         role="img"
-        aria-label="Feasibility checks for Ana's festa de 15 anos at Salão Maré Alta, beside an isometric plan of the room. Four checks pass: exits 4 of 4 clear, floor load OK, power 31 of 40 amps, capacity 250 of 280. One warning: sound reaches the neighbours at 52 decibels after 22:00; turn the speakers 15 degrees."
+        aria-label="Feasibility checks for Ana's festa de 15 anos at Casa Amendoeira, beside an isometric plan of the room. Four checks pass: exits 4 of 4 clear, floor load OK, power 31 of 40 amps, capacity 250 of 280. One warning: sound reaches the neighbours at 52 decibels after 22:00; turn the speakers 15 degrees."
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head">
-            <p className="how-title-line">Ana's 15 anos · Salão Maré Alta</p>
+            <p className="how-title-line">Ana's 15 anos · Casa Amendoeira</p>
             <p className="how-meta">Feasibility · 250 guests · Sat 21 Apr, 20:00</p>
           </div>
           <div className="how-plan-body">
@@ -91,9 +90,9 @@ export function PlanVisual() {
 /* --- Book: Fernanda's offsite, an agent-to-agent thread, then one page and one signature --- */
 
 const BOOK_THREAD = [
-  { from: "Your agent", text: "150 people, 14 and 15 Oct, plenary and 4 breakout rooms. Offer: R$140,000.", ours: true },
-  { from: "Casa Arpoador's agent", text: "Counter-offer: R$152,000 with AV in every room." },
-  { from: "Your agent", text: "R$148,000 with AV, breakfast both days.", ours: true },
+  { from: "Your agent", text: "150 people, 14 and 15 Oct, plenary and 4 breakout rooms. Offer: R$ 140.000.", ours: true },
+  { from: "Casa Arpoador's agent", text: "Counter-offer: R$ 152.000 with AV in every room." },
+  { from: "Your agent", text: "R$ 148.000 with AV, breakfast both days.", ours: true },
   { from: "Casa Arpoador's agent", text: "Agreed." },
 ];
 
@@ -116,7 +115,7 @@ export function BookVisual() {
     <VisualCard className="how-visual how-book" ref={ref}>
       <div
         role="img"
-        aria-label={`Fernanda's offsite for 150. Her company's agent negotiates with the venue's agent: an offer of R$140,000, a counter-offer of R$152,000, agreed at R$148,000, accepted within the Mandate's R$420,000. Then a one-page summary of seven suppliers, ${money(BOOK_TOTAL)} in all, on standard contracts, with one line to sign them all.`}
+        aria-label={`Fernanda's offsite for 150. Her company's agent negotiates with the venue's agent: an offer of R$ 140.000, a counter-offer of R$ 152.000, agreed at R$ 148.000, accepted within the Mandate's R$ 420.000. Then a one-page summary of seven suppliers, ${formatMoney(BOOK_TOTAL)} in all, on standard contracts, with one line to sign them all.`}
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head">
@@ -139,8 +138,8 @@ export function BookVisual() {
           <div className="how-mandate">
             <p>
               <ShieldCheck size={16} />
-              <strong>Accepted within Mandate:</strong> <span className="how-number">{money(148_000)}</span> of{" "}
-              <span className="how-number">{money(MANDATE)}</span>
+              <strong>Accepted within Mandate:</strong> <span className="how-number">{formatMoney(148_000)}</span> of{" "}
+              <span className="how-number">{formatMoney(MANDATE)}</span>
             </p>
             <span className="how-mandate-track">
               <span style={{ "--share": 148_000 / MANDATE } as CSSProperties} className="how-mandate-venue" />
@@ -157,13 +156,13 @@ export function BookVisual() {
                 <li key={row.supplier}>
                   <span className="how-summary-name">{row.supplier}</span>
                   <span className="how-summary-feature">{row.feature}</span>
-                  <span className="how-number">{money(row.amount)}</span>
+                  <span className="how-number">{formatMoney(row.amount)}</span>
                 </li>
               ))}
             </ul>
             <p className="how-sign">
               <FileSignature size={16} />
-              <span className="how-sign-line">Sign all 7 · {money(BOOK_TOTAL)}</span>
+              <span className="how-sign-line">Sign all 7 · {formatMoney(BOOK_TOTAL)}</span>
               <span className="how-sign-button">Sign all</span>
             </p>
           </div>
@@ -192,7 +191,7 @@ export function PayVisual() {
     <VisualCard className="how-visual how-pay" ref={ref}>
       <div
         role="img"
-        aria-label={`A wedding Wallet for Beatriz and Thiago: balance ${money(BALANCE)}, insured for cancellation, rain and liability. Tia Lúcia chips in ${money(CHIP_IN)}: "for the bar!". The milestones: two sinais paid, the venue and buffet balances due 21 September, the band and bar due 28 September.`}
+        aria-label={`A wedding Wallet for Beatriz and Thiago: balance ${formatMoney(BALANCE)}, insured for cancellation, rain and liability. Tia Lúcia chips in ${formatMoney(CHIP_IN)}: "for the bar!". The milestones: two sinais paid, the venue and buffet balances due 21 September, the band and bar due 28 September.`}
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head how-head-row">
@@ -213,8 +212,8 @@ export function PayVisual() {
                 Wallet balance
               </p>
               <p className="how-balance-figure how-number">
-                <span className="how-balance-before">{money(BALANCE - CHIP_IN)}</span>
-                <span className="how-balance-after">{money(BALANCE)}</span>
+                <span className="how-balance-before">{formatMoney(BALANCE - CHIP_IN)}</span>
+                <span className="how-balance-after">{formatMoney(BALANCE)}</span>
               </p>
               <p className="how-balance-note">Cancellation, rain and liability cover</p>
             </div>
@@ -224,7 +223,7 @@ export function PayVisual() {
                 Chip in
               </p>
               <p className="how-chipin-text">
-                <strong>Tia Lúcia added {money(CHIP_IN)}:</strong> for the bar!
+                <strong>Tia Lúcia added {formatMoney(CHIP_IN)}:</strong> for the bar!
               </p>
             </div>
           </div>
@@ -236,7 +235,7 @@ export function PayVisual() {
                   {row.name}
                   <span>{row.supplier}</span>
                 </span>
-                <span className="how-number">{money(row.amount)}</span>
+                <span className="how-number">{formatMoney(row.amount)}</span>
                 <span className="how-milestone-state">
                   {row.state === "Paid" ? <CheckCircle2 size={14} /> : <Clock size={14} />}
                   {row.state}
@@ -437,7 +436,7 @@ export function WrapUpVisual() {
     <VisualCard className="how-visual how-wrap" ref={ref}>
       <div
         role="img"
-        aria-label="Lucas's monthly party, Noite Alta #13, the morning after: every milestone closed with proof of delivery, margin R$41,300 withdrawn. Five supplier ratings, from 4.4 to 5.0. An Event memory card: ice ran out at 01:40, order 30% more. And Plan it again, for Noite Alta #14 on 13 October."
+        aria-label="Lucas's monthly party, Noite Alta #13, the morning after: every milestone closed with proof of delivery, margin R$ 41.300 withdrawn. Five supplier ratings, from 4.4 to 5.0. An Event memory card: ice ran out at 01:40, order 30% more. And Plan it again, for Noite Alta #14 on 13 October."
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head how-head-row">
@@ -456,7 +455,7 @@ export function WrapUpVisual() {
               <ArrowDownToLine size={12} />
               Margin withdrawn
             </p>
-            <p className="how-margin-figure how-number">{money(41_300)}</p>
+            <p className="how-margin-figure how-number">{formatMoney(41_300)}</p>
             <p className="how-margin-note">All 15 milestones closed with proof of delivery</p>
           </div>
 
@@ -521,7 +520,7 @@ export function SuppliersVisual() {
     <VisualCard className="how-visual how-suppliers" ref={ref}>
       <div
         role="img"
-        aria-label="Marcos's supplier calendar for May 2035: every weekend booked, two weekdays filled by corporate events. A new request for Thursday 17 May, a product launch for 300, answered with an instant quote of R$14,800. And a card: advance available, R$18,000."
+        aria-label="Marcos's supplier calendar for May 2035: every weekend booked, two weekdays filled by corporate events. A new request for Thursday 17 May, a product launch for 300, answered with an instant quote of R$ 14.800. And a card: advance available, R$ 18.000."
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head how-head-row">
@@ -565,7 +564,7 @@ export function SuppliersVisual() {
               </p>
               <p className="how-request-text">Product launch for 300, Barra</p>
               <p className="how-quote">
-                Instant quote <strong className="how-number">{money(14_800)}</strong>
+                Instant quote <strong className="how-number">{formatMoney(14_800)}</strong>
                 <span>from your price rules</span>
               </p>
             </div>
@@ -574,7 +573,7 @@ export function SuppliersVisual() {
                 <HandCoins size={12} />
                 Advance available
               </p>
-              <p className="how-advance-figure how-number">{money(18_000)}</p>
+              <p className="how-advance-figure how-number">{formatMoney(18_000)}</p>
               <span className="how-advance-button">Take it now</span>
             </div>
           </div>

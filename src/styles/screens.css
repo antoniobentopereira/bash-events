@@ -70,18 +70,65 @@
 }
 
 /* Key figures: white cards with a small label and the amount in Switzer. */
-.stat-grid {
+/*
+ * The Wallet balance (ticket 65 F14), as the Site draws the Wallet: a night blue card, the balance large in
+ * white, the lock and what is held for suppliers in mist; what has gone out is secondary text under a hairline.
+ */
+.wallet-balance-card {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-1);
+  max-width: 30rem;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--night-blue);
+  color: var(--white);
 }
 
-.stat {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.platform-main .wallet-balance-card p {
+  margin: 0;
+}
+
+.wallet-balance-label,
+.wallet-balance-held {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  color: var(--mist);
+  font-size: var(--p-text-sm);
+}
+
+.wallet-balance-label {
+  font-weight: var(--weight-medium);
+}
+
+.wallet-balance-figure {
+  font-size: var(--p-text-2xl);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+
+.wallet-balance-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-on-dark);
+  font-size: var(--p-text-sm);
+}
+
+.wallet-balance-out div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.wallet-balance-out dt {
+  color: var(--mist);
+}
+
+.wallet-balance-out dd {
+  margin: 0;
+  color: var(--white);
 }
 
 .stat-label {
@@ -91,20 +138,6 @@
   color: var(--text-muted);
   font-size: var(--p-text-sm);
   font-weight: var(--weight-medium);
-}
-
-.stat-value {
-  font-size: var(--p-text-lg);
-  font-weight: var(--weight-medium);
-  line-height: 1.2;
-}
-
-.stat-large .stat-value {
-  font-size: var(--p-text-2xl);
-}
-
-.stat-warning {
-  color: var(--bash-red);
 }
 
 /* Payment mode picker: a row of pills, the current mode marked with a check and a mist fill. */
@@ -252,19 +285,21 @@
   width: 100%;
   margin: 0;
   padding: var(--space-3);
-  border: 1px dashed var(--bash-red);
+  border: 0; /* solid tint, never dashed: a dashed edge means demo (ticket 65 F10) */
   border-radius: var(--radius-input);
   background: var(--tint-red);
   color: var(--ink);
   font-size: var(--p-text-sm);
 }
 
+/* Sentence case, with the Bash's Choice sparkle. */
 .bashs-choice-reason-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--action-hover); /* darker red, 4.65:1 on the red tint */
-  font-size: var(--p-text-xs);
+  font-size: var(--p-text-sm);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 @keyframes bashs-choice-twinkle {
@@ -669,12 +704,51 @@
   font-size: var(--p-text-sm);
 }
 
-/* 250 rows scroll inside their frame, under a header that stays, so the run sheet is never far. */
+/*
+ * 250 rows scroll inside their frame, under a header that stays, so the run sheet is never far. The frame
+ * carries the border, so its foot never goes missing mid-row; a fade there says there is more below, and
+ * "Show all" lets the list grow with the page (ticket 65 F11).
+ */
 .guest-scroll {
   position: relative;
   max-height: 30rem;
   overflow: auto;
+  border: 1px solid var(--border);
   border-radius: var(--radius-input);
+  background: var(--card);
+}
+
+.guest-scroll-all {
+  max-height: none;
+  overflow: visible;
+}
+
+.guest-scroll .guest-table {
+  border: 0;
+  border-radius: 0;
+}
+
+.guest-scroll-more::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 3rem;
+  margin-top: -3rem;
+  background: linear-gradient(to bottom, transparent, var(--card));
+  pointer-events: none;
+}
+
+.guest-show-all {
+  margin-top: var(--space-3);
+}
+
+.guest-show-all svg {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.guest-show-all .chevron-open {
+  transform: rotate(180deg);
 }
 
 .guest-table thead th {
@@ -1391,20 +1465,77 @@
   border: 0;
   border-radius: 0;
   background: none;
-  /* Styled as a link, like the Supplier links beside it: one link style per table (critique F24). */
-  color: var(--link);
+  /* The feature's name in ink, no underline: the whole row is the target (ticket 65 F8). */
+  color: var(--ink);
   font: inherit;
   font-weight: var(--weight-medium);
   text-align: left;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 0.2em;
   white-space: nowrap;
 }
 
-.contract-open:hover:not(:disabled) {
+.contract-open:hover:not(:disabled),
+.contract-open:focus-visible {
   background: none;
-  color: var(--link);
-  text-decoration-thickness: 2px;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/*
+ * Tables whose row opens the feature's contract (Event overview Features, Contracts; ticket 65 F8): no
+ * underlined links in the cells. The contract button stretches over its row, the row takes a hover wash and
+ * ends in a chevron; underlines appear on hover or focus only. Links in a cell (the Supplier) sit above.
+ */
+.row-target tbody tr {
+  position: relative;
+}
+
+.row-target .contract-open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row-target tbody tr:hover td,
+.row-target tbody tr:has(:focus-visible) td {
+  background: var(--grey-50);
+}
+
+.row-target tbody tr:hover .contract-open {
+  text-decoration: underline;
+}
+
+.row-target td a {
+  position: relative;
+  color: var(--grey-700);
+  z-index: 1;
+  text-decoration: none;
+}
+
+.row-target td a:hover,
+.row-target td a:focus-visible {
+  text-decoration: underline;
+}
+
+.row-target td.row-supplier {
+  color: var(--grey-700);
+}
+
+.row-target .row-chevron {
+  width: 1px;
+  padding-left: 0;
+  color: var(--grey-500);
+}
+
+.row-target .row-chevron svg {
+  display: block;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.row-target tbody tr:hover .row-chevron svg {
+  color: var(--ink);
+  transform: translateX(2px);
 }
 
 .contract-drawer {
@@ -2569,6 +2700,10 @@
   .data-table.stack-table td:first-child {
     grid-column: 1;
     grid-row: 1;
+  }
+
+  .data-table.stack-table .row-chevron {
+    display: none;
   }
 
   /* A long feature name wraps beside the status instead of running under it. */

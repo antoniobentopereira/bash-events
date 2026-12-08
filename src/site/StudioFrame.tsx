@@ -163,7 +163,7 @@ const RENDER: StudioView = {
   light: "Sunset",
   venue: <img src={studioRender} alt="" />,
   label:
-    "The 3D Studio on Ana's 15 anos at Salão Maré Alta: a photoreal render of the glass-roofed hall set for the party at blue hour, with the bar, the dance floor, the DJ, round tables and string lights. Over it, the room's measurements (26.0 by 18.4 m), the stage on a 40 A circuit using 31 A, sound coverage over the dance floor, crowd flow arrows to three exits and a comment from the bar supplier. Every feasibility check passes: power, exits, capacity, floor load and noise at the neighbours.",
+    "The 3D Studio on Ana's 15 anos at Casa Amendoeira: a photoreal render of the glass-roofed hall set for the party at blue hour, with the bar, the dance floor, the DJ, round tables and string lights. Over it, the room's measurements (26.0 by 18.4 m), the stage on a 40 A circuit using 31 A, sound coverage over the dance floor, crowd flow arrows to three exits and a comment from the bar supplier. Every feasibility check passes: power, exits, capacity, floor load and noise at the neighbours.",
 };
 
 const LAYERS: { group: string; items: { name: string; on: boolean }[] }[] = [
@@ -229,7 +229,7 @@ function StudioToolbar({ light }: { light: Light }) {
     <div className="site-studio-toolbar">
       <p className="site-studio-title">
         <strong>Ana's 15 anos</strong>
-        <span>Salão Maré Alta, Barra · Sat 21 Apr, 20:00 to 03:00</span>
+        <span>Casa Amendoeira, Barra · Sat 21 Apr, 20:00 to 03:00</span>
       </p>
       <span className="site-studio-group">
         <span className="site-studio-tool is-on">Overview</span>

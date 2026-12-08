@@ -162,7 +162,7 @@ function MoneyBand() {
 }
 
 const GUARDIAN_POINTS = [
-  "A named Guardian on events above R$50k; a team on Business and Enterprise.",
+  "A named Guardian on events above R$ 50.000; a team on Business and Enterprise.",
   "The ops centre covers nights and weekends.",
   "Included on every plan, Personal too.",
 ];
@@ -219,7 +219,7 @@ function WhoBand() {
 }
 
 const FIGURES = [
-  { figure: "R$8 billion", label: "booked in 2034" },
+  { figure: "R$ 8 billion", label: "booked in 2034" },
   { figure: "110,000", label: "events a year" },
   { figure: "38,000", label: "verified venues and suppliers" },
   { figure: "6 in 10", label: "bookings start with an agent" },

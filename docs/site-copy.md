@@ -4,7 +4,7 @@ All words for the Site's five pages and the footer, drafted for review before an
 
 **How to read this.** Pages run band by band, in the order the spec gives. Each band has its copy and, where it has one, a **Visual** line: a one-line description of the coded 2035 screen or object it shows (built in HTML, CSS and JS for the Site, not taken from the Demo). Notes in *italics* are for the build, not for the page.
 
-**Rules.** Present tense of 2035. Bash's figures are stated as facts. Real-world sources appear only on Our story, cited. Sentence case, short lines, no em dashes. Terms follow `GLOSSARY.md`. The numbers do not need to match the brand film.
+**Rules.** Present tense of 2035. Bash's figures are stated as facts. Real-world sources appear only on Our story, cited. Sentence case, short lines, no em dashes. Terms follow `GLOSSARY.md`. Money as the Platform writes it, "R$ 122.500" (`formatMoney`; ticket 65 F4). The numbers do not need to match the brand film.
 
 ---
 
@@ -14,7 +14,7 @@ One list, used everywhere a number appears. The founding document's 2035 targets
 
 | Figure | Copy |
 | --- | --- |
-| Bookings | R$8 billion booked through Bash in 2034 |
+| Bookings | R$ 8 billion booked through Bash in 2034 |
 | Events | 110,000 events a year |
 | Supply | 38,000 verified venues and suppliers |
 | Venue twins | 21,000 venues scanned in 3D |
@@ -23,7 +23,7 @@ One list, used everywhere a number appears. The founding document's 2035 targets
 | Speed | Brief to fully booked in under a day, on median |
 | Outcomes | 99.4% of events close with no open incident |
 | Reach | 32 cities in 6 countries |
-| Fee | R$0 in fees for organisers on Personal |
+| Fee | R$ 0 in fees for organisers on Personal |
 
 Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mexico City and Lisbon. Madrid, Paris and London open later in 2035.
 
@@ -71,7 +71,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Every pick shows why: fit, ratings from paid events, price.
   - Change anything; the plan adjusts around it.
 
-**Visual:** a voice note bubble ("a wedding for 150 in Santa Teresa...") unfolding into a plan card: venue with "28 Sep free", 11 features with Bash's Choice tags, a budget bar at R$136,400 of R$140,000, and a "Drafted by your agent, please review" banner.
+**Visual:** a voice note bubble ("a wedding for 150 in Santa Teresa...") unfolding into a plan card: venue with "28 Sep free", 11 features with Bash's Choice tags, a budget bar at R$ 136.400 of R$ 140.000, and a "Drafted by your agent, please review" banner.
 
 ### 1.6 3D Studio (night blue)
 
@@ -95,7 +95,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Pay by hand, on a schedule, or let Bash pay for you.
   - No Pix on trust. Ever.
 
-**Visual:** Lucas's ticketed party for 1,200: ticket sales flowing into the Wallet (R$96,000 in), four supplier rows with milestone bars (Sinal paid, 50% on the night, rest the morning after), and a live margin figure ticking up.
+**Visual:** Lucas's ticketed party for 1,200: ticket sales flowing into the Wallet (R$ 96.000 in), four supplier rows with milestone bars (Sinal paid, 50% on the night, rest the morning after), and a live margin figure ticking up.
 
 ### 1.8 A person answers for it
 
@@ -103,7 +103,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - **Title:** AI does the work. People own the outcome. (Ticket 57, critique F10: set large in two tones; "A person answers for it" is the brand line's.)
 - **Body:** Every event on Bash has a Guardian who reviews the plan, steps in on exceptions and picks up the phone. On the night, a 24/7 ops centre watches every event live and has a replacement on the way before you notice.
 - **Points:**
-  - A named Guardian on events above R$50k; a team on Business and Enterprise.
+  - A named Guardian on events above R$ 50.000; a team on Business and Enterprise.
   - The ops centre covers nights and weekends.
   - Included on every plan, Personal too.
 
@@ -125,7 +125,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 1.10 Bash in numbers
 
 - **Title:** Bash today.
-- **Figures:** R$8 billion booked in 2034 · 110,000 events a year · 38,000 verified venues and suppliers · 6 in 10 bookings start with an agent · Every event has a person who answers for it.
+- **Figures:** R$ 8 billion booked in 2034 · 110,000 events a year · 38,000 verified venues and suppliers · 6 in 10 bookings start with an agent · Every event has a person who answers for it.
 
 ### 1.11 Closing band (red, the page's one red band)
 
@@ -168,7 +168,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - **Change orders that cascade.** 12 fewer guests: catering, chairs and transport adjust in every contract at once.
 - **Who does what:** *Agent* negotiates and prepares the contracts. *Guardian* checks anything unusual. *Suppliers* confirm and countersign.
 
-**Visual:** Fernanda's offsite for 150: an agent-to-agent thread (venue's counter-offer, "Accepted within Mandate: R$148,000 of R$420,000"), then a one-page summary with seven suppliers and a single "Sign all" line.
+**Visual:** Fernanda's offsite for 150: an agent-to-agent thread (venue's counter-offer, "Accepted within Mandate: R$ 148.000 of R$ 420.000"), then a one-page summary with seven suppliers and a single "Sign all" line.
 
 ### 2.4 Pay
 
@@ -181,7 +181,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - **Ticketing in the same Wallet.** Batches, promoters, meia-entrada rules; ticket money pays the suppliers.
 - **Who does what:** *Agent* schedules the payments. *Guardian* mediates if a payment is disputed. *Suppliers* see committed money before they buy stock.
 
-**Visual:** a wedding Wallet: balance R$138,200, a "Chip in" card ("Tia Lúcia added R$2,000: for the bar!"), a milestone list with Sinal paid and Due 21 Sep, and an "Insured" badge.
+**Visual:** a wedding Wallet: balance R$ 138.200, a "Chip in" card ("Tia Lúcia added R$ 2.000: for the bar!"), a milestone list with Sinal paid and Due 21 Sep, and an "Insured" badge.
 
 ### 2.5 Run
 
@@ -207,7 +207,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - **Event memory.** What worked, what ran out, who people loved: kept for next time, yours and nobody else's.
 - **Who does what:** *Agent* reconciles and exports. *Guardian* closes the event. *Suppliers* get paid and rated.
 
-**Visual:** Lucas's monthly party, the morning after: margin R$41,300 withdrawn, five supplier ratings, and an Event memory card ("Ice ran out at 01:40: order 30% more") with "Plan it again" for next month.
+**Visual:** Lucas's monthly party, the morning after: margin R$ 41.300 withdrawn, five supplier ratings, and an Event memory card ("Ice ran out at 01:40: order 30% more") with "Plan it again" for next month.
 
 ### 2.7 Suppliers (closing band)
 
@@ -223,7 +223,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - **Shared gear pool.** Rent generators, tents and staging from other suppliers when yours are out.
 - **Button:** Join Bash as a supplier *(opens a coming-soon note)*
 
-**Visual:** Marcos's supplier calendar for May: weekends booked, two weekdays filled by corporate events, an incoming request with an instant quote, and an "Advance available: R$18,000" card.
+**Visual:** Marcos's supplier calendar for May: weekends booked, two weekdays filled by corporate events, an incoming request with an instant quote, and an "Advance available: R$ 18.000" card.
 
 ---
 
@@ -240,11 +240,11 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - For families, friends and anyone planning their own event.
 - No service fee, ever.
 - Your agent, the 3D Studio, contracts and the Wallet.
-- A Guardian on every event: shared under R$50k, named above it.
+- A Guardian on every event: shared under R$ 50.000, named above it.
 - 24/7 ops centre on the night.
 - **Button:** Open Bash
 
-**Business: from R$1,500 a month**
+**Business: from R$ 1.500 a month**
 - For companies, producers and planners.
 - Everything in Personal, plus:
 - Negotiated supplier discounts.
@@ -274,22 +274,22 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - **Advances and insurance.** A monthly rate on money advanced to suppliers; a share of the premium on cover bought at checkout.
 - **Note:** Suppliers set their own prices and charge the same on and off Bash. You never pay a fee on top.
 
-**Visual:** one price split as a bar: "Buffet R$32,000 = R$28,800 to the supplier + R$3,200 to Bash (10%, verified)".
+**Visual:** one price split as a bar: "Buffet R$ 32.000 = R$ 28.800 to the supplier + R$ 3.200 to Bash (10%, verified)".
 
 ### 3.4 Worked example: Ana's festa de 15 anos
 
 *Real numbers from the Demo's Tour (Guardian's tip applied, Casa Amendoeira).*
 
 - **Title:** Ana's party, in reais.
-- **Lead:** Sofia's festa de 15 anos. 250 guests in Barra da Tijuca, 14 features, a budget of R$130,000, on Personal.
+- **Lead:** Sofia's festa de 15 anos. 250 guests in Barra da Tijuca, 14 features, a budget of R$ 130.000, on Personal.
 - **Rows:**
-  - Ana's plan: **R$122,500** (R$7,500 under budget)
-  - Ana's fee to Bash: **R$0**
+  - Ana's plan: **R$ 122.500** (R$ 7.500 under budget)
+  - Ana's fee to Bash: **R$ 0**
   - Suppliers paid: **12** (generator and cleaning came with the venue)
-  - Suppliers received: **R$109,040**
-  - Commission suppliers paid Bash: **R$13,460** (10% from the verified venue and buffet, 12% from the rest)
-  - Her Guardian: **named**, because the event is above R$50k
-- **Line:** Bash's R$13,460 commission pays for Juliana, Ana's named Guardian, the ops centre on the night and the protection on every payment.
+  - Suppliers received: **R$ 109.040**
+  - Commission suppliers paid Bash: **R$ 13.460** (10% from the verified venue and buffet, 12% from the rest)
+  - Her Guardian: **named**, because the event is above R$ 50.000
+- **Line:** Bash's R$ 13.460 commission pays for Juliana, Ana's named Guardian, the ops centre on the night and the protection on every payment.
 - **Button:** Take the tour of Ana's party
 
 ### 3.5 For suppliers
@@ -321,7 +321,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - **Title:** Events were the last thing still built on trust and WhatsApp.
 - **Body:** In 2027, a 300-person party in Rio meant three to five quotes for each of nine suppliers, a budget in a spreadsheet, deposits sent by Pix on trust and nobody to call when the generator failed at 11 pm. Agents could already plan anything in seconds. They had nowhere to make it real.
 - **Evidence (cited):**
-  - Brazilians were expected to spend R$141.1 billion on events in 2025. (Abrape, 2025)
+  - Brazilians were expected to spend R$ 141.1 billion on events in 2025. (Abrape, 2025)
   - 62% of corporate requests went to one of the first three venues to reply, not the best one. (Cvent)
   - 52% of corporate buyers named inflexible contracts as a problem; 69% said food and drink cost more than expected. (Amex GBT, Meetings and Events Forecast 2026)
   - In the US, the average wedding needed 13 vendors. (The Knot, 2026 Real Weddings Study)
@@ -345,7 +345,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 5. **May 2027 · Product** · The first venues are scanned in 3D, by hand, with a phone.
 6. ★ **Jun 2027 · Event** · The first event paid through Bash: a festa de 15 anos in Recreio, 180 guests, no Pix on trust. *Object: a standard contract with two signatures and a sinal stamp.*
 7. **Sep 2027 · Product** · Planner v1: describe the party in your own words, get a plan.
-8. **Dec 2027 · Market** · Year one: 500 suppliers, 1,000 events, R$5 million booked.
+8. **Dec 2027 · Market** · Year one: 500 suppliers, 1,000 events, R$ 5 million booked.
 
 **2028**
 9. **Feb 2028 · Product** · Ticketing joins the Wallet: ticket money pays the suppliers.
@@ -353,7 +353,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 11. ★ **Jun 2028 · Product** · The API and MCP server open. Three days later, the first booking made by an agent: an office lunch for 40 in Pinheiros. *Object: a neon cursor clicking "Sign".*
 12. **Aug 2028 · Event** · The first sports event: a beach volleyball cup in Copacabana.
 13. **Oct 2028 · Money** · Seed round, on bookings and repeat customers.
-14. **Dec 2028 · Market** · 3,000 suppliers, 6,000 events, R$40 million booked.
+14. **Dec 2028 · Market** · 3,000 suppliers, 6,000 events, R$ 40 million booked.
 
 **2029**
 15. **Mar 2029 · Money** · Insurance at checkout: cancellation and rain cover in one tap.
@@ -367,7 +367,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 21. **Apr 2030 · Product** · Agents book end to end, within the Mandates people give them.
 22. **Jun 2030 · Market** · Bash runs in every Brazilian state capital.
 23. **Sep 2030 · People** · The ops centre goes 24/7, with replacements in under an hour in 12 cities.
-24. **Dec 2030 · Market** · 30% of bookings by agents; R$500 million booked.
+24. **Dec 2030 · Market** · 30% of bookings by agents; R$ 500 million booked.
 
 **2031**
 25. ★ **Mar 2031 · Money** · Bash becomes a licensed payment institution. *Object: a Wallet card with a lock.*
@@ -379,7 +379,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 **2032**
 30. **Mar 2032 · Product** · The shared gear pool: suppliers rent each other's generators, tents and staging.
 31. **Jul 2032 · Product** · Permits on Bash: the event file goes straight to city hall and the fire department.
-32. **Oct 2032 · Market** · Bogotá and Mexico City open; R$2 billion booked in the year.
+32. **Oct 2032 · Market** · Bogotá and Mexico City open; R$ 2 billion booked in the year.
 
 **2033**
 33. **Feb 2033 · Event** · An ATP Challenger in Florianópolis runs on Bash: courts, stands, food court and 600 crew.
@@ -389,7 +389,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 **2034**
 36. **Mar 2034 · Market** · Agents make more than half of all bookings.
 37. **Jul 2034 · Product** · The requirements graph: every supplier checked against the others and the venue before anyone signs.
-38. **Dec 2034 · Money** · R$8 billion booked in the year.
+38. **Dec 2034 · Money** · R$ 8 billion booked in the year.
 
 **2035**
 39. ★ **Jan 2035 · Market** · Lisbon opens, Bash's first city in Europe. Madrid, Paris and London are next. *Object: a globe with a line from Rio to Lisbon.*
@@ -440,13 +440,13 @@ agent ▸ request_feature
           package: "two-day-retreat" }
 
 bash  ◂ Venue confirmed the dates.
-        Standard contract: venue v7 · R$148,000 · sinal 30% · rule: Split
+        Standard contract: venue v7 · R$ 148.000 · sinal 30% · rule: Split
 
 agent ▸ sign_contract
         { request: "req_8Q2", mandate: "fernanda-ops-2035" }
 
-bash  ◂ Signed within Mandate (R$148,000 of R$420,000 used).
-        Sinal R$44,400 held in the Wallet.
+bash  ◂ Signed within Mandate (R$ 148.000 of R$ 420.000 used).
+        Sinal R$ 44.400 held in the Wallet.
         Guardian team notified: priority, Business plan.
 ```
 
@@ -466,7 +466,7 @@ bash  ◂ Signed within Mandate (R$148,000 of R$420,000 used).
 
 - **Title:** Mandates: your agent's limits, in writing.
 - **Body:** A Mandate is what a person or a company lets an agent do: a spending limit, what it may sign, and what always comes back to a human. Every action is logged, and reversible where the contract allows.
-- **Example:** Spending limit R$420,000 · May sign venue, catering, AV and transport · Always asks: anything over the limit, any change after signing.
+- **Example:** Spending limit R$ 420.000 · May sign venue, catering, AV and transport · Always asks: anything over the limit, any change after signing.
 
 **Visual:** a Mandate card in the Bash design system with three rows (Limit, May sign, Always asks) and a small log of the agent's last four actions.
 

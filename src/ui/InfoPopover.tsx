@@ -11,7 +11,7 @@ export const TERM_INFO = {
   "Payment mode":
     "How due payments leave your Wallet, and your choice: Automatic, Ask me first, or Pay everything now.",
   "Named Guardian":
-    "The person accountable for your event. Events over about R$50.000 get a named Guardian, who knows your event, sends tips and takes your chat or call.",
+    "The person accountable for your event. Events over about R$ 50.000 get a named Guardian, who knows your event, sends tips and takes your chat or call.",
 } as const;
 
 export type InfoTerm = keyof typeof TERM_INFO;

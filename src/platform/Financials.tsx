@@ -294,7 +294,7 @@ function NotasFiscais() {
       ) : (
         <>
           {/* Text first, then the button (F19). */}
-          <p className="action-line">
+          <div className="action-line">
             <span>
               Every payment from the Wallet comes with a nota fiscal from the supplier:{" "}
               <span className="numbers">{notas.length}</span>
@@ -304,7 +304,7 @@ function NotasFiscais() {
               <Download size={14} aria-hidden="true" />
               Export for your accountant
             </button>
-          </p>
+          </div>
           <TableScroll label="Notas fiscais">
             <table className="data-table notas-table">
               <caption className="visually-hidden">Notas fiscais, latest first</caption>

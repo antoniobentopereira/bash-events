@@ -769,6 +769,11 @@ export function walletBalance(state: EventState): number {
   return state.deposited - totalPaid(state) - state.withdrawn;
 }
 
+/** Money in the Wallet that signed contracts still need, up to the balance: what the suppliers can count on. */
+export function heldForSuppliers(state: EventState): number {
+  return Math.min(walletBalance(state), stillToPay(state));
+}
+
 export type EventPhase = "Plan" | "Book" | "Pay" | "Run" | "Wrap up";
 export const EVENT_PHASES: EventPhase[] = ["Plan", "Book", "Pay", "Run", "Wrap up"];
 export type PhaseMarker = "done" | "now" | "later";

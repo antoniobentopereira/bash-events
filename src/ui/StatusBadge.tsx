@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   BadgeCheck,
   Building2,
   CircleCheck,
@@ -67,4 +68,17 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus | null })
     );
   }
   return <Badge status={status} />;
+}
+
+/**
+ * Payment status while the Feature status says Sinal needed: a quiet grey outline badge pointing back at the red
+ * badge beside it, so the row has one red badge and no plain text among badges (critique F4, ticket 65 F25).
+ */
+export function SinalFirstBadge() {
+  return (
+    <span className="badge badge-outline badge-quiet">
+      <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
+      Sinal first
+    </span>
+  );
 }
