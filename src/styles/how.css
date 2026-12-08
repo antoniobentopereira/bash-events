@@ -99,36 +99,57 @@
   }
 }
 
-/* --- The phase strip: a night blue pill that sticks under the nav through the five bands --- */
-/* The strip's place under the nav, shared by the strip, the sticky visuals and the jump to a title. */
+/* --- The phase strip: a night blue pill that sticks in the nav bar through the five bands --- */
+/*
+ * The strip's place, shared by the strip, the sticky visuals and the jump to a title. Once stuck it sits level
+ * with the nav bar and above it (critique F4), so the top of the page carries one bar, not two: from 60rem in
+ * the bar's centre slot, where the Site links step aside; below, at the bar's left, where the wordmark and
+ * Open Bash step aside and Menu keeps only its icon.
+ */
 .how-phases {
-  --strip-top: calc(var(--nav-foot) + var(--space-1)); /* under the nav bar, a hair below it */
+  --strip-top: calc(var(--space-4) + 2px); /* level with the bar: its 52px less the strip's 48px, halved */
   --strip-height: 3rem;
-  --strip-clear: calc(var(--strip-top) + var(--strip-height) + var(--space-5));
+  --strip-clear: calc(var(--nav-foot) + var(--space-5));
 }
 
 .how-strip {
   position: sticky;
   top: var(--strip-top);
-  z-index: 5;
+  z-index: 11; /* over the nav (10) */
   width: fit-content;
   height: var(--strip-height);
   margin: var(--space-5) var(--site-gutter) calc(-1 * (var(--strip-height) + var(--space-5)));
-  margin-inline-start: calc(var(--site-gutter) - var(--space-4)); /* level with the nav bar's left edge */
+  margin-inline-start: calc(var(--site-gutter) - var(--space-3)); /* 4px inside the nav bar's left edge */
 }
 
-/*
- * From 60rem the strip sticks in the nav bar's centre slot (critique F4): level with the bar, above it, and the
- * Site links step aside while it is stuck, so the top of the page carries one bar, not two.
- */
-@media (min-width: 60rem) {
-  .how-phases {
-    --strip-top: calc(var(--space-4) + 2px); /* level with the bar: its 52px less the strip's 48px, halved */
-    --strip-clear: calc(var(--nav-foot) + var(--space-5));
+/* Below 60rem: the parts of the nav under the strip fade but stay in the tab order; Menu keeps its icon. */
+@media (max-width: 59.99rem) {
+  .site:has(.how-strip.is-stuck) :is(.site-nav-home, .site-nav-actions > a):not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
   }
 
+  .site:has(.site-nav :is(.site-nav-home, .site-nav-actions > a):focus-visible) .how-strip.is-stuck {
+    visibility: hidden;
+  }
+
+  .site:has(.how-strip.is-stuck) .site-menu-button {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .site:has(.how-strip.is-stuck) .site-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 60rem) {
   .how-strip {
-    z-index: 11;
     margin-inline: auto;
   }
 
@@ -185,6 +206,13 @@
 @media (max-width: 26rem) {
   .how-strip button {
     padding-inline: var(--space-3);
+  }
+}
+
+/* The narrowest phones: tighter still, so the strip and Menu share the bar. */
+@media (max-width: 23.5rem) {
+  .how-strip button {
+    padding-inline: var(--space-2);
   }
 }
 

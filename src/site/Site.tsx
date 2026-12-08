@@ -130,7 +130,7 @@ function SiteNav() {
           onClick={() => setMenuOpen(true)}
         >
           <Menu size={18} aria-hidden="true" />
-          Menu
+          <span className="site-menu-label">Menu</span>
         </button>
       </div>
 

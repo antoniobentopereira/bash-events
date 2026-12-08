@@ -34,7 +34,7 @@ export function Band({
   children?: ReactNode;
 }) {
   const titleId = useId();
-  const ref = useReveal<HTMLElement>();
+  const ref = useReveal<HTMLElement>("title");
   return (
     <section
       ref={ref}
@@ -188,29 +188,35 @@ export function goToBandTitle(bandSelector: string) {
   title.focus({ preventScroll: true });
 }
 
-/** The reveal: one shared observer for every band. */
-let observer: IntersectionObserver | null = null;
+/**
+ * The reveal's two shared observers. A band's title rises once it is 12% into the viewport, so the rise is seen.
+ * A coded visual starts its build just before its top reaches the fold (8% below it), so by the time the frame
+ * is in view it is already filling, never an empty card (ticket 57, critique F9).
+ */
+const REVEAL_MARGIN = { title: "0px 0px -12% 0px", visual: "0px 0px 8% 0px" } as const;
+type RevealAt = keyof typeof REVEAL_MARGIN;
+const observers: Partial<Record<RevealAt, IntersectionObserver>> = {};
 
-function revealObserver(): IntersectionObserver {
-  observer ??= new IntersectionObserver(
+function revealObserver(at: RevealAt): IntersectionObserver {
+  const observer = (observers[at] ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add("is-revealed");
-        observer?.unobserve(entry.target);
+        observer.unobserve(entry.target);
       }
     },
-    { rootMargin: "0px 0px -12% 0px" },
-  );
+    { rootMargin: REVEAL_MARGIN[at] },
+  ));
   return observer;
 }
 
 /**
  * Eases an element's content in as it enters the viewport. Content is visible by default: only an element
  * still below the fold is held back, so nothing above it flashes, and nothing is held back without
- * IntersectionObserver or under reduced motion (instant).
+ * IntersectionObserver or under reduced motion (instant). `at` picks when: a band's title or a visual's build.
  */
-export function useReveal<T extends HTMLElement>() {
+export function useReveal<T extends HTMLElement>(at: RevealAt = "visual") {
   const ref = useRef<T>(null);
   useEffect(() => {
     const element = ref.current;
@@ -218,11 +224,11 @@ export function useReveal<T extends HTMLElement>() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (element.getBoundingClientRect().top < window.innerHeight) return;
     element.classList.add("reveal");
-    revealObserver().observe(element);
+    revealObserver(at).observe(element);
     return () => {
-      revealObserver().unobserve(element);
+      revealObserver(at).unobserve(element);
       element.classList.remove("reveal", "is-revealed");
     };
-  }, []);
+  }, [at]);
   return ref;
 }
