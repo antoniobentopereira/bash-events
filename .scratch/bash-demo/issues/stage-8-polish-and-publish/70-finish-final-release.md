@@ -8,14 +8,14 @@
 
 **Blocked by:** 74 (Review fixes 5 and release 8), 69 (Memo visuals, PDF and release 9)
 
-**Status:** ready-for-human (built and synced into mysite as release 10; its commit and push wait for Antonio's OK)
+**Status:** done
 
 - [x] Technical audit done; blockers fixed
 - [x] Mobile check at 390 and 768; Site fixed, other blockers fixed
 - [x] Every deferred finding fixed or closed as won't fix in writing
 - [x] Share preview tags and image in place and checked
 - [x] Connection note for mysite written
-- [ ] Final release: tests and build pass, checked from a `/bash/` subpath, synced into mysite and deployed
+- [x] Final release: tests and build pass, checked from a `/bash/` subpath, synced into mysite and deployed
 - [x] `docs/status.md` marks stage 8 done and points at stage 9
 
 ## Comments
@@ -40,3 +40,5 @@
 **Code review** (standards and spec, 2026-12-08). Applied: DESIGN.md said the Demo button is named "Demo control" (now "Demo", as it reads) and lacked the new caption control; the control says "Go to the choice" / "Go to the button" instead of "Go to it"; it finds the ringed control by its boxes, so a fixed one counts too; `docs/spec.md`'s "relative-safe URLs" for the share preview now says the tags use absolute URLs (link previews need them) while asset paths stay relative. Left as judgement calls: `share-image.mjs` repeats the DevTools boilerplate of the other stills scripts (one-off scripts); the control reuses `.tour-replay`'s look; it stays inside the caption's live text, so it is read with the waiting line. For Antonio: WhatsApp can crop previews to a square from the centre, which would show the hall without the title; check one real paste after the release.
 
 **Release 10** (2026-12-08): `npm run release` passed (329 tests, build, PDF, sync into `mysite/public/bash/`); the synced build was audited again from `/bash/` at 1440 and 390 (no axe violations, no failed requests). It also carries release 9 (ticket 69), which was synced but never committed. Waiting for Antonio's OK to commit and push in mysite.
+
+**Deployed** (2026-12-08): mysite `8a236ae`, only `public/bash/`. From now on a bash-events session only syncs; mysite's commit and push happen in the mysite project (Antonio's rule, in `docs/release-to-mysite.md`).

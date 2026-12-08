@@ -13,10 +13,10 @@ For a Claude session working in Antonio's `mysite` repo. Short on purpose: Bash 
 
 ## How to re-release
 
-Done from `bash-events`, never from mysite (the full method is `bash-events/docs/release-to-mysite.md`):
+Two halves (the full method is `bash-events/docs/release-to-mysite.md`):
 
-1. In `bash-events`: `npm run release` (tests, build, the Founding memo PDF, then the copy into `mysite/public/bash/`).
-2. In mysite, with Antonio's OK each time, touching only `public/bash/` (mysite often has its own work staged; leave it alone):
+1. The bash-events session runs `npm run release` (tests, build, the Founding memo PDF, then the copy into `mysite/public/bash/`). It never commits or pushes in mysite.
+2. The mysite session commits and pushes, touching only `public/bash/` (mysite often has its own work staged; leave it alone):
 
    ```
    git add -A public/bash
