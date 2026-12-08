@@ -603,20 +603,17 @@
   font-family: var(--font-numbers);
 }
 
-/* A visual's slot: ticket 69 draws the visual in the frame. */
+/* A visual: its drawing (memo/MemoVisuals.tsx, "Visuals" below) on paper in a hairline card, then the caption. */
 .memo-visual {
   margin-block: var(--space-7) !important;
   margin-inline: 0;
 }
 
 .memo-visual-frame {
-  aspect-ratio: 16 / 9;
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  background:
-    linear-gradient(var(--grey-50) 1px, transparent 1px) 0 0 / 2rem 2rem,
-    linear-gradient(90deg, var(--grey-50) 1px, transparent 1px) 0 0 / 2rem 2rem,
-    var(--paper);
+  background: var(--paper);
 }
 
 .memo-visual figcaption {
@@ -775,5 +772,840 @@
   .memo-cover-time {
     flex-basis: 100%;
     margin: var(--space-2) 0 0;
+  }
+}
+
+/* --- Visuals (ticket 69; memo/MemoVisuals.tsx) ---
+ * Drawn in code on the frame's paper: night ink, deep blue for money that reaches suppliers, Bash red for Bash's
+ * share and the one accent per visual, mist tints for layers and lanes; figures in Switzer. Each lays out by its
+ * frame's own width (a container query), so the article column at 1440 gets the wide layout and a phone the
+ * stacked one; the roadmap keeps its year grid and scrolls sideways under 36rem, as the tables do. Labels inside a
+ * figure run 11 to 15px, below the Site's 18px body scale, as figure labels (the 18px floor is for running text). */
+
+.memo-visual-frame {
+  container-type: inline-size;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.memo-visual-frame :where(p, ul, ol, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mv-kicker {
+  color: var(--grey-600);
+  font-size: var(--p-text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mv-tag {
+  margin-top: var(--space-4) !important;
+  color: var(--grey-600);
+  font-size: 0.8125rem;
+}
+
+.mv-tag-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--bash-red);
+}
+
+.mv-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+  border-radius: 3px;
+  vertical-align: -0.05em;
+}
+
+/* The money's colours, shared by the legend keys and the bar's parts. */
+:is(.mv-key, .mv-money-stack-part).is-supplier { background: var(--deep-blue); }
+:is(.mv-key, .mv-money-stack-part).is-bash { background: var(--bash-red); }
+:is(.mv-key, .mv-money-stack-part).is-fee { background: var(--magenta); }
+:is(.mv-key, .mv-money-stack-part).is-producer { background: var(--world-blue); }
+
+/* 1. Market sizing: the market's layers nested into the bottom right corner, each naming itself at its top left;
+   the 2035 aim in red inside the world, beside Brazil. */
+.mv-market-layer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.mv-market > .mv-market-layer {
+  margin-top: var(--space-3);
+}
+
+.mv-market-layer > .mv-market-layer {
+  margin-left: clamp(1rem, 9%, 4rem);
+  border-radius: 12px;
+}
+
+.mv-market-layer.is-brazil { background: var(--tint-mist); border-color: color-mix(in srgb, var(--mist) 70%, white); }
+.mv-market-layer.is-serviceable { background: var(--mist); border-color: transparent; }
+.mv-market-layer.is-aim { background: var(--white); border-color: transparent; }
+
+.mv-market-layer.is-accent {
+  border-color: transparent;
+  background: var(--bash-red);
+  color: var(--white);
+}
+
+.mv-market-label {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.mv-market-layer-name {
+  font-weight: var(--weight-semibold);
+}
+
+.mv-market-figure {
+  font-family: var(--font-numbers);
+  text-wrap: balance;
+  font-size: clamp(1.25rem, 4cqi, 1.625rem);
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+}
+
+.mv-market-what {
+  color: var(--grey-700);
+  font-size: 0.8125rem;
+}
+
+.is-accent > .mv-market-label .mv-market-what {
+  color: var(--white);
+}
+
+/* Wide frames: the three market layers put their figure beside their name; Bash's two aims stack. */
+@container (min-width: 36rem) {
+  .mv-market-layer:is(.is-world, .is-brazil, .is-serviceable) > .mv-market-label {
+    grid-template-columns: 11rem 1fr;
+    column-gap: var(--space-4);
+    align-items: baseline;
+
+    .mv-market-layer-name,
+    .mv-market-what {
+      grid-column: 1;
+    }
+
+    .mv-market-figure {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+  }
+}
+
+/* 2. The money flow: organiser → Wallet → suppliers, Bash's share cut from each price in red. */
+.mv-money-flow {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.mv-money-node {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.mv-money-node.is-wallet {
+  border-color: var(--night-blue);
+  background: var(--night-blue);
+  color: var(--white);
+}
+
+.mv-money-role {
+  font-weight: var(--weight-semibold);
+}
+
+.mv-money-amount {
+  font-family: var(--font-numbers);
+  white-space: nowrap;
+  font-size: 1.5rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.15;
+}
+
+.mv-money-pill {
+  padding: 0.125rem var(--space-2);
+  border-radius: 999px;
+  background: var(--tint-red);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-semibold);
+}
+
+.mv-money-note {
+  color: var(--mist);
+  font-size: 0.8125rem;
+}
+
+.mv-money-states {
+  margin-top: var(--space-1);
+  color: var(--mist);
+  font-size: 0.75rem;
+}
+
+.mv-arrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  color: var(--grey-600);
+  font-size: 0.8125rem;
+}
+
+.mv-arrow svg {
+  flex: none;
+  color: var(--bash-red);
+  rotate: 90deg;
+}
+
+.mv-money-suppliers {
+  display: grid;
+  gap: var(--space-2);
+  align-content: center;
+}
+
+.mv-money-supplier {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mv-money-bar {
+  display: flex;
+  width: var(--width);
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.mv-money-bar-paid {
+  flex: 88;
+  background: var(--deep-blue);
+}
+
+.mv-money-bar-cut {
+  flex: 12;
+  margin-left: 2px;
+  background: var(--bash-red);
+}
+
+.mv-money-split {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2) !important;
+  font-size: 0.875rem;
+}
+
+.mv-money-split strong,
+.mv-money-legend strong {
+  font-family: var(--font-numbers);
+  font-weight: var(--weight-medium);
+}
+
+.mv-money-second {
+  margin-top: var(--space-6) !important;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.mv-money-stack {
+  display: flex;
+  gap: 2px;
+  height: 1.25rem;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.mv-money-stack-part {
+  width: calc(var(--share) * 1%);
+}
+
+
+.mv-money-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3) !important;
+  font-size: 0.875rem;
+}
+
+@container (min-width: 36rem) {
+  .mv-money-flow {
+    grid-template-columns: minmax(7.5rem, 0.8fr) auto minmax(10rem, 1.1fr) minmax(5.5rem, 0.6fr) minmax(12rem, 1.6fr);
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .mv-arrow {
+    flex-direction: column;
+    padding: 0;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+
+  .mv-arrow svg {
+    rotate: none;
+  }
+
+  .mv-money-supplier {
+    grid-template-columns: 5.25rem 1fr;
+  }
+
+  .mv-money-amount {
+    font-size: 1.25rem;
+  }
+}
+
+/* 3. The event lifecycle: the five phases on a rail, their steps below, then who acts as lanes across them. */
+.mv-life-rail {
+  display: grid;
+  gap: var(--space-4);
+  position: relative;
+}
+
+.mv-life-phase {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  position: relative;
+}
+
+.mv-life-dot {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--night-blue);
+  color: var(--white);
+  font-family: var(--font-numbers);
+  font-weight: var(--weight-medium);
+}
+
+.mv-life-phase:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2.25rem;
+  left: calc(1.125rem - 1px);
+  width: 2px;
+  height: calc(100% - 2.25rem + var(--space-4));
+  background: var(--grey-300);
+}
+
+.mv-life-name {
+  font-size: 1.125rem;
+  font-weight: var(--weight-semibold);
+}
+
+.mv-life-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  grid-column: 2;
+  margin-top: var(--space-1) !important;
+}
+
+.mv-life-steps li {
+  padding: 0.0625rem var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--grey-700);
+  font-size: 0.8125rem;
+}
+
+.mv-life-who-title {
+  margin-top: var(--space-5) !important;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.mv-life-who {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
+}
+
+.mv-life-lane {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  font-weight: var(--weight-semibold);
+}
+
+.mv-life-lane.is-agent { background: color-mix(in srgb, var(--violet) 14%, white); }
+.mv-life-lane.is-supplier { background: var(--tint-mist); }
+.mv-life-lane.is-guardian { background: var(--tint-red); }
+
+.mv-life-span {
+  color: var(--grey-700);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-regular);
+}
+
+@container (min-width: 36rem) {
+  .mv-life-rail,
+  .mv-life-who {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .mv-life-phase {
+    grid-template-columns: 1fr;
+    align-content: start;
+    align-items: start;
+    justify-items: start;
+    row-gap: var(--space-2);
+  }
+
+  .mv-life-phase:not(:last-child)::after {
+    top: calc(1.125rem - 1px);
+    left: 2.25rem;
+    width: calc(100% - 2.25rem + var(--space-3));
+    height: 2px;
+  }
+
+  .mv-life-steps {
+    flex-direction: column;
+    align-items: flex-start;
+    grid-column: 1;
+  }
+
+  .mv-life-lane {
+    grid-column: var(--from) / var(--to);
+  }
+
+  .mv-life-span {
+    display: none;
+  }
+}
+
+/* 4. The flywheel: six steps around a ring, red arcs turning clockwise; the moats beside it. Under 36rem a list. */
+.mv-wheel {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.mv-wheel-circle {
+  display: none;
+}
+
+.mv-wheel-list {
+  display: grid;
+  gap: var(--space-2);
+  counter-reset: wheel;
+}
+
+.mv-wheel-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--weight-semibold);
+  counter-increment: wheel;
+}
+
+.mv-wheel-list li::before {
+  content: counter(wheel);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--night-blue);
+  color: var(--white);
+  font-family: var(--font-numbers);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+}
+
+.mv-wheel-list li.mv-wheel-again {
+  color: var(--grey-700);
+  font-weight: var(--weight-regular);
+}
+
+.mv-wheel-list li.mv-wheel-again::before {
+  content: "↻";
+  background: var(--bash-red);
+}
+
+.mv-wheel-moats ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3) !important;
+}
+
+.mv-wheel-moats li {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--night-blue);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.875rem;
+  font-weight: var(--weight-medium);
+}
+
+@container (min-width: 36rem) {
+  .mv-wheel {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    align-items: center;
+  }
+
+  .mv-wheel-list {
+    display: none;
+  }
+
+  .mv-wheel-circle {
+    display: block;
+    width: 100%;
+    max-width: 28rem;
+    aspect-ratio: 1;
+    position: relative;
+    justify-self: center;
+  }
+
+  .mv-wheel-moats ul {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.mv-wheel-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mv-wheel-ring {
+  fill: none;
+  stroke: var(--grey-100);
+  stroke-width: 22;
+}
+
+.mv-wheel-arc {
+  fill: none;
+  stroke: var(--bash-red);
+  stroke-width: 2.5;
+}
+
+.mv-wheel-node {
+  position: absolute;
+  width: 8.25rem;
+  padding: var(--space-2) var(--space-2);
+  translate: -50% -50%;
+  border: 1px solid var(--night-blue);
+  border-radius: 10px;
+  background: var(--white);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.mv-wheel-centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9rem;
+  translate: -50% -50%;
+  color: var(--grey-700);
+  font-size: 0.875rem;
+  font-style: italic;
+  text-align: center;
+}
+
+/* 5. The roadmap: the booking targets as a rising line on a log scale over nine years, then one lane per track. */
+.mv-road-scroll {
+  overflow-x: auto;
+}
+
+.mv-road {
+  min-width: 36rem; /* --years, the number of year columns, comes from MemoVisuals.tsx */
+}
+
+/* Only where the roadmap is wider than its frame (under 36rem). */
+.mv-road-hint {
+  display: none;
+  color: var(--grey-600);
+  font-size: 0.8125rem;
+}
+
+@container (max-width: 35.99rem) {
+  .mv-road-hint {
+    display: block;
+  }
+}
+
+.mv-road-chart {
+  position: relative;
+  height: 9rem;
+  margin-top: 3rem;
+  margin-bottom: var(--space-3);
+}
+
+.mv-road-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mv-road-line {
+  fill: none;
+  stroke: var(--deep-blue);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.mv-road-point {
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  translate: -50% 50%;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--deep-blue);
+  box-sizing: content-box;
+}
+
+.mv-road-point.is-accent {
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--bash-red);
+}
+
+.mv-road-value {
+  position: absolute;
+  bottom: calc(100% + 0.375rem);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--ink);
+  font-family: var(--font-numbers);
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.is-accent > .mv-road-value {
+  color: var(--bash-red);
+  font-size: 0.875rem;
+  font-weight: var(--weight-medium);
+}
+
+.mv-road-years,
+.mv-road-lane {
+  display: grid;
+  grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mv-road-years {
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--ink);
+  font-family: var(--font-numbers);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+
+.mv-road-track {
+  margin-top: var(--space-3);
+}
+
+.mv-road-track-name {
+  margin-bottom: var(--space-1) !important;
+  color: var(--grey-600);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mv-road-lane li {
+  padding: 0.25rem 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  hyphens: auto;
+}
+
+.mv-road-track.is-place .mv-road-lane li { border-color: transparent; background: var(--tint-mist); }
+.mv-road-track.is-share .mv-road-lane li {
+  border-color: transparent;
+  background: var(--tint-red);
+  font-weight: var(--weight-medium);
+}
+
+/* --- Print: the PDF (scripts/memo-pdf.mjs prints this page with headless Chrome) ---
+ * A4. Page 1 is the cover, still, edge to edge; then the summary, each section, the sources and "Bash in 2035" on
+ * a new page, with the memo running full width. No nav, contents, buttons, closing band or footer. Visuals, tables
+ * and headings are kept whole. Every page after the cover carries the fiction line and its number in the margin.
+ * Page rules take literal colours (grey-600, night blue, mist from tokens.css): custom properties do not reach the
+ * page box and its margin notes. */
+@page {
+  size: A4;
+  background: #ffffff;
+  margin: 18mm 17mm 20mm;
+
+  @bottom-left {
+    content: "Bash · Founding memo · a fictional company, a case study by Antonio Bento for Norte Ventures Compass";
+    color: #5f6a89;
+    font-family: "Clash Grotesk", system-ui, sans-serif;
+    font-size: 8pt;
+  }
+
+  @bottom-right {
+    content: counter(page);
+    color: #5f6a89;
+    font-family: "Switzer", system-ui, sans-serif;
+    font-size: 8pt;
+  }
+}
+
+@page :first {
+  margin: 0;
+
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+/* "Bash in 2035" prints on night pages: the whole page night blue, margins included, the margin notes in mist. */
+@page night {
+  background: #0e1632;
+
+  @bottom-left { color: #c3d3ec; }
+  @bottom-right { color: #c3d3ec; }
+}
+
+@media print {
+  html {
+    font-size: 13px;
+  }
+
+  /* Pages take their colour from @page (white, or night for "Bash in 2035"), so nothing behind the memo paints. */
+  html,
+  body,
+  .site,
+  .site main,
+  .memo,
+  .memo-body {
+    background: transparent !important;
+  }
+
+  .site-nav,
+  .site-footer,
+  .memo-contents,
+  .memo-cover-actions .btn,
+  .band-memo-close {
+    display: none !important;
+  }
+
+  .memo,
+  .memo * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* The cover fills page 1, still. */
+  .memo-cover {
+    height: 297mm;
+    min-height: 0;
+    break-after: page;
+  }
+
+  .memo-cover-world .hw-wire > *,
+  .memo-cover-world .hero-stage-floor,
+  .memo-cover-world .hero-stage-side,
+  .memo-cover-world .hero-stage-grid {
+    animation: none !important;
+  }
+
+  .memo-summary,
+  .memo-body {
+    padding-inline: 0;
+  }
+
+  .memo-summary {
+    padding-block: 0;
+    background: transparent;
+  }
+
+  .memo-body {
+    display: block;
+  }
+
+  .memo-section,
+  .memo-2035 {
+    break-before: page;
+    padding-top: 0;
+  }
+
+  .memo-2035 {
+    page: night;
+    margin-top: 0;
+    padding-bottom: 0;
+  }
+
+  .memo-2035::before {
+    display: none;
+  }
+
+  .memo-visual,
+  .memo-table,
+  .memo-claim,
+  .memo-summary-blocks > div {
+    break-inside: avoid;
+  }
+
+  .memo-section-title,
+  .memo-subtitle,
+  .memo-2035 h3 {
+    break-after: avoid;
+  }
+
+  .memo-table {
+    overflow: visible;
+  }
+
+  .memo-table table {
+    min-width: 0;
+  }
+
+  .mv-road-scroll {
+    overflow: visible;
   }
 }

@@ -7,6 +7,7 @@ import { TENNIS } from "./heroWorld/scene";
 import { Band, ClosingActions, useScrollFrame } from "./blocks";
 import { MEMO, type MemoBlock } from "./memo/memoContent";
 import { plainText, type Run } from "./memo/memoMarkdown";
+import { MEMO_VISUALS } from "./memo/MemoVisuals";
 
 /*
  * The Founding memo (ticket 68, stage 8): the founders' memo of January 2027, published on the Site in 2035, then
@@ -14,10 +15,11 @@ import { plainText, type Run } from "./memo/memoMarkdown";
  * Band rhythm: a full-screen night cover (a Hero world blueprint drawing itself in behind), the 2-minute summary on
  * paper, the memo on white beside a sticky contents card (a menu on phones), the sources, and "Bash in 2035" on
  * night blue, then the red band with the ways in that ends every Site page, titled with the memo's one line. The
- * five visuals have their slots (ticket 69 draws them); "Download PDF" serves the file ticket 69 makes at build time.
+ * five visuals are drawn in code (memo/MemoVisuals.tsx, ticket 69); "Download PDF" serves the file that
+ * scripts/memo-pdf.mjs prints from this page at release (its print layout is at the end of memo.css).
  */
 
-/** The PDF ticket 69 makes at build time, next to index.html. */
+/** The PDF scripts/memo-pdf.mjs prints from the built page at release, next to index.html. */
 const PDF = "bash-founding-memo.pdf";
 
 const SUMMARY_ID = "memo-summary";
@@ -357,11 +359,15 @@ function renderBlock(block: MemoBlock): ReactNode {
   }
 }
 
-/** A visual's place in the memo; ticket 69 draws the five visuals in code here. */
+/** One of the five visuals (memo/MemoVisuals.tsx): the drawing, hidden from screen readers, and its text alternative. */
 function MemoVisual({ number, title }: { number: number; title: string }) {
+  const visual = MEMO_VISUALS[number];
   return (
     <figure className="memo-visual" data-visual={number}>
-      <div className="memo-visual-frame" aria-hidden="true" />
+      <div className="memo-visual-frame" aria-hidden="true">
+        {visual && <visual.Drawing />}
+      </div>
+      {visual && <p className="visually-hidden">{visual.alt}</p>}
       <figcaption>
         <span className="memo-visual-number">Figure {number}</span> {title.charAt(0).toUpperCase() + title.slice(1)}
       </figcaption>
