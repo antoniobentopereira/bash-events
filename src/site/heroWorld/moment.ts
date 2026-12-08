@@ -1,10 +1,11 @@
-import type { Aisle, Cake, Lights, Queue, Rally } from "./scene";
+import type { Aisle, Cake, Flow, Lights, Queue, Rally } from "./scene";
 
 /*
  * The signature moments' motion (Hero 2.0, stage 8), as pure functions of time so the canvas can paint any
  * instant and the timeline's pause stops them: the tennis rally (the ball's arc and bounce, the players moving to
  * meet it, their swings) and the queues at the food stalls; the festa's moving heads and its cake moment; the
- * wedding's walk down the aisle. Floor coordinates in metres, as in scene.ts.
+ * wedding's walk down the aisle; the convention's crowds flowing between its halls. Floor coordinates in metres,
+ * as in scene.ts.
  */
 
 /**
@@ -105,14 +106,17 @@ export function queueAt(queue: Queue, t: number): QueueDot[] {
   // The line stands still for most of the beat, then steps up.
   const step = smooth((beat - whole - 0.55) / 0.45);
   const { x, y, dx, dy } = queue;
+  const gap = queue.gap ?? QUEUE_GAP;
+  // The served one's walk off grows with the spacing, so a big floor's queue still reads.
+  const walkScale = gap / QUEUE_GAP;
   return Array.from({ length: queue.length + 1 }, (_, k) => {
     const id = whole + k;
     if (k === 0) {
       // Served: out toward the tables, stepping aside past the line, and gone.
-      const [ahead, aside] = [2.4 * step, 1.3 * step];
+      const [ahead, aside] = [2.4 * walkScale * step, 1.3 * walkScale * step];
       return { x: x + dx * ahead + dy * aside, y: y + dy * ahead + dx * aside, opacity: 1 - step, id };
     }
-    const at = (k - step) * QUEUE_GAP;
+    const at = (k - step) * gap;
     return { x: x + dx * at, y: y + dy * at, opacity: k === queue.length ? step : 1, id };
   });
 }
@@ -206,4 +210,55 @@ export function aisleAt(aisle: Aisle, t: number): AisleFrame {
     progress,
     turn: smooth((t - aisle.start) / 0.8),
   };
+}
+
+export type FlowDot = { x: number; y: number; opacity: number; id: number };
+
+/** How far from either end of a flow's path its walkers take to fade in or out, in metres. */
+const FLOW_FADE = 4;
+/** How far either side of a bend a walker eases from one leg's lane to the next's, in metres. */
+const FLOW_BEND = 3;
+
+/**
+ * A flow `t` seconds into the moment: every walker on its path, each in its own lane across it (so the stream has
+ * width) and a little off the even spacing (so it is not a column), fading at both ends. `id` gives its colour.
+ */
+export function flowAt(flow: Flow, t: number): FlowDot[] {
+  const { path } = flow;
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
+  const total = lengths.reduce((sum, n) => sum + n, 0);
+  // Each leg's unit direction and its left-hand normal.
+  const legs = lengths.map((len, i) => {
+    const [dx, dy] = [(path[i + 1][0] - path[i][0]) / (len || 1), (path[i + 1][1] - path[i][1]) / (len || 1)];
+    return { dx, dy, nx: -dy, ny: dx };
+  });
+  const spacing = total / flow.count;
+  return Array.from({ length: flow.count }, (_, k) => {
+    const jitter = 0.4 * noise(k * 5 + flow.seed * 17);
+    const s = (((Math.max(0, t) * flow.speed + (k + jitter) * spacing) % total) + total) % total;
+    // Which leg it is on, and how far along that leg.
+    let i = 0;
+    let left = s;
+    while (i < lengths.length - 1 && left > lengths[i]) left -= lengths[i++];
+    const leg = legs[i];
+    let [nx, ny] = [leg.nx, leg.ny];
+    // Near a bend the lane turns with the path, so a walker does not jump sideways at the corner.
+    const next = legs[i + 1];
+    const prev = legs[i - 1];
+    if (next && lengths[i] - left < FLOW_BEND) {
+      const w = 0.5 * (1 - (lengths[i] - left) / FLOW_BEND);
+      [nx, ny] = [lerp(nx, next.nx, w), lerp(ny, next.ny, w)];
+    } else if (prev && left < FLOW_BEND) {
+      const w = 0.5 * (1 - left / FLOW_BEND);
+      [nx, ny] = [lerp(nx, prev.nx, w), lerp(ny, prev.ny, w)];
+    }
+    const norm = Math.hypot(nx, ny) || 1;
+    const lane = (noise(k * 13 + flow.seed) * flow.width) / 2 / norm;
+    return {
+      x: path[i][0] + leg.dx * left + nx * lane,
+      y: path[i][1] + leg.dy * left + ny * lane,
+      opacity: Math.min(1, s / FLOW_FADE, (total - s) / FLOW_FADE),
+      id: k,
+    };
+  });
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { aisleAt, beamTarget, bouncePoint, cakeAt, queueAt, RALLY, rallyAt, sparksAt, strikePoint } from "./moment";
-import type { Aisle, Cake, Lights } from "./scene";
+import { aisleAt, beamTarget, bouncePoint, cakeAt, flowAt, queueAt, RALLY, rallyAt, sparksAt, strikePoint } from "./moment";
+import type { Aisle, Cake, Flow, Lights } from "./scene";
 
 const rally = { x: 43, y: 39, z: 0.35 };
 const court = { halfLength: 23.77 / 2, singlesHalf: 8.23 / 2 };
@@ -103,5 +103,40 @@ describe("the wedding's aisle", () => {
     expect(end.progress).toBe(1);
     expect(end.turn).toBe(1);
     end.walkers.forEach((w) => expect(w.x).toBeCloseTo(6));
+  });
+});
+
+describe("a queue with its own spacing (the convention's artist alley)", () => {
+  const queue = { x: 30, y: 60, dx: 0, dy: 1, length: 10, every: 2, offset: 0, gap: 2.2 };
+
+  it("stands its people `gap` metres apart", () => {
+    const line = queueAt(queue, 0.1).slice(1);
+    line.slice(1).forEach((p, i) => expect(p.y - line[i].y).toBeCloseTo(2.2));
+  });
+});
+
+describe("crowds flowing between the halls", () => {
+  const flow: Flow = { path: [[0, 0], [40, 0], [40, 30]], count: 12, speed: 4, width: 3, seed: 1 };
+  const onPath = (x: number, y: number) => Math.min(Math.hypot(x - Math.min(40, Math.max(0, x)), y), Math.hypot(x - 40, y - Math.min(30, Math.max(0, y))));
+
+  it("keeps every walker within half the flow's width of its path", () => {
+    for (let t = 0; t < 30; t += 0.7) for (const d of flowAt(flow, t)) expect(onPath(d.x, d.y)).toBeLessThanOrEqual(1.5 + 1e-9);
+  });
+
+  it("moves each walker along the path at its speed", () => {
+    const [a, b] = [flowAt(flow, 1), flowAt(flow, 1.5)];
+    // Away from the corner and the ends, a walker on the first leg moves 2 m along x in half a second.
+    const k = a.findIndex((d, i) => d.y < 2 && d.x > 8 && d.x < 30 && b[i].x > a[i].x);
+    expect(k).toBeGreaterThanOrEqual(0);
+    expect(b[k].x - a[k].x).toBeCloseTo(2, 1);
+  });
+
+  it("fades walkers in at the start and out at the end, so they come and go without popping", () => {
+    for (let t = 0; t < 30; t += 0.3) {
+      for (const d of flowAt(flow, t)) {
+        if (Math.hypot(d.x, d.y) < 0.5 || Math.hypot(d.x - 40, d.y - 30) < 0.5) expect(d.opacity).toBeLessThan(0.15);
+      }
+    }
+    expect(Math.max(...flowAt(flow, 5).map((d) => d.opacity))).toBe(1);
   });
 });

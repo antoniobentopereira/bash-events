@@ -9,8 +9,9 @@ import { HeroStage } from "./HeroStage";
 import { StudioVisual } from "./StudioFrame";
 import { WalletFlowVisual } from "./WalletFlow";
 
-// The Hero world and GSAP are their own chunk, fetched only by the Site Home; the still stage shows meanwhile.
-const HeroWorld = lazy(() => import("./heroWorld/HeroWorld"));
+// The Hero world and GSAP are their own chunk, fetched only by the Site Home; the still stage shows meanwhile,
+// and stays if the chunk cannot be fetched (the page must never go blank for its picture).
+const HeroWorld = lazy(() => import("./heroWorld/HeroWorld").catch(() => ({ default: () => <HeroStage /> })));
 
 /*
  * The Site's Home (stage 6). Words from docs/site-copy.md, "1. Home"; styles in src/styles/home.css.

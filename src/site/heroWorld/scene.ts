@@ -27,13 +27,16 @@ export type Tone =
   | "wood"
   | "grass"
   | "concrete"
-  | "carpet";
+  | "carpet"
+  | "expo"
+  | "slate";
 
 /**
  * A pattern drawn in code over a shape's top face (Hero 2.0), in metres on the floor (materials.tsx): mown grass,
- * brushed clay, paving, rows of seats running along x or y, a parquet of boards along x, a patterned carpet.
+ * brushed clay, paving, rows of seats running along x or y, a parquet of boards along x, a patterned carpet, an
+ * expo hall's big floor tiles.
  */
-export type Material = "grass" | "clay" | "paving" | "seats-x" | "seats-y" | "parquet" | "carpet";
+export type Material = "grass" | "clay" | "paving" | "seats-x" | "seats-y" | "parquet" | "carpet" | "tiles";
 
 export type Shape =
   | { kind: "box"; x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone; material?: Material }
@@ -53,7 +56,7 @@ type Panel = Plane & { from: number; to: number; z0: number; z1: number };
  * solid. Listed back to front, drawn over the piece's own shapes.
  * - `box` / `drum`: a plain volume (a counter, the net's tape, a stretch of paving);
  * - `awning`: a striped canopy sloping down `drop` metres from `z` at the stall's face (`at`) out to `out` metres in front;
- * - `board`: a menu board or sign, night blue with lines of light text;
+ * - `board`: a menu board or sign, night blue with lines of light text; `screen`: a lit LED screen (the stage's);
  * - `banner`: a coloured banner with a light stripe; `windows`: a row of lit windows;
  * - `parasol`: a striped sunshade on a pole; `tree`: a trunk and a round crown; `flag`: a flag on a pole;
  * - `bloom`: a cluster of flowers centred `z` metres up, `r` metres across, in its tones;
@@ -63,6 +66,7 @@ export type Prop =
   | Shape
   | (Plane & { kind: "awning"; from: number; to: number; z: number; out: number; drop: number; stripes: number; tones: [Tone, Tone] })
   | (Panel & { kind: "board" })
+  | (Panel & { kind: "screen" })
   | (Panel & { kind: "banner"; tone: Tone })
   | (Panel & { kind: "windows"; count: number })
   | { kind: "parasol"; x: number; y: number; r: number; z: number; tones: [Tone, Tone] }
@@ -82,23 +86,32 @@ export type Rally = { x: number; y: number; z: number };
 
 /**
  * A queue: `length` dots stand in line from the counter at `x`, `y` out along `dx`, `dy` (a unit step on the
- * floor); every `every` seconds the front one is served and walks off and the line steps up. `offset` staggers
- * queues so they don't move together.
+ * floor), `gap` metres apart (0.95 when left out; a big floor's bigger dots need more); every `every` seconds the
+ * front one is served and walks off and the line steps up. `offset` staggers queues so they don't move together.
  */
-export type Queue = { x: number; y: number; dx: number; dy: number; length: number; every: number; offset: number };
+export type Queue = { x: number; y: number; dx: number; dy: number; length: number; every: number; offset: number; gap?: number };
+
+/**
+ * A stream of people walking between two parts of the floor (the convention's halls): `count` dots spread along
+ * the `path` (floor points, metres) walk it at `speed` metres a second within a lane `width` metres wide, fading
+ * in where it starts and out where it ends, then setting off again from the start. `seed` places them.
+ */
+export type Flow = { path: [number, number][]; count: number; speed: number; width: number; seed: number };
 
 /** A moving head's beam colour (draw.ts reads it from the design tokens). */
 export type BeamColour = "pink" | "yellow" | "blue";
 
 /**
- * Moving-head lights (the festa's rig, later the convention's stage): each head hangs at `x`, `y`, `z` and sweeps
- * its beam over `sweep` (a floor area at height `floor`), each on its own path; from `focus.at` seconds into the
- * moment every beam swings onto the `focus` point and stays there.
+ * Moving-head lights (the festa's rig, the convention's stage): each head hangs at `x`, `y`, `z` and sweeps its
+ * beam over `sweep` (a floor area at height `floor`), each on its own path, leaving a pool of light `pool` metres
+ * in radius where it lands (1.3 when left out); from `focus.at` seconds into the moment every beam swings onto the
+ * `focus` point and stays there.
  */
 export type Lights = {
   heads: { x: number; y: number; z: number; colour: BeamColour }[];
   sweep: { x0: number; x1: number; y0: number; y1: number };
   floor: number;
+  pool?: number;
   focus?: { x: number; y: number; z: number; at: number };
 };
 
@@ -119,7 +132,7 @@ export type Aisle = { from: [number, number]; to: [number, number]; z: number; g
  * The scene's signature moment (Hero 2.0): plays on the canvas from the crowd beat to the clear, over the crowd
  * dots and the props. Each part is optional, so a scene picks the ones it needs (the other scenes add theirs).
  */
-export type Moment = { rally?: Rally; queues?: Queue[]; lights?: Lights; cake?: Cake; aisle?: Aisle };
+export type Moment = { rally?: Rally; queues?: Queue[]; lights?: Lights; cake?: Cake; aisle?: Aisle; flows?: Flow[] };
 
 /**
  * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
@@ -796,31 +809,57 @@ export const TENNIS: Scene = {
 
 /*
  * Scene 4: the promoter's convention, on a 200 m floor. The main stage at the back with its audience, the
- * exhibitor hall's booths on the right, the artist alley's stalls on the left, two food courts at the front
+ * exhibitor hall's booths on the right, the artist alley's tables on the left, two food courts at the front
  * and three gates.
+ * Hero 2.0 (ticket 64): a tiled expo floor with a darker floor in front of the stage, the stage's LED screen and
+ * speaker stacks under a truss of five moving heads, booths as coloured platforms with back walls, counters and
+ * header signs, artist alley's tables with a standee behind each artist, kiosks with striped awnings and menu
+ * boards, banners on the walls and under the gates. Its moment: the stage lights sweep the audience, streams of
+ * people flow between the halls, and a long queue waits at one artist's table.
  */
 
 const EXPO_GATE: GateSize = { post: 2, height: 9, top: 11 };
 const BOOTH_COLUMNS = [50, 66, 82, 98, 114];
 const BOOTH_ROWS = [72, 86, 100, 114];
-const BOOTH_TONES: Tone[] = ["white", "blue", "white", "pink", "white", "gold"];
-const booths: Shape[] = BOOTH_ROWS.flatMap((y, row) =>
-  BOOTH_COLUMNS.map((x, col): Shape => ({ kind: "box", x0: x, x1: x + 12, y0: y, y1: y + 8, z0: FLOOR_TOP, z1: 3.2, tone: BOOTH_TONES[(row + col * 2) % BOOTH_TONES.length] })),
-);
+const BOOTH = { w: 12, d: 8, wall: 0.4, height: 3.6 };
+const BOOTH_TONES: Tone[] = ["blue", "red", "teal", "yellow", "pink", "gold"];
+const boothSpots = BOOTH_ROWS.flatMap((y, row) => BOOTH_COLUMNS.map((x, col) => ({ x, y, tone: BOOTH_TONES[(row + col * 2) % BOOTH_TONES.length] })));
 
-const STALL_COLUMNS = [16, 22, 28, 34];
-const stalls: Shape[] = backToFront(
-  STALL_COLUMNS.flatMap((x, i) =>
-    [
-      [40, 80],
-      [86, 126],
-    ].map(([y0, y1]): Shape => ({ kind: "box", x0: x, x1: x + 2, y0, y1, z0: FLOOR_TOP, z1: 2.4, tone: i % 2 ? "white" : "pink" })),
-  ),
-);
+/** Artist alley: a long table per column and range, the artists behind them (at x), their visitors in the aisle beyond. */
+const ALLEY_COLUMNS = [16, 22, 28, 34];
+const ALLEY_RANGES: [number, number][] = [
+  [40, 80],
+  [86, 126],
+];
+const ALLEY_TABLE = { w: 2, top: 1 };
+/** The artist with the queue: their table's column, and where along it they sit. */
+const STAR = { x: 28, y: 58 };
+
+/** The stage: its deck, the screen wall at the back, and the truss of moving heads in front. */
+const STAGE_DECK = { x0: 45, x1: 105, y0: 12, y1: 26, top: 2.5 };
+const CONV_TRUSS = { y: 27, z: 16, x0: 43, x1: 107 };
+const CONV_HEADS: { x: number; colour: BeamColour }[] = [
+  { x: 55, colour: "pink" },
+  { x: 65, colour: "yellow" },
+  { x: 75, colour: "blue" },
+  { x: 85, colour: "yellow" },
+  { x: 95, colour: "pink" },
+];
+/** The audience's floor in front of the stage (the beams sweep it). */
+const AUDIENCE = { x0: 47, x1: 103, y0: 29, y1: 65 };
 
 const LEFT_TABLES = [26, 32, 38].flatMap((x) => [144, 151, 158, 165, 172].map((y): [number, number] => [x, y]));
 const RIGHT_TABLES = [104, 111, 118, 125].flatMap((x) => [152, 159, 166].map((y): [number, number] => [x, y]));
 const tablesAt = (spots: [number, number][]) => spots.map(([x, y]): Shape => ({ kind: "drum", x, y, r: 1.8, h: 1, z0: FLOOR_TOP }));
+/** The kiosks: three down the left food court (facing +x), three across the back of the right one (facing +y). */
+const LEFT_KIOSKS = [142, 152, 162];
+const RIGHT_KIOSKS = [100, 110, 120];
+const KIOSK = { depth: 6, length: 7, height: 3.4 };
+const KIOSK_TONES: [Tone, Tone][] = [
+  ["red", "white"],
+  ["yellow", "white"],
+  ["teal", "white"],
+];
 
 export const CONVENTION: Scene = {
   event: "Convention · 10,000 a day · São Paulo",
@@ -838,30 +877,112 @@ export const CONVENTION: Scene = {
     {
       name: "expo floor",
       shapes: [
-        { kind: "box", x0: 10, x1: 134, y0: 10, y1: 181, z1: FLOOR_TOP, tone: "floor" },
+        { kind: "box", x0: 10, x1: 134, y0: 10, y1: 181, z1: FLOOR_TOP, tone: "expo", material: "tiles" },
         { kind: "box", x0: 9, x1: 10, y0: 10, y1: 181, z1: 10 },
         { kind: "box", x0: 10, x1: 134, y0: 9, y1: 10, z1: 10 },
+      ],
+      props: [
+        // Banners hanging on both back walls, clear of the stage.
+        ...[14, 28, 110, 122].map((x, i): Prop => ({ kind: "banner", plane: "y", at: 10, from: x, to: x + 8, z0: 2.5, z1: 9, tone: i % 2 ? "blue" : "red" })),
+        ...[30, 54, 90, 114, 146, 166].map((y, i): Prop => ({ kind: "banner", plane: "x", at: 10, from: y, to: y + 8, z0: 2.5, z1: 9, tone: (["red", "yellow", "blue"] as Tone[])[i % 3] })),
+        // The audience's darker floor, in front of the stage.
+        { kind: "box", ...AUDIENCE, z0: FLOOR_TOP, z1: FLOOR_TOP + 0.03, tone: "slate" },
       ],
     },
     {
       name: "main stage",
       shapes: [
-        { kind: "box", x0: 45, x1: 105, y0: 12, y1: 26, z0: FLOOR_TOP, z1: 2.5, tone: "deep" },
-        { kind: "box", x0: 52, x1: 98, y0: 12.5, y1: 14, z0: 2.5, z1: 17, tone: "night" },
+        { kind: "box", x0: STAGE_DECK.x0, x1: STAGE_DECK.x1, y0: STAGE_DECK.y0, y1: STAGE_DECK.y1, z0: FLOOR_TOP, z1: STAGE_DECK.top, tone: "deep" },
+        { kind: "box", x0: 52, x1: 98, y0: 12.5, y1: 14, z0: STAGE_DECK.top, z1: 17, tone: "night" },
+      ],
+      props: [
+        // The LED screen on the wall's face, then the speaker stacks either side and a red lip along the deck.
+        { kind: "screen", plane: "y", at: 14, from: 54, to: 96, z0: 4, z1: 15.8 },
+        ...[46, 100].map((x): Prop => ({ kind: "box", x0: x, x1: x + 4, y0: 14, y1: 18, z0: STAGE_DECK.top, z1: 10, tone: "night" })),
+        { kind: "banner", plane: "y", at: STAGE_DECK.y1, from: STAGE_DECK.x0, to: STAGE_DECK.x1, z0: FLOOR_TOP, z1: STAGE_DECK.top, tone: "red" },
       ],
     },
-    { name: "exhibitor hall", shapes: booths },
-    { name: "artist alley", shapes: stalls },
+    {
+      name: "light rig",
+      shapes: [
+        { kind: "box", x0: CONV_TRUSS.x0, x1: CONV_TRUSS.x0 + 1.4, y0: CONV_TRUSS.y - 0.7, y1: CONV_TRUSS.y + 0.7, z0: FLOOR_TOP, z1: CONV_TRUSS.z },
+        { kind: "box", x0: CONV_TRUSS.x1 - 1.4, x1: CONV_TRUSS.x1, y0: CONV_TRUSS.y - 0.7, y1: CONV_TRUSS.y + 0.7, z0: FLOOR_TOP, z1: CONV_TRUSS.z },
+        { kind: "box", x0: CONV_TRUSS.x0, x1: CONV_TRUSS.x1, y0: CONV_TRUSS.y - 0.7, y1: CONV_TRUSS.y + 0.7, z0: CONV_TRUSS.z - 1.2, z1: CONV_TRUSS.z },
+        ...CONV_HEADS.map((h): Shape => ({ kind: "box", x0: h.x - 1, x1: h.x + 1, y0: CONV_TRUSS.y - 1, y1: CONV_TRUSS.y + 1, z0: CONV_TRUSS.z - 3, z1: CONV_TRUSS.z - 1.2, tone: "night" })),
+      ],
+    },
+    {
+      name: "exhibitor hall",
+      // Each booth: its carpet in the exhibitor's colour, a white back wall and side wall.
+      shapes: boothSpots.flatMap(({ x, y, tone }): Shape[] => [
+        { kind: "box", x0: x, x1: x + BOOTH.w, y0: y, y1: y + BOOTH.d, z0: FLOOR_TOP, z1: FLOOR_TOP + 0.3, tone },
+        { kind: "box", x0: x, x1: x + BOOTH.w, y0: y, y1: y + BOOTH.wall, z0: FLOOR_TOP, z1: BOOTH.height },
+        { kind: "box", x0: x, x1: x + BOOTH.wall, y0: y + BOOTH.wall, y1: y + BOOTH.d, z0: FLOOR_TOP, z1: BOOTH.height },
+      ]),
+      // A header sign over the back wall, a screen on it, and a counter at the front.
+      props: boothSpots.flatMap(({ x, y, tone }): Prop[] => [
+        { kind: "banner", plane: "y", at: y + BOOTH.wall, from: x + 1, to: x + BOOTH.w - 1, z0: BOOTH.height + 0.2, z1: BOOTH.height + 2, tone },
+        { kind: "board", plane: "y", at: y + BOOTH.wall, from: x + 4, to: x + 9, z0: 1.2, z1: 3 },
+        { kind: "box", x0: x + 7, x1: x + 11, y0: y + 5.6, y1: y + 7, z0: FLOOR_TOP + 0.3, z1: 1.4, tone: "white" },
+      ]),
+    },
+    {
+      name: "artist alley",
+      shapes: backToFront(
+        ALLEY_COLUMNS.flatMap((x, i) =>
+          ALLEY_RANGES.map(([y0, y1]): Shape => ({ kind: "box", x0: x, x1: x + ALLEY_TABLE.w, y0, y1, z0: FLOOR_TOP, z1: ALLEY_TABLE.top, tone: i % 2 ? "white" : "pink" })),
+        ),
+      ),
+      // A standee behind each artist, every 5 m along the tables, and a taller yellow one for the artist with the queue.
+      props: [
+        ...ALLEY_COLUMNS.flatMap((x, i) =>
+          ALLEY_RANGES.flatMap(([y0, y1]) =>
+            Array.from({ length: (y1 - y0) / 5 }, (_, k) => y0 + 1 + k * 5)
+              .filter((y) => x !== STAR.x || Math.abs(y + 1.5 - STAR.y) > 3)
+              .map((y, k): Prop => ({ kind: "banner", plane: "x", at: x, from: y, to: y + 3, z0: ALLEY_TABLE.top, z1: 3.6, tone: (["blue", "red", "teal", "gold"] as Tone[])[(i + k) % 4] })),
+          ),
+        ),
+        { kind: "banner", plane: "x", at: STAR.x, from: STAR.y - 2.5, to: STAR.y + 2.5, z0: ALLEY_TABLE.top, z1: 6, tone: "yellow" },
+      ],
+    },
     {
       name: "food courts",
       shapes: [
-        ...[142, 152, 162].map((y, i): Shape => ({ kind: "box", x0: 14, x1: 20, y0: y, y1: y + 7, z0: FLOOR_TOP, z1: 3.4, tone: i % 2 ? "pink" : "gold" })),
+        ...LEFT_KIOSKS.map((y, i): Shape => ({ kind: "box", x0: 14, x1: 14 + KIOSK.depth, y0: y, y1: y + KIOSK.length, z0: FLOOR_TOP, z1: KIOSK.height, tone: i % 2 ? "pink" : "gold" })),
+        ...RIGHT_KIOSKS.map((x, i): Shape => ({ kind: "box", x0: x, x1: x + KIOSK.length + 1, y0: 139, y1: 139 + KIOSK.depth, z0: FLOOR_TOP, z1: KIOSK.height, tone: i % 2 ? "gold" : "pink" })),
         ...backToFront(tablesAt(LEFT_TABLES)),
         ...backToFront(tablesAt(RIGHT_TABLES)),
-        ...[100, 110, 120].map((x, i): Shape => ({ kind: "box", x0: x, x1: x + 8, y0: 171, y1: 177, z0: FLOOR_TOP, z1: 3.4, tone: i % 2 ? "gold" : "pink" })),
+      ],
+      props: [
+        // Each kiosk: a striped awning over its counter and a menu board on top.
+        ...LEFT_KIOSKS.flatMap((y, i): Prop[] => [
+          { kind: "awning", plane: "x", at: 14 + KIOSK.depth, from: y, to: y + KIOSK.length, z: KIOSK.height - 0.2, out: 2.6, drop: 0.9, stripes: 6, tones: KIOSK_TONES[i] },
+          { kind: "board", plane: "x", at: 14 + KIOSK.depth - 0.3, from: y + 0.8, to: y + KIOSK.length - 0.8, z0: KIOSK.height, z1: KIOSK.height + 2.2 },
+        ]),
+        ...RIGHT_KIOSKS.flatMap((x, i): Prop[] => [
+          { kind: "awning", plane: "y", at: 139 + KIOSK.depth, from: x, to: x + KIOSK.length + 1, z: KIOSK.height - 0.2, out: 2.6, drop: 0.9, stripes: 6, tones: KIOSK_TONES[(i + 1) % 3] },
+          { kind: "board", plane: "y", at: 139 + KIOSK.depth - 0.3, from: x + 0.8, to: x + KIOSK.length + 0.2, z0: KIOSK.height, z1: KIOSK.height + 2.2 },
+        ]),
       ],
     },
-    { name: "gates", shapes: [...gate("x", 134, 136, 156, EXPO_GATE), ...gate("y", 181, 18, 34, EXPO_GATE), ...gate("y", 181, 60, 84, EXPO_GATE)] },
+    {
+      name: "gates",
+      shapes: [...gate("x", 134, 136, 156, EXPO_GATE), ...gate("y", 181, 18, 34, EXPO_GATE), ...gate("y", 181, 60, 84, EXPO_GATE)],
+      // A red banner under each lintel, then flags on the pylons.
+      props: [
+        { kind: "banner", plane: "x", at: 135, from: 138, to: 154, z0: 7, z1: 9, tone: "red" },
+        { kind: "banner", plane: "y", at: 182, from: 20, to: 32, z0: 7, z1: 9, tone: "red" },
+        { kind: "banner", plane: "y", at: 182, from: 62, to: 82, z0: 7, z1: 9, tone: "red" },
+        ...[
+          [134, 137],
+          [134, 155],
+          [19, 181],
+          [33, 181],
+          [61, 181],
+          [83, 181],
+        ].map(([x, y]): Prop => ({ kind: "flag", x, y, h: 15, tone: "yellow" })),
+      ],
+    },
   ],
   brief: { x0: 56, x1: 93, y0: 34, y1: 59 },
   crowd: {
@@ -873,15 +994,37 @@ export const CONVENTION: Scene = {
       { x: 134, y: 146, dx: 1, dy: 0 },
     ],
     areas: [
-      // The main stage's audience, the exhibitor hall's aisles, the artist alley's aisles, the food courts, the way in.
-      { x0: 47, x1: 103, y0: 30, y1: 64, share: 0.3 },
-      ...BOOTH_ROWS.map((y) => ({ x0: 49, x1: 127, y0: y + 9, y1: y + 13, share: 0.06 })),
-      ...STALL_COLUMNS.slice(0, 3).map((x) => ({ x0: x + 2.6, x1: x + 5.4, y0: 40, y1: 126, share: 0.05 })),
+      // The main stage's audience, the exhibitor hall's aisles, the artist alley's first aisle (the stream up the
+      // second and the queue in the third keep theirs), the food courts, the way in. Fewer stand in the aisles and the way in than in stage 7: the
+      // moment's streams walk there.
+      { ...AUDIENCE, x0: AUDIENCE.x0 + 1, x1: AUDIENCE.x1 - 1, y0: AUDIENCE.y0 + 1, share: 0.34 },
+      ...BOOTH_ROWS.map((y) => ({ x0: 49, x1: 127, y0: y + 9, y1: y + 13, share: 0.04 })),
+      ...ALLEY_COLUMNS.slice(0, 1).map((x) => ({ x0: x + 2.6, x1: x + 5.4, y0: 40, y1: 126, share: 0.08 })),
       { x0: 22, x1: 44, y0: 140, y1: 178, share: 0.12 },
-      { x0: 100, x1: 128, y0: 148, y1: 169, share: 0.09 },
-      { x0: 48, x1: 96, y0: 138, y1: 179, share: 0.1 },
+      { x0: 100, x1: 128, y0: 150, y1: 169, share: 0.09 },
+      { x0: 48, x1: 96, y0: 138, y1: 179, share: 0.06 },
     ],
     keepClear: [...LEFT_TABLES, ...RIGHT_TABLES].map(([x, y]) => ({ x, y, r: 2.6 })),
+  },
+  moment: {
+    lights: {
+      heads: CONV_HEADS.map((h) => ({ x: h.x, y: CONV_TRUSS.y, z: CONV_TRUSS.z - 3, colour: h.colour })),
+      sweep: { x0: AUDIENCE.x0 + 4, x1: AUDIENCE.x1 - 4, y0: AUDIENCE.y0 + 4, y1: AUDIENCE.y1 - 4 },
+      floor: FLOOR_TOP,
+      pool: 7,
+    },
+    // Streams between the halls, keeping to the aisles: in from the front gate up to the stage; from the stage
+    // down to the right food court; up artist alley to the stage; across the exhibitor hall to artist alley and
+    // the left food court; through the hall's back aisle and out of the side gate.
+    flows: [
+      { path: [[72, 186], [72, 130], [80, 125], [80, 64]], count: 30, speed: 5, width: 3, seed: 1 },
+      { path: [[96, 64], [96, 148], [100, 156]], count: 22, speed: 5, width: 3, seed: 2 },
+      { path: [[30, 142], [26, 130], [26, 40], [36, 34], [48, 40]], count: 26, speed: 5, width: 2.6, seed: 3 },
+      { path: [[126, 83], [44, 83], [44, 130], [34, 140]], count: 30, speed: 5, width: 3.4, seed: 4 },
+      { path: [[44, 70], [44, 111], [130.5, 111], [131, 140], [140, 146]], count: 30, speed: 5, width: 3.4, seed: 5 },
+    ],
+    // The queue at the artist's table: down the aisle toward the front, stepping up as each visitor gets a signature.
+    queues: [{ x: STAR.x + ALLEY_TABLE.w + 1.2, y: STAR.y, dx: 0, dy: 1, length: 12, every: 2.2, offset: 0, gap: 2.2 }],
   },
 };
 

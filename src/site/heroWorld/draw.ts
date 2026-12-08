@@ -1,12 +1,12 @@
 import { STAGE } from "../HeroStage";
 import type { Point } from "./buildPlan";
-import { aisleAt, beamTarget, cakeAt, queueAt, RALLY, rallyAt, sparksAt } from "./moment";
+import { aisleAt, beamTarget, cakeAt, flowAt, queueAt, RALLY, rallyAt, sparksAt } from "./moment";
 import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Aisle, type BeamColour, type Rally, type Scene } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
  * card, the crowd dots and the scene's signature moment (Hero 2.0: the rally, the queues, the festa's beams and
- * cake, the wedding's walk down the aisle). The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
+ * cake, the wedding's walk down the aisle, the convention's streams between its halls). The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
  * every frame. Positions are in the stage's SVG units, so the canvas lines up with the SVG under it; cursors
  * and their labels are drawn at a fixed size in CSS pixels, whatever the world's scale.
  */
@@ -506,7 +506,8 @@ function withAlpha(hex: string, a: number) {
 
 /**
  * The moving heads' beams, under the crowd: a cone from each head to a soft pool of light where it lands, the
- * cone strongest at the head. `BEAM.pool` is the pool's radius in metres, the rest opacities.
+ * cone strongest at the head. `BEAM.pool` is the pool's radius in metres (unless the lights give their own), the
+ * rest opacities.
  */
 const BEAM = { pool: 1.3, mouth: 0.18, head: 0.6, floor: 0.14, glow: 0.45 };
 
@@ -524,7 +525,7 @@ function drawBeams(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
     const [tx, ty] = project(scene.floor, target.x, target.y, target.z);
     // The pool is a circle on the floor (an ellipse twice as wide as tall); the cone meets it at its widest across
     // the beam, and leaves the head `mouth` metres wide.
-    const rx = BEAM.pool * unit * Math.SQRT2;
+    const rx = (lights.pool ?? BEAM.pool) * unit * Math.SQRT2;
     const len = Math.hypot(tx - hx, ty - hy) || 1;
     const [nx, ny] = [-(ty - hy) / len, (tx - hx) / len];
     const across = Math.hypot(rx * nx, (rx / 2) * ny);
@@ -566,7 +567,8 @@ const MIN_BALL = 1.8;
 const MIN_PLAYER = 2.4;
 
 /**
- * The signature moment (Hero 2.0), from the crowd beat to the clear, over the crowd: the queues at the stalls, then
+ * The signature moment (Hero 2.0), from the crowd beat to the clear, over the crowd: the streams between the halls,
+ * the queues at the stalls, then
  * the rally (the ball's shadow on the court, the far player, the ball, the near player); the birthday girl and the
  * sparklers on the cake; the couple walking the aisle. All faded with `state.moment` (the beams are under the
  * crowd, `drawBeams`).
@@ -578,6 +580,38 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
   const unit = floorUnit(scene.floor);
   const dotR = Math.max(scene.crowd.radius * unit, MIN_DOT_RADIUS / pxPerUnit);
 
+  // Every crowd colour but deep blue (the last one), which all but vanishes on the night ground.
+  const walkerColour = (id: number) => colours.crowd[id % (CROWD_COLOUR_COUNT - 1)];
+  // The streams: as with the crowd, walkers in full view are gathered into one path per colour; only those
+  // fading in or out at a path's ends are filled one by one.
+  if (parts.flows) {
+    const walking = new Map<string, Path2D>();
+    for (const flow of parts.flows) {
+      for (const walker of flowAt(flow, moment.t)) {
+        if (walker.opacity <= 0) continue;
+        const [px, py] = project(scene.floor, walker.x, walker.y, FLOOR_TOP + 0.1);
+        const colour = walkerColour(walker.id + flow.seed);
+        if (walker.opacity >= 1) {
+          const path = walking.get(colour) ?? new Path2D();
+          walking.set(colour, path);
+          path.moveTo(px + dotR, py - dotR);
+          path.arc(px, py - dotR, dotR, 0, Math.PI * 2);
+          continue;
+        }
+        ctx.globalAlpha = moment.opacity * walker.opacity;
+        ctx.beginPath();
+        ctx.arc(px, py - dotR, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = colour;
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = moment.opacity;
+    walking.forEach((path, colour) => {
+      ctx.fillStyle = colour;
+      ctx.fill(path);
+    });
+  }
+
   for (const queue of parts.queues ?? []) {
     for (const person of queueAt(queue, moment.t)) {
       if (person.opacity <= 0) continue;
@@ -585,8 +619,7 @@ function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scen
       ctx.globalAlpha = moment.opacity * person.opacity;
       ctx.beginPath();
       ctx.arc(px, py - dotR, dotR, 0, Math.PI * 2);
-      // Every crowd colour but deep blue (the last one), which all but vanishes on the night ground.
-      ctx.fillStyle = colours.crowd[person.id % (CROWD_COLOUR_COUNT - 1)];
+      ctx.fillStyle = walkerColour(person.id);
       ctx.fill();
     }
   }

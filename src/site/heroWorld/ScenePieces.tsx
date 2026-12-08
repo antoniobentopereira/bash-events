@@ -103,7 +103,7 @@ function ShapeSolid({ shape, ctx }: { shape: Shape; ctx: Drawing }) {
   );
 }
 
-type PanelProp = Extract<Prop, { kind: "board" | "banner" | "windows" }>;
+type PanelProp = Extract<Prop, { kind: "board" | "banner" | "windows" | "screen" }>;
 
 /** A point on an upright panel: `a` metres along it, at height `z`. */
 const onPanel = (panel: Plane, a: number, z: number): Corner => (panel.plane === "x" ? [panel.at, a, z] : [a, panel.at, z]);
@@ -158,6 +158,19 @@ function Board({ prop, p }: { prop: PanelProp; p: Projector }) {
       {lines.map((l, i) => (
         <PanelLine key={i} p={p} panel={prop} a0={from + w * 0.12} a1={l.a1} z={l.z} className={i === 0 ? "hw-board-title" : "hw-board-text"} />
       ))}
+    </g>
+  );
+}
+
+/** An LED screen: a lit panel (its gradient is in `ScenePieces`'s defs) with a title block and a wide picture block. */
+function Screen({ prop, p, sceneIndex }: { prop: Extract<Prop, { kind: "screen" }>; p: Projector; sceneIndex: number }) {
+  const { from, to, z0, z1 } = prop;
+  const [w, h] = [to - from, z1 - z0];
+  return (
+    <g className="hw-screen">
+      <polygon className="hw-screen-face" points={panelRect(p, prop, from, to, z0, z1)} style={{ fill: `url(#${screenGlowId(sceneIndex)})` }} />
+      <polygon className="hw-screen-block" points={panelRect(p, prop, from + w * 0.1, from + w * 0.42, z0 + h * 0.62, z0 + h * 0.78)} />
+      <polygon className="hw-screen-block" points={panelRect(p, prop, from + w * 0.1, from + w * 0.3, z0 + h * 0.44, z0 + h * 0.52)} />
     </g>
   );
 }
@@ -291,6 +304,8 @@ function PropSolid({ prop, ctx }: { prop: Prop; ctx: Drawing }) {
       return <Awning prop={prop} p={p} />;
     case "board":
       return <Board prop={prop} p={p} />;
+    case "screen":
+      return <Screen prop={prop} p={p} sceneIndex={ctx.sceneIndex} />;
     case "banner":
       return <Banner prop={prop} p={p} />;
     case "windows":
@@ -328,6 +343,21 @@ function PieceLayers({ piece, ctx }: { piece: Piece; ctx: Drawing }) {
   );
 }
 
+/** The LED screen's gradient id in the scene at `sceneIndex` (ids are page-wide, as the materials'). */
+const screenGlowId = (sceneIndex: number) => `hw-screen-glow-${sceneIndex}`;
+
+/** The LED screen's light, defined with the scene that has one: world blue at the top fading into pink below. */
+function ScreenGlow({ sceneIndex }: { sceneIndex: number }) {
+  return (
+    <defs>
+      <linearGradient id={screenGlowId(sceneIndex)} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style={{ stopColor: "var(--world-blue)" }} />
+        <stop offset="1" style={{ stopColor: "var(--pink)" }} />
+      </linearGradient>
+    </defs>
+  );
+}
+
 export function ScenePieces({ scene, index }: { scene: Scene; index: number }) {
   const p: Projector = (x, y, z) => project(scene.floor, x, y, z);
   const unit = floorUnit(scene.floor);
@@ -335,6 +365,7 @@ export function ScenePieces({ scene, index }: { scene: Scene; index: number }) {
   return (
     <g className="hw-scene" data-scene={index}>
       <MaterialDefs sceneIndex={index} floor={scene.floor} uses={sceneMaterials(scene)} />
+      {scene.pieces.some((piece) => piece.props?.some((prop) => prop.kind === "screen")) && <ScreenGlow sceneIndex={index} />}
       {scene.pieces.map((piece) => (
         <PieceLayers key={piece.name} piece={piece} ctx={ctx} />
       ))}

@@ -98,6 +98,22 @@ const TILES: Record<Material, Tile> = {
       </>
     ),
   },
+  // An expo hall's floor: 6 m tiles with fine joints, a lighter sheen on every other one.
+  tiles: {
+    w: 12,
+    h: 12,
+    draw: (
+      <>
+        <rect width={12} height={12} style={fill("expo")} />
+        <rect width={6} height={6} style={fill("expo-sheen")} />
+        <rect x={6} y={6} width={6} height={6} style={fill("expo-sheen")} />
+        <rect width={12} height={0.15} style={fill("expo-joint")} />
+        <rect y={6} width={12} height={0.15} style={fill("expo-joint")} />
+        <rect width={0.15} height={12} style={fill("expo-joint")} />
+        <rect x={6} width={0.15} height={12} style={fill("expo-joint")} />
+      </>
+    ),
+  },
 };
 
 /** One use of a material: on a face at height `z`, its tiles starting at the floor point `x`, `y`. */

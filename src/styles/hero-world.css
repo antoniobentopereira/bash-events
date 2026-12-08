@@ -36,6 +36,11 @@
   --hw-carpet-motif: #6e4566;
   --hw-flower-red: #d2344f;
   --hw-bulb: #ffe3a3;
+  /* The convention (ticket 64): the expo hall's tiles, the audience's darker floor, the stage's LED screen. */
+  --hw-expo: #a6afc6;
+  --hw-expo-sheen: #b1b9cd;
+  --hw-expo-joint: #8f99b3;
+  --hw-slate: #3c4566;
 }
 
 /* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
@@ -134,6 +139,14 @@
   --c: var(--hw-carpet);
 }
 
+.hw-tone-expo {
+  --c: var(--hw-expo);
+}
+
+.hw-tone-slate {
+  --c: var(--hw-slate);
+}
+
 /* Hero 2.0 props (ScenePieces.tsx): boards, banners, lit windows, poles, trees. */
 .hw-board-face {
   fill: var(--night-blue);
@@ -156,6 +169,18 @@
   stroke: var(--mist);
   stroke-opacity: 0.85;
   stroke-width: 0.9;
+}
+
+/* The stage's LED screen (its world blue to pink gradient is set per scene in ScenePieces), lit content blocks on it. */
+.hw-screen-face {
+  stroke: var(--mist);
+  stroke-opacity: 0.5;
+  stroke-width: 0.6;
+}
+
+.hw-screen-block {
+  fill: var(--white);
+  fill-opacity: 0.85;
 }
 
 .hw-banner-stripe {
@@ -225,7 +250,12 @@
   fill-opacity: 0.22;
 }
 
-/* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */
+/* The scene's box: the stage's SVG with the canvas exactly over it. */
+.hw-view {
+  position: relative;
+}
+
+/* Neither the SVG nor the canvas takes the pointer, so the hero copy stays clickable. */
 .hw-canvas {
   position: absolute;
   inset: 0;
@@ -239,13 +269,16 @@
 }
 
 /*
- * The caption: the event and the beat, small mist text at the world's top right. The world bleeds past the
- * hero's right edge (site.css), so the caption is pulled back in to the page's gutter.
+ * The caption: the event and the beat, small mist text just above the world's top right, in the hero's empty
+ * top, so no line crosses the slab's back corner (critique F7: the convention's long Guardian line did). Its foot
+ * is fixed, so a line that wraps grows it upward. The world bleeds past the hero's right edge (site.css), so the
+ * caption is pulled back in to the page's gutter; its words keep to a capped width.
  */
 .hw-caption {
   position: absolute;
-  top: 0;
+  bottom: 100%;
   right: calc(var(--hw-bleed) + var(--site-gutter));
+  margin-bottom: var(--space-2);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -291,6 +324,10 @@
   color: var(--white);
 }
 
+.hw-caption-text {
+  max-width: 17rem;
+}
+
 .hw-caption p {
   margin: 0;
 }
@@ -303,9 +340,33 @@
   min-height: 1.35em;
 }
 
-/* Phones and tablets: the world is in the flow above the copy, so the caption sits just above it, clear of the hall. */
+/*
+ * Phones and tablets (critique F7): the caption takes its own row above the scene, never over it, with the
+ * pause button at its end; the world (in the flow above the copy, site.css) grows by that row.
+ */
 @media (max-width: 59.99rem) {
+  .hero-world {
+    display: flex;
+    flex-direction: column;
+  }
+
   .hw-caption {
-    transform: translateY(-100%);
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    align-items: flex-end;
+    margin-right: calc(var(--hw-bleed) + var(--site-gutter));
+  }
+
+  /*
+   * The event, then the beat; a long one wraps within the cap. The row keeps room for three lines, the words
+   * at its foot, so the scene below never moves when the beat changes.
+   */
+  .hw-caption-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    max-width: min(17rem, 70vw);
+    min-height: calc(3 * 1.35em);
   }
 }

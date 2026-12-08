@@ -145,6 +145,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     const caption = captionRef.current;
+    // The scene's box: the stage's SVG and the canvas over it (the caption sits beside it, see `.hw-view`).
     const root = canvas?.parentElement;
     const svg = root?.querySelector("svg");
     const grid = svg?.querySelector<SVGGElement>(".hw-grid");
@@ -441,13 +442,15 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
   const largestFloor = Math.max(...scenes.map((s) => s.floor));
   return (
     <>
-      <HeroStage grid={false}>
-        <FloorGrid largestFloor={largestFloor} />
-        {scenes.map((scene, i) => (
-          <ScenePieces key={scene.event} scene={scene} index={i} />
-        ))}
-      </HeroStage>
-      <canvas ref={canvasRef} className="hw-canvas" aria-hidden="true" />
+      <div className="hw-view">
+        <HeroStage grid={false}>
+          <FloorGrid largestFloor={largestFloor} />
+          {scenes.map((scene, i) => (
+            <ScenePieces key={scene.event} scene={scene} index={i} />
+          ))}
+        </HeroStage>
+        <canvas ref={canvasRef} className="hw-canvas" aria-hidden="true" />
+      </div>
       <div className="hw-caption" ref={captionRef}>
         <div className="hw-caption-text" aria-hidden="true">
           <p className="hw-event">{scenes[0].event}</p>
