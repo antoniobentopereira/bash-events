@@ -44,39 +44,62 @@ export function centre(callout: Size, area: Box): { left: number; top: number } 
   };
 }
 
+/** Where a callout can go: a side of its target, a corner of the free area, or its centre. */
+export type CalloutPlace = "right" | "left" | "below" | "above" | "bottomRight" | "topRight" | "bottomLeft" | "topLeft" | "centre";
+
+const SIDES: CalloutPlace[] = ["right", "left", "below", "above"];
+const CORNERS: CalloutPlace[] = ["bottomRight", "topRight", "bottomLeft", "topLeft"];
+
 /**
- * Where the callout goes: beside the target (right, then left, below, above), in the free area, on the
- * first side that covers nothing to avoid (the target and the focused element). When no side is clear,
- * the spot, sides and corners alike, that covers the least.
+ * Where the callout goes, in the free area: the first place that covers nothing to avoid (the target, what the
+ * step's caption names, the focused element). The step's preferred places come first (critique F12), then beside
+ * the target (right, left, below, above), then the area's corners; with no target, the centre, then the corners.
+ * When nothing is clear, the place that covers the least.
  */
-export function placeCallout(target: Box, callout: Size, area: Box, avoid: Box[], gap: number): { left: number; top: number } {
+export function placeCallout(
+  target: Box | null,
+  callout: Size,
+  area: Box,
+  avoid: Box[],
+  gap: number,
+  prefer: CalloutPlace[] = [],
+): { left: number; top: number } {
   const { width: w, height: h } = callout;
   const right = area.left + area.width;
   const bottom = area.top + area.height;
-  const alongY = clamp(target.top, area.top, bottom - h);
-  const alongX = clamp(target.left, area.left, right - w);
-  const sides = [
-    { left: target.left + target.width + gap, top: alongY },
-    { left: target.left - gap - w, top: alongY },
-    { left: alongX, top: target.top + target.height + gap },
-    { left: alongX, top: target.top - gap - h },
-  ];
+  const at = (place: CalloutPlace): { left: number; top: number } | null => {
+    switch (place) {
+      case "bottomRight":
+        return { left: right - w, top: bottom - h };
+      case "topRight":
+        return { left: right - w, top: area.top };
+      case "bottomLeft":
+        return { left: area.left, top: bottom - h };
+      case "topLeft":
+        return { left: area.left, top: area.top };
+      case "centre":
+        return centre(callout, area);
+    }
+    if (!target) return null;
+    const alongY = clamp(target.top, area.top, bottom - h);
+    const alongX = clamp(target.left, area.left, right - w);
+    if (place === "right") return { left: target.left + target.width + gap, top: alongY };
+    if (place === "left") return { left: target.left - gap - w, top: alongY };
+    if (place === "below") return { left: alongX, top: target.top + target.height + gap };
+    return { left: alongX, top: target.top - gap - h };
+  };
   const fits = (p: { left: number; top: number }) =>
     p.left >= area.left && p.top >= area.top && p.left + w <= right && p.top + h <= bottom;
   const covers = (p: { left: number; top: number }) =>
     avoid.reduce((sum, box) => sum + overlap({ left: p.left, top: p.top, width: w, height: h }, box), 0);
 
-  const clear = sides.find((p) => fits(p) && covers(p) === 0);
+  const order = [...prefer, ...(target ? SIDES : ["centre" as const]), ...CORNERS];
+  const spots = order.map(at).filter((p) => p !== null);
+  const clear = spots.find((p) => fits(p) && covers(p) === 0);
   if (clear) return clear;
 
-  const corners = [
-    { left: right - w, top: bottom - h },
-    { left: right - w, top: area.top },
-    { left: area.left, top: bottom - h },
-    { left: area.left, top: area.top },
-  ];
-  const inArea = sides.map((p) => ({ left: clamp(p.left, area.left, right - w), top: clamp(p.top, area.top, bottom - h) }));
-  return [...inArea, ...corners].reduce((best, p) => (covers(p) < covers(best) ? p : best));
+  const inArea = spots.map((p) => ({ left: clamp(p.left, area.left, right - w), top: clamp(p.top, area.top, bottom - h) }));
+  return inArea.reduce((best, p) => (covers(p) < covers(best) ? p : best));
 }
 
 /**

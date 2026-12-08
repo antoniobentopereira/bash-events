@@ -187,7 +187,9 @@ html:has(.tour-caption) {
 /*
  * The intro strip (step 1, IntroStrip.tsx): Ana's story as four comic frames in a row on the night blue
  * pop-up, played slowly, then folded away. Each frame draws in (a wipe), then its narration box or speech
- * bubble pops in; frames already read stay, dimmed a little. On phones only the current frame shows.
+ * bubble pops in; frames already read stay in full colour, the current one marked by its white border (critique
+ * F13). On desktop the strip spans the main column, so it covers the card behind it edge to edge. On phones only the
+ * current frame shows.
  */
 .tour-popup.intro-strip {
   top: max(var(--space-4), 8vh);
@@ -196,6 +198,14 @@ html:has(.tour-caption) {
   align-items: stretch;
   transform-origin: 50% 0;
   animation: strip-open 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* The main column's content box: beside the sidebar, at most 72rem wide, inside its padding (platform.css). */
+@media (min-width: 56.25rem) {
+  .platform .tour-popup.intro-strip {
+    left: calc(var(--sidebar-width) + (100% - var(--sidebar-width)) / 2);
+    width: calc(min(72rem, 100% - var(--sidebar-width)) - 2 * var(--space-5));
+  }
 }
 
 @keyframes strip-open {
@@ -265,8 +275,9 @@ html:has(.tour-caption) {
   animation: none;
 }
 
+/* Read: still in full colour, the border stepping back so the current frame's white border marks it. */
 .intro-frame.is-read {
-  opacity: 0.78;
+  border-color: var(--border-on-dark);
 }
 
 @keyframes frame-wipe {
@@ -806,25 +817,52 @@ a.choice-target:not(.btn) {
   margin-left: auto;
 }
 
-/* The venue where it happened, one warm picture: a column beside the card's content on desktop,
-   above it on phones. */
+/* The party itself (critique F3): the Hero world's festa at its cake moment, a column beside the card's content on
+   desktop, above it on phones. Drawn on night blue, so it sits on the card with no frame. */
 .tour-closing-photo {
+  display: block;
+  width: 100%;
+  height: auto;
   margin: 0 0 var(--space-4);
+  border-radius: var(--radius-picture);
 }
 
 @media (min-width: 60rem) {
   .tour-caption.tour-closing:has(.tour-closing-photo) {
     display: grid;
-    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--space-5);
-    align-items: start;
+    align-items: center;
   }
 
   .tour-closing-photo {
-    height: 100%;
     margin: 0;
-    aspect-ratio: auto;
   }
+}
+
+/* One line from Juliana, who answered for the night. */
+.tour-closing-quote {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+}
+
+.tour-closing-quote blockquote {
+  margin: 0 0 var(--space-2);
+}
+
+.tour-closing-quote blockquote p {
+  margin: 0;
+  color: var(--white);
+  font-size: var(--p-text-lg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.tour-closing-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-on-dark-muted);
+  font-size: var(--p-text-sm);
 }
 
 .tour-caption .tour-budget-note {

@@ -1159,7 +1159,9 @@
   color: var(--text-muted);
 }
 
-.welcome-card .welcome-card-close {
+/* Grey, not red: closing a note is not the page's one action (critique F21). */
+.welcome-card .welcome-card-close,
+.welcome-pill .welcome-card-close {
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
@@ -1169,15 +1171,59 @@
   height: 32px;
   min-height: 0;
   padding: 0;
-  border: 2px solid var(--bash-red);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--white);
-  color: var(--bash-red);
+  background: var(--card);
+  color: var(--text-muted);
 }
 
-.welcome-card .welcome-card-close:hover {
-  background: var(--bash-red);
-  color: var(--white);
+.welcome-card .welcome-card-close:hover,
+.welcome-pill .welcome-card-close:hover {
+  background: var(--grey-50);
+  color: var(--text);
+}
+
+/* The welcome note shrunk: a small pill under Take the tour, which opens it again. */
+.welcome-pill {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  white-space: nowrap;
+  animation: welcome-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.welcome-pill .welcome-pill-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--p-text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.welcome-pill .welcome-pill-open:hover {
+  background: var(--grey-50);
+}
+
+.welcome-pill .welcome-card-close {
+  position: static;
+  width: 28px;
+  height: 28px;
 }
 
 @keyframes welcome-in {
@@ -1200,10 +1246,18 @@
   .welcome-card::before {
     display: none;
   }
+
+  .welcome-pill {
+    position: fixed;
+    top: auto;
+    right: var(--space-4);
+    bottom: var(--space-4);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-card {
+  .welcome-card,
+  .welcome-pill {
     animation: none;
   }
 }

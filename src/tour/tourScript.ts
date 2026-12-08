@@ -5,6 +5,7 @@
 import { ACTIVE_EVENT, CONFIRMATION_DATE, GUARDIAN_TIP } from "../data";
 import { formatLongDate } from "../dates";
 import { studioSummary } from "../event-state/studioScene";
+import type { CalloutPlace } from "./guide";
 import {
   PAYMENT_DATES,
   PAYMENT_MODES,
@@ -155,7 +156,11 @@ export type TourTarget =
   | "featureStatus"
   | "walletBalance"
   | "checkIn"
-  | "commission";
+  | "commission"
+  // Not targets of their own: what a caption stays clear of (`clear`).
+  | "studioToolbar"
+  | "contractsTable"
+  | "financialsVitals";
 
 export interface TourStep {
   /** The hash route the step shows, e.g. "/platform/event". */
@@ -182,6 +187,16 @@ export interface TourStep {
    * callout beside it. None (left out): the caption shows centred, with no spotlight.
    */
   target?: TourTarget[];
+  /**
+   * Where the caption goes on desktop, in order of preference, before the guide's usual order (beside the target,
+   * then the corners). Each is taken only when it covers nothing to keep clear (critique F12).
+   */
+  place?: CalloutPlace[];
+  /**
+   * What else on screen the caption never covers, besides its target: what the caption names or explains,
+   * and the controls the visitor reaches for next (critique F12).
+   */
+  clear?: TourTarget[];
 }
 
 const noActions = (state: EventState) => state;
@@ -193,6 +208,8 @@ export const TOUR_STEPS: TourStep[] = [
     actions: noActions,
     intro: true,
     target: ["introClip"],
+    // Once the strip has played: off the workspace's night blue event card, never night blue on night blue.
+    clear: ["activeEvent"],
   },
   {
     screen: "/platform",
@@ -205,6 +222,8 @@ export const TOUR_STEPS: TourStep[] = [
     caption: "The Event overview. The Next step card always says what to do now; below it, every feature of the plan and where it stands.",
     actions: noActions,
     target: ["nextStep"],
+    // Juliana's card sits beside the Next step card; step 5 is hers.
+    clear: ["guardianCard"],
   },
   {
     screen: "/platform/event",
@@ -246,6 +265,8 @@ export const TOUR_STEPS: TourStep[] = [
     actions: noActions,
     orbit: true,
     target: ["studioCanvas"],
+    // The controls the visitor reaches for next, though the spotlight leaves them dimmed.
+    clear: ["studioToolbar"],
   },
   {
     screen: "/platform/contracts",
@@ -254,6 +275,8 @@ export const TOUR_STEPS: TourStep[] = [
     actions: noActions,
     actionPoint: "signAll",
     target: ["ring"],
+    // The contracts it explains: above the table, in the room beside the page's intro.
+    clear: ["contractsTable"],
   },
   {
     screen: "/platform/event",
@@ -315,6 +338,10 @@ export const TOUR_STEPS: TourStep[] = [
         : null,
     actions: (state) => finalise(state),
     target: ["commission"],
+    // The final numbers stay in view above; the chart's heading and its first rows too, the caption takes the
+    // corner below them.
+    place: ["bottomRight"],
+    clear: ["financialsVitals"],
   },
 ];
 

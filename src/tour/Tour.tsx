@@ -2,12 +2,13 @@ import { ArrowLeft, ArrowRight, Check, Compass, MessageCircle, MousePointerClick
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { withViewTransition } from "../platform/viewTransition";
-import { amountDueNow, getFeature, getToday, partyInNumbers, timeJumpStops, venueName } from "../event-state/eventState";
+import { amountDueNow, getToday, partyInNumbers, timeJumpStops, venueName } from "../event-state/eventState";
 import { useEventState } from "../event-state/store";
 import { useOpenGuardianPanel } from "../platform/GuardianPanel";
 import { formatMoney } from "../format";
-import { PhotoView } from "../visuals/SupplierPicture";
-import { visualFor } from "../visuals/visuals";
+import { GUARDIAN, GUARDIAN_INITIALS } from "../data";
+import { PortraitAvatar } from "../visuals/SupplierPicture";
+import festaCake from "../assets/tour/festa-cake.webp";
 import { ACTION_POINTS, actionPointAt, awaitsAction, canLeaveStep, replayTo, tourStep, TOUR_STEPS } from "./tourScript";
 import { IntroStrip } from "./IntroStrip";
 import { TimeJump } from "./TimeJump";
@@ -171,7 +172,12 @@ export function TourController() {
 
   // The step's target, or none on the closing card: the guide centres it with no spotlight.
   const guide = (
-    <TourGuide caption={caption} targets={tour.closing ? [] : (step.target ?? [])} stepKey={`${tour.visit}${tour.closing ? " closing" : ""}`} dimAll={tour.closing} />
+    <TourGuide
+      caption={caption}
+      targets={tour.closing ? [] : (step.target ?? [])}
+      place={tour.closing ? [] : step.place}
+      clear={tour.closing ? [] : step.clear}
+      stepKey={`${tour.visit}${tour.closing ? " closing" : ""}`} dimAll={tour.closing} />
   );
 
   if (tour.closing)
@@ -252,9 +258,6 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
   const navigate = useNavigate();
   const openGuardianPanel = useOpenGuardianPanel();
   const { came, suppliersPaid, under, ratings, venueExtra } = partyInNumbers(state);
-  // One warm picture: the venue the visitor chose, where the party happened.
-  const venueVisual = visualFor(getFeature(state, "venue").supplier);
-  const venuePhoto = venueVisual.kind === "photo" ? venueVisual.photos[0] : null;
 
   function leaveTo(path: string) {
     endTour();
@@ -263,12 +266,23 @@ const ClosingCard = forwardRef<HTMLElement>(function ClosingCard(_, ref) {
 
   return (
     <aside ref={ref} tabIndex={-1} className="tour-caption tour-closing" aria-labelledby="tour-closing-title">
-      {venuePhoto && <PhotoView photo={venuePhoto} className="tour-closing-photo" sizes="(min-width: 60rem) 18rem, calc(100vw - 4rem)" />}
+      {/* The party itself, not the empty room (critique F3): the Hero world's festa at its cake moment
+          (scripts/closing-still.mjs), the same picture the Site's hero ends its first scene on. */}
+      <img className="tour-closing-photo" src={festaCake} alt="Sofia's party at midnight: the cake lit with sparklers under the lights, the dance floor full." width={880} height={757} />
       <div className="tour-closing-content">
       <p className="tour-progress">Tour · the end</p>
       <h2 id="tour-closing-title" className="tour-closing-title">
         Sofia's party happened.
       </h2>
+      <figure className="tour-closing-quote">
+        <blockquote>
+          <p>Cake and parabéns right at midnight, every light on Sofia. The dance floor stayed full until three.</p>
+        </blockquote>
+        <figcaption>
+          <PortraitAvatar id="juliana" initials={GUARDIAN_INITIALS} className="avatar-small" />
+          {GUARDIAN.name}, Ana's Guardian
+        </figcaption>
+      </figure>
       <dl className="tour-numbers">
         <div>
           <dt>Guests came</dt>

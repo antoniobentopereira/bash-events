@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { centre, inflate, placeCallout, spotlightPath, union, type Box } from "./guide";
+import { centre, inflate, placeCallout, spotlightPath, union, type Box, type CalloutPlace } from "./guide";
 import type { TourTarget } from "./tourScript";
 
 /** The red ring itself (the "ring" target also takes in what comes with it). */
@@ -23,14 +23,9 @@ const SELECTORS: Record<TourTarget, string> = {
   walletBalance: ".wallet-balance-card",
   checkIn: ".live-card",
   commission: ".commission",
-};
-
-/**
- * What the callout stays clear of besides the target, though the spotlight leaves it dimmed: the 3D Studio's toolbar
- * at step 6, so the caption never sits on the controls the visitor reaches for next.
- */
-const KEEP_CLEAR: Partial<Record<TourTarget, string>> = {
-  studioCanvas: ".studio-toolbar",
+  studioToolbar: ".studio-toolbar",
+  contractsTable: '.table-scroll[aria-label="Contracts"]',
+  financialsVitals: "dl.vitals",
 };
 
 /** Room between the target and the edge of the spotlight's hole (outside the ring's 9px pulse). None
@@ -106,19 +101,25 @@ function glideAll<T extends { [K in keyof T]: number }>(from: T, to: T, k: numbe
 export function TourGuide({
   caption,
   targets,
+  place = [],
+  clear = [],
   stepKey,
   dimAll = false,
 }: {
   caption: RefObject<HTMLElement | null>;
   targets: TourTarget[];
+  /** The step's preferred places for the caption (tourScript.ts). */
+  place?: CalloutPlace[];
+  /** What the caption stays clear of besides the target, though the spotlight leaves it dimmed (tourScript.ts). */
+  clear?: TourTarget[];
   /** Dim the whole page, with no hole (the closing card, so the screen behind does not compete: critique 4c F15). */
   dimAll?: boolean;
   /** Changes on every arrival at a step (and on the closing card), so the guide finds its target afresh. */
   stepKey: string;
 }) {
   const spotlight = useRef<HTMLDivElement>(null);
-  const current = useRef({ targets, stepKey, dimAll });
-  current.current = { targets, stepKey, dimAll };
+  const current = useRef({ targets, place, clear, stepKey, dimAll });
+  current.current = { targets, place, clear, stepKey, dimAll };
 
   useEffect(() => {
     const phone = matchMedia(PHONE);
@@ -170,7 +171,7 @@ export function TourGuide({
       lastTime = now;
 
       // The step's target. A ring that goes once the visitor acted keeps its spot until the step moves on.
-      const { targets, stepKey, dimAll } = current.current;
+      const { targets, place, clear, stepKey, dimAll } = current.current;
       if (stepKey !== elementsStep) {
         arrivedAt = now;
         wake();
@@ -253,23 +254,23 @@ export function TourGuide({
       const dim = (dimAll || (!!holeTarget && lit)) && !modalOpen;
       if (spot.dataset.on !== String(dim)) spot.dataset.on = String(dim);
 
-      // The callout, on desktop: beside the target, clear of it and of whatever has focus; else centred.
+      // The callout, on desktop: in the step's preferred place or beside the target, clear of it, of what the step
+      // names and of whatever has focus; with no target, centred unless that covers what the step names.
       if (onPhone) {
         position = null;
         callout.style.transform = "";
       } else {
         const size = { width: callout.offsetWidth, height: callout.offsetHeight };
-        let desired: { left: number; top: number };
-        if (holeTarget) {
-          // The target's own elements, not the box around them: a gap in a grid of venues can hold the callout.
-          const avoid = targetBoxes.map((b) => inflate(b, padding));
-          const keepClear = target.name && KEEP_CLEAR[target.name];
-          if (keepClear) {
-            for (const element of document.querySelectorAll(keepClear)) {
-              const box = rectOf(element);
-              if (box.width > 0) avoid.push(inflate(box, HOLE_PADDING));
-            }
+        // The target's own elements, not the box around them: a gap in a grid of venues can hold the callout.
+        const avoid = holeTarget ? targetBoxes.map((b) => inflate(b, padding)) : [];
+        for (const name of clear) {
+          for (const element of document.querySelectorAll(SELECTORS[name])) {
+            const box = rectOf(element);
+            if (box.width > 0 && box.height > 0) avoid.push(inflate(box, HOLE_PADDING));
           }
+        }
+        let desired: { left: number; top: number };
+        if (holeTarget || avoid.length > 0) {
           // Any ring on screen too (Approve, while the time jump still shows): the visitor's turn is never covered.
           for (const ring of document.querySelectorAll(RING)) {
             const ringBox = rectOf(ring);
@@ -280,7 +281,7 @@ export function TourGuide({
             const focusBox = rectOf(focused);
             if (focusBox.width > 0 && focusBox.height > 0) avoid.push(inflate(focusBox, 4));
           }
-          desired = placeCallout(holeTarget, size, area, avoid, GAP);
+          desired = placeCallout(holeTarget, size, area, avoid, GAP, place);
         } else {
           desired = centre(size, area);
         }
