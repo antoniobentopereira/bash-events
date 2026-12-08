@@ -20,7 +20,9 @@ import {
   Zap,
 } from "lucide-react";
 import { VisualCard, useReveal } from "./blocks";
-import { Box, MassingVenue, at, iso } from "./StudioFrame";
+import { Box, Drum, iso } from "./StudioFrame";
+import { IsoMaterials, isoFill } from "./isoMaterials";
+import festaStill from "../assets/site/scale-festa.webp";
 
 /*
  * The coded 2035 visuals of How it works (ticket 52), one per Event phase and one for the suppliers band.
@@ -31,6 +33,15 @@ import { Box, MassingVenue, at, iso } from "./StudioFrame";
 
 
 /* --- Plan: Ana's festa de 15 anos, feasibility checks beside the venue --- */
+
+/*
+ * The venue is a still of the Hero world's festa (Home's scale strip uses the same one, made by
+ * scripts/hero-stills.mjs; critique F7): the Plan shows the party the Home hero builds. The neighbours' ring and
+ * tag sit on the still at percentages, past the right wall behind the DJ's speakers: set by eye on this still, so
+ * check them again whenever scripts/hero-stills.mjs re-makes it.
+ */
+const PLAN_NOISE = { left: "86%", top: "30%" };
+const PLAN_NOISE_TAG = { left: "76%", top: "9%" };
 
 const PLAN_CHECKS = [
   { label: "Exits: 4 of 4 clear", detail: "Crowd flow at 250 guests" },
@@ -45,7 +56,7 @@ export function PlanVisual() {
     <VisualCard className="how-visual how-plan" ref={ref}>
       <div
         role="img"
-        aria-label="Feasibility checks for Ana's festa de 15 anos at Casa Amendoeira, beside an isometric plan of the room. Four checks pass: exits 4 of 4 clear, floor load OK, power 31 of 40 amps, capacity 250 of 280. One warning: sound reaches the neighbours at 52 decibels after 22:00; turn the speakers 15 degrees."
+        aria-label="Feasibility checks for Ana's festa de 15 anos at Casa Amendoeira, beside a drawing of the party in the room: plum carpet, parquet dance floor, round tables, the bar and the DJ under three moving lights. Four checks pass: exits 4 of 4 clear, floor load OK, power 31 of 40 amps, capacity 250 of 280. One warning: sound reaches the neighbours at 52 decibels after 22:00; turn the speakers 15 degrees."
       >
         <div className="how-visual-inner" aria-hidden="true">
           <div className="how-head">
@@ -54,11 +65,11 @@ export function PlanVisual() {
           </div>
           <div className="how-plan-body">
             <div className="how-plan-stage">
-              <MassingVenue />
-              <span className="how-plan-noise" style={at(13, -3.5, 2)}>
+              <img src={festaStill} alt="" width={720} height={450} loading="lazy" decoding="async" />
+              <span className="how-plan-noise" style={PLAN_NOISE}>
                 <span className="how-plan-noise-ring" />
               </span>
-              <span className="how-plan-tag" style={at(15, -6, 4)}>
+              <span className="how-plan-tag" style={PLAN_NOISE_TAG}>
                 Neighbours · 52 dB
               </span>
             </div>
@@ -266,8 +277,9 @@ const RUN_SHEET = [
 const NEXT = RUN_SHEET.findIndex((row) => !row.done);
 
 /*
- * The pavilion as a massing model (critique F14: it was three flat boxes), in metres through the Studio's
- * isometric projection: three halls, the loading dock and the service road where the vans arrive.
+ * The pavilion in metres through the Studio's isometric projection: three halls under ribbed metal roofs on a
+ * stone apron, the loading dock and the service road where the vans arrive, on mown grass with a row of trees.
+ * Hero 2.0's materials at lower detail (isoMaterials.tsx, critique F7), on the Hero world's night blue.
  */
 const HALLS = [
   { name: "Hall A", x0: 0, x1: 22, y0: 0, y1: 24, h: 7 },
@@ -276,6 +288,20 @@ const HALLS = [
 ];
 const DOCK = { x0: 16, x1: 30, y0: 26, y1: 29, h: 1.2 };
 const ROAD = { from: 4, to: 54, y: 30 };
+/** The road as drawn, run out past both edges of the map; `ROAD.from` and `to` place the vans on it. */
+const ROAD_SURFACE = { from: -30, to: 80 };
+/** The service road's width either side of its line, the trees beyond it and along the far side. */
+const ROAD_HALF = 1.4;
+const TREES: [number, number][] = [
+  [2, 34.5],
+  [9, 34.5],
+  [36, 34.5],
+  [43, 34.5],
+  [50, 34.5],
+  [50.5, 4],
+  [50.5, 11],
+  [50.5, 18],
+];
 /** The map's stage in drawing units: the halls and the road, with a margin for the tags. */
 const MAP = { x: -460, y: -190, width: 1310, height: 1070 };
 
@@ -362,16 +388,25 @@ export function RunVisual() {
             <div className="how-map">
               <div className="how-map-stage">
                 <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.width} ${MAP.height}`}>
+                  <IsoMaterials prefix="run" unit={20} use={["grass", "paving", "roof"]} />
+                  <Box x0={-40} x1={80} y0={-60} y1={60} z0={-0.4} z1={0} tone="white" top={isoFill("run", "grass")} />
+                  <Box x0={ROAD_SURFACE.from} x1={ROAD_SURFACE.to} y0={ROAD.y - ROAD_HALF} y1={ROAD.y + ROAD_HALF} z1={0.02} tone="concrete" />
                   <line
                     className="how-map-road"
-                    x1={iso(ROAD.from, ROAD.y)[0]}
-                    y1={iso(ROAD.from, ROAD.y)[1]}
-                    x2={iso(ROAD.to, ROAD.y)[0]}
-                    y2={iso(ROAD.to, ROAD.y)[1]}
+                    x1={iso(ROAD_SURFACE.from, ROAD.y)[0]}
+                    y1={iso(ROAD_SURFACE.from, ROAD.y)[1]}
+                    x2={iso(ROAD_SURFACE.to, ROAD.y)[0]}
+                    y2={iso(ROAD_SURFACE.to, ROAD.y)[1]}
                   />
-                  <Box {...DOCK} z1={DOCK.h} tone="deep" />
+                  <Box x0={-2} x1={48} y0={-2} y1={26} z1={0.06} tone="white" top={isoFill("run", "paving")} />
+                  <Box {...DOCK} z1={DOCK.h} tone="slate" />
                   {HALLS.map((hall) => (
-                    <Box key={hall.name} x0={hall.x0} x1={hall.x1} y0={hall.y0} y1={hall.y1} z1={hall.h} />
+                    <Box key={hall.name} x0={hall.x0} x1={hall.x1} y0={hall.y0} y1={hall.y1} z1={hall.h} top={isoFill("run", "roof")} />
+                  ))}
+                  <Box x0={1} x1={1.6} y0={24.2} y1={24.6} z0={1.5} z1={5.5} tone="red" />
+                  <Box x0={5} x1={5.6} y0={24.2} y1={24.6} z0={1.5} z1={5.5} tone="red" />
+                  {TREES.map(([x, y]) => (
+                    <Drum key={`${x}-${y}`} x={x} y={y} r={1.5} h={2.2} z0={0.6} tone="tree" />
                   ))}
                 </svg>
                 {HALLS.map((hall) => (

@@ -483,7 +483,6 @@
 }
 
 .twin {
-  --model-floor: #eef2f8;
   display: grid;
 }
 
@@ -537,9 +536,11 @@
   color: var(--white);
 }
 
+/* The standing area's figure, on the parquet: a world blue pill, the area's own colour. */
 .twin-tag-area {
-  border-color: transparent;
-  background: none;
+  border-color: var(--world-blue);
+  background: var(--world-blue);
+  color: var(--night-blue);
   font-weight: var(--weight-medium);
 }
 

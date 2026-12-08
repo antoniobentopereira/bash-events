@@ -4,9 +4,12 @@
  * scenes redrawn so far, the stage 7 massing model for the others), a canvas on top for the cursors, the brief,
  * the crowd and the moment, and a small mist caption with the pause button at the world's top right.
  * DESIGN.md "Hero world" records it.
+ *
+ * The palette below is on :root, not only on the world: the Site's other drawings (How it works, For agents, Our
+ * story; src/site/isoMaterials.tsx) wear the same materials at lower detail (ticket 74, critique F7).
  */
-.hero-world {
-  --hw-floor: #eef2f8; /* the massing model's floor (as --model-floor on Home's Studio band) */
+:root {
+  --hw-floor: #eef2f8; /* the stage 7 massing model's floor */
   --hw-blush: #e3aeb0;
   --hw-gold: #c9a45c;
   /* The wedding's hedges: Hero 2.0 lays the tennis open's mown grass on its lawn, so they are a deeper green. */

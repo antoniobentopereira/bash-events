@@ -105,6 +105,7 @@ const ANA_TOUR = "Take the tour of Ana's party";
 const ANA = {
   plan: "R$ 122.500",
   suppliers: "R$ 109.040",
+  supplierCount: 12,
   commission: "R$ 13.460",
 };
 
@@ -270,7 +271,8 @@ function SplitBar({
 }: {
   label: string;
   total: string;
-  parts: { who: string; amount: string; share: number; to: Recipient }[];
+  /** `inline` labels the segment inside the bar (Ana's statement, critique F24). */
+  parts: { who: string; amount: string; share: number; to: Recipient; inline?: string }[];
   /** Off where the rows below already name and price each part (Ana's statement). */
   showKey?: boolean;
 }) {
@@ -285,7 +287,9 @@ function SplitBar({
             key={part.who}
             className={`split-${part.to}`}
             style={{ flexGrow: part.share }}
-          />
+          >
+            {part.inline && <span className="split-inline">{part.inline}</span>}
+          </span>
         ))}
       </div>
       {showKey && (
@@ -352,19 +356,21 @@ function EarnsBand() {
   );
 }
 
-/** Ana's festa de 15 anos in reais, the page's one red band: the Demo's numbers as a statement. */
+/**
+ * Ana's festa de 15 anos in reais, the page's one red band: the Demo's numbers as a statement. The title, lead and
+ * line share the band's left edge, the statement on the right (critique F24); the bar names its two parts inside.
+ */
 function AnaBand() {
   return (
     <Band
       tone="red"
-      align="end"
       className="band-ana"
       title="Ana's party, in reais."
       lead="Sofia's festa de 15 anos. 250 guests in Barra da Tijuca, 14 features, a budget of R$ 130.000, on Personal."
     >
       <figure className="ana-statement">
         <SplitBar
-          label={`Ana's plan ${ANA.plan} = ${ANA.suppliers} to 12 suppliers + ${ANA.commission} commission to Bash`}
+          label={`Ana's plan ${ANA.plan} = ${ANA.suppliers} to ${ANA.supplierCount} suppliers + ${ANA.commission} commission to Bash`}
           total={ANA.plan}
           parts={[
             {
@@ -372,12 +378,14 @@ function AnaBand() {
               amount: ANA.suppliers,
               share: 109_040,
               to: "supplier",
+              inline: `${ANA.supplierCount} suppliers · ${ANA.suppliers}`,
             },
             {
               who: "Commission to Bash",
               amount: ANA.commission,
               share: 13_460,
               to: "bash",
+              inline: "Bash",
             },
           ]}
           showKey={false}

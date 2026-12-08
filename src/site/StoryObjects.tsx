@@ -5,6 +5,7 @@
  */
 
 import type { JSX } from "react";
+import { IsoMaterials, isoFill } from "./isoMaterials";
 
 export type StoryObjectId = "chat" | "contract" | "cursor" | "venue" | "tennis" | "wallet" | "globe";
 
@@ -93,35 +94,76 @@ function isoPoint(x: number, y: number, z = 0): [number, number] {
   return [160 + (x - y) * 0.87, 120 + (x + y) * 0.5 - z];
 }
 
-/** The same point as an SVG "x,y" pair, for polygons. */
-function iso(x: number, y: number, z = 0): string {
-  return isoPoint(x, y, z).join(",");
-}
+
+/*
+ * The 2029 3D Studio: the festa's room at lower detail in Hero 2.0's materials (critique F7): plum carpet, a
+ * parquet dance floor, white tables, the DJ, two white walls, and the circuit's 40 A tag on the back wall.
+ * Laid out in plan units, drawn K times larger in the object's units (4 plan units a metre for the materials),
+ * the floor raised by FLOOR so the room fills the card.
+ */
+const FLOOR = 80;
+const K = 1.6;
+const VENUE_TABLES: [number, number][] = [
+  [16, 52],
+  [28, 60],
+  [44, 58],
+  [60, 56],
+  [74, 50],
+  [76, 30],
+  [18, 30],
+];
 
 function Venue() {
   const w = 90;
   const d = 70;
-  const h = 36;
-  const [leaderX, leaderY] = isoPoint(w - 20, 10, h);
+  const wall = 26;
+  const slab = 5;
+  const z = FLOOR;
+  const at = (x: number, y: number, h: number) => isoPoint(x * K, y * K, h);
+  const [leaderX, leaderY] = at(60, 0, z + 15);
+  const quad = (points: [number, number, number][]) => points.map(([x, y, h]) => at(x, y, h).join(",")).join(" ");
   return (
     <>
-      <polygon points={[iso(0, d), iso(w, d), iso(w, d, h), iso(0, d, h)].join(" ")} className="o-face-left o-stroke" />
-      <polygon points={[iso(w, 0), iso(w, d), iso(w, d, h), iso(w, 0, h)].join(" ")} className="o-face-right o-stroke" />
-      <polygon points={[iso(0, 0, h), iso(w, 0, h), iso(w, d, h), iso(0, d, h)].join(" ")} className="o-white o-stroke" />
-      <polygon points={[iso(30, 20, h), iso(64, 20, h), iso(64, 48, h), iso(30, 48, h)].join(" ")} className="o-mist" />
-      <line x1={leaderX} y1={leaderY} x2={262} y2={58} className="o-leader" />
-      <rect x={240} y={38} width={60} height={28} rx={14} className="o-deep" />
-      <text x={270} y={57} textAnchor="middle" className="o-tag-text">
+      <IsoMaterials prefix="story" unit={4 * K} origin={[160, 120 - z]} use={["carpet", "parquet"]} />
+      {/* The slab's two near sides, then the floor and the two far walls. */}
+      <polygon points={quad([[0, d, z - slab], [w, d, z - slab], [w, d, z], [0, d, z]])} className="o-face-left o-stroke" />
+      <polygon points={quad([[w, 0, z - slab], [w, d, z - slab], [w, d, z], [w, 0, z]])} className="o-face-right o-stroke" />
+      <polygon points={quad([[0, 0, z], [w, 0, z], [w, d, z], [0, d, z]])} style={{ fill: isoFill("story", "carpet") }} className="o-stroke" />
+      <polygon points={quad([[0, 0, z], [w, 0, z], [w, 0, z + wall], [0, 0, z + wall]])} className="o-white o-stroke" />
+      <polygon points={quad([[0, 0, z], [0, d, z], [0, d, z + wall], [0, 0, z + wall]])} className="o-face-left o-stroke" />
+      <polygon points={quad([[34, 14, z], [62, 14, z], [62, 40, z], [34, 40, z]])} style={{ fill: isoFill("story", "parquet") }} />
+      {/* The DJ's booth against the back wall, the bar along the left one. */}
+      <polygon points={quad([[66, 3, z + 8], [80, 3, z + 8], [80, 9, z + 8], [66, 9, z + 8]])} className="o-night" />
+      <polygon points={quad([[66, 9, z], [80, 9, z], [80, 9, z + 8], [66, 9, z + 8]])} className="o-night o-stroke" />
+      <polygon points={quad([[3, 10, z + 7], [8, 10, z + 7], [8, 42, z + 7], [3, 42, z + 7]])} className="o-wood" />
+      <polygon points={quad([[8, 10, z], [8, 42, z], [8, 42, z + 7], [8, 10, z + 7]])} className="o-wood-side" />
+      {VENUE_TABLES.map(([x, y]) => {
+        const [cx, cy] = at(x, y, z + 4);
+        return (
+          <g key={`${x}-${y}`}>
+            <ellipse cx={cx} cy={cy} rx={8.5} ry={4.8} className="o-white o-table" />
+            <circle cx={cx} cy={cy - 1} r={2.2} className="o-flower" />
+          </g>
+        );
+      })}
+      <rect x={leaderX - 4} y={leaderY - 5} width={8} height={10} className="o-deep" />
+      <line x1={leaderX} y1={leaderY - 5} x2={262} y2={52} className="o-leader" />
+      <rect x={240} y={24} width={60} height={28} rx={14} className="o-deep" />
+      <text x={270} y={43} textAnchor="middle" className="o-tag-text">
         40 A
       </text>
     </>
   );
 }
 
+/** The 2030 Rio Open: a ball on the clay's line, the clay brushed as the Hero world's courts. */
 function Tennis() {
   return (
     <>
       <rect x={0} y={0} width={320} height={200} className="o-clay" />
+      {[-60, -20, 20, 60, 100, 140, 180].map((y) => (
+        <polygon key={y} points={`0,${y + 132} 320,${y + 96} 320,${y + 98} 0,${y + 134}`} className="o-clay-brush" />
+      ))}
       <polygon points="0,132 320,96 320,104 0,140" className="o-white" />
       <circle cx={176} cy={100} r={30} className="o-ball" />
       <path d="M150 86 c14 4 18 20 10 36" className="o-seam" />
@@ -174,7 +216,7 @@ const OBJECTS: Record<StoryObjectId, { label: string; Drawing: () => JSX.Element
   chat: { label: "A phone with chat bubbles spilling over its edges.", Drawing: Chat },
   contract: { label: "A standard contract with two signatures and a sinal paid stamp.", Drawing: Contract },
   cursor: { label: "A cursor clicking Sign.", Drawing: Cursor },
-  venue: { label: "An isometric venue block with a 40 A tag.", Drawing: Venue },
+  venue: { label: "A drawing of a party room: plum carpet, a parquet dance floor, tables, the DJ and the bar, with a 40 A tag on the back wall.", Drawing: Venue },
   tennis: { label: "A tennis ball on a clay court line.", Drawing: Tennis },
   wallet: { label: "A Wallet card with a lock.", Drawing: Wallet },
   globe: { label: "A globe with a line from Rio to Lisbon.", Drawing: Globe },

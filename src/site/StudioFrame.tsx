@@ -22,8 +22,9 @@ import studioRender from "../assets/site/studio-render.webp";
  *
  * The venue is one layer and the overlays another. Overlays are anchored in the venue's metres and drawn
  * through the view's projection. Home's Studio shows a photoreal render (ticket 56) with a perspective
- * projection calibrated on the picture (RENDER below); the massing model and `iso()` stay for How it
- * works and For agents. To move an overlay, move its anchor in RENDER_OVERLAY, never the picture.
+ * projection calibrated on the picture (RENDER below). `iso()`, `Box` and `Drum` stay for How it works' Run map
+ * and the For agents twin, which wear Hero 2.0's materials (ticket 74). To move an overlay, move its anchor in
+ * RENDER_OVERLAY, never the picture.
  */
 
 /** Metres to drawing units, and the isometric projection (x to the lower right, y to the lower left, z up). */
@@ -58,26 +59,6 @@ function place(frame: Frame, project: Projection, x: number, y: number, z = 0): 
 export function at(x: number, y: number, z = 0): CSSProperties {
   return place(VIEW, iso, x, y, z);
 }
-
-/** The room: 26 by 18.4 m, walls on the two far sides, an exit in the left wall, the front open to the view. */
-const ROOM = { width: 26, depth: 18.4 };
-const DANCE = { x0: 8.5, x1: 17.5, y0: 2.4, y1: 9.2 };
-
-const TABLES: [number, number][] = [
-  [4.6, 4.8],
-  [4.6, 8.2],
-  [21.4, 4.8],
-  [21.4, 8.2],
-  [4.6, 11.8],
-  [8.6, 12.2],
-  [12.8, 12.2],
-  [17, 12.2],
-  [21.4, 11.8],
-  [6.6, 15.4],
-  [10.8, 15.6],
-  [15, 15.6],
-  [19.2, 15.4],
-];
 
 type Point = [number, number, number?];
 
@@ -304,22 +285,24 @@ function StudioChecks() {
   );
 }
 
-/* --- The venue: a massing model (paper-white volumes, colour only where it means something) --- */
+/* --- Isometric pieces for the Site's coded drawings (How it works' Run map, the For agents twin) --- */
 
-type Tone = "white" | "floor" | "mist" | "deep" | "night" | "blue" | "pink" | "gold";
+/** A face's colour: the Site's palette plus Hero 2.0's (home.css `.tone-*`, critique F7). */
+type Tone = "white" | "deep" | "slate" | "concrete" | "tree" | "red" | "area";
 
-export function Box({ x0, x1, y0, y1, z0 = 0, z1, tone = "white" }: { x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone }) {
+/** A box; `top` lays a material (isoMaterials.tsx `isoFill`) on its top face. */
+export function Box({ x0, x1, y0, y1, z0 = 0, z1, tone = "white", top }: { x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone; top?: string }) {
   return (
     <g className={`iso-box tone-${tone}`}>
       <polygon className="iso-right" points={pts([x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [x1, y0, z0])} />
       <polygon className="iso-front" points={pts([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0])} />
-      <polygon className="iso-top" points={pts([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1])} />
+      <polygon className="iso-top" points={pts([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1])} style={top ? { fill: top } : undefined} />
     </g>
   );
 }
 
-/** A round table (or the cake): a short upright cylinder. */
-function Drum({ x, y, r, h, z0 = 0, tone = "white" }: { x: number; y: number; r: number; h: number; z0?: number; tone?: Tone }) {
+/** A short upright cylinder: a tree's crown on the Run map. */
+export function Drum({ x, y, r, h, z0 = 0, tone = "white" }: { x: number; y: number; r: number; h: number; z0?: number; tone?: Tone }) {
   const { rx, ry } = isoRadius(r);
   const [cx, top] = iso(x, y, z0 + h);
   const bottom = top + h * S;
@@ -328,46 +311,6 @@ function Drum({ x, y, r, h, z0 = 0, tone = "white" }: { x: number; y: number; r:
       <path className="iso-front" d={`M${cx - rx},${top} V${bottom} A${rx},${ry} 0 0 0 ${cx + rx},${bottom} V${top} Z`} />
       <ellipse className="iso-top" cx={cx} cy={top} rx={rx} ry={ry} />
     </g>
-  );
-}
-
-export function MassingVenue() {
-  const truss = 4.6;
-  return (
-    <svg viewBox={VIEW_BOX}>
-      {/* Ground slab and the two far walls (the left one with Exit 2's doorway). */}
-      <Box x0={0} x1={ROOM.width} y0={0} y1={ROOM.depth} z0={-0.4} z1={0} tone="floor" />
-      <Box x0={-0.3} x1={0} y0={-0.3} y1={13} z1={3.6} />
-      <Box x0={-0.3} x1={0} y0={15.4} y1={ROOM.depth} z1={3.6} />
-      <Box x0={0} x1={ROOM.width} y0={-0.3} y1={0} z1={3.6} />
-
-      {/* Dance floor, DJ booth, speakers and the light truss. */}
-      <Box {...DANCE} z1={0.08} tone="mist" />
-      <Box x0={15.6} x1={16.6} y0={0.4} y1={1.4} z1={2.2} tone="night" />
-      <Box x0={9.4} x1={10.4} y0={0.4} y1={1.4} z1={2.2} tone="night" />
-      <Box x0={11} x1={15} y0={0.5} y1={1.6} z1={1.1} tone="deep" />
-      <Box x0={8.6} x1={8.85} y0={2.5} y1={2.75} z1={truss} />
-      <Box x0={17.15} x1={17.4} y0={2.5} y1={2.75} z1={truss} />
-      <Box x0={8.6} x1={17.4} y0={2.5} y1={2.75} z0={truss - 0.3} z1={truss} />
-      {[10, 11.75, 13.5, 15.25].map((x) => (
-        <Box key={x} x0={x - 0.2} x1={x + 0.2} y0={2.45} y1={2.8} z0={truss - 0.75} z1={truss - 0.3} tone="blue" />
-      ))}
-
-      {/* Buffet along the left, the cake by the dance floor, the bar along the right. */}
-      <Box x0={0.8} x1={1.9} y0={3.5} y1={10.5} z1={0.9} />
-      <Drum x={7.2} y={3.4} r={0.7} h={0.8} />
-      <Drum x={7.2} y={3.4} r={0.42} h={0.35} z0={0.8} tone="pink" />
-      <Drum x={7.2} y={3.4} r={0.26} h={0.3} z0={1.15} tone="gold" />
-      <Box x0={24.2} x1={25.3} y0={3} y1={11} z1={1.1} />
-
-      {/* Round tables, nearest the dance floor first, each with a pink centrepiece. */}
-      {TABLES.map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <Drum x={x} y={y} r={1} h={0.75} />
-          <Drum x={x} y={y} r={0.22} h={0.3} z0={0.75} tone="pink" />
-        </g>
-      ))}
-    </svg>
   );
 }
 

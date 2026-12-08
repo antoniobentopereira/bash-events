@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Band, ClosingActions, TakeTourLink } from "./blocks";
 import { StoryObject, type StoryObjectId } from "./StoryObjects";
@@ -83,7 +84,12 @@ const FACTS: { figure: string; word?: boolean; text: string; source: SourceId }[
 
 type Tag = "Product" | "Market" | "Money" | "Event" | "People";
 
-type Milestone = { month: string; tag: Tag; text: string; object?: StoryObjectId };
+/**
+ * A milestone. The seven with an `object` are the big moments (the ★ lines); `lead` keeps one line in view in a
+ * year that has none, so the arc reads without opening anything. The rest fold under "N more in <year>"
+ * (critique F27).
+ */
+type Milestone = { month: string; tag: Tag; text: string; object?: StoryObjectId; lead?: boolean };
 
 /** The timeline, January 2027 to March 2035 (41 milestones; the ★ lines carry an object). */
 const TIMELINE: { year: number; milestones: Milestone[] }[] = [
@@ -145,7 +151,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
     year: 2032,
     milestones: [
       { month: "Mar", tag: "Product", text: "The shared gear pool: suppliers rent each other's generators, tents and staging." },
-      { month: "Jul", tag: "Product", text: "Permits on Bash: the event file goes straight to city hall and the fire department." },
+      { month: "Jul", tag: "Product", text: "Permits on Bash: the event file goes straight to city hall and the fire department.", lead: true },
       { month: "Oct", tag: "Market", text: "Bogotá and Mexico City open; R$ 2 billion booked in the year." },
     ],
   },
@@ -154,13 +160,13 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
     milestones: [
       { month: "Feb", tag: "Event", text: "An ATP Challenger in Florianópolis runs on Bash: courts, stands, food court and 600 crew." },
       { month: "Jun", tag: "Product", text: "Event memory: every event remembers what worked, for next time." },
-      { month: "Nov", tag: "People", text: "The 1,000th Guardian." },
+      { month: "Nov", tag: "People", text: "The 1,000th Guardian.", lead: true },
     ],
   },
   {
     year: 2034,
     milestones: [
-      { month: "Mar", tag: "Market", text: "Agents make more than half of all bookings." },
+      { month: "Mar", tag: "Market", text: "Agents make more than half of all bookings.", lead: true },
       { month: "Jul", tag: "Product", text: "The requirements graph: every supplier checked against the others and the venue before anyone signs." },
       { month: "Dec", tag: "Money", text: "R$ 8 billion booked in the year." },
     ],
@@ -225,6 +231,7 @@ export function OurStory() {
             spreadsheet, deposits sent by Pix on trust and nobody to call when the generator failed at 11 pm. Agents
             could already plan anything in seconds. They had nowhere to make it real.
           </p>
+          <PhoneChat2027 />
         </div>
       </section>
 
@@ -233,6 +240,47 @@ export function OurStory() {
       <BecameBand />
       <PrinciplesBand />
     </>
+  );
+}
+
+/**
+ * The hero's object (critique F26): a 2027 organiser's phone, one group chat with the suppliers: a quote as a
+ * PDF, a haggle, a sinal sent by Pix on trust, and the generator at 23:04 with nobody to call. A generic chat in
+ * Bash's own colours, no real app's look.
+ */
+const CHAT_2027: { from?: string; text: string; file?: string; time: string }[] = [
+  { from: "Buffet", text: "Quote attached. Valid until Friday.", file: "orcamento_v3.pdf", time: "14:02" },
+  { text: "Can you do R$ 95 a head?", time: "14:10" },
+  { from: "DJ", text: "Send the sinal by Pix today to hold the date.", time: "16:41" },
+  { text: "Sent. Receipt below.", file: "comprovante_pix.jpg", time: "16:45" },
+  { from: "Venue", text: "The generator's down. Who do we call?", time: "23:04" },
+];
+
+function PhoneChat2027() {
+  return (
+    <figure
+      className="story-phone"
+      role="img"
+      aria-label="A phone in 2027: one group chat for a party's nine suppliers. The buffet sends a quote as a PDF, the organiser haggles, the DJ asks for the sinal by Pix, the organiser sends a receipt, and at 23:04 the venue writes: the generator's down, who do we call? 47 messages unread."
+    >
+      <div className="story-phone-screen" aria-hidden="true">
+        <p className="story-phone-head">
+          <strong>Festa 15 anos · suppliers</strong>
+          <span>9 suppliers, 1 organiser</span>
+        </p>
+        <ol className="story-chat">
+          {CHAT_2027.map((message) => (
+            <li key={message.time} className={message.from ? "story-chat-in" : "story-chat-out"}>
+              {message.from && <span className="story-chat-from">{message.from}</span>}
+              {message.text}
+              {message.file && <span className="story-chat-file">{message.file}</span>}
+              <span className="story-chat-time">{message.time}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="story-phone-unread">47 unread</p>
+      </div>
+    </figure>
   );
 }
 
@@ -274,39 +322,61 @@ function EvidenceBand() {
   );
 }
 
-/** January 2027 to 2035: each year sticks beside its milestones while they scroll by. */
+/**
+ * January 2027 to 2035: each year sticks beside its milestones while they scroll by. A year shows its big moments
+ * (or its lead line) and folds the rest under "N more in <year>"; opened, they take their places in date order.
+ */
 function TimelineBand() {
   return (
     <Band tone="mist" className="band-timeline" title="From one room in Barra to 32 cities.">
       <div className="timeline">
         {TIMELINE.map(({ year, milestones }) => (
-          <section key={year} className="timeline-year" aria-labelledby={`year-${year}`}>
-            <h3 id={`year-${year}`} className="timeline-year-label">
-              {year}
-            </h3>
-            <ol className="milestones">
-              {milestones.map((milestone) => (
-                <li
-                  key={milestone.month}
-                  className={milestone.object ? "milestone milestone-big" : "milestone"}
-                >
-                  <span className="milestone-month">
-                    <span className="visually-hidden">{year} </span>
-                    {milestone.month}
-                  </span>
-                  <span className="milestone-tag">{milestone.tag}</span>
-                  <p className="milestone-text">
-                    {milestone.object && <span className="visually-hidden">Big moment: </span>}
-                    {milestone.text}
-                  </p>
-                  {milestone.object && <StoryObject id={milestone.object} />}
-                </li>
-              ))}
-            </ol>
-          </section>
+          <TimelineYear key={year} year={year} milestones={milestones} />
         ))}
       </div>
     </Band>
+  );
+}
+
+const inView = (milestone: Milestone) => Boolean(milestone.object || milestone.lead);
+
+function TimelineYear({ year, milestones }: { year: number; milestones: Milestone[] }) {
+  const [open, setOpen] = useState(false);
+  const folded = milestones.filter((milestone) => !inView(milestone)).length;
+  const listId = `milestones-${year}`;
+  return (
+    <section className="timeline-year" aria-labelledby={`year-${year}`}>
+      <h3 id={`year-${year}`} className="timeline-year-label">
+        {year}
+      </h3>
+      <div className="timeline-year-body">
+        <ol id={listId} className="milestones">
+          {milestones.map((milestone) => (
+            <li
+              key={milestone.month}
+              className={milestone.object ? "milestone milestone-big" : "milestone"}
+              hidden={!open && !inView(milestone)}
+            >
+              <span className="milestone-month">
+                <span className="visually-hidden">{year} </span>
+                {milestone.month}
+              </span>
+              <span className="milestone-tag">{milestone.tag}</span>
+              <p className="milestone-text">
+                {milestone.object && <span className="visually-hidden">Big moment: </span>}
+                {milestone.text}
+              </p>
+              {milestone.object && <StoryObject id={milestone.object} />}
+            </li>
+          ))}
+        </ol>
+        {folded > 0 && (
+          <button type="button" className="timeline-more" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+            {open ? `Fewer in ${year}` : `${folded} more in ${year}`}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 

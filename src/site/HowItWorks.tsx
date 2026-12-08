@@ -160,13 +160,18 @@ export function HowItWorks() {
   );
 }
 
-/** The 12 steps of an event, grouped under the five Event phases: the map of the page. */
+/**
+ * The 12 steps of an event, grouped under the five Event phases: the map of the page. From 60rem it is the hero's
+ * object, a rail of the five phases in the right half (critique F26); each phase's name goes to its band.
+ */
 function StepsByPhase() {
   return (
     <ol className="how-steps" aria-label={`The ${STEP_COUNT} steps of an event, by phase`}>
       {PHASES.map((phase, i) => (
         <li key={phase.id} className="how-steps-phase" style={{ flexGrow: phase.steps.length }}>
-          <span className="how-steps-name">{phase.name}</span>
+          <button type="button" className="how-steps-name" onClick={() => goToBandTitle(`#${phase.id}`)}>
+            {phase.name}
+          </button>
           <ol className="how-steps-steps" start={FIRST_STEP[i]}>
             {phase.steps.map((step, j) => (
               <li key={step}>

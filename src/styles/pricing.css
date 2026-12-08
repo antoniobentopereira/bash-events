@@ -218,6 +218,30 @@
   border-radius: var(--radius-input);
 }
 
+/* A segment's own label, inside it (Ana's statement): white on night blue and magenta. */
+.split-bar > span:has(.split-inline) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.split-inline {
+  padding-inline: var(--space-3);
+  overflow: hidden;
+  color: var(--white);
+  font-size: var(--s-text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+/* On phones Bash's share is too narrow for its word: the row under it, with its swatch, names it. */
+@media (max-width: 35.99rem) {
+  .split-bash .split-inline {
+    display: none;
+  }
+}
+
 .split-supplier {
   background: var(--night-blue);
 }

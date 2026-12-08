@@ -289,6 +289,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
   - Suppliers received: **R$ 109.040**
   - Commission suppliers paid Bash: **R$ 13.460** (10% from the verified venue and buffet, 12% from the rest)
   - Her Guardian: **named**, because the event is above R$ 50.000
+- **Bar labels** (inside the split bar, ticket 74): 12 suppliers · R$ 109.040 · Bash
 - **Line:** Bash's R$ 13.460 commission pays for Juliana, Ana's named Guardian, the ops centre on the night and the protection on every payment.
 - **Button:** Take the tour of Ana's party
 
@@ -320,6 +321,14 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 
 - **Title:** Events were the last thing still built on trust and WhatsApp.
 - **Body:** In 2027, a 300-person party in Rio meant three to five quotes for each of nine suppliers, a budget in a spreadsheet, deposits sent by Pix on trust and nobody to call when the generator failed at 11 pm. Agents could already plan anything in seconds. They had nowhere to make it real.
+- **The 2027 phone** (the hero's object, ticket 74; a group chat, no real app's look):
+  - Head: Festa 15 anos · suppliers / 9 suppliers, 1 organiser
+  - Buffet: Quote attached. Valid until Friday. *(file: orcamento_v3.pdf)* 14:02
+  - Organiser: Can you do R$ 95 a head? 14:10
+  - DJ: Send the sinal by Pix today to hold the date. 16:41
+  - Organiser: Sent. Receipt below. *(file: comprovante_pix.jpg)* 16:45
+  - Venue: The generator's down. Who do we call? 23:04
+  - 47 unread
 - **Evidence (cited):**
   - Brazilians were expected to spend R$ 141.1 billion on events in 2025. (Abrape, 2025)
   - 62% of corporate requests went to one of the first three venues to reply, not the best one. (Cvent)
@@ -336,6 +345,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - **Title:** From one room in Barra to 32 cities.
 - **Tags:** Product · Market · Money · Event · People
 - ★ marks a big moment, with the coded object that symbolises it.
+- Each year shows its ★ lines (or, in 2032 to 2034, one lead line: Jul 2032 permits, Nov 2033 the 1,000th Guardian, Mar 2034 agents above half); the rest fold under **"N more in 2030"**, which reads **"Fewer in 2030"** once opened (ticket 74).
 
 **2027**
 1. ★ **Jan 2027 · People** · Bash starts in a rented room in Barra da Tijuca with one question: why does a party still run on chats? *Object: a phone with chat bubbles spilling over its edges.*

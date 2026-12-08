@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, CheckCircle2, Clock3, Info, RotateCcw } from "lucide-react";
 import { Band, ClosingActions, ComingSoonNote, TakeTourLink, VisualCard, goToBandTitle, useReveal } from "./blocks";
 import { Box, VIEW_BOX, at } from "./StudioFrame";
+import { IsoMaterials, isoFill } from "./isoMaterials";
 
 /*
  * For agents (ticket 55, stage 6). Words from docs/site-copy.md, "5. For agents"; styles in src/styles/agents.css.
@@ -381,13 +382,15 @@ function TwinVisual() {
           aria-label="An isometric drawing of the Salão Grande: 24 by 14 metres, a 6.2 metre ceiling, three 63 amp circuits on the back wall, four exits and a standing area for 320."
         >
           <svg viewBox={VIEW_BOX} aria-hidden="true">
-            <Box x0={0} x1={HALL.width} y0={0} y1={HALL.depth} z0={-0.4} z1={0} tone="floor" />
-            <Box x0={2} x1={22} y0={4} y1={12.6} z1={0.04} tone="mist" />
+            <IsoMaterials prefix="twin" unit={20} use={["grass", "parquet", "carpet"]} />
+            <Box x0={-2.2} x1={HALL.width + 2.2} y0={-2.2} y1={HALL.depth + 2.2} z0={-0.7} z1={-0.4} tone="white" top={isoFill("twin", "grass")} />
+            <Box x0={0} x1={HALL.width} y0={0} y1={HALL.depth} z0={-0.4} z1={0} tone="white" top={isoFill("twin", "parquet")} />
+            <Box x0={2} x1={22} y0={4} y1={12.6} z1={0.04} tone="area" />
             <Box x0={-0.3} x1={0} y0={-0.3} y1={9} z1={HALL.wall} />
             <Box x0={-0.3} x1={0} y0={11} y1={HALL.depth} z1={HALL.wall} />
             <Box x0={0} x1={18} y0={-0.3} y1={0} z1={HALL.wall} />
             <Box x0={20} x1={HALL.width} y0={-0.3} y1={0} z1={HALL.wall} />
-            <Box x0={8} x1={16} y0={0.3} y1={3} z1={0.6} />
+            <Box x0={8} x1={16} y0={0.3} y1={3} z1={0.6} top={isoFill("twin", "carpet")} />
             {CIRCUITS.map((x) => (
               <Box key={x} x0={x - 0.4} x1={x + 0.4} y0={0} y1={0.3} z0={0.9} z1={1.7} tone="deep" />
             ))}

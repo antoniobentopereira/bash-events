@@ -1042,16 +1042,9 @@
 }
 
 /*
- * The massing model: one matte colour per part, the side faces a step and two darker. Colours as the
- * Platform's 3D Studio (DESIGN.md): the floor a step greyer than paper, the decoration in the party's
- * blush and gold.
+ * The Site's isometric boxes (How it works' Run map, the For agents twin; `Box` and `Drum` in StudioFrame.tsx):
+ * one matte colour per part, the side faces a step and two darker.
  */
-.site-studio-visual {
-  --model-floor: #eef2f8;
-  --model-blush: #e3aeb0;
-  --model-gold: #c9a45c;
-}
-
 .iso-box {
   --c: var(--white);
   stroke: var(--grey-300);
@@ -1071,37 +1064,49 @@
   fill: color-mix(in srgb, var(--c) 82%, var(--night-blue));
 }
 
-.tone-floor {
-  --c: var(--model-floor);
-}
 
-.tone-mist {
-  --c: var(--mist);
-}
 
 .tone-deep {
   --c: var(--deep-blue);
   stroke: var(--deep-blue);
 }
 
-.tone-night {
-  --c: var(--night-blue);
-  stroke: var(--night-blue);
+
+
+
+
+/* Hero 2.0's colours for the Site's other drawings (ticket 74, critique F7; hero-world.css has the palette). */
+.tone-slate {
+  --c: var(--hw-slate);
+  stroke: var(--hw-slate);
 }
 
-.tone-blue {
-  --c: var(--world-blue);
-  stroke: var(--world-blue);
+.tone-concrete {
+  --c: var(--hw-concrete);
+  stroke: var(--hw-concrete);
 }
 
-.tone-pink {
-  --c: var(--model-blush);
-  stroke: color-mix(in srgb, var(--model-blush) 85%, var(--night-blue));
+.tone-tree {
+  --c: var(--hw-tree-light);
+  stroke: var(--hw-tree);
 }
 
-.tone-gold {
-  --c: var(--model-gold);
-  stroke: color-mix(in srgb, var(--model-gold) 85%, var(--night-blue));
+.tone-tree .iso-front {
+  fill: var(--hw-tree);
+}
+
+.tone-red {
+  --c: var(--bash-red);
+  stroke: var(--hw-seat-back);
+}
+
+/* A data overlay on a floor (the twin's standing area): a dashed white outline, the material under it shows. */
+.tone-area {
+  --c: var(--white);
+  stroke: var(--white);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  fill-opacity: 0.16;
 }
 
 /* Overlays. Sound coverage: four stepped contours, loudest (pink) at the dance floor, quietest (teal). */
