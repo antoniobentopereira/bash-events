@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human (built; waiting for Antonio to review the 2.0 look)
+**Status:** done
 
 - [x] Tennis scene's solid phase is a detailed diorama: court surface and lines, net, grandstand seat rows, striped food stalls with menu boards, banners, gates; richer palette
 - [x] Rally moment: two player dots with micro rackets and a ball; grandstand dots follow the ball; queues at the stalls
@@ -19,7 +19,7 @@
 - [x] Three.js decision made by eye and recorded (ADR 0003 amended if used, within the budget, loaded after the hero text)
 - [x] Off-screen and hidden-tab pause still work; GSAP and any 3D load only with the Site Home
 - [x] `npm run build` and existing tests pass; checked in headless Chrome at 1440 and 390
-- [ ] Antonio reviewed the 2.0 look
+- [x] Antonio reviewed the 2.0 look (approved 2026-12-08)
 
 ## Comment (2026-12-08, implementation)
 
