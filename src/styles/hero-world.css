@@ -1,7 +1,8 @@
 /*
  * The Hero world (stage 7) inside the Site Home hero's `.hero-world` slot (site.css places the slot).
- * Blueprint lines while the swarm builds, the 3D Studio's massing-model volumes once the Guardian ticks,
- * a canvas on top for the cursors, the brief and the crowd, and a small mist caption at the world's top right.
+ * Blueprint lines while the swarm builds, the finished scene once the Guardian ticks (Hero 2.0's diorama for the
+ * scenes redrawn so far, the stage 7 massing model for the others), a canvas on top for the cursors, the brief,
+ * the crowd and the moment, and a small mist caption with the pause button at the world's top right.
  * DESIGN.md "Hero world" records it.
  */
 .hero-world {
@@ -11,8 +12,24 @@
   /* The wedding's garden: a pale sage lawn and deeper hedges (not teal, the suppliers Agent's colour). */
   --hw-lawn: #e5ebdf;
   --hw-hedge: #b8c7ad;
-  /* The tennis open's clay courts: a muted terracotta, apart from the crowd's peach dots. */
-  --hw-clay: #c98f74;
+  /*
+   * Hero 2.0's richer palette (stage 8): still Bash's own (its reds, blues, yellow and teal), deeper than the
+   * stage 7 pastels so the finished scene reads as a night out. Materials (materials.tsx) and props use these.
+   */
+  --hw-clay: #c4623c;
+  --hw-clay-brush: #cf7048;
+  --hw-grass: #2b6a4f;
+  --hw-grass-mown: #32795a;
+  --hw-stone: #d9d0c0;
+  --hw-stone-joint: #bdb29f;
+  --hw-concrete: #8794b4;
+  --hw-seat: var(--bash-red);
+  --hw-seat-back: #9a1230;
+  --hw-wood: #a8714a;
+  --hw-window: #ffd88a;
+  --hw-tree: #22573f;
+  --hw-tree-light: #3a7f59;
+  --hw-trunk: #6b4a33;
 }
 
 /* Wireframe: fine mist lines that draw in (pathLength 1, so a dash of 1 is the whole line). */
@@ -83,6 +100,92 @@
   --c: var(--hw-clay);
 }
 
+.hw-tone-red {
+  --c: var(--bash-red);
+}
+
+.hw-tone-yellow {
+  --c: var(--yellow);
+}
+
+.hw-tone-teal {
+  --c: var(--teal);
+}
+
+.hw-tone-stone {
+  --c: var(--hw-stone);
+}
+
+.hw-tone-wood {
+  --c: var(--hw-wood);
+}
+
+.hw-tone-grass {
+  --c: var(--hw-grass);
+}
+
+.hw-tone-concrete {
+  --c: var(--hw-concrete);
+}
+
+/* Hero 2.0 props (ScenePieces.tsx): boards, banners, lit windows, poles, trees. */
+.hw-board-face {
+  fill: var(--night-blue);
+  stroke: var(--mist);
+  stroke-opacity: 0.5;
+  stroke-width: 0.6;
+}
+
+.hw-board-title,
+.hw-board-text {
+  stroke-linecap: round;
+}
+
+.hw-board-title {
+  stroke: var(--yellow);
+  stroke-width: 1.4;
+}
+
+.hw-board-text {
+  stroke: var(--mist);
+  stroke-opacity: 0.85;
+  stroke-width: 0.9;
+}
+
+.hw-banner-stripe {
+  fill: var(--white);
+  fill-opacity: 0.85;
+  stroke: none;
+}
+
+.hw-windows polygon {
+  fill: var(--hw-window);
+}
+
+.hw-pole {
+  stroke: color-mix(in srgb, var(--mist) 70%, var(--night-blue));
+  stroke-width: 1;
+}
+
+.hw-trunk {
+  stroke: var(--hw-trunk);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.hw-tree-shade {
+  fill: var(--night-blue);
+  fill-opacity: 0.28;
+}
+
+.hw-crown {
+  fill: var(--hw-tree);
+}
+
+.hw-crown-light {
+  fill: var(--hw-tree-light);
+}
+
 /* The canvas sits exactly over the SVG; neither takes the pointer, so the hero copy stays clickable. */
 .hw-canvas {
   position: absolute;
@@ -104,11 +207,49 @@
   position: absolute;
   top: 0;
   right: calc(var(--hw-bleed) + var(--site-gutter));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   text-align: right;
   color: var(--mist);
   font-size: var(--s-text-sm);
   line-height: 1.35;
   pointer-events: none;
+}
+
+/*
+ * Pause / play (critique F3, WCAG 2.2.2): a small outlined circle after the caption's words, the one part of the
+ * world that takes the pointer. 32px across; its hit area reaches 6px further (the ::after), 44px in all.
+ */
+.hw-pause {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--demo-border-on-dark);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mist);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.hw-pause svg {
+  fill: currentColor;
+}
+
+.hw-pause::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.hw-pause:hover:not(:disabled) {
+  background: var(--wash-on-dark);
+  color: var(--white);
 }
 
 .hw-caption p {

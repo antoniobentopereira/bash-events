@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { Pause, Play } from "lucide-react";
 import { HeroStage, STAGE } from "../HeroStage";
 import { cursorAt, planBuild, type PlanLine, type Point } from "./buildPlan";
 import { drawWorld, makeCrowd, readPalette, type View, type WorldState } from "./draw";
@@ -16,9 +17,16 @@ import { ScenePieces } from "./ScenePieces";
  * timeline drives both (ADR 0003). Loaded only with the Site Home (lazy in Home.tsx), so GSAP stays out
  * of the Platform and the other pages.
  *
- * Pauses while the hero is off screen or the tab is hidden. Reduced motion: the first scene finished, still.
+ * Hero 2.0 (stage 8): the finished scene is a diorama (materials and props in ScenePieces) and plays its
+ * signature moment on the canvas (moment.ts) for about 4 s more before it clears.
+ *
+ * Pauses while the hero is off screen, the tab is hidden, or the visitor pressed the pause button by the caption
+ * (critique F3; remembered while the page is open). Reduced motion: the first scene finished, still, no button.
  * Phones: half the swarm and half the crowd.
  */
+
+/** The visitor's pause, kept across visits to Home while the page is open (the world remounts each time). */
+let pausedByVisitor = false;
 
 /** The brief and the build, in seconds from the start of the cycle. */
 const T = {
@@ -30,14 +38,17 @@ const T = {
   /** About when the first lines are drawn: the brief card fades from here. */
   build: 1.85,
   crowdFor: 1.7,
-  // Shortened in ticket 61 (critique F8) from 2 s; with the crowd's last steps, the finished scene still holds
-  // about 2 s, as Antonio's feel review asked (ticket 58).
-  hold: 1.6,
+  // Ticket 61 (critique F8) had 1.6 s; Hero 2.0 gives the finished event about 3 s more to play out its moment
+  // (scenes about 17 s, stage 8 decisions).
+  hold: 4.6,
+  /** The signature moment fades in over this as the crowd starts, and out as the scene clears. */
+  momentFade: 0.6,
 };
 
 /**
  * The beats after the build, timed from when the swarm's last line is drawn (`buildFor` s after it comes in, see
- * BUILD). A cycle is about 12 to 13 s.
+ * BUILD). A cycle is about 16 to 17 s. The Guardian's line ("Checked by ...") stays up 2.6 s before "Confirmed"
+ * takes its place, so it can be read (critique F2: at least about 2.2 s).
  */
 function cycle(buildFor: number) {
   const built = T.swarmIn + buildFor;
@@ -47,7 +58,18 @@ function cycle(buildFor: number) {
   const clear = crowd + T.crowdFor + T.hold;
   // The clear takes 1.3 s: the scene fades back to wireframe and away while the camera moves (CAMERA).
   const ring = press + SOLID.ringAfterPress;
-  return { built, guardianIn, press, ring, solid: ring + SOLID.afterRing, confirmed: guardianIn + 1.35, crowd, clear, end: clear + 1.3 };
+  return {
+    built,
+    guardianIn,
+    press,
+    ring,
+    solid: ring + SOLID.afterRing,
+    guardianOut: guardianIn + 1.55,
+    confirmed: guardianIn + 2.6,
+    crowd,
+    clear,
+    end: clear + 1.3,
+  };
 }
 
 /**
@@ -108,6 +130,17 @@ const CAMERA = { pull: 1.1, fadeOut: 0.5, fadeIn: 0.6 };
 export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState(pausedByVisitor);
+  const [moving, setMoving] = useState(false);
+  // The world's run / stop check, set by the effect below, so the button can ask for it.
+  const updateRef = useRef<() => void>(undefined);
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    pausedByVisitor = paused;
+    updateRef.current?.();
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -119,7 +152,9 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     const ctx = canvas?.getContext("2d");
     const eventLine = caption?.querySelector<HTMLParagraphElement>(".hw-event");
     const beat = caption?.querySelector<HTMLParagraphElement>(".hw-beat");
-    if (!canvas || !caption || !eventLine || !beat || !root || !svg || !grid || !fineGrid || !ctx) return;
+    // The caption's words fade between beats; the pause button beside them stays put.
+    const captionText = caption?.querySelector<HTMLDivElement>(".hw-caption-text");
+    if (!canvas || !caption || !captionText || !eventLine || !beat || !root || !svg || !grid || !fineGrid || !ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(max-width: 59.99rem)").matches;
@@ -138,15 +173,15 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     const setCaption = (event: string, text: string, instant = false) => {
       fade?.kill();
       // A new scene, or a caption that faded out whole as the last scene cleared (see `clearCaption`).
-      const newScene = eventLine.textContent !== event || Number(gsap.getProperty(caption, "opacity")) < 1;
+      const newScene = eventLine.textContent !== event || Number(gsap.getProperty(captionText, "opacity")) < 1;
       if (instant || (!newScene && beat.textContent === text)) {
         eventLine.textContent = event;
         beat.textContent = text;
-        gsap.set([caption, beat], { opacity: 1, y: 0 });
+        gsap.set([captionText, beat], { opacity: 1, y: 0 });
         return;
       }
       // A new scene fades the whole caption; its fade (0.65 s) ends long before the next beat line (1.6 s).
-      const target = newScene ? caption : beat;
+      const target = newScene ? captionText : beat;
       fade = gsap
         .timeline()
         .to(target, { opacity: 0, y: -4, duration: newScene ? 0.3 : 0.18, ease: "power1.in" })
@@ -163,7 +198,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     // when the loop repeats, flashing the old caption back.
     const clearCaption = (whole: boolean) => {
       fade?.kill();
-      fade = gsap.timeline().to(whole ? caption : beat, { opacity: 0, duration: 0.4, ease: "power1.in" });
+      fade = gsap.timeline().to(whole ? captionText : beat, { opacity: 0, duration: 0.4, ease: "power1.in" });
     };
 
     const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "power2.inOut" } });
@@ -215,6 +250,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
         swarm: { opacity: 0 },
         guardian: { x: 0, y: 0, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: 0 },
         crowd: { t: 0, opacity: 0 },
+        moment: { t: 0, opacity: 0 },
       };
 
       // Reset at the start of the loop: an empty floor, every line undrawn and hidden (a dash at offset 1 still
@@ -228,6 +264,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
         .set(state.swarm, { opacity: 0 }, start)
         .set(state.guardian, { x: tickX + 240, y: tickY - 200, opacity: 0, press: 0, tick: 0, badge: 0, ring: 0, reach: farthest + SOLID.reachPast }, start)
         .set(state.crowd, { t: 0, opacity: 1 }, start)
+        .set(state.moment, { opacity: 0 }, start)
         .call(() => setCaption(scene.event, scene.beats.brief), [], start + 0.01);
 
       // Brief: the Agents carry the card in from the upper left (each by a corner, see HOLDS), then it settles
@@ -274,13 +311,18 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
           at + SOLID.wireAfter,
         );
       });
-      tl.call(() => setCaption(scene.event, scene.beats.confirmed), [], start + C.confirmed)
-        .to(state.guardian, { x: "+=180", y: "-=160", opacity: 0, badge: 0, duration: 0.7, ease: "power2.in" }, start + C.confirmed + 0.2);
+      tl.to(state.guardian, { x: "+=180", y: "-=160", opacity: 0, badge: 0, duration: 0.7, ease: "power2.in" }, start + C.guardianOut).call(
+        () => setCaption(scene.event, scene.beats.confirmed),
+        [],
+        start + C.confirmed,
+      );
 
       // Crowd: the dots come in through the gates and fill the floor; hold; then the scene clears (the solids far
       // pieces first) and the caption's beat line fades.
       tl.to(state.crowd, { t: 1, duration: T.crowdFor, ease: "none" }, start + C.crowd)
+        .to(state.moment, { opacity: 1, duration: T.momentFade, ease: "none" }, start + C.crowd)
         .to(state.crowd, { opacity: 0, duration: 0.5, ease: "none" }, start + C.clear)
+        .to(state.moment, { opacity: 0, duration: 0.5, ease: "none" }, start + C.clear)
         .to(wires, { opacity: 1, duration: 0.4, ease: "none" }, start + C.clear)
         .call(() => clearCaption(index === scenes.length - 1), [], start + C.clear);
       pieces.forEach((piece, i) => {
@@ -324,6 +366,8 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       // The swarm's cursors, from the plan at the timeline's time (they move only while it plays).
       const t = tl.time() - w.start - T.swarmIn;
       swarm.forEach((c, i) => Object.assign(c, cursorAt(w.plan, w.lines, i, w.homes[i], t)));
+      // The moment runs on the timeline's clock too, so it stops with the world.
+      w.state.moment.t = tl.time() - w.start - w.C.crowd;
       drawWorld(view, colours, w.scene, w.state, swarm, w.dots, clock, w.scene.floor / camera.floor);
     };
     const resize = () => {
@@ -359,7 +403,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     let onScreen = false;
     let running = false;
     const update = () => {
-      const run = onScreen && document.visibilityState === "visible";
+      const run = onScreen && document.visibilityState === "visible" && !pausedRef.current;
       if (run === running) return;
       running = run;
       if (run) {
@@ -378,8 +422,13 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
     });
     seen.observe(root);
     document.addEventListener("visibilitychange", update);
+    updateRef.current = update;
+    setMoving(true);
+    // In development only: the timeline, so a scene can be looked at in headless Chrome (`__heroWorld.seek(t)`).
+    if (import.meta.env.DEV) Object.assign(window, { __heroWorld: { tl, starts: worlds.map((w) => w.start) } });
 
     return () => {
+      updateRef.current = undefined;
       seen.disconnect();
       sizes.disconnect();
       document.removeEventListener("visibilitychange", update);
@@ -398,10 +447,22 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
           <ScenePieces key={scene.event} scene={scene} index={i} />
         ))}
       </HeroStage>
-      <canvas ref={canvasRef} className="hw-canvas" />
+      <canvas ref={canvasRef} className="hw-canvas" aria-hidden="true" />
       <div className="hw-caption" ref={captionRef}>
-        <p className="hw-event">{scenes[0].event}</p>
-        <p className="hw-beat">{scenes[0].beats.brief}</p>
+        <div className="hw-caption-text" aria-hidden="true">
+          <p className="hw-event">{scenes[0].event}</p>
+          <p className="hw-beat">{scenes[0].beats.brief}</p>
+        </div>
+        {moving && (
+          <button
+            type="button"
+            className="hw-pause"
+            aria-label={paused ? "Play the hero animation" : "Pause the hero animation"}
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+          </button>
+        )}
       </div>
     </>
   );

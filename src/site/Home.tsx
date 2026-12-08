@@ -22,7 +22,8 @@ export function SiteHome() {
   return (
     <>
       <section className="site-hero">
-        <div className="hero-world" aria-hidden="true">
+        {/* The picture is decorative (its parts are aria-hidden); only the Hero world's pause button is announced. */}
+        <div className="hero-world">
           <Suspense fallback={<HeroStage />}>
             <HeroWorld />
           </Suspense>

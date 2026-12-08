@@ -1,10 +1,11 @@
 import { STAGE } from "../HeroStage";
 import type { Point } from "./buildPlan";
-import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Scene } from "./scene";
+import { queueAt, RALLY, rallyAt } from "./moment";
+import { FLOOR_CENTRE, FLOOR_TOP, floorUnit, project, type AgentRole, type Rally, type Scene } from "./scene";
 
 /*
  * The Hero world's canvas layer: the cursors (the organiser's Agents, the Bash swarm, the Guardian), the brief
- * card and the crowd dots. The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
+ * card, the crowd dots and the scene's signature moment (Hero 2.0: the rally, the queues). The GSAP timeline only moves the numbers in `WorldState`; `drawWorld` paints them
  * every frame. Positions are in the stage's SVG units, so the canvas lines up with the SVG under it; cursors
  * and their labels are drawn at a fixed size in CSS pixels, whatever the world's scale.
  */
@@ -27,6 +28,8 @@ export type WorldState = {
   guardian: Cursor & { tick: number; badge: number; ring: number; reach: number };
   /** The crowd: 0 before the first dot moves, 1 when the last one has found its spot. */
   crowd: { t: number; opacity: number };
+  /** The signature moment: seconds since it began (set every frame from the timeline) and its opacity. */
+  moment: { t: number; opacity: number };
 };
 
 
@@ -38,6 +41,8 @@ export type Dot = {
   rise: number;
   colour: number; // index into the palette's crowd colours
   phase: number;
+  /** Once seated it follows the moment's ball along this axis (a grandstand spectator), a beat behind. */
+  watches?: "x" | "y";
 };
 
 /** The world's colours, read from the design tokens (a canvas cannot use CSS variables). */
@@ -51,6 +56,8 @@ export type Palette = {
   mist: string;
   /** The crowd's dots: never the cursors' colours. */
   crowd: string[];
+  /** The rally's ball (tennis yellow); its players are paper dots with night blue rackets. */
+  ball: string;
   font: string;
 };
 
@@ -66,6 +73,7 @@ export function readPalette(el: Element): Palette {
     paper: token("paper"),
     mist: token("mist"),
     crowd: ["pink", "peach", "world-blue", "magenta", "violet", "deep-blue"].map(token),
+    ball: token("yellow"),
     font: `500 12px ${token("font-text")}`,
   };
 }
@@ -117,6 +125,7 @@ export function makeCrowd(scene: Scene, count: number): Dot[] {
         rise: (area.z ?? FLOOR_TOP) - FLOOR_TOP,
         colour: Math.floor(rand() * CROWD_COLOUR_COUNT),
         phase: rand() * Math.PI * 2,
+        watches: area.watch,
       });
     }
   });
@@ -148,7 +157,14 @@ export function drawWorld(view: View, colours: Palette, scene: Scene, state: Wor
   const unit = view.width / STAGE.width;
   ctx.setTransform(k, 0, 0, k, unit * cx * (1 - zoom), unit * (STAGE.headroom + cy * (1 - zoom)));
 
-  drawCrowd(ctx, colours, scene, state, dots, clock, pxPerUnit);
+  // The grandstands follow the rally's ball, each spectator a beat behind (up to 0.3 s, from their phase).
+  const rally = scene.moment?.rally;
+  const lean =
+    rally && state.moment.opacity > 0
+      ? (axis: "x" | "y", phase: number) => leanToward(rally, axis, state.moment.t - (phase / (Math.PI * 2)) * 0.3, state.moment.opacity)
+      : undefined;
+  drawCrowd(ctx, colours, scene, state, dots, clock, pxPerUnit, lean);
+  drawMoment(ctx, colours, scene, state, pxPerUnit);
   drawRing(ctx, colours, scene, state, pxPerUnit);
   drawCard(ctx, colours, scene, state, pxPerUnit);
 
@@ -369,7 +385,16 @@ const MIN_DOT_RADIUS = 1.1;
  * colour and filled once each; only the dots still fading in are filled one by one. So settled dots paint over
  * arriving ones, colour by colour rather than front to back: at a dot's size that does not show.
  */
-function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, dots: Dot[], clock: number, pxPerUnit: number) {
+function drawCrowd(
+  ctx: CanvasRenderingContext2D,
+  colours: Palette,
+  scene: Scene,
+  state: WorldState,
+  dots: Dot[],
+  clock: number,
+  pxPerUnit: number,
+  lean?: (axis: "x" | "y", phase: number) => [number, number],
+) {
   const { crowd } = state;
   if (crowd.opacity <= 0 || crowd.t <= 0) return;
   const r = Math.max(scene.crowd.radius * floorUnit(scene.floor), MIN_DOT_RADIUS / pxPerUnit);
@@ -392,6 +417,11 @@ function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
       z += d.rise * t;
     }
     if (d.dances && p >= 1) z += Math.max(0, Math.sin(clock * 5 + d.phase)) * 0.25;
+    if (d.watches && lean && p >= 1) {
+      const [lx, ly] = lean(d.watches, d.phase);
+      x += lx;
+      y += ly;
+    }
     const [px, py] = project(scene.floor, x, y, FLOOR_TOP + z);
     const fadeIn = d.colour === DEEP_BLUE_DOT ? clamp01((p - 0.3) / 0.15) : clamp01(p / 0.15);
     if (fadeIn <= 0) continue;
@@ -412,5 +442,101 @@ function drawCrowd(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene
     ctx.fillStyle = colours.crowd[i];
     ctx.fill(path);
   });
+  ctx.globalAlpha = 1;
+}
+
+/** How far a seated spectator leans after the ball, in metres at most: enough to read as heads turning. */
+const LEAN = 0.5;
+
+/**
+ * A spectator's lean after where the rally's ball was `t` s into the moment, faded in with the moment: along x
+ * (end to end) beside the court, along y (side to side) at its end.
+ */
+function leanToward(rally: Rally, axis: "x" | "y", t: number, opacity: number): [number, number] {
+  const { ball } = rallyAt(rally, t);
+  return axis === "x" ? [((LEAN * (ball.x - rally.x)) / RALLY.baseline) * opacity, 0] : [0, ((LEAN * (ball.y - rally.y)) / RALLY.spread) * opacity];
+}
+
+/** The rally's people and the queues' people are a little larger than the crowd's, so the moment reads first. */
+const PLAYER_RADIUS = 0.75;
+const BALL_RADIUS = 0.38;
+/** The smallest the ball and the players get, in CSS pixels. */
+const MIN_BALL = 1.8;
+const MIN_PLAYER = 2.4;
+
+/**
+ * The signature moment (Hero 2.0), from the crowd beat to the clear: the queues at the stalls, then the rally (the
+ * ball's shadow on the court, the far player, the ball, the near player), all faded with `state.moment`.
+ */
+function drawMoment(ctx: CanvasRenderingContext2D, colours: Palette, scene: Scene, state: WorldState, pxPerUnit: number) {
+  const { moment } = state;
+  const parts = scene.moment;
+  if (!parts || moment.opacity <= 0) return;
+  const unit = floorUnit(scene.floor);
+  const dotR = Math.max(scene.crowd.radius * unit, MIN_DOT_RADIUS / pxPerUnit);
+
+  for (const queue of parts.queues ?? []) {
+    for (const person of queueAt(queue, moment.t)) {
+      if (person.opacity <= 0) continue;
+      const [px, py] = project(scene.floor, person.x, person.y, FLOOR_TOP + 0.1);
+      ctx.globalAlpha = moment.opacity * person.opacity;
+      ctx.beginPath();
+      ctx.arc(px, py - dotR, dotR, 0, Math.PI * 2);
+      // Every crowd colour but deep blue (the last one), which all but vanishes on the night ground.
+      ctx.fillStyle = colours.crowd[person.id % (CROWD_COLOUR_COUNT - 1)];
+      ctx.fill();
+    }
+  }
+
+  const rally = parts.rally;
+  if (rally) {
+    const frame = rallyAt(rally, moment.t);
+    const playerR = Math.max(PLAYER_RADIUS * unit, MIN_PLAYER / pxPerUnit);
+    const ballR = Math.max(BALL_RADIUS * unit, MIN_BALL / pxPerUnit);
+
+    // The ball's shadow on the court, which tells its height.
+    const [sx, sy] = project(scene.floor, frame.ball.x, frame.ball.y, rally.z);
+    ctx.globalAlpha = moment.opacity * 0.35;
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, ballR * 1.2, ballR * 0.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = colours.night;
+    ctx.fill();
+    ctx.globalAlpha = moment.opacity;
+
+    const drawPlayer = (j: number) => {
+      const pl = frame.players[j];
+      const [px, py] = project(scene.floor, pl.x, pl.y, rally.z);
+      ctx.beginPath();
+      ctx.arc(px, py - playerR, playerR, 0, Math.PI * 2);
+      ctx.fillStyle = colours.paper;
+      ctx.fill();
+      // The racket: held to the player's +y side, swung toward the net; a short handle and a round head.
+      const forward = j === 0 ? 1 : -1;
+      const [dx, dy] = [Math.sin(pl.racket) * forward, Math.cos(pl.racket)];
+      const hand = RALLY.hitZ;
+      const at = (d: number) => project(scene.floor, pl.x + dx * d, pl.y + dy * d, rally.z + hand);
+      const [h0, h1, head] = [at(0.35), at(0.7), at(0.95)];
+      ctx.beginPath();
+      ctx.moveTo(...h0);
+      ctx.lineTo(...h1);
+      ctx.strokeStyle = colours.night;
+      ctx.lineWidth = 1.2 / pxPerUnit;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(head[0], head[1], Math.max(0.28 * unit, 1.3 / pxPerUnit), 0, Math.PI * 2);
+      ctx.fillStyle = colours.mist;
+      ctx.fill();
+      ctx.stroke();
+    };
+
+    drawPlayer(0);
+    const [bx, by] = project(scene.floor, frame.ball.x, frame.ball.y, rally.z + frame.ball.z);
+    ctx.beginPath();
+    ctx.arc(bx, by - ballR, ballR, 0, Math.PI * 2);
+    ctx.fillStyle = colours.ball;
+    ctx.fill();
+    drawPlayer(1);
+  }
   ctx.globalAlpha = 1;
 }

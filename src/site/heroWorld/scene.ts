@@ -1,6 +1,8 @@
 /*
  * The Hero world's scenes as data (stage 7, spec "Hero world (stage 7)"). A scene is its caption, its cast,
  * its pieces (isometric volumes on the floor, in metres), its floor size (the camera's scale) and its crowd.
+ * Hero 2.0 (stage 8) adds what the finished scene looks like: materials on a shape's top face, props that only
+ * the solid scene shows (the swarm never draws them), and the signature moment that plays during the hold.
  * The cycle in HeroWorld.tsx is shared: a new scene is new data here, plus any new piece shape.
  *
  * Floor coordinates: x runs along the stage's top-right edge, y along its top-left edge, z up, all in metres,
@@ -8,14 +10,81 @@
  */
 import { STAGE } from "../HeroStage";
 
-export type Tone = "floor" | "white" | "blue" | "deep" | "night" | "pink" | "gold" | "lawn" | "hedge" | "clay";
+export type Tone =
+  | "floor"
+  | "white"
+  | "blue"
+  | "deep"
+  | "night"
+  | "pink"
+  | "gold"
+  | "lawn"
+  | "hedge"
+  | "clay"
+  | "red"
+  | "yellow"
+  | "teal"
+  | "stone"
+  | "wood"
+  | "grass"
+  | "concrete";
+
+/**
+ * A pattern drawn in code over a shape's top face (Hero 2.0), in metres on the floor (materials.tsx): mown grass,
+ * brushed clay, paving, rows of seats running along x or y.
+ */
+export type Material = "grass" | "clay" | "paving" | "seats-x" | "seats-y";
 
 export type Shape =
-  | { kind: "box"; x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone }
-  | { kind: "drum"; x: number; y: number; r: number; h: number; z0?: number; tone?: Tone };
+  | { kind: "box"; x0: number; x1: number; y0: number; y1: number; z0?: number; z1: number; tone?: Tone; material?: Material }
+  | { kind: "drum"; x: number; y: number; r: number; h: number; z0?: number; tone?: Tone; material?: Material };
 
-/** One thing the swarm builds: drawn in wireframe first, then solid. Shapes are listed back to front. */
-export type Piece = { name: string; shapes: Shape[] };
+/** The upright plane x = `at` (facing +x) or y = `at` (facing +y). */
+export type Plane = { plane: "x" | "y"; at: number };
+
+/** An upright panel on a plane, from `from` to `to` along it and `z0` to `z1` up it. */
+type Panel = Plane & { from: number; to: number; z0: number; z1: number };
+
+/**
+ * What only the finished scene shows (Hero 2.0): the swarm builds the pieces' shapes, the props come with the
+ * solid. Listed back to front, drawn over the piece's own shapes.
+ * - `box` / `drum`: a plain volume (a counter, the net's tape, a stretch of paving);
+ * - `awning`: a striped canopy sloping down `drop` metres from `z` at the stall's face (`at`) out to `out` metres in front;
+ * - `board`: a menu board or sign, night blue with lines of light text;
+ * - `banner`: a coloured banner with a light stripe; `windows`: a row of lit windows;
+ * - `parasol`: a striped sunshade on a pole; `tree`: a trunk and a round crown; `flag`: a flag on a pole.
+ */
+export type Prop =
+  | Shape
+  | (Plane & { kind: "awning"; from: number; to: number; z: number; out: number; drop: number; stripes: number; tones: [Tone, Tone] })
+  | (Panel & { kind: "board" })
+  | (Panel & { kind: "banner"; tone: Tone })
+  | (Panel & { kind: "windows"; count: number })
+  | { kind: "parasol"; x: number; y: number; r: number; z: number; tones: [Tone, Tone] }
+  | { kind: "tree"; x: number; y: number; r: number; h: number }
+  | { kind: "flag"; x: number; y: number; h: number; tone: Tone };
+
+/** One thing the swarm builds: drawn in wireframe first, then solid (with its props). Shapes are listed back to front. */
+export type Piece = { name: string; shapes: Shape[]; props?: Prop[] };
+
+/**
+ * A rally (the tennis open's moment): two player dots with micro rackets trade shots across a court whose long
+ * side runs along x, centred on `x`, `y`; the ball arcs and bounces; spectators who `watch` follow it.
+ */
+export type Rally = { x: number; y: number; z: number };
+
+/**
+ * A queue: `length` dots stand in line from the counter at `x`, `y` out along `dx`, `dy` (a unit step on the
+ * floor); every `every` seconds the front one is served and walks off and the line steps up. `offset` staggers
+ * queues so they don't move together.
+ */
+export type Queue = { x: number; y: number; dx: number; dy: number; length: number; every: number; offset: number };
+
+/**
+ * The scene's signature moment (Hero 2.0): plays on the canvas from the crowd beat to the clear, over the crowd
+ * dots and the props. Each part is optional, so a scene picks the ones it needs (the other scenes add theirs).
+ */
+export type Moment = { rally?: Rally; queues?: Queue[] };
 
 /**
  * An area of the floor the crowd fills, with its share of the dots; on a dance floor the dots bob. `z` is the
@@ -33,6 +102,11 @@ export type CrowdArea = {
   gate?: number;
   /** Floor points (metres) its dots walk through after the gate, so they keep to the walkways (off the courts). */
   via?: [number, number][];
+  /**
+   * Its dots follow the moment's ball with a small lean once seated (the tennis grandstands): along x for a stand
+   * beside the court, along y for one at its end, which sees the ball move across its view.
+   */
+  watch?: "x" | "y";
 };
 
 /**
@@ -67,6 +141,8 @@ export type Scene = {
     /** Floor spots the dots keep clear of (tables, the cake): centre and radius in metres. */
     keepClear: { x: number; y: number; r: number }[];
   };
+  /** The signature moment during the hold (Hero 2.0); scenes not yet redrawn have none. */
+  moment?: Moment;
 };
 
 export type AgentRole = "suppliers" | "finance";
@@ -76,7 +152,7 @@ export type AgentRole = "suppliers" | "finance";
 export const floorUnit = (floor: number) => STAGE.width / 2 / floor;
 
 /** Heights read a little taller than floor lengths, as in the 3D Studio's massing model. */
-const HEIGHT_SCALE = 1.15;
+export const HEIGHT_SCALE = 1.15;
 
 /** A floor point in metres to SVG units, for a floor of side `floor` metres. */
 export function project(floor: number, x: number, y: number, z = 0): [number, number] {
@@ -303,20 +379,23 @@ const backToFront = (shapes: Shape[]) =>
 type GateSize = { post: number; height: number; top: number };
 
 /**
- * A gate: two pylons and a gold lintel, across the floor's front (`y` edge) or right (`x` edge) side at `at`,
- * running from `from` to `to` along that edge.
+ * A gate: two pylons and a lintel (gold unless `lintel` says otherwise), across the floor's front (`y` edge) or
+ * right (`x` edge) side at `at`, running from `from` to `to` along that edge.
  */
-function gate(edge: "x" | "y", at: number, from: number, to: number, { post, height, top }: GateSize): Shape[] {
+function gate(edge: "x" | "y", at: number, from: number, to: number, { post, height, top }: GateSize, lintel: Tone = "gold"): Shape[] {
   const half = post / 2;
   const box = (a0: number, a1: number, z0: number, z1: number, tone?: Tone): Shape =>
     edge === "y" ? { kind: "box", x0: a0, x1: a1, y0: at - half, y1: at + half, z0, z1, tone } : { kind: "box", x0: at - half, x1: at + half, y0: a0, y1: a1, z0, z1, tone };
-  return [box(from, from + post, FLOOR_TOP, height), box(to - post, to, FLOOR_TOP, height), box(from, to, height, top, "gold")];
+  return [box(from, from + post, FLOOR_TOP, height), box(to - post, to, FLOOR_TOP, height), box(from, to, height, top, lintel)];
 }
 
 /*
  * Scene 3: the club's amateur tennis open, on a 90 m floor. The clubhouse at the back left, the centre court with
  * grandstands behind it and at its left end (both rise away from the view, so the seated dots read), an outer
  * court in front, the food court on the left, a gate at the front and one on the right.
+ * Hero 2.0's tracer (ticket 62): mown grass and paved walks, brushed clay courts, red seat rows, striped food
+ * stalls with menu boards and parasols, banners, trees and flags; its moment is a rally on the centre court,
+ * the grandstands following the ball, and queues at the stalls.
  */
 
 /** The top of a court's clay surface, in metres. */
@@ -332,7 +411,7 @@ function court(cx: number, cy: number): Shape[] {
   const along = (x0: number, x1: number, y: number): Shape => ({ kind: "box", x0, x1, y0: y - w / 2, y1: y + w / 2, z0: top, z1: lineTop });
   const across = (x: number, y0: number, y1: number): Shape => ({ kind: "box", x0: x - w / 2, x1: x + w / 2, y0, y1, z0: top, z1: lineTop });
   return [
-    { kind: "box", x0: cx - 16, x1: cx + 16, y0: cy - 9, y1: cy + 9, z0: FLOOR_TOP, z1: top, tone: "clay" },
+    { kind: "box", x0: cx - 16, x1: cx + 16, y0: cy - 9, y1: cy + 9, z0: FLOOR_TOP, z1: top, tone: "clay", material: "clay" },
     along(cx - half, cx + half, cy - doubles),
     along(cx - half, cx + half, cy - singles),
     along(cx - service, cx + service, cy),
@@ -346,18 +425,41 @@ function court(cx: number, cy: number): Shape[] {
 }
 
 /** The net across a court centred on (cx, cy), post to post. */
-const net = (cx: number, cy: number): Shape => ({ kind: "box", x0: cx - 0.1, x1: cx + 0.1, y0: cy - NET_HALF, y1: cy + NET_HALF, z0: COURT_TOP, z1: 1.07 });
+const net = (cx: number, cy: number): Shape => ({ kind: "box", x0: cx - 0.1, x1: cx + 0.1, y0: cy - NET_HALF, y1: cy + NET_HALF, z0: COURT_TOP, z1: 1.07, tone: "night" });
+
+/** The net's white tape and its two posts. */
+const netDress = (cx: number, cy: number): Prop[] => [
+  { kind: "box", x0: cx - 0.15, x1: cx + 0.15, y0: cy - NET_HALF - 0.15, y1: cy - NET_HALF + 0.15, z0: COURT_TOP, z1: 1.15, tone: "white" },
+  { kind: "box", x0: cx - 0.12, x1: cx + 0.12, y0: cy - NET_HALF, y1: cy + NET_HALF, z0: 1.02, z1: 1.12, tone: "white" },
+  { kind: "box", x0: cx - 0.15, x1: cx + 0.15, y0: cy + NET_HALF - 0.15, y1: cy + NET_HALF + 0.15, z0: COURT_TOP, z1: 1.15, tone: "white" },
+];
+
+/** A court's furniture on its front side: the umpire's chair by the net and the players' two benches. */
+const courtSide = (cx: number, cy: number): Prop[] => [
+  { kind: "box", x0: cx - 3.4, x1: cx - 1.2, y0: cy + 7.4, y1: cy + 8, z0: COURT_TOP, z1: 0.85, tone: "teal" },
+  { kind: "box", x0: cx - 0.4, x1: cx + 0.4, y0: cy + NET_HALF + 0.6, y1: cy + NET_HALF + 1.4, z0: COURT_TOP, z1: 2.3, tone: "deep" },
+  { kind: "box", x0: cx - 0.5, x1: cx + 0.5, y0: cy + NET_HALF + 0.5, y1: cy + NET_HALF + 1.5, z0: 2.3, z1: 2.5, tone: "white" },
+  { kind: "box", x0: cx + 1.2, x1: cx + 3.4, y0: cy + 7.4, y1: cy + 8, z0: COURT_TOP, z1: 0.85, tone: "teal" },
+];
 
 const CENTRE_COURT = { x: 43, y: 39 };
 const OUTER_COURT = { x: 43, y: 65 };
-/** The grandstands' three tiers: their outer edges and tops, highest at the back. */
+/** The grandstands' three tiers: their outer edges and tops, highest at the back. Two rows of seats each. */
 const TIERS = [
   { from: 0, to: 3, z: 1.2 },
   { from: 3, to: 6, z: 2.2 },
   { from: 6, to: 9, z: 3.2 },
 ];
 const CLUB_GATE: GateSize = { post: 1, height: 4.5, top: 5.4 };
-const FOOD_TABLES = [14, 18].flatMap((x) => [56, 60, 64, 68, 72, 76].map((y): [number, number] => [x, y]));
+const FOOD_TABLES = [16, 20].flatMap((x) => [56, 60, 64, 68, 72, 76].map((y): [number, number] => [x, y]));
+/** The food stalls: where each starts along the food court's back (y), its awning's stripes and its queue's rhythm. */
+const STALLS: { y: number; tones: [Tone, Tone] }[] = [
+  { y: 54, tones: ["red", "white"] },
+  { y: 59, tones: ["yellow", "white"] },
+  { y: 64, tones: ["teal", "white"] },
+  { y: 69, tones: ["red", "white"] },
+];
+const STALL = { x0: 7, x1: 10, depth: 3, height: 2.6 };
 
 export const TENNIS: Scene = {
   event: "Amateur tennis open · 1,200 a day · Rio",
@@ -375,9 +477,21 @@ export const TENNIS: Scene = {
     {
       name: "club grounds",
       shapes: [
-        { kind: "box", x0: 5, x1: 60, y0: 5, y1: 82, z1: FLOOR_TOP, tone: "floor" },
+        { kind: "box", x0: 5, x1: 60, y0: 5, y1: 82, z1: FLOOR_TOP, tone: "grass", material: "grass" },
         { kind: "box", x0: 4.5, x1: 5, y0: 5, y1: 82, z1: 2.4 },
         { kind: "box", x0: 5, x1: 60, y0: 4.5, y1: 5, z1: 2.4 },
+      ],
+      props: [
+        // Paved walks: from the clubhouse, between the courts, and the food court's plaza out to the front gate.
+        ...[
+          { x0: 6, x1: 16, y0: 30, y1: 48 },
+          { x0: 22, x1: 60, y0: 48, y1: 56 },
+          { x0: 6, x1: 23, y0: 48, y1: 82 },
+        ].map((p): Prop => ({ kind: "box", ...p, z0: FLOOR_TOP, z1: FLOOR_TOP + 0.03, tone: "stone", material: "paving" })),
+        // Banners on the back walls, then a row of trees in front of them.
+        ...[22, 30, 38, 46, 54].map((x, i): Prop => ({ kind: "banner", plane: "y", at: 5, from: x, to: x + 4, z0: 0.5, z1: 2.1, tone: i % 2 ? "blue" : "red" })),
+        ...[34, 40].map((y, i): Prop => ({ kind: "banner", plane: "x", at: 5, from: y, to: y + 4, z0: 0.5, z1: 2.1, tone: i % 2 ? "red" : "blue" })),
+        ...[19, 26, 34, 42, 50, 57].map((x): Prop => ({ kind: "tree", x, y: 9, r: 2.3, h: 3.2 })),
       ],
     },
     {
@@ -388,25 +502,77 @@ export const TENNIS: Scene = {
         { kind: "box", x0: 5.5, x1: 16.5, y0: 7.5, y1: 24.5, z0: 6.5, z1: 7, tone: "deep" },
         { kind: "box", x0: 6, x1: 13, y0: 24.5, y1: 30, z0: FLOOR_TOP, z1: 3.5 },
       ],
+      props: [
+        { kind: "windows", plane: "x", at: 16, from: 9, to: 23, z0: 1.3, z1: 2.7, count: 6 },
+        { kind: "windows", plane: "x", at: 16, from: 9, to: 23, z0: 3.9, z1: 5.3, count: 6 },
+        { kind: "windows", plane: "y", at: 30, from: 7, to: 12, z0: 1.2, z1: 2.6, count: 2 },
+        { kind: "banner", plane: "x", at: 13, from: 25.2, to: 29.3, z0: 2.8, z1: 3.4, tone: "red" },
+        ...[10, 16, 22].map((y, i): Prop => ({ kind: "flag", x: 15.4, y, h: 10.2, tone: (["red", "yellow", "teal"] as Tone[])[i] })),
+        // The terrace in front: two tables under parasols.
+        ...[9, 13.5].flatMap((x, i): Prop[] => [
+          { kind: "drum", x, y: 34, r: 0.75, h: 0.75, z0: FLOOR_TOP, tone: "white" },
+          { kind: "parasol", x, y: 34, r: 1.5, z: 2.4, tones: i ? ["yellow", "white"] : ["red", "white"] },
+        ]),
+      ],
     },
-    { name: "court lines", shapes: [...court(CENTRE_COURT.x, CENTRE_COURT.y), ...court(OUTER_COURT.x, OUTER_COURT.y)] },
-    { name: "net", shapes: [net(CENTRE_COURT.x, CENTRE_COURT.y), net(OUTER_COURT.x, OUTER_COURT.y)] },
+    {
+      name: "court lines",
+      shapes: [...court(CENTRE_COURT.x, CENTRE_COURT.y), ...court(OUTER_COURT.x, OUTER_COURT.y)],
+      props: [
+        // Courtside boards behind the centre court's far baseline and along its back.
+        { kind: "banner", plane: "y", at: CENTRE_COURT.y - 8.6, from: 30, to: 56, z0: COURT_TOP, z1: 1.1, tone: "deep" },
+        ...courtSide(CENTRE_COURT.x, CENTRE_COURT.y),
+        ...courtSide(OUTER_COURT.x, OUTER_COURT.y),
+      ],
+    },
+    {
+      name: "net",
+      shapes: [net(CENTRE_COURT.x, CENTRE_COURT.y), net(OUTER_COURT.x, OUTER_COURT.y)],
+      props: [...netDress(CENTRE_COURT.x, CENTRE_COURT.y), ...netDress(OUTER_COURT.x, OUTER_COURT.y)],
+    },
     {
       name: "grandstands",
       shapes: [
         // Behind the centre court (rising toward the back) and at its left end (rising toward the left).
-        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 28, x1: 58, y0: 29 - t.to, y1: 29 - t.from, z0: FLOOR_TOP, z1: t.z, tone: "blue" })),
-        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 26 - t.to, x1: 26 - t.from, y0: 31, y1: 47, z0: FLOOR_TOP, z1: t.z, tone: "blue" })),
+        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 28, x1: 58, y0: 29 - t.to, y1: 29 - t.from, z0: FLOOR_TOP, z1: t.z, tone: "concrete", material: "seats-x" })),
+        ...[...TIERS].reverse().map((t): Shape => ({ kind: "box", x0: 26 - t.to, x1: 26 - t.from, y0: 31, y1: 47, z0: FLOOR_TOP, z1: t.z, tone: "concrete", material: "seats-y" })),
+      ],
+      props: [
+        // The scoreboard on the back stand's top tier, and banners along the front of both stands.
+        { kind: "board", plane: "y", at: 20.6, from: 50, to: 56, z0: 3.2, z1: 6 },
+        { kind: "banner", plane: "y", at: 29, from: 29, to: 57, z0: FLOOR_TOP, z1: 1.2, tone: "red" },
+        { kind: "banner", plane: "x", at: 26, from: 32, to: 46, z0: FLOOR_TOP, z1: 1.2, tone: "red" },
       ],
     },
     {
       name: "food court",
       shapes: [
-        ...[54, 59, 64, 69].map((y, i): Shape => ({ kind: "box", x0: 7, x1: 10, y0: y, y1: y + 3, z0: FLOOR_TOP, z1: 2.6, tone: i % 2 ? "pink" : "gold" })),
-        ...backToFront(FOOD_TABLES.map(([x, y]): Shape => ({ kind: "drum", x, y, r: 0.9, h: 0.75, z0: FLOOR_TOP }))),
+        ...STALLS.map((s): Shape => ({ kind: "box", x0: STALL.x0, x1: STALL.x1, y0: s.y, y1: s.y + STALL.depth, z0: FLOOR_TOP, z1: STALL.height, tone: "white" })),
+        ...backToFront(FOOD_TABLES.map(([x, y]): Shape => ({ kind: "drum", x, y, r: 0.9, h: 0.75, z0: FLOOR_TOP, tone: "white" }))),
+      ],
+      props: [
+        // Each stall: its counter, a striped awning over it and a menu board on top.
+        ...STALLS.flatMap((s): Prop[] => [
+          { kind: "box", x0: STALL.x1, x1: STALL.x1 + 0.4, y0: s.y + 0.2, y1: s.y + STALL.depth - 0.2, z0: FLOOR_TOP, z1: 1.1, tone: "wood" },
+          { kind: "awning", plane: "x", at: STALL.x1, from: s.y, to: s.y + STALL.depth, z: 2.5, out: 1.6, drop: 0.55, stripes: 6, tones: s.tones },
+          { kind: "board", plane: "x", at: STALL.x1 - 0.2, from: s.y + 0.4, to: s.y + STALL.depth - 0.4, z0: STALL.height, z1: STALL.height + 1 },
+        ]),
+        // Parasols over every other table.
+        ...FOOD_TABLES.filter((_, i) => i % 2 === 0)
+          .sort((a, b) => a[0] + a[1] - (b[0] + b[1]))
+          .map(([x, y], i): Prop => ({ kind: "parasol", x, y, r: 1.5, z: 2.4, tones: i % 2 ? ["yellow", "white"] : ["red", "white"] })),
       ],
     },
-    { name: "gates", shapes: [...gate("x", 60, 49, 55, CLUB_GATE), ...gate("y", 82, 10, 17, CLUB_GATE)] },
+    {
+      name: "gates",
+      shapes: [...gate("x", 60, 49, 55, CLUB_GATE, "red"), ...gate("y", 82, 10, 17, CLUB_GATE, "red")],
+      props: [
+        { kind: "flag", x: 60, y: 49.5, h: 7.5, tone: "yellow" },
+        { kind: "flag", x: 60, y: 54.5, h: 7.5, tone: "yellow" },
+        { kind: "flag", x: 10.5, y: 82, h: 7.5, tone: "yellow" },
+        { kind: "flag", x: 16.5, y: 82, h: 7.5, tone: "yellow" },
+      ],
+    },
   ],
   brief: { x0: 35, x1: 52, y0: 33.5, y1: 44.5 },
   crowd: {
@@ -417,15 +583,21 @@ export const TENNIS: Scene = {
       { x: 60, y: 52, dx: 1, dy: 0 },
     ],
     areas: [
-      // Spectators on the tiers, the food court, the walk between the courts, the outer court's side. Nobody
-      // crosses a court: the back tiers' crowd walks up the right-hand wall, the left tiers' along the walk.
-      ...TIERS.map((t) => ({ x0: 29, x1: 57, y0: 29 - t.to + 0.6, y1: 29 - t.from - 0.6, z: t.z, share: 0.13, gate: 1, via: [[59.4, 29.5]] as [number, number][] })),
-      ...TIERS.map((t) => ({ x0: 26 - t.to + 0.6, x1: 26 - t.from - 0.6, y0: 32, y1: 46, z: t.z, share: 0.08, gate: 1, via: [[24, 52]] as [number, number][] })),
-      { x0: 11.5, x1: 21, y0: 53, y1: 79, share: 0.2, gate: 0 },
+      // Spectators on the tiers (they follow the ball), the food court, the walk between the courts, the outer
+      // court's side. Nobody crosses a court: the back tiers' crowd walks up the right-hand wall, the left tiers'
+      // along the walk.
+      ...TIERS.map((t) => ({ x0: 29, x1: 57, y0: 29 - t.to + 0.6, y1: 29 - t.from - 0.6, z: t.z, share: 0.13, gate: 1, via: [[59.4, 29.5]] as [number, number][], watch: "x" as const })),
+      ...TIERS.map((t) => ({ x0: 26 - t.to + 0.6, x1: 26 - t.from - 0.6, y0: 32, y1: 46, z: t.z, share: 0.08, gate: 1, via: [[24, 52]] as [number, number][], watch: "y" as const })),
+      { x0: 15, x1: 22.5, y0: 53, y1: 80, share: 0.2, gate: 0 },
       { x0: 27, x1: 59, y0: 49, y1: 55.5, share: 0.1, gate: 1 },
       { x0: 27, x1: 59, y0: 74.5, y1: 81, share: 0.07, gate: 0 },
     ],
     keepClear: FOOD_TABLES.map(([x, y]) => ({ x, y, r: 1.3 })),
+  },
+  moment: {
+    rally: { x: CENTRE_COURT.x, y: CENTRE_COURT.y, z: COURT_TOP },
+    // A line at each stall's counter, out toward the tables; each moves on its own beat.
+    queues: STALLS.map((s, i) => ({ x: STALL.x1 + 1, y: s.y + STALL.depth / 2, dx: 1, dy: 0, length: 4, every: 2.6 + (i % 2) * 0.5, offset: i * 0.9 })),
   },
 };
 

@@ -40,7 +40,7 @@ const gridLines = Array.from({ length: TILES - 1 }, (_, i) => (i + 1) / TILES).f
 
 export function HeroStage({ children, grid = true }: { children?: ReactNode; grid?: boolean }) {
   return (
-    <svg className="hero-stage" viewBox={STAGE_VIEW_BOX} focusable="false">
+    <svg className="hero-stage" viewBox={STAGE_VIEW_BOX} focusable="false" aria-hidden="true">
       <polygon className="hero-stage-side" points={points(LEFT, BOTTOM, lowered(BOTTOM), lowered(LEFT))} />
       <polygon className="hero-stage-side" points={points(BOTTOM, RIGHT, lowered(RIGHT), lowered(BOTTOM))} />
       <polygon className="hero-stage-floor" points={STAGE_FLOOR_POINTS} />
