@@ -377,11 +377,11 @@ Release 4c (added in the 4c grill)
 277. As an evaluator, I want each scene to start with one or two Agent cursors dropping a brief, labelled only by their role (suppliers, finance), each role in its own colour (suppliers, finance, the Bash swarm and the Guardian all differ), so that I see outside agents bringing the work to Bash without a story to read.
 278. As an evaluator, I want the red Bash swarm, labelled "Bash" once, to build the venue piece by piece in blueprint wireframe (for the festa de 15: hall, dance floor, DJ stage, round tables, bar, cake table, light rig), so that I see Bash making the plan real.
 279. As an evaluator, I want a Guardian cursor carrying the Guardian's name (Juliana, Beatriz, Marina, the Enterprise team) to give the final tick, so that I see a person answers for every event.
-280. As an evaluator, I want the scene to turn solid at the tick, in the 3D Studio's massing-model style (matte paper-white volumes, flat Bash palette accents, soft shading on the isometric faces, on the navy ground), so that the hero promises what the 3D Studio delivers.
+280. As an evaluator, I want the scene to turn solid at the tick, in the 3D Studio's massing-model style (matte paper-white volumes, flat Bash palette accents, soft shading on the isometric faces, on the navy ground), so that the hero promises what the 3D Studio delivers. *(Revised in stage 8: see story 292.)*
 281. As an evaluator, I want people to appear only as dots that stream through the gates and fill the floor once the scene is solid, so that the world feels alive and elegant, never gamified.
 282. As an evaluator, I want each finished scene to fade back to wireframe and clear while the camera pulls back for the next, bigger event (the floor grows, the dots get smaller and denser), and the convention to fade softly back into the festa de 15, so that the loop reads as one growing story.
 283. As an evaluator, I want a small mist caption at the top right of the world naming the event (for example "Festa de 15 · 250 guests · Rio") with a second line that follows the beats ("Brief from Ana's agents", "Bash is booking 14 suppliers", "Checked by Juliana · Guardian", "Confirmed"), so that I know what I am watching.
-284. As an evaluator, I want each scene to take about 10 to 12 seconds and the loop to keep playing by itself, so that I get the whole idea in under a minute without touching anything.
+284. As an evaluator, I want each scene to take about 10 to 12 seconds and the loop to keep playing by itself, so that I get the whole idea in under a minute without touching anything. *(Revised in stage 8: see story 302.)*
 285. As an evaluator, I want the world to pause when the hero is off screen or the tab is hidden, so that it costs nothing while I read the rest of the page.
 286. As an evaluator who prefers reduced motion, I want one finished, solid scene that does not move, so that I still see the idea without animation.
 287. As an evaluator on a phone, I want the same scenes running above the headline with a lighter swarm, so that the hero works on mobile too.
@@ -389,6 +389,65 @@ Release 4c (added in the 4c grill)
 289. As Antonio, I want the Hero world code to load only on the Site Home, so that the Platform and the other Site pages stay fast.
 290. As Antonio, I want to review the feel of the first scene's full cycle before the other three are drawn, so that we fix the motion once, not four times.
 291. As Antonio, I want more scenes to be addable later from the same parts (a scene is its pieces, its cast and its caption), so that the world can grow without a rewrite.
+
+### Polish and publish (added in the stage 8 grill)
+
+*Hero 2.0*
+
+292. As an evaluator, I want each finished Hero world scene to look like the actual event, a detailed diorama rather than pastel blocks, so that I believe Bash really builds these events. (Revises 280.)
+293. As an evaluator, I want real materials in each scene (a court surface with its lines, grass, a wooden dance floor, carpet, tablecloths), so that I recognise each place at a glance.
+294. As an evaluator, I want props that make each event specific (striped food-stall awnings and menu boards, grandstand seat rows, string lights, a DJ booth, the cake, a flower arch, banners and signs), so that every scene tells its own story.
+295. As an evaluator, I want a richer palette than the stage 7 pastels, still Bash's own, so that the finished scene feels like a night out and not a model kit.
+296. As an evaluator, I want some props to move (moving-head lights sweeping over the festa de 15's dance floor and the convention's main stage), so that the finished event feels alive.
+297. As an evaluator, I want to see dots dancing under the lights and the cake moment at the festa de 15, so that the first scene feels like a party.
+298. As an evaluator, I want two dots to walk down the aisle while the seated rows turn at the wedding, so that I read it as a ceremony.
+299. As an evaluator, I want two player dots to rally with micro rackets and a ball at the tennis open while the grandstand crowd follows the ball and dots queue at the food stalls, so that I smile and remember it.
+300. As an evaluator, I want stage lights sweeping and crowds flowing between the halls at the convention, with a queue at artist alley, so that I feel the scale of 10,000 a day.
+301. As an evaluator, I want every person in the Hero world, players included, to stay a dot, so that the world keeps one clean language.
+302. As an evaluator, I want each finished event to play out for about 4 to 5 seconds more before the scene clears (about 15 to 17 s per scene, about 65 s per loop), so that I have time to see its moment. (Revises 284.)
+303. As an evaluator, I want a small pause / play button by the caption, so that I can stop a loop this long (WCAG 2.2.2; critique F3).
+304. As an evaluator, I want the Guardian beat line ("Checked by ... · Guardian") held long enough to read, so that I never miss who answers for the event (critique F2).
+305. As an evaluator on a phone or tablet, I want the caption on its own row, not over the scene, so that both stay readable (critique F7).
+306. As an evaluator who prefers reduced motion, I want one finished scene in the new diorama look, still, so that I see the 2.0 world without motion.
+307. As an evaluator, I want the Home page to show its text and buttons before any heavier Hero world part loads, so that the richer hero never slows my first look.
+308. As Antonio, I want to judge the 2.0 look on the tennis scene first, its hardest case, before the other three scenes are redrawn, so that we settle the look once.
+
+*Visual review*
+
+309. As Antonio, I want one full visual critique of the Site, the Platform, the Tour and the 3D Studio, with findings I can pick from, so that everything an evaluator may see is as good as it can be.
+310. As an evaluator, I want the fixes Antonio picked to be live within days, so that whenever I open the link I see the best version.
+
+*Founding memo*
+
+311. As an evaluator, I want a "Founding memo" item at the end of the Site's navigation bar, so that I can read the thinking behind Bash from any page.
+312. As an evaluator, I want the memo to open on a full-screen night blue cover (the neon wordmark, "The founding memo", "Rio de Janeiro · January 2027", a one-line promise, a Hero world blueprint building in behind it), so that it feels like an important document from the first second.
+313. As an evaluator, I want the memo written by Bash's founders in January 2027 and published by Bash in 2035, so that it stays inside the Site's story while showing the real reasoning.
+314. As an evaluator, I want a 2-minute summary at the top, so that I get the case even if I read nothing else.
+315. As an evaluator, I want a side table of contents that shows where I am, so that I can skim and jump to what interests me in a 20 to 25 minute read.
+316. As an evaluator, I want the thesis stated plainly (why every event will be planned by agents, and why someone must still answer for it), so that I can judge the bet itself.
+317. As an evaluator, I want the problem with evidence and the market with its size and segments, so that I see the opportunity is large and real.
+318. As an evaluator, I want to understand how Bash's AI works (agents arriving through the API and MCP, the planner, matching to verified supply, the Mandate's limits), so that I see the product is more than a marketplace.
+319. As an evaluator, I want to know how Bash wins and keeps its venues and suppliers (verification, the Standard contract, guaranteed payment, ratings, the scan team that builds Venue twins), so that I believe the supply side.
+320. As an evaluator, I want a section on the Guardians (who they are, why they matter, how they scale, with figures), so that I understand the human layer that makes Bash trustworthy.
+321. As an evaluator, I want the money explained (the Wallet, sinais, escrow and payouts, the Bash plans, the Supplier commission, unit economics), so that I see how Bash makes money and how it grows.
+322. As an evaluator, I want regulation and trust covered (LGPD, payments licensing, AI rules), so that I see the founders know where the hard edges are.
+323. As an evaluator, I want to see Bash's partners, real companies named for what they bring, plus a few partners that only exist in 2035, so that I see the market was researched.
+324. As an evaluator, I want audience response for business events (reading how a room reacts to a presentation) presented as opt-in and in aggregate only, with no one identified and no images kept, so that a sensitive feature reads as a trust point.
+325. As an evaluator, I want the competitive landscape, the flywheel and moats, the go-to-market, the team and how it scales, the risks and the roadmap from 2027 to 2035, so that I can judge the whole business.
+326. As an evaluator, I want visuals drawn in the Site's style (market sizing, the money flow, the event lifecycle, the flywheel, the roadmap), so that the memo is quick to grasp and impressive to look at.
+327. As an evaluator, I want a full "Bash in 2035" part after the memo (the market then, how agents changed buying, the business model and where Bash stands), so that I understand the core of the business and its market in 2035.
+328. As an evaluator, I want a "Download PDF" button that downloads a real PDF of the memo with the cover as its first page, so that I can keep it, print it or forward it.
+329. As an evaluator, I want the memo and its PDF to carry the Site's fiction line (a fictional company, a case study by Antonio Bento for Norte Ventures Compass), so that no one mistakes it for a real company's claims.
+330. As an evaluator, I want the memo's main ideas to match what the Platform and the Site show, so that the story holds wherever I look.
+
+*Finish*
+
+331. As an evaluator, I want the Demo free of accessibility blockers, console errors and slow first loads, so that nothing distracts from the idea.
+332. As an evaluator on a phone, I want every Site page to work and the Platform, Tour and 3D Studio to have no blockers, so that a quick look on mobile does not break.
+333. As Antonio, I want every finding deferred from earlier critiques either fixed or closed as won't fix in writing, so that nothing is left half-open.
+334. As Antonio, I want the link to show a title, a one-line description and an image when pasted into WhatsApp, LinkedIn or a form, so that it looks professional when shared.
+335. As Antonio, I want a connection note for the mysite session, so that my personal site and the Demo stay in step after this project ends.
+336. As Antonio, I want each piece of stage 8 released as soon as it is done, so that evaluators who open the link any day see the latest work.
 
 ### Hosting and quality
 
@@ -419,7 +478,7 @@ Release 4c (added in the 4c grill)
 - **Intro clip.** The intro strip (2026-12-06, Antonio's request): Ana's story as a comic strip of four frames drawn in code, in a row on the night blue pop-up (one at a time on phones): the date in Rio (narration box), Ana asking on her sofa (speech bubble), her Agent typing then answering with the plan, and the draft ticking in on Bash. Each frame draws in with small motions inside it, then its words pop in and stay long enough to read (at least 3.2 s, about 0.34 s a word; 15% faster than the first cut); the strip then folds itself away and the Tour carries on. Pause and Skip in the strip; "Replay the story" under the step 1 caption once it has folded.
 - **Welcome card.** When the Platform opens (until closed or the Tour starts, once per page load), a white card hangs under Take the tour: it suggests taking the tour and says this is a demo where some features are only illustrative, inviting the visitor to explore. Its only control is a red close circle in its top right corner. On phones it sits at the bottom of the screen.
 - **Language.** English UI and Site, with Brazilian reality kept: R$, Pix, sinal, festa de 15 anos, notas fiscais, Brazilian supplier names.
-- **Hosting.** Static files only, entry file `index.html`, relative paths, hash routes, no server, no secrets, a small link back to `../`. Released by hand to `antoniobento.me/bash/` with a sync script (`docs/release-to-mysite.md`); Antonio commits and deploys the personal site himself.
+- **Hosting.** Static files only, entry file `index.html`, relative paths, hash routes, no server, no secrets, a small link back to `../`. Released by hand to `antoniobento.me/bash/` with a sync script (`docs/release-to-mysite.md`); Antonio commits and deploys the personal site himself, or Claude does with his OK (release 6 onward).
 
 ### Design system (stage 3)
 
@@ -542,13 +601,39 @@ The binding record of the grill is "Stage 7 decisions" in `docs/status.md`. ADR 
 | 4 | Convention · 10,000 a day · São Paulo | the promoter's agent | Enterprise team | main stage, exhibitor hall, artist alley, food courts, gates |
 
 Clara, Rafael, Beatriz and Marina are invented.
-- **One cycle, about 10 to 12 s.** Brief (the Agent cursors arrive and drop a brief card) → build (each cursor of the red swarm works on its own, drawing one line after another wherever no other cursor is working; revised 2026-12-06 at Antonio's request, was: the swarm flies to each piece in turn) → tick (the Guardian cursor arrives, a tick) → solid (wireframe gives way to the massing-model fill) → crowd (dots stream through the gates and spread over the floor) → hold → clear (back to wireframe, pieces fade) while the camera pulls back to the next scene's floor size. After scene 4, a soft fade into scene 1 at its own scale.
+- **One cycle, about 10 to 12 s (about 15 to 17 s since stage 8).** Brief (the Agent cursors arrive and drop a brief card) → build (each cursor of the red swarm works on its own, drawing one line after another wherever no other cursor is working; revised 2026-12-06 at Antonio's request, was: the swarm flies to each piece in turn) → tick (the Guardian cursor arrives, a tick) → solid (wireframe gives way to the massing-model fill) → crowd (dots stream through the gates and spread over the floor) → hold → clear (back to wireframe, pieces fade) while the camera pulls back to the next scene's floor size. After scene 4, a soft fade into scene 1 at its own scale.
 - **Cursors.** Agent cursors are abstract stand-ins for the organiser's Agents (outside AIs, per the glossary), labelled by role only (suppliers, finance); the organiser is named in the caption. The swarm is labelled "Bash" once. The Guardian cursor carries the Guardian's name. Each role has its own colour, so the eye can follow who does which part (Antonio, after the grill): the suppliers Agent teal, the finance Agent yellow, the Bash swarm Bash red, the Guardian white; each label sits in a small pill of its cursor's colour. Neon coral is not used for cursors (the wordmark is the Site's one glow).
-- **Solid look.** The 3D Studio's massing-model style flattened to isometric SVG: paper-white volumes with three face tones for soft light, flat Bash palette accents (dance floor, stage, court), on the navy ground. Blueprint lines are the existing hero stage's fine mist lines.
+- **Solid look (replaced in stage 8 by the Hero 2.0 diorama; see "Polish and publish (stage 8)").** The 3D Studio's massing-model style flattened to isometric SVG: paper-white volumes with three face tones for soft light, flat Bash palette accents (dance floor, stage, court), on the navy ground. Blueprint lines are the existing hero stage's fine mist lines.
 - **Caption.** Small mist text at the top right of the world: the event line and one beat line that changes with the timeline. The world itself stays hidden from screen readers; the caption is decorative too (the hero headline carries the meaning), so it does not announce changes.
 - **Motion rules.** Pauses when the hero leaves the viewport and when the tab is hidden; resumes where it stopped. Under reduced motion: scene 1 finished and solid with its crowd, still, with the Guardian's cursor and tick on it and the "Checked by Juliana · Guardian" caption (revised by ticket 61, critique F11). Phones: same scenes, about half the swarm and fewer crowd dots; the world sits above the headline as today.
 - **Build order.** Impeccable `shape` as a quick confirmation; a tracer ticket with scene 1's full cycle (timeline, canvas swarm and dots, caption, reduced motion, off-screen pause) that Antonio reviews; then scenes 2 to 4 and the camera between them; last, an Impeccable critique of the Hero world only.
 - **Release.** No release of its own: it ships with stage 6's ticket 57 (combined critique and release 6).
+
+### Polish and publish (stage 8)
+
+The binding record of the grill is "Stage 8 decisions" in `docs/status.md`.
+
+- **Order and releases.** (1) Hero 2.0 → (2) full visual review, then the fixes Antonio picks → (3) Founding memo → (4) finish. Each piece ends with a release to mysite; the link is already with Norte. Tickets are numbered from 62.
+- **Hero 2.0: what changes.** Only the solid look and what happens after the tick. The brief, the wireframe build, the cursors, the cast, the captions' words and the camera between scenes stay as in stage 7. The solid look becomes a detailed diorama (materials, props, a richer palette), replacing the massing-model look.
+- **Hero 2.0: scenes as data, extended.** A scene's data gains its materials (surface patterns per piece), its props, and its signature moment (a short scripted animation over the crowd dots and props that plays during the hold). The shared cycle stays shared: a new scene is still new data plus any new piece shapes.
+
+| # | Scene | Materials and props (examples) | Signature moment |
+|---|---|---|---|
+| 1 | Festa de 15 | wooden dance floor, tablecloths, DJ booth, cake, string lights, moving-head light rig | dots dance under sweeping lights; the cake moment |
+| 2 | Wedding | grass, flower arch, aisle runner, tent, long tables, string lights | two dots walk the aisle; seated rows turn |
+| 3 | Tennis open | court surface with lines, net, grandstand seat rows, striped food-stall awnings and menu boards, banners, gates | two player dots rally with micro rackets and a ball; the grandstand follows the ball; queues at the stalls |
+| 4 | Convention | main stage with moving heads, exhibitor hall booths, artist alley, food courts, banners, gates | stage lights sweep; crowds flow between halls; a queue at artist alley |
+
+- **Hero 2.0: technique.** SVG for the scene and canvas for the cursors, swarm and dots (ADR 0003), with materials as patterns drawn in code; no image textures. A Three.js prop is allowed only where it clearly reads better (candidates: the moving-head lights), decided by eye in the tracer; the budget is about 1 MB more on Home, loaded after the hero's text and buttons show. If any 3D is used, ADR 0003 is amended. People stay dots, the tennis players included.
+- **Hero 2.0: timing and controls.** About 4 to 5 s more of play after Confirmed (about 15 to 17 s per scene, about 65 s per loop). A small pause / play button next to the caption, keyboard reachable, with an accessible name; it pauses the whole world and is remembered while the page is open. F2: the Guardian beat line holds at least about 2.2 s. F7: below about 60rem the caption sits in its own row above or below the world, with a capped width. Reduced motion shows scene 1 finished in the new look, still.
+- **Hero 2.0: build order.** A tracer on the tennis scene (the 2.0 look, its moment, the pause button, the timing), which Antonio reviews; then the festa de 15, the wedding and the convention, and F7; release.
+- **Visual review.** One Impeccable critique covering the Site, Platform, Tour and 3D Studio at desktop, after Hero 2.0 ships. Antonio picks the findings; the picked ones become fix tickets; release.
+- **Founding memo: page.** A new Site page with its own hash route, the last item of the Site nav ("Founding memo"), and linked from Our story and the footer. Structure: a full-screen night blue cover (neon wordmark, title, "Rio de Janeiro · January 2027", the tagline "Why every event will be planned by agents, and why someone must still answer for it" or close, a Hero world style blueprint drawing itself behind), then the 2-minute summary, then the memo with a sticky side table of contents that marks the current section (folds into a menu on phones), then the "Bash in 2035" part. Visuals are coded in the Site's style (no images needed): market sizing, the money flow, the event lifecycle, the flywheel, the roadmap 2027 to 2035. The memo's words live in their own content module, not mixed into layout code, so they can be edited as text.
+- **Founding memo: voice and content.** Written by the founders in January 2027, in the first person plural; the "Bash in 2035" part is written by Bash in 2035. Source: the founding document, cut (How to use, Open questions, Presentation ideas, decisions log go) and tightened (each section a claim, then evidence). Sections, at least: summary; the problem with evidence; the market; the thesis; the product and how Bash's AI works; supply (winning and keeping venues and suppliers, verification, the scan team and Venue twins); the Guardians (why, how they scale, figures); money (Wallet, sinais, escrow, payouts, Bash plans, Supplier commission, unit economics); regulation and trust (LGPD, payments licensing, AI rules); partners; competition; flywheel and moats; go-to-market; team and how it scales; risks and how each is handled; roadmap; sources. Then "Bash in 2035": the market then, how agents changed buying, the business model at scale, where Bash stands. About 6 to 8 thousand words. Terms follow the glossary (Founding memo, Guardian, Venue twin, Agent, Mandate, Bash plan, Supplier commission). A light check of the main ideas against today's Platform and Site; figures need not match exactly.
+- **Founding memo: partners.** Real companies are named as partners (Antonio's call: it shows the market research), each with what it brings; invented companies stand in for partnerships that only exist in 2035. No logos, only names in text. The audience response partner (reading a room's reaction to a business presentation) is opt-in and aggregate only: no one identified, no images kept, the speaker sees a curve of the room.
+- **Founding memo: fiction line.** The cover and the PDF carry the Site footer's line: Bash is a fictional company imagined for 2035, a case study by Antonio Bento for Norte Ventures Compass.
+- **Founding memo: PDF.** "Download PDF" downloads a real static PDF that ships with the build. It is made by a local script that prints the built memo page with headless Chrome using a print layout (the cover, still, as page 1; no nav; page breaks before major sections; visuals kept). It runs as part of the release, so the PDF always matches the page. No server, no paid service.
+- **Finish.** One ticket: technical audit (accessibility to WCAG 2.2 AA, first-load weight, console errors, the build under a `/bash/` subpath); a light mobile check at 390 and 768 px (the Site fully, elsewhere blockers only); a sweep of every finding deferred from earlier critiques (fix the cheap ones, close the rest as won't fix in writing); the share preview in `index.html` (title, description, an image from the Site hero, with relative-safe URLs); the connection note for the mysite session (short: the T portal already links into `bash/`); the final release.
 
 ## Testing Decisions
 
@@ -564,6 +649,7 @@ Clara, Rafael, Beatriz and Marina are invented.
 - **Stage 5 keeps the one seam and adds few tests.** The scene read is tested through the event state's public actions, in the glossary's words: "each venue that fits Ana's event has a Venue twin"; "a venue without a Venue twin reads as not scanned"; "applying the Guardian's tip makes the speakers the Small system"; "a removed feature leaves the scene and an added one joins it, or is listed as not in 3D"; "every feature in the plan is either in the scene or listed as not in 3D". The Tour script tests keep passing (step 6 adds no actions). The 3D rendering, camera, views, lights, people tokens, selection and fallback are checked by looking, and with Impeccable critique and audit at the end of the stage.
 - **Stage 6 adds no seam and almost no tests (Antonio: speed first).** Site pages are content, checked by looking. If a page computes a number (for example the Pricing worked example), that calculation is a small pure function tested directly; otherwise no new tests. Existing tests must keep passing; code review stays light.
 - **Stage 7 adds no seam and no tests (Antonio: time first).** The Hero world is motion and drawing, with no event state and no number logic; it is checked by eye in headless Chrome at desktop and phone sizes, including reduced motion and the off-screen pause. If a pure helper with real logic appears (for example the isometric projection or the cycle's beat timings), a small direct test is allowed but not required. The existing tests must keep passing.
+- **Stage 8 adds no seam and no tests (Antonio: time first).** Hero 2.0, the Founding memo and its PDF are drawing and content, checked by eye in headless Chrome at desktop and phone sizes (including reduced motion, the pause button and the PDF's pages) and by the Impeccable critique. A small direct test is allowed only if a pure helper with real logic appears (for example the rally's ball path or the beat timings). The existing tests must keep passing.
 - **Prior art.** The event state tests and the Tour script tests already in the repo (Vitest, ADR 0001) are the pattern for every new test.
 
 ## Out of Scope
@@ -576,13 +662,14 @@ Clara, Rafael, Beatriz and Marina are invented.
 - In release 4c: jumping straight to any Tour step (critique 4a F20; Back and Next are enough); the "card growing into its page" transition; a Wallet balance ticker in the time jump; the intro clip's design (its accessibility is in).
 - In stage 5: the Infrastructure layer (power, exits, feasibility checks; only a disabled toggle), walk mode, dragging or editing the layout, sunset, comments from venues and suppliers, people with faces or motion, realistic textures or downloaded 3D models, Venue twins for venues that do not fit Ana's event, a live 3D canvas in the Studio preview card.
 - In stage 7: scroll-driven animation, Lenis or ScrollTrigger anywhere on the Site; characters or figures in the Hero world; more than four scenes; interaction with the world (hover, click, drag); sound; reading the event state; changes to the hero copy or to other Site pages.
+- In stage 8: new Platform features or screens; characters or figures in the Hero world (people stay dots); image textures or AI-made images in the Hero world; interaction with the world beyond pause / play; a fifth scene; partner logos; claims that the Platform does things it does not show beyond the memo's 2035 vision; changes to the brand film; a full mobile redesign of the Platform, Tour or 3D Studio; the stage 9 submission itself (the list of AI tools, the process video).
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
 - Ticketing beyond a "not used for this event" state.
 
 ## Further Notes
 
-- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world; added in stage 4: Action point, Event phase, Next step, Marketplace (replaces Feature marketplace), Package, Mandate, Bash plan, Supplier commission, and the Included Payment status; added in stage 5: 3D Studio, Venue twin.
+- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world; added in stage 4: Action point, Event phase, Next step, Marketplace (replaces Feature marketplace), Package, Mandate, Bash plan, Supplier commission, and the Included Payment status; added in stage 5: 3D Studio, Venue twin; added in stage 8: Founding memo.
 - **Stage 2 (tracer bullet) builds a rough version of all of this.** Plain HTML with minimal CSS; placeholder data in one data file, separate from the rules ("Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos); the screens the Tour visits that are not designed yet are bare pages printing the event state; the intro clip is a text pop-up with Replay; the time jump is a plain "6 weeks later" message; the party night (run sheet, check-in count, live alert) and the ratings are static text; Play advances every 6 seconds. The event state rules are complete and tested from stage 2. The Site is a stub Home with its navigation bar ("coming soon" pages), "Open Bash" and the link back.
 - The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds). Their brand sections (cobalt, coral, teal, Archivo, Inter) are replaced by the stage 3 brand at the end of stage 3.
 - **Design references.**

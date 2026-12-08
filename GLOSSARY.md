@@ -22,7 +22,11 @@ _Avoid_: Tutorial, walkthrough, guided demo
 
 **Hero world**:
 The animated isometric world at the top of the Site's home page, cycling through the kinds of events Bash runs; each change of scene is built by cursors: Agent cursors drop a brief, the Bash swarm builds the venue in blueprint wireframe, and when the build is complete the scene turns solid as a Guardian cursor gives the final tick. People appear only as dots, never as characters.
-_Avoid_: Simulation, hero animation, 3D world (the 3D Studio is the only 3D)
+_Avoid_: Simulation, hero animation, 3D world (the 3D Studio is where an event is seen in 3D)
+
+**Founding memo**:
+The document Bash's founders wrote in January 2027 on why every event will be planned by agents and why someone must still answer for it, published on the Site in 2035 with a short afterword on what came true.
+_Avoid_: Founding document (the internal working draft it came from), white paper, pitch deck
 
 **Choice point**:
 A moment where the Tour waits for the visitor to make their own decision before it continues (the venue, the Guardian's tip, the Payment mode).
@@ -63,7 +67,7 @@ The 3D preview on the Event overview that is the way into the 3D Studio ("View i
 _Avoid_: Thumbnail, 3D button
 
 **3D Studio**:
-The Platform's module where an event is seen in 3D in its chosen venue, before it exists.
+The Platform's module where an event is seen in 3D in its chosen venue, before it exists. Bash's scan team visits venues to build their venue twins.
 _Avoid_: 3D view, viewer, simulator
 
 **Venue twin**:
