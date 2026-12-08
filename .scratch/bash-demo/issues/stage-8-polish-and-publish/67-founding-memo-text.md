@@ -8,7 +8,7 @@
 
 **Blocked by:** None (can start immediately; by Antonio's order it follows the Hero 2.0 tickets)
 
-**Status:** ready-for-human (text written in `docs/founding-memo.md`; waiting for Antonio's review)
+**Status:** done
 
 - [x] Memo document written: summary, every section above, "Bash in 2035", sources
 - [x] Cover words, tagline and fiction line written
@@ -16,4 +16,4 @@
 - [x] Visual notes for the five visuals
 - [x] Terms follow the glossary; no em dashes; about 6 to 8 thousand words
 - [x] Main ideas checked against the Platform and the Site
-- [ ] Antonio reviewed and approved the text
+- [x] Antonio reviewed and approved the text
