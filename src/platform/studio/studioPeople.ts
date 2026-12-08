@@ -12,9 +12,12 @@ export interface Person {
   z: number;
   /** On a chair at a table; false when dancing. */
   seated: boolean;
-  /** Mist or world blue, so the crowd reads as people rather than one block. */
-  tone: "mist" | "blue";
+  /** Which of the crowd's colours (0 to 4, as the Hero world's dots), so it reads as people rather than one block. */
+  tone: number;
 }
+
+/** How many colours the crowd's dots come in (CROWD_COLOURS in modelParts.tsx, which this plain module cannot import). */
+export const CROWD_TONES = 5;
 
 /** How far a chair stands from its table's centre (StudioCanvas draws the chairs there). */
 export const CHAIR_RADIUS = 1.12;
@@ -39,7 +42,7 @@ export function studioPeople(layout: TwinLayout, guests: readonly Guest[], time:
   const spots = danceSpots(layout, dancers.length);
 
   return confirmed.map((g) => {
-    const tone = g.id % 2 === 0 ? "mist" : "blue";
+    const tone = g.id % CROWD_TONES;
     const dancer = dancers.indexOf(g);
     if (dancer >= 0) return { ...spots[dancer], seated: false, tone };
     const [tx, tz] = layout.tables[g.table! - 1];

@@ -1,12 +1,14 @@
 // The Studio preview card's still pictures (ticket 47): one per Venue twin, the venue's 3D Studio at Night from
-// Overview with the party in it, made once and committed (the card itself loads no 3D).
+// the Dance floor view with the rigs lit and the party in it (ticket 71, critique F20), made once and committed
+// (the card itself loads no 3D).
 //
-//   npm run dev                       (in another terminal; the script reads http://localhost:5173/)
+//   npm run dev                       (in another terminal; the script reads http://localhost:5173/, or $APP)
 //   node scripts/studio-stills.mjs
 //   -> src/assets/studio/<venue id>.webp, 960 px wide (needs Python 3 with Pillow, as scripts/webp.py)
 //
 // It drives a headless Chrome (installed at the usual Windows path) through its DevTools port: for each venue it
-// chooses the venue in the Marketplace, opens the Studio, waits for the scene and captures the canvas.
+// chooses the venue in the Marketplace, opens the Studio, picks the Dance floor view, waits for the scene and
+// captures the canvas.
 // Run it again when the twins or the Studio's look change.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -15,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const VENUES = ["venue-amendoeira", "venue-terraco-lagoa", "venue-galpao-recreio", "venue-sitio-bromelias", "venue-centro-atlantico"];
-const APP = "http://localhost:5173/";
+const APP = process.env.APP ?? "http://localhost:5173/";
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9333;
 const ROOT = resolve(import.meta.dirname, "..");
@@ -60,15 +62,25 @@ try {
   mkdirSync(OUT, { recursive: true });
   for (const venue of VENUES) {
     await go(`#/platform/marketplace/venue/${venue}`);
-    const chosen = await run(`(() => {
-      const choose = [...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === "Choose" && !b.disabled);
-      choose?.click();
-      return Boolean(choose) || document.body.textContent.includes("In your event as Venue");
-    })()`);
+    // The page may still be loading (a cold dev server): try for a few seconds.
+    let chosen = false;
+    for (let i = 0; i < 20 && !chosen; i++) {
+      chosen = await run(`(() => {
+        const choose = [...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === "Choose" && !b.disabled);
+        choose?.click();
+        return Boolean(choose) || document.body.textContent.includes("In your event as Venue");
+      })()`);
+      if (!chosen) await wait(500);
+    }
     if (!chosen) throw new Error(`Could not choose ${venue}`);
     await wait(800);
     await go("#/platform/studio");
     await wait(7000);
+    // The welcome note must not cover the canvas; then the Dance floor view, and the camera's glide there.
+    await run(`document.querySelector(".welcome-card-close")?.click()`);
+    const danced = await run(`(() => { const b = [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Dance floor"); b?.click(); return Boolean(b); })()`);
+    if (!danced) throw new Error(`No Dance floor view for ${venue}`);
+    await wait(2500);
     const box = await run(`(() => { const b = document.querySelector(".studio-canvas canvas").getBoundingClientRect(); return { x: b.left, y: b.top, width: b.width, height: b.height }; })()`);
     // The middle of the canvas at the picture's shape.
     const width = Math.min(box.width, box.height * ASPECT);

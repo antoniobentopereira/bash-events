@@ -116,7 +116,7 @@ const TIMELINE: { year: number; milestones: Milestone[] }[] = [
     milestones: [
       { month: "Mar", tag: "Money", text: "Insurance at checkout: cancellation and rain cover in one tap." },
       { month: "May", tag: "Money", text: "Advances: suppliers are paid before the event on confirmed bookings." },
-      { month: "Jul", tag: "Product", text: "The photoreal 3D Studio, with feasibility checks for power, exits and capacity.", object: "venue" },
+      { month: "Jul", tag: "Product", text: "The 3D Studio, with feasibility checks for power, exits and capacity, and photoreal renders on request.", object: "venue" },
       { month: "Sep", tag: "People", text: "10,000 completed events; ratings now come only from them." },
       { month: "Nov", tag: "Market", text: "15% of bookings start with an agent." },
     ],

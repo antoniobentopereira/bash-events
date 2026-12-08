@@ -193,3 +193,36 @@ function grow(r: Rect, by: number): Rect {
 export function overlaps(a: Rect, b: Rect): boolean {
   return a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1;
 }
+
+/** One string of lights: its two ends at its posts, [x, y, z], and its bulbs, already hung. */
+export interface LightString {
+  ends: [[number, number, number], [number, number, number]];
+  bulbs: { x: number; y: number; z: number }[];
+}
+
+/** How high the strings hang at their posts, how far they sag in the middle, and a bulb every this many metres. */
+export const STRING = { top: 3.4, sag: 0.5, bulbEvery: 0.9 };
+
+/**
+ * Strings of lights across the room over the tables (Hero 2.0's festa strings, ticket 71): from 2.5 m in front of
+ * the dance floor to 3 m short of the entrance, about one every 5 m, each from a post at one side of the floor to
+ * one at the other, sagging between them. None in a room with no space there. StudioCanvas draws them.
+ */
+export function stringLights(layout: TwinLayout): LightString[] {
+  const { floor, danceFloor, entrance } = layout;
+  const from = danceFloor.z1 + 2.5;
+  const to = entrance.z0 - 3;
+  if (to < from) return [];
+  const count = Math.round((to - from) / 5) + 1;
+  const x0 = floor.x0 + 0.4;
+  const x1 = floor.x1 - 0.4;
+  const n = Math.round((x1 - x0) / STRING.bulbEvery);
+  return Array.from({ length: count }, (_, i) => {
+    const z = count === 1 ? (from + to) / 2 : from + ((to - from) * i) / (count - 1);
+    const bulbs = Array.from({ length: n }, (_, b) => {
+      const t = (b + 0.5) / n;
+      return { x: x0 + (x1 - x0) * t, y: STRING.top - STRING.sag * 4 * t * (1 - t), z };
+    });
+    return { ends: [[x0, STRING.top, z], [x1, STRING.top, z]], bulbs };
+  });
+}

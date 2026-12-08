@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addFeature, agentsDraft, choosePackage, suppliersThatFit } from "../../event-state/eventState";
 import { studioScene } from "../../event-state/studioScene";
-import { focusPoint, framing, ORBIT, STUDIO_VIEWS, studioView, type Pose } from "./studioViews";
+import { focusPoint, framing, ORBIT, showsRoof, STUDIO_VIEWS, studioView, type Pose } from "./studioViews";
 import { centre, twinLayout } from "./twinLayout";
 
 const TWINS = suppliersThatFit("venue").map((v) => v.id);
@@ -110,5 +110,13 @@ describe("the 3D Studio's preset views", () => {
       // And the side facing the room's middle: a bar on the side wall is seen from the room.
       expect(ax * -point[0] + az * -point[2]).toBeGreaterThanOrEqual(0);
     }
+  });
+});
+
+describe("the roof in the 3D Studio's views", () => {
+  it("shows from Overview, and is left out of the views from inside the room (critique F2)", () => {
+    expect(showsRoof("overview")).toBe(true);
+    expect(showsRoof("entrance")).toBe(false);
+    expect(showsRoof("dance-floor")).toBe(false);
   });
 });

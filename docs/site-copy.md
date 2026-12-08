@@ -77,7 +77,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 
 - **Eyebrow:** See it first
 - **Title:** See the party before you pay for it.
-- **Body:** Every venue on Bash has a venue twin: a measured, photoreal copy of the real room. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach.
+- **Body:** Every venue on Bash has a venue twin: a measured 3D copy of the real room, with photoreal renders on request. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach.
 - **Points:**
   - Day, sunset or night, from any seat in the room.
   - Feasibility checked before anyone signs.
@@ -150,7 +150,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 - **Features:**
   - **Brief from anything.** A sentence, a voice note, a moodboard, last year's event or just a budget. Bash turns intent into supplier requirements: "elite open bar" becomes a spirits list, a bartender count and the ice.
   - **Date intelligence.** Which dates are free, which cost less, and what else is on in the city that weekend.
-  - **Photoreal 3D Studio.** Your event in a measured twin of the venue, at the hour it happens.
+  - **3D Studio, with photoreal renders on request.** Your event in a measured twin of the venue, at the hour it happens.
   - **Feasibility checks.** Power per circuit, exits, capacity, floor load, sound coverage and a neighbour-noise check, before anyone signs.
   - **Crowd flow simulation.** Watch 250 guests arrive, queue at the bar and leave; move the bar if the line blocks an exit.
 - **Who does what:** *Agent* drafts the plan and the budget. *Guardian* reviews it and flags what the agent missed. *Suppliers* comment on the 3D model.
@@ -358,7 +358,7 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 **2029**
 15. **Mar 2029 · Money** · Insurance at checkout: cancellation and rain cover in one tap.
 16. **May 2029 · Money** · Advances: suppliers are paid before the event on confirmed bookings.
-17. ★ **Jul 2029 · Product** · The photoreal 3D Studio, with feasibility checks for power, exits and capacity. *Object: an isometric venue block with a "40 A" tag.*
+17. ★ **Jul 2029 · Product** · The 3D Studio, with feasibility checks for power, exits and capacity, and photoreal renders on request. *Object: an isometric venue block with a "40 A" tag.*
 18. **Sep 2029 · People** · 10,000 completed events; ratings now come only from them.
 19. **Nov 2029 · Market** · 15% of bookings start with an agent.
 

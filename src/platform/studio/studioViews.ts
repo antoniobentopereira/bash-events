@@ -52,6 +52,15 @@ export function studioView(view: StudioViewId, layout: TwinLayout, aspect: numbe
   }
 }
 
+/**
+ * Whether the roof's frame is drawn for the last view asked for: from Overview, above the room, it shows the
+ * venue; the views from inside the room (the entrance, the dance floor) leave it out, so no rib crosses the party
+ * (critique F2).
+ */
+export function showsRoof(view: StudioViewId): boolean {
+  return view === "overview";
+}
+
 /** How far the camera stands from a selected feature's objects when it frames them. */
 const FRAME_DISTANCE = 16;
 /** How far up it looks down at them, at least (radians above the horizon). */

@@ -1,16 +1,18 @@
 // The Venue twin builder: one component that turns any twin's parametric description (twinLayout.ts) into an
-// architectural massing model: the lawn, the pool, the columns and the roof come from the parameters; the walls,
-// ground and surroundings from the one signature element each venue is known for. Matte volumes and flat
-// colours, no textures, nothing downloaded. Units are metres; the party floor is centred on the origin.
+// model of the venue dressed for the party: the lawn, the pool, the columns and the roof come from the parameters;
+// the walls, ground and surroundings from the one signature element each venue is known for. Matte volumes in
+// Hero 2.0's festa colours (ticket 71): the plum carpet, stone terraces, mown grass and deep green trees; the only
+// patterns are drawn in code, nothing is downloaded. Units are metres; the party floor is centred on the origin.
 
 import { useMemo } from "react";
 import { Shape } from "three";
 import { centre, COLUMN_HEIGHT, COLUMN_SIZE, ENTRANCE_WIDTH, size, type Rect, type Roof as RoofKind, type TwinLayout } from "./twinLayout";
-import { Block, COLOURS, Matte } from "./modelParts";
+import { Block, COLOURS, Matte, pattern } from "./modelParts";
 
 const WALL = { thick: 0.3, low: 1.1, tall: 4.2 };
 
-export function TwinModel({ layout }: { layout: TwinLayout }) {
+/** `roof` false leaves the roof's frame out (the views from inside the room, critique F2). */
+export function TwinModel({ layout, roof }: { layout: TwinLayout; roof: boolean }) {
   const { twin, floor } = layout;
   return (
     <group>
@@ -20,7 +22,7 @@ export function TwinModel({ layout }: { layout: TwinLayout }) {
       {twin.columns.map(([x, z]) => (
         <Block key={`${x}${z}`} x={x} z={z} w={COLUMN_SIZE} h={COLUMN_HEIGHT} d={COLUMN_SIZE} color={COLOURS.white} />
       ))}
-      {twin.roof && twin.roof !== "ceiling" && <Roof floor={floor} kind={twin.roof} />}
+      {roof && twin.roof && twin.roof !== "ceiling" && <Roof floor={floor} kind={twin.roof} />}
     </group>
   );
 }
@@ -43,7 +45,7 @@ function Signature({ layout }: { layout: TwinLayout }) {
     case "brick-mezzanine":
       return (
         <group>
-          <Plinth floor={floor} colour={COLOURS.paper} />
+          <Plinth floor={floor} />
           <Walls floor={floor} back="gable" colour={COLOURS.brick} />
           <Mezzanine floor={floor} layout={layout} />
         </group>
@@ -55,20 +57,31 @@ function Signature({ layout }: { layout: TwinLayout }) {
   }
 }
 
-/** The ground the twin stands on, a step bigger than the floor, and the floor itself a step greyer. */
-function Plinth({ floor, colour = COLOURS.paper, margin = 2 }: { floor: Rect; colour?: string; margin?: number }) {
+/** The ground the twin stands on, a stone terrace a step bigger than the floor, and the party's carpet on the floor. */
+function Plinth({ floor, margin = 2 }: { floor: Rect; margin?: number }) {
   const { w, d } = size(floor);
   return (
     <group>
-      <Block x={0} z={0} w={w + margin * 2} h={0.3} d={d + margin * 2} y={-0.3} color={colour} />
-      <Block x={0} z={0} w={w} h={0.02} d={d} color={COLOURS.floor} />
+      <Block x={0} z={0} w={w + margin * 2} h={0.3} d={d + margin * 2} y={-0.3} color={COLOURS.stone} />
+      <Carpet floor={floor} />
     </group>
+  );
+}
+
+/** The festa's plum carpet over the whole floor, its diamond every metre (Hero 2.0). */
+function Carpet({ floor }: { floor: Rect }) {
+  const { w, d } = size(floor);
+  return (
+    <mesh position={[0, 0.01, 0]}>
+      <boxGeometry args={[w, 0.02, d]} />
+      <meshStandardMaterial map={pattern("carpet", w, d)} roughness={1} metalness={0} />
+    </mesh>
   );
 }
 
 function Lawn({ around, reach, y = -0.32 }: { around: Rect; reach: number; y?: number }) {
   const { w, d } = size(around);
-  return <Block x={0} z={0} w={w + reach * 2} h={0.02} d={d + reach * 2} y={y} color={COLOURS.lawn} />;
+  return <Block x={0} z={0} w={w + reach * 2} h={0.02} d={d + reach * 2} y={y} color={COLOURS.grass} />;
 }
 
 /**
@@ -111,14 +124,14 @@ function Steps({ x0, x1, z, ground, out = -1 }: { x0: number; x1: number; z: num
   return (
     <group>
       {[0, 1].map((i) => (
-        <Block key={i} x={(x0 + x1) / 2} z={z + out * i * 0.5} w={x1 - x0} h={(-ground * (2 - i)) / 3} d={0.5} y={ground} color={COLOURS.paper} />
+        <Block key={i} x={(x0 + x1) / 2} z={z + out * i * 0.5} w={x1 - x0} h={(-ground * (2 - i)) / 3} d={0.5} y={ground} color={COLOURS.stone} />
       ))}
     </group>
   );
 }
 
-/** How opaque the roof's frame is. */
-const ROOF_OPACITY = 0.45;
+/** How opaque the roof's frame is: faint, so it never draws ribs across the party (critique F2). */
+const ROOF_OPACITY = 0.18;
 
 /** Each roof's eave and ridge heights; the warehouse's eave meets its gable wall. */
 const ROOF_HEIGHTS: Record<Exclude<RoofKind, "ceiling">, { eave: number; ridge: number }> = {
@@ -130,7 +143,8 @@ const ROOF_HEIGHTS: Record<Exclude<RoofKind, "ceiling">, { eave: number; ridge: 
 /**
  * A pitched roof along the room, drawn as its frame so the room stays in view: glass (Amendoeira: thin ribs and
  * faint mist panes), rafters (Bromélias' covered hall) or trusses (the warehouse); slim posts carry each rib. The
- * frame is half see-through, so from above the party, not the roof, is the subject (critique F1).
+ * frame is faint, posts included, so from above the party, not the roof, is the subject (critique F1 and F2); the
+ * views from inside the room leave it out.
  */
 function Roof({ floor, kind }: { floor: Rect; kind: Exclude<RoofKind, "ceiling"> }) {
   const { eave, ridge } = ROOF_HEIGHTS[kind];
@@ -165,25 +179,34 @@ function Roof({ floor, kind }: { floor: Rect; kind: Exclude<RoofKind, "ceiling">
         [-1, 1].map((s) => (
           <mesh key={s} position={[(s * half) / 2, (eave + ridge) / 2, (floor.z0 + floor.z1) / 2]} rotation={[0, 0, -s * tilt]}>
             <boxGeometry args={[slope, 0.04, d]} />
-            <meshStandardMaterial color={COLOURS.mist} roughness={0.2} metalness={0} transparent opacity={0.3} depthWrite={false} />
+            <meshStandardMaterial color={COLOURS.mist} roughness={0.2} metalness={0} transparent opacity={0.1} depthWrite={false} />
           </mesh>
         ))}
-      {zs.flatMap((z) => [-1, 1].map((s) => <Block key={`${z}${s}`} x={s * half} z={z} w={beam * 1.6} h={eave} d={beam * 1.6} color={colour} />))}
+      {zs.flatMap((z) => [-1, 1].map((s) => <Block key={`${z}${s}`} x={s * half} z={z} w={beam * 1.6} h={eave} d={beam * 1.6} color={colour} opacity={ROOF_OPACITY} />))}
     </group>
   );
 }
 
+/**
+ * Round trees as in Hero 2.0: a wood trunk, a deep green crown and a lighter cap where the sun catches it. Low
+ * enough that every crown stays under the roof's eave (critique F2: no lollipops over the roof).
+ */
 function Trees({ spots, base = 0 }: { spots: [number, number][]; base?: number }) {
   return (
     <group>
       {spots.map(([x, z], i) => {
-        const r = 1.6 + (i % 3) * 0.5;
+        const r = 1.1 + (i % 3) * 0.25;
+        const trunk = 1.2;
         return (
           <group key={`${x}${z}`} position={[x, base, z]}>
-            <Block x={0} z={0} w={0.35} h={2.4} d={0.35} color={COLOURS.paper} />
-            <mesh position={[0, 2.4 + r * 0.8, 0]}>
+            <Block x={0} z={0} w={0.3} h={trunk} d={0.3} color={COLOURS.trunk} />
+            <mesh position={[0, trunk + r * 0.8, 0]} scale={[1, 0.85, 1]}>
               <sphereGeometry args={[r, 18, 12]} />
-              <Matte color={COLOURS.canopy} />
+              <Matte color={COLOURS.tree} />
+            </mesh>
+            <mesh position={[-r * 0.25, trunk + r * 1.15, r * 0.2]}>
+              <sphereGeometry args={[r * 0.55, 14, 10]} />
+              <Matte color={COLOURS.treeLight} />
             </mesh>
           </group>
         );
@@ -201,8 +224,9 @@ function BeachHouse({ layout }: { layout: TwinLayout }) {
       <Block x={0} z={floor.z1 + 3} w={w + 80} h={0.02} d={5} y={-0.6} color={COLOURS.sand} />
       {/* The sea, lighter than the night sky so it reads as water, not as a hole under the model (critique F2). */}
       <Block x={0} z={floor.z1 + 45.5} w={w + 80} h={0.02} d={80} y={-0.62} color={COLOURS.sea} />
-      <Block x={0} z={0} w={w + 1} h={0.6} d={d + 1} y={-0.6} color={COLOURS.paper} />
-      <Block x={0} z={0} w={w} h={0.02} d={d} color={COLOURS.floor} />
+      {/* A wooden deck. */}
+      <Block x={0} z={0} w={w + 1} h={0.6} d={d + 1} y={-0.6} color={COLOURS.wood} />
+      <Block x={0} z={0} w={w} h={0.02} d={d} color={COLOURS.woodLight} />
       {/* A low glass rail along the sides and the front; steps down to the sand at the entrance. */}
       {[floor.x0 - 0.3, floor.x1 + 0.3].map((x) => (
         <Block key={x} x={x} z={0} w={0.08} h={1} d={d} color={COLOURS.mist} />
@@ -264,7 +288,10 @@ function Mezzanine({ floor, layout }: { floor: Rect; layout: TwinLayout }) {
 function HillsideHall({ floor }: { floor: Rect }) {
   const { w, d } = size(floor);
   // Each terrace is solid down to below the lowest, so the steps between them read as banks, not gaps.
-  const terrace = (z: number, depth: number, y: number) => <Block x={0} z={z} w={w + 40} h={y + 4} d={depth} y={-4} color={COLOURS.lawn} />;
+  // Mown grass, the terraces alternating its two greens as Hero 2.0's bands.
+  const terrace = (z: number, depth: number, y: number) => (
+    <Block x={0} z={z} w={w + 40} h={y + 4} d={depth} y={-4} color={Math.round(y / 1.6) % 2 === 0 ? COLOURS.grass : COLOURS.grassMown} />
+  );
   return (
     <group>
       {terrace(0, d + 8, 0)}
@@ -274,7 +301,7 @@ function HillsideHall({ floor }: { floor: Rect }) {
       {terrace(floor.z1 + 19, 10, -3.2)}
       <Block x={10} z={floor.z1 + 9} w={9} h={0.03} d={5} y={-1.6} color={COLOURS.pool} />
       <Block x={-12} z={floor.z1 + 19} w={6} h={0.03} d={4} y={-3.2} color={COLOURS.pool} />
-      <Plinth floor={floor} colour={COLOURS.paper} margin={1} />
+      <Plinth floor={floor} margin={1} />
       <Trees
         spots={[[-w / 2 - 5, -6], [-w / 2 - 6, 5], [w / 2 + 5, -4], [w / 2 + 6, 7], [-w / 2 - 4, floor.z0 - 3]]}
       />
@@ -304,7 +331,7 @@ function BusinessFloor({ floor }: { floor: Rect }) {
   return (
     <group>
       <Block x={(plate.x0 + plate.x1) / 2} z={(plate.z0 + plate.z1) / 2} w={pw} h={0.8} d={pd} y={-0.8} color={COLOURS.paper} />
-      <Block x={0} z={0} w={w} h={0.02} d={d} color={COLOURS.floor} />
+      <Carpet floor={floor} />
       <Walls floor={floor} back="tall" />
       {[-1, 0, 1].map((i) => (
         <Block key={i} x={i * (w / 3)} z={floor.z0 + 0.35} w={2.2} h={0.6} d={0.4} y={WALL.tall - 1.1} color={COLOURS.mist} />

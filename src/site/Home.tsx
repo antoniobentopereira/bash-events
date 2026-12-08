@@ -135,7 +135,7 @@ function StudioBand() {
       tone="night"
       className="band-studio"
       title="See the party before you pay for it."
-      lead="Every venue on Bash has a venue twin: a measured, photoreal copy of the real room. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach."
+      lead="Every venue on Bash has a venue twin: a measured 3D copy of the real room, with photoreal renders on request. Your event goes in it, with its stage, bar, tables and lights, at the hour it happens. Bash checks what the eye can't: power per circuit, exits, capacity, floor load and where the sound will reach."
     >
       <BandPoints points={STUDIO_POINTS} more={{ to: "/how-it-works", label: "Every phase, step by step" }} />
       <StudioVisual />

@@ -37,7 +37,7 @@ const PHASES: Phase[] = [
         text: 'A sentence, a voice note, a moodboard, last year\'s event or just a budget. Bash turns intent into supplier requirements: "elite open bar" becomes a spirits list, a bartender count and the ice.',
       },
       { name: "Date intelligence.", text: "Which dates are free, which cost less, and what else is on in the city that weekend." },
-      { name: "Photoreal 3D Studio.", text: "Your event in a measured twin of the venue, at the hour it happens." },
+      { name: "3D Studio, with photoreal renders on request.", text: "Your event in a measured twin of the venue, at the hour it happens." },
       { name: "Feasibility checks.", text: "Power per circuit, exits, capacity, floor load, sound coverage and a neighbour-noise check, before anyone signs." },
       { name: "Crowd flow simulation.", text: "Watch 250 guests arrive, queue at the bar and leave; move the bar if the line blocks an exit." },
     ],

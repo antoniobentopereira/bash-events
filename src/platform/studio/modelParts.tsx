@@ -2,24 +2,45 @@
 
 import { useThree } from "@react-three/fiber";
 import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
-import { Matrix4, MeshStandardMaterial, type InstancedMesh } from "three";
+import { CanvasTexture, Matrix4, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type InstancedMesh } from "three";
 
 /**
  * The scene's colours: Bash's palette for the model (copied from src/styles/tokens.css, which WebGL cannot read;
- * keep them in step), Sofia's moodboard (blush, ivory, gold; DESIGN.md) for the decoration. The floor is a step
- * greyer than paper so the white volumes stand out. The venue twins' few materials take palette colours too:
- * lawns tint teal, trees teal, pool and sea world blue, sand tint yellow, brick peach.
+ * keep them in step), Sofia's moodboard (blush, ivory, gold; DESIGN.md) for the decoration, and Hero 2.0's festa
+ * materials (copied from src/styles/hero-world.css, the --hw-* colours; ticket 71, critique F2): a plum carpet
+ * under a parquet dance floor, white tablecloths, wood, mown grass and deep green trees, never teal, which is the
+ * suppliers Agent's colour.
  */
 export const COLOURS = {
   night: "#0e1632",
   paper: "#f6f8fc",
   white: "#ffffff",
-  floor: "#dfe6f1",
   mist: "#c3d3ec",
   worldBlue: "#4c97de",
   deepBlue: "#255191",
-  lawn: "#d5f3f0",
-  canopy: "#2ec4b6",
+  red: "#e0193f",
+  pink: "#f4a6c8",
+  peach: "#f5c28e",
+  violet: "#8b3aa1",
+  /** A lighter violet for the guests' dots only: Bash's violet all but vanishes on the night carpet. */
+  lilac: "#b86fcb",
+  teal: "#2ec4b6",
+  concrete: "#8794b4",
+  slate: "#3c4566",
+  grass: "#2b6a4f",
+  grassMown: "#32795a",
+  tree: "#22573f",
+  treeLight: "#3a7f59",
+  trunk: "#6b4a33",
+  stone: "#d9d0c0",
+  carpet: "#4f2d4e",
+  carpetMotif: "#6e4566",
+  wood: "#a8714a",
+  woodLight: "#b57d55",
+  woodJoint: "#8a5a39",
+  bulb: "#ffe3a3",
+  window: "#ffd88a",
+  flowerRed: "#d2344f",
   pool: "#4c97de",
   sea: "#4c97de",
   sand: "#fcf4ca",
@@ -31,7 +52,72 @@ export const COLOURS = {
 };
 
 /** Bash's party colours, the ones the light rigs cycle through at night (copied from tokens.css like COLOURS: --pink, --violet, --world-blue, --teal, --yellow). */
-export const PARTY_COLOURS = ["#f4a6c8", "#8b3aa1", COLOURS.worldBlue, COLOURS.canopy, COLOURS.yellow];
+export const PARTY_COLOURS = [COLOURS.pink, COLOURS.violet, COLOURS.worldBlue, COLOURS.teal, COLOURS.yellow];
+
+/**
+ * The guests' colours, as the Hero world's crowd dots (pink, peach, world blue, a lighter violet, mist; deep blue
+ * and magenta vanish at night). As many as studioPeople's CROWD_TONES.
+ */
+export const CROWD_COLOURS = [COLOURS.pink, COLOURS.peach, COLOURS.worldBlue, COLOURS.lilac, COLOURS.mist];
+
+/**
+ * The patterns drawn in code (no image is downloaded), each one tile of `size` metres: the festa's plum carpet
+ * with a small diamond every metre, and the parquet's 2 m boards in two tones with darker joints (Hero 2.0's
+ * `materials.tsx`).
+ */
+type PatternKind = "carpet" | "parquet";
+const PATTERN_TILE: Record<PatternKind, [number, number]> = { carpet: [1, 1], parquet: [2, 0.5] };
+
+function drawPattern(kind: PatternKind): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d")!;
+  if (kind === "carpet") {
+    canvas.width = canvas.height = 64;
+    ctx.fillStyle = COLOURS.carpet;
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.fillStyle = COLOURS.carpetMotif;
+    ctx.beginPath();
+    ctx.moveTo(32, 24);
+    ctx.lineTo(40, 32);
+    ctx.lineTo(32, 40);
+    ctx.lineTo(24, 32);
+    ctx.fill();
+  } else {
+    // 2 m by 0.5 m: two rows of boards, the second offset by half a board.
+    canvas.width = 256;
+    canvas.height = 64;
+    ctx.fillStyle = COLOURS.wood;
+    ctx.fillRect(0, 0, 256, 32);
+    ctx.fillStyle = COLOURS.woodLight;
+    ctx.fillRect(0, 32, 256, 32);
+    ctx.fillStyle = COLOURS.woodJoint;
+    ctx.fillRect(0, 30, 256, 3);
+    ctx.fillRect(0, 62, 256, 2);
+    ctx.fillRect(252, 0, 4, 32);
+    ctx.fillRect(126, 32, 4, 32);
+  }
+  return canvas;
+}
+
+const patterns = new Map<string, CanvasTexture>();
+
+/** A pattern laid over a surface `w` by `d` metres, tile by tile (one texture per pattern and size, shared). */
+export function pattern(kind: PatternKind, w: number, d: number): CanvasTexture {
+  const key = `${kind}|${w}|${d}`;
+  let texture = patterns.get(key);
+  if (!texture) {
+    const base = [...patterns.entries()].find(([k]) => k.startsWith(kind + "|"))?.[1];
+    texture = base ? (base.clone() as CanvasTexture) : new CanvasTexture(drawPattern(kind));
+    texture.wrapS = texture.wrapT = RepeatWrapping;
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = 8;
+    const [tw, td] = PATTERN_TILE[kind];
+    texture.repeat.set(w / tw, d / td);
+    texture.needsUpdate = true;
+    patterns.set(key, texture);
+  }
+  return texture;
+}
 
 /**
  * The selected feature's colour (ticket 45): Bash's yellow, lit from within a little so it still reads at night.

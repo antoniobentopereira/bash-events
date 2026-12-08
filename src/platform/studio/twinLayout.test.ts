@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addFeature, agentsDraft, choosePackage, suppliersThatFit } from "../../event-state/eventState";
 import { studioScene } from "../../event-state/studioScene";
-import { centred, overlaps, TABLE_REACH, twinLayout, type Rect } from "./twinLayout";
+import { centred, overlaps, stringLights, TABLE_REACH, twinLayout, type Rect } from "./twinLayout";
 
 /** The Agent's draft in each venue that has a Venue twin. */
 const draftIn = (venueId: string) => choosePackage(agentsDraft(), "venue", `${venueId}-rental`);
@@ -46,3 +46,28 @@ describe("the Venue twins' layout", () => {
 });
 
 const inside = (a: Rect, b: Rect) => a.x0 >= b.x0 && a.x1 <= b.x1 && a.z0 >= b.z0 && a.z1 <= b.z1;
+
+describe("the strings of lights (ticket 71)", () => {
+  it.each(TWINS)("%s hangs them across the room over the tables, between the dance floor and the entrance", (venueId) => {
+    const layout = twinLayout(studioScene(draftIn(venueId)));
+    const strings = stringLights(layout);
+    expect(strings.length).toBeGreaterThan(0);
+    for (const { ends, bulbs } of strings) {
+      const z = ends[0][2];
+      expect(z).toBeGreaterThan(layout.danceFloor.z1);
+      expect(z).toBeLessThan(layout.entrance.z0);
+      for (const [x] of ends) expect(x).toBeGreaterThanOrEqual(layout.floor.x0);
+      for (const [x] of ends) expect(x).toBeLessThanOrEqual(layout.floor.x1);
+      expect(bulbs.length).toBeGreaterThan(10);
+      // They sag between the posts, never above them, and stay over a standing guest's head.
+      for (const b of bulbs) expect(b.y).toBeLessThanOrEqual(ends[0][1]);
+      for (const b of bulbs) expect(b.y).toBeGreaterThan(2.5);
+    }
+  });
+
+  it("hangs none in a room too short to have space between the dance floor and the entrance", () => {
+    const layout = twinLayout(studioScene(draftIn(TWINS[0])));
+    const short = { ...layout, entrance: { ...layout.entrance, z0: layout.danceFloor.z1 + 1 } };
+    expect(stringLights(short)).toEqual([]);
+  });
+});

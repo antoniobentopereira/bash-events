@@ -1,21 +1,21 @@
 // The 3D Studio's canvas: react-three-fiber and drei (ADR 0001), in a chunk of its own that only the Studio
 // route loads (Studio.tsx imports it lazily), so the Site and the rest of the Platform download none of it.
-// Every model is made here from simple shapes: an architectural massing model, matte paper-white volumes
-// and flat colours from Bash's palette, no textures. Units are metres. The chosen venue's twin comes from
-// TwinModel; where the event's objects stand in it comes from twinLayout, the preset views from studioViews
-// and the people from studioPeople (all three tested).
+// Every model is made here from simple shapes: the room dressed for the party in Hero 2.0's festa colours
+// (ticket 71), matte volumes and two patterns drawn in code, nothing downloaded. Units are metres. The chosen
+// venue's twin comes from TwinModel; where the event's objects (and the strings of lights) stand in it comes from
+// twinLayout, the preset views from studioViews and the people from studioPeople (all three tested).
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { OrbitControls } from "@react-three/drei";
-import { Color, Matrix4, Vector3, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
+import { BufferGeometry, Color, Line, LineBasicMaterial, Matrix4, Vector3, type InstancedMesh, type MeshStandardMaterial, type PointLight } from "three";
 import type { SceneObject, SpeakerSize, StudioScene } from "../../event-state/studioScene";
 import { GUESTS } from "../../guests";
-import { Block, COLOURS, Highlighted, Matte, PARTY_COLOURS, Repeated, SELECTED_COLOUR, type Placement } from "./modelParts";
+import { Block, COLOURS, CROWD_COLOURS, Highlighted, Matte, PARTY_COLOURS, pattern, Repeated, SELECTED_COLOUR, type Placement } from "./modelParts";
 import { CHAIR_RADIUS, studioPeople, type Person, type StudioTime } from "./studioPeople";
-import { focusPoint, framing, ORBIT, studioView, type Pose, type StudioViewId, type Vec3 } from "./studioViews";
+import { focusPoint, framing, ORBIT, showsRoof, studioView, type Pose, type StudioViewId, type Vec3 } from "./studioViews";
 import { TwinModel } from "./TwinModel";
-import { centre as middle, twinLayout, type Rect, type TwinLayout } from "./twinLayout";
+import { centre as middle, STRING, stringLights, twinLayout, type LightString, type Rect, type TwinLayout } from "./twinLayout";
 
 /** A preset view the visitor asked for; `ask` counts the asks, so choosing the same view again moves the camera back. */
 export interface ViewRequest {
@@ -101,6 +101,7 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
   const seats = useMemo(() => (venue ? chairs(layout.tables, venue.seatsPerTable) : []), [layout, venue]);
   const tableTops = useMemo(() => layout.tables.map(([x, z]) => ({ x, y: 0.38, z })), [layout]);
   const flowers = useMemo(() => layout.tables.map(([x, z]) => ({ x, y: 0.92, z })), [layout]);
+  const strings = useMemo(() => stringLights(layout), [layout]);
 
   return (
     <div ref={wrapper} className={night ? "studio-canvas" : "studio-canvas is-day"} role="img" aria-label={label}>
@@ -121,9 +122,12 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
         {night ? (
           <>
             <color attach="background" args={[COLOURS.night]} />
-            {/* Enough moonlight that the paper model reads ivory blue, not slate, with the party still the brightest thing. */}
-            <hemisphereLight args={[COLOURS.mist, COLOURS.night, 0.8]} />
-            <directionalLight position={[12, 20, 10]} intensity={0.6} color={COLOURS.mist} />
+            {/*
+             * A real night (critique F2): the sky and the moon well below the day, so the party's own lights carry
+             * the room: the rigs, the dance floor's glow and the string lights, which also warm the tables.
+             */}
+            <hemisphereLight args={[COLOURS.mist, COLOURS.night, 0.32]} />
+            <directionalLight position={[12, 20, 10]} intensity={0.18} color={COLOURS.mist} />
           </>
         ) : (
           <>
@@ -135,15 +139,16 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
         )}
 
         {/* The room itself is not a feature: clicking it is a click on empty space, and it hides what is behind it. */}
-        <Room layout={layout} />
+        <Room layout={layout} roof={showsRoof(view.id)} />
         {venue && (
           // The venue's feature is its room's furniture: the dance floor and the round tables.
           <Selectable ids={ids("venue")}>
             <DanceFloor rect={layout.danceFloor} night={night} moving={!reduced} />
+            {/* White cloths falling to the floor, and gold chairs round them. */}
             <Repeated at={tableTops}>
-              <cylinderGeometry args={[0.8, 0.8, 0.76, 24]} />
+              <cylinderGeometry args={[0.82, 0.92, 0.76, 24]} />
             </Repeated>
-            <Repeated at={seats} color={COLOURS.paper}>
+            <Repeated at={seats} color={COLOURS.gold}>
               <boxGeometry args={[0.36, SEAT_HEIGHT, 0.36]} />
             </Repeated>
           </Selectable>
@@ -191,6 +196,7 @@ export default function StudioCanvas({ scene, label, view, time, people, onOrbit
                 <sphereGeometry args={[0.2, 16, 12]} />
               </Repeated>
             )}
+            <StringLights strings={strings} night={night} />
           </Selectable>
         )}
         {people && <People crowd={crowd} />}
@@ -210,7 +216,7 @@ const Selection = createContext<{ selected: string | null; onSelect: (featureId:
 const isDrag = (event: ThreeEvent<MouseEvent>) => event.delta > 2;
 
 /** The venue twin. A click on it is like a click on empty space (it clears the selection), and it stops at the wall. */
-function Room({ layout }: { layout: TwinLayout }) {
+function Room({ layout, roof }: { layout: TwinLayout; roof: boolean }) {
   const { onSelect } = useContext(Selection);
   return (
     <group
@@ -219,7 +225,7 @@ function Room({ layout }: { layout: TwinLayout }) {
         if (!isDrag(event)) onSelect(null);
       }}
     >
-      <TwinModel layout={layout} />
+      <TwinModel layout={layout} roof={roof} />
     </group>
   );
 }
@@ -429,36 +435,50 @@ function partyColour(target: Color, seconds: number, offset: number): Color {
   return target.set(at(i)).lerp(nextColour.set(at(i + 1)), fade);
 }
 
-/** The dance floor in mist; at night it glows gently, breathing slowly unless motion is reduced. */
+/**
+ * The parquet dance floor (Hero 2.0's 2 m boards); at night it glows warm from within, breathing slowly unless
+ * motion is reduced, so it stays the brightest thing in the room.
+ */
 function DanceFloor({ rect, night, moving }: { rect: Rect; night: boolean; moving: boolean }) {
   const [x, z] = middle(rect);
+  const w = rect.x1 - rect.x0;
+  const d = rect.z1 - rect.z0;
   const material = useRef<MeshStandardMaterial>(null);
   const highlighted = useContext(Highlighted);
-  const colour = highlighted ? SELECTED_COLOUR : COLOURS.mist;
+  const boards = pattern("parquet", w, d);
   useFrame(({ clock }) => {
-    if (material.current && night) material.current.emissiveIntensity = moving ? 0.45 + 0.15 * Math.sin(clock.elapsedTime * 1.1) : 0.45;
+    if (material.current && night && !highlighted) material.current.emissiveIntensity = moving ? 0.75 + 0.2 * Math.sin(clock.elapsedTime * 1.1) : 0.75;
   });
   return (
     <mesh position={[x, 0.04, z]}>
-      <boxGeometry args={[rect.x1 - rect.x0, 0.08, rect.z1 - rect.z0]} />
+      <boxGeometry args={[w, 0.08, d]} />
       <meshStandardMaterial
+        // A new material between selected and not, so the texture maps never linger.
+        key={highlighted ? "selected" : "boards"}
         ref={material}
-        color={colour}
-        roughness={0.95}
+        color={highlighted ? SELECTED_COLOUR : COLOURS.white}
+        map={highlighted ? null : boards}
+        roughness={0.8}
         metalness={0}
-        emissive={night || highlighted ? colour : "#000000"}
-        emissiveIntensity={night ? 0.45 : highlighted ? 0.35 : 0}
+        emissive={highlighted ? SELECTED_COLOUR : night ? COLOURS.white : "#000000"}
+        emissiveMap={highlighted ? null : boards}
+        emissiveIntensity={highlighted ? 0.35 : night ? 0.75 : 0}
       />
     </mesh>
   );
 }
 
+/** The DJ booth as in Hero 2.0: a night blue riser and desk with a red front, the decks on top. */
 function DjBooth({ rect }: { rect: Rect }) {
   const [x, z] = middle(rect);
   return (
     <group>
-      <Block x={x} z={z} w={rect.x1 - rect.x0} h={0.4} d={rect.z1 - rect.z0} color={COLOURS.paper} />
-      <Block x={x} z={z + 0.2} w={2.6} h={1.1} d={0.9} y={0.4} color={COLOURS.deepBlue} />
+      <Block x={x} z={z} w={rect.x1 - rect.x0} h={0.4} d={rect.z1 - rect.z0} color={COLOURS.night} />
+      <Block x={x} z={z + 0.2} w={2.6} h={1.1} d={0.9} y={0.4} color={COLOURS.night} />
+      <Block x={x} z={z + 0.66} w={2.4} h={0.8} d={0.04} y={0.55} color={COLOURS.red} />
+      {[-0.6, 0.6].map((dx) => (
+        <Block key={dx} x={x + dx} z={z + 0.2} w={0.7} h={0.06} d={0.5} y={1.5} color={COLOURS.slate} />
+      ))}
     </group>
   );
 }
@@ -480,14 +500,18 @@ function SpeakerStack({ rect, size }: { rect: Rect; size: SpeakerSize }) {
   );
 }
 
-/** A bar counter facing the room, the back bar against the wall behind it. */
+/** A bar as in Hero 2.0: a night blue counter with a wood top facing the room, lit shelves on the back bar. */
 function Bar({ rect }: { rect: Rect }) {
   const [, z] = middle(rect);
   const length = rect.z1 - rect.z0;
   return (
     <group>
-      <Block x={rect.x0 + 0.5} z={z} w={1} h={1.1} d={length} color={COLOURS.white} />
-      <Block x={rect.x1 - 0.25} z={z} w={0.5} h={1.9} d={length - 1} color={COLOURS.paper} />
+      <Block x={rect.x0 + 0.5} z={z} w={1} h={1.04} d={length} color={COLOURS.night} />
+      <Block x={rect.x0 + 0.45} z={z} w={1.2} h={0.08} d={length + 0.1} y={1.04} color={COLOURS.wood} />
+      <Block x={rect.x1 - 0.25} z={z} w={0.5} h={1.9} d={length - 1} color={COLOURS.wood} />
+      {[0.9, 1.4].map((y) => (
+        <Block key={y} x={rect.x1 - 0.52} z={z} w={0.06} h={0.12} d={length - 1.4} y={y} color={COLOURS.window} />
+      ))}
     </group>
   );
 }
@@ -513,10 +537,11 @@ function CakeTable({ rect }: { rect: Rect }) {
         <cylinderGeometry args={[0.9, 0.9, 0.8, 24]} />
         <Matte />
       </mesh>
+      {/* Three tiers, blush, white and blush, as Hero 2.0's cake. */}
       {[0.45, 0.34, 0.24].map((r, i) => (
         <mesh key={r} position={[0, 0.8 + 0.15 + i * 0.3, 0]}>
           <cylinderGeometry args={[r, r, 0.3, 24]} />
-          <Matte color={i === 1 ? COLOURS.gold : COLOURS.ivory} />
+          <Matte color={i === 1 ? COLOURS.white : COLOURS.blush} />
         </mesh>
       ))}
     </group>
@@ -559,12 +584,12 @@ function LightRigs({ rect, night, moving }: { rect: Rect; night: boolean; moving
   return (
     <group>
       {corners.map(([cx, cz]) => (
-        <Block key={`${cx}${cz}`} x={cx} z={cz} w={0.2} h={top} d={0.2} color={COLOURS.mist} />
+        <Block key={`${cx}${cz}`} x={cx} z={cz} w={0.2} h={top} d={0.2} color={COLOURS.slate} />
       ))}
-      <Block x={x} z={rect.z0} w={width} h={0.2} d={0.2} y={top} color={COLOURS.mist} />
-      <Block x={x} z={rect.z1} w={width} h={0.2} d={0.2} y={top} color={COLOURS.mist} />
-      <Block x={rect.x0} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.mist} />
-      <Block x={rect.x1} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.mist} />
+      <Block x={x} z={rect.z0} w={width} h={0.2} d={0.2} y={top} color={COLOURS.slate} />
+      <Block x={x} z={rect.z1} w={width} h={0.2} d={0.2} y={top} color={COLOURS.slate} />
+      <Block x={rect.x0} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.slate} />
+      <Block x={rect.x1} z={z} w={0.2} h={0.2} d={depth} y={top} color={COLOURS.slate} />
       {heads.map(([hx, hz], i) => (
         <mesh key={`${hx}${hz}`} position={[hx, top - 0.3, hz]} rotation={[Math.PI, 0, 0]}>
           <coneGeometry args={[0.22, 0.4, 12]} />
@@ -599,15 +624,18 @@ function LightRigs({ rect, night, moving }: { rect: Rect; night: boolean; moving
   );
 }
 
-/** The guests as simple rounded tokens, no faces, no motion: one instanced shape for those sitting, one for those dancing. */
+/**
+ * The guests as the Hero world's crowd: small round dots in its colours, no faces, no motion, so they read as a
+ * crowd, not a fence (critique F2). One instanced shape for those sitting, one for those dancing.
+ */
 function People({ crowd }: { crowd: Person[] }) {
   const seated = crowd.filter((p) => p.seated);
   const dancing = crowd.filter((p) => !p.seated);
   return (
     <>
-      {/* Sitting on a chair: a short token. Standing on the dance floor: a taller one. */}
-      <Tokens people={seated} radius={0.17} length={0.42} y={SEAT_HEIGHT + 0.17 + 0.21} />
-      <Tokens people={dancing} radius={0.18} length={1.05} y={0.08 + 0.18 + 0.525} />
+      {/* Sitting on a chair: a dot just above the seat. Standing on the dance floor: a short token. */}
+      <Tokens people={seated} radius={0.2} length={0} y={SEAT_HEIGHT + 0.2} />
+      <Tokens people={dancing} radius={0.18} length={0.2} y={0.08 + 0.18 + 0.1} />
     </>
   );
 }
@@ -622,7 +650,7 @@ function Tokens({ people, radius, length, y }: { people: Person[]; radius: numbe
     const tone = new Color();
     people.forEach((p, i) => {
       m.setMatrixAt(i, place.makeTranslation(p.x, y, p.z));
-      m.setColorAt(i, tone.set(p.tone === "mist" ? COLOURS.mist : COLOURS.worldBlue));
+      m.setColorAt(i, tone.set(CROWD_COLOURS[p.tone % CROWD_COLOURS.length]));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -638,7 +666,10 @@ function Tokens({ people, radius, length, y }: { people: Person[]; radius: numbe
   );
 }
 
-/** A flower arch in the moodboard's blush and ivory: one at the entrance, one framing the dance floor. */
+/** Where the flower clusters sit along an arch's curve, and their colours (Hero 2.0: blush, white and red). */
+const ARCH_FLOWERS = [0.06, 0.2, 0.34, 0.5, 0.66, 0.8, 0.94].map((f, i) => ({ f, colour: [COLOURS.blush, COLOURS.white, COLOURS.flowerRed][i % 3] }));
+
+/** A flower arch in the moodboard's blush and ivory, with clusters of blush, white and red flowers over it: one at the entrance, one framing the dance floor. */
 function Arch({ x, z, width }: { x: number; z: number; width: number }) {
   const radius = width / 2;
   return (
@@ -647,9 +678,73 @@ function Arch({ x, z, width }: { x: number; z: number; width: number }) {
         <Block key={side} x={side * radius} z={0} w={0.3} h={2.2} d={0.3} color={COLOURS.ivory} />
       ))}
       <mesh position={[0, 2.2, 0]}>
-        <torusGeometry args={[radius, 0.22, 10, 32, Math.PI]} />
+        <torusGeometry args={[radius, 0.18, 10, 32, Math.PI]} />
         <Matte color={COLOURS.blush} />
       </mesh>
+      {ARCH_FLOWERS.map(({ f, colour }) => (
+        <mesh key={f} position={[Math.cos(f * Math.PI) * radius, 2.2 + Math.sin(f * Math.PI) * radius, 0.05]}>
+          <sphereGeometry args={[0.24, 12, 10]} />
+          <Matte color={colour} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** The strings' wire: a fine blue-grey line (Hero 2.0's concrete), seen by day and at night; shared. */
+const WIRE = new LineBasicMaterial({ color: COLOURS.concrete });
+
+/**
+ * The strings of lights: warm bulbs lit at night (and a warm light under each string, so the tables glow in a
+ * dark room), off by day; slim wood posts at the ends. Bright at night whatever the sky does.
+ */
+function StringLights({ strings, night }: { strings: LightString[]; night: boolean }) {
+  const highlighted = useContext(Highlighted);
+  const bulbs = useMemo(() => strings.flatMap((s) => s.bulbs), [strings]);
+  const mesh = useRef<InstancedMesh>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const place = new Matrix4();
+    bulbs.forEach((b, i) => m.setMatrixAt(i, place.makeTranslation(b.x, b.y, b.z)));
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+    invalidate();
+  }, [bulbs, invalidate]);
+  const colour = highlighted ? SELECTED_COLOUR : COLOURS.bulb;
+  // The fine wire each string hangs on, through its bulbs from post to post.
+  const wires = useMemo(
+    () =>
+      strings.map((s) => {
+        const points = [s.ends[0], ...s.bulbs.map((b) => [b.x, b.y, b.z]), s.ends[1]].map(([x, y, z]) => new Vector3(x, y, z));
+        const wire = new Line(new BufferGeometry().setFromPoints(points), WIRE);
+        // A wire is too fine to aim at: clicks and hovers pass through it (a line's pick zone is wider than it looks).
+        wire.raycast = () => {};
+        return wire;
+      }),
+    [strings],
+  );
+  useEffect(() => () => wires.forEach((wire) => wire.geometry.dispose()), [wires]);
+  return (
+    <group>
+      {wires.map((wire) => (
+        <primitive key={wire.id} object={wire} />
+      ))}
+      {strings.flatMap((s) => s.ends).map(([x, y, z]) => (
+        <Block key={`${x}${z}`} x={x} z={z} w={0.08} h={y} d={0.08} color={COLOURS.wood} />
+      ))}
+      {bulbs.length > 0 && (
+        <instancedMesh key={bulbs.length} ref={mesh} args={[undefined, undefined, bulbs.length]}>
+          <sphereGeometry args={[0.07, 8, 6]} />
+          <meshStandardMaterial color={colour} emissive={colour} emissiveIntensity={night ? 1.1 : highlighted ? 0.35 : 0.1} roughness={0.6} metalness={0} />
+        </instancedMesh>
+      )}
+      {/* Always there, dark by day: the number of lights never changes, so Day and Night switch without recompiling shaders. */}
+      {strings.map((s) => {
+        const [[x0, , z], [x1]] = s.ends;
+        return <pointLight key={z} position={[(x0 + x1) / 2, STRING.top + 1.2, z]} color={COLOURS.bulb} intensity={night ? 14 : 0} distance={16} decay={1.2} />;
+      })}
     </group>
   );
 }

@@ -891,9 +891,10 @@
   padding-left: var(--space-3);
 }
 
+/* 16rem since ticket 71 (critique F20): wide enough that the party, not the room's edge, reads. */
 .studio-preview-still {
   flex: none;
-  width: 12rem;
+  width: 16rem;
   height: auto;
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-picture);
