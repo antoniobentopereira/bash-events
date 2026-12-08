@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowLeft, Hourglass, Menu, X } from "lucide-react";
+import { ArrowLeft, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
 import { useScrollFrame } from "./blocks";
 
@@ -171,23 +171,4 @@ function useNavSurface(navRef: RefObject<HTMLElement | null>, pathname: string):
     setSurface((last) => (last.scrolled === scrolled && last.onRed === onRed ? last : { scrolled, onRed }));
   }, [pathname]);
   return surface;
-}
-
-export function ComingSoon({ title }: { title: string }) {
-  return (
-    <section className="site-coming-soon">
-      <h1 className="site-display">{title}</h1>
-      <p className="site-coming-soon-text">
-        <span className="site-soon-pill">
-          <Hourglass size={16} aria-hidden="true" />
-          Coming soon
-        </span>
-        Meanwhile, the whole Platform is open: Open Bash and take the Tour.
-      </p>
-      <Link to="/" className="btn btn-on-dark site-pill">
-        <ArrowLeft size={18} aria-hidden="true" />
-        Back to Home
-      </Link>
-    </section>
-  );
 }

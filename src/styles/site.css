@@ -1,5 +1,5 @@
 /*
- * The Site (ticket 12): floating pill nav, mobile menu sheet, the static Home hero and the coming-soon pages;
+ * The Site (ticket 12): floating pill nav, mobile menu sheet, the static Home hero;
  * ticket 49: the footer, bands, arched and visual cards, the coming-soon note and the reveal on scroll.
  * DESIGN.md "Navigation" and "Site hero" are the spec. Flat: no shadows, no gradients (the wordmark aside).
  */
@@ -219,9 +219,8 @@
   line-height: 1.04;
 }
 
-/* The night blue Site surface (Home hero and coming-soon pages): full viewport, content bottom-left, clear of the nav. */
-.site-hero,
-.site-coming-soon {
+/* The night blue Site surface (Home hero): full viewport, content bottom-left, clear of the nav. */
+.site-hero {
   min-height: 100svh;
   padding: 7rem var(--site-gutter) var(--space-8);
   background: var(--night-blue);
@@ -353,27 +352,6 @@
   color: var(--mist);
   font-size: var(--s-text-lg);
   line-height: 1.4;
-}
-
-/* Coming-soon pages: the same night blue surface, title bottom-left. */
-.site-coming-soon {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: var(--space-5);
-}
-
-.site-coming-soon-text {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: 40rem;
-  margin: 0;
-  color: var(--mist);
-  font-size: var(--s-text-lg);
-  line-height: 1.35;
 }
 
 .site-soon-pill {

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
-import { SiteLayout, ComingSoon, SITE_PAGES } from "./site/Site";
+import { SiteLayout } from "./site/Site";
 import { SiteHome } from "./site/Home";
 import { HowItWorks } from "./site/HowItWorks";
 import { Pricing } from "./site/Pricing";
@@ -14,9 +14,6 @@ import { ScreenTitle } from "./ui/ScreenTitle";
 const PlatformRoutes = lazy(() => import("./platform/PlatformRoutes"));
 // The Founding memo (its words are about 60 kB) is its own chunk too, fetched when the page is opened.
 const FoundingMemo = lazy(() => import("./site/FoundingMemo"));
-
-// Site pages built so far; the rest show the coming-soon page.
-const BUILT_PAGES = new Set(["/", "/how-it-works", "/pricing", "/our-story", "/for-agents", "/founding-memo"]);
 
 // Hash routes (#/...) so every screen has an address that works under a subpath like /bash/.
 // Route changes render synchronously (no React transition), so the Platform can wrap them in a
@@ -39,9 +36,6 @@ export default function App() {
               </Suspense>
             }
           />
-          {SITE_PAGES.filter((page) => !BUILT_PAGES.has(page.path)).map((page) => (
-            <Route key={page.path} path={page.path} element={<ComingSoon title={page.label} />} />
-          ))}
         </Route>
         <Route path="/sign-in" element={<SignIn />} />
         <Route

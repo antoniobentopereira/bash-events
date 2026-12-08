@@ -52,7 +52,7 @@ export function FilmBand() {
           </video>
         ) : (
           <div className="film-poster">
-            <img className="film-poster-frame" src={poster} alt="" />
+            <img className="film-poster-frame" src={poster} alt="" loading="lazy" decoding="async" />
             <p className="film-poster-line">From a 15th birthday to a stadium, one place to make it real.</p>
             {FILM ? (
               <button type="button" className="film-play" onClick={play}>

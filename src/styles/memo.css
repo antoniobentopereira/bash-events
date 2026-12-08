@@ -354,7 +354,7 @@
 .memo-contents-number {
   flex: none;
   width: 1.4rem;
-  color: var(--grey-500);
+  color: var(--grey-600);
   font-family: var(--font-numbers);
   font-variant-numeric: tabular-nums;
 }

@@ -94,9 +94,11 @@ export function DemoControl() {
         popoverTarget={DEMO_PANEL_ID}
         aria-expanded={open}
         aria-controls={DEMO_PANEL_ID}
-        aria-label="Demo control"
       >
-        <span className="demo-tag">demo</span>
+        {/* The tag repeats the button's word, so it stays out of the name: the button is named "Demo", as it reads (WCAG 2.5.3). */}
+        <span className="demo-tag" aria-hidden="true">
+          demo
+        </span>
         Demo
         <ChevronDown size={14} aria-hidden="true" />
       </button>

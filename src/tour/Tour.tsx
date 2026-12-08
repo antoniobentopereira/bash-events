@@ -16,6 +16,14 @@ import { TourGuide } from "./TourGuide";
 import { wantsTour } from "./siteEntry";
 import { continueTour, endTour, exitTour, jumpLanded, nextStep, previousStep, startTour, startWouldReplaceProgress, useTour } from "./tourStore";
 
+/** Moves keyboard focus to the control the Tour has ringed (the first one on screen), or into it when the ring is on a card. */
+function focusChoice() {
+  const ringed = [...document.querySelectorAll<HTMLElement>(".choice-target, .choice-option")].find((el) => el.offsetParent !== null);
+  if (!ringed) return;
+  const focusable = "a[href], button:not(:disabled), input:not(:disabled), select, textarea, [tabindex]:not([tabindex='-1'])";
+  (ringed.matches(focusable) ? ringed : (ringed.querySelector<HTMLElement>(focusable) ?? ringed)).focus();
+}
+
 /**
  * Take the tour / Continue tour, in the Platform's top bar. Hidden while the Tour is showing; when
  * the Tour ends or is left, focus comes back here (the caption that had it is gone).
@@ -220,6 +228,10 @@ export function TourController() {
               <p className="tour-waiting">
                 <MousePointerClick size={16} aria-hidden="true" />
                 {awaiting && actionPoint ? actionPoint.waiting : "Waiting for your choice on the screen."}
+                {/* The caption comes last in the tab order: this takes a keyboard straight to the ringed control (audit 4c N4). */}
+                <button type="button" className="tour-replay tour-go" onClick={focusChoice}>
+                  Go to it
+                </button>
               </p>
             )
           )}

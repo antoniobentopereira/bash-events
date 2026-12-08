@@ -617,6 +617,13 @@ html:has(.tour-caption) {
   text-underline-offset: 3px;
 }
 
+/* "Go to it" sits at the end of the waiting line. */
+.tour-caption .tour-go {
+  flex: none;
+  margin-top: 0;
+  font-weight: var(--weight-regular);
+}
+
 .tour-caption .tour-replay:hover {
   background: none;
   color: var(--white);
