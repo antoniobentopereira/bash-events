@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bash film 2.0: storyboard (ticket 76)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  The storyboard's key frames, one per shot (ticket 76). The shot list, the voice-over and the clips are in
+  docs/film-2.md under "Storyboard"; this page only draws each shot's key frame, in the Site's look (the tokens in
+  src/styles/tokens.css and hero-world.css, the fonts in src/assets/fonts/). Open it in a browser from the repo
+  (the fonts load by relative path). Frames are drawn at 1280 x 720, the film's size.
+-->
+<style>
+  @font-face { font-family: "Clash Grotesk"; src: url("../src/assets/fonts/ClashGrotesk-Variable.woff2") format("woff2"); font-weight: 200 700; }
+  @font-face { font-family: "Switzer"; src: url("../src/assets/fonts/Switzer-Variable.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "M PLUS Rounded 1c"; src: url("../src/assets/fonts/m-plus-rounded-1c-800-latin.woff2") format("woff2"); font-weight: 800; }
+  :root { --night: #0e1632; --paper: #f6f8fc; --mist: #c3d3ec; --red: #e0193f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #070b1a; color: var(--paper); font: 15px/1.5 Switzer, system-ui, sans-serif; }
+  header { max-width: 1180px; margin: 0 auto; padding: 40px 24px 8px; }
+  h1 { font: 600 34px/1.1 "Clash Grotesk", sans-serif; margin: 0 0 8px; }
+  header p { margin: 4px 0; color: var(--mist); max-width: 76ch; }
+  .sections { display: flex; gap: 2px; margin: 20px 0 0; height: 28px; font-size: 11px; }
+  .sections div { display: flex; align-items: center; justify-content: center; border-radius: 3px; color: var(--night); white-space: nowrap; overflow: hidden; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 80px; }
+  .shot { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid #1d2747; }
+  .shot svg { width: 100%; height: auto; display: block; border-radius: 6px; }
+  .meta h2 { font: 600 22px/1.2 "Clash Grotesk", sans-serif; margin: 0 0 4px; }
+  .when { font: 500 13px/1.4 Switzer, sans-serif; color: var(--mist); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .meta p { margin: 6px 0; }
+  .meta .k { color: var(--mist); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; display: block; }
+  .vo { border-left: 3px solid #2ec4b6; padding-left: 10px; font-style: italic; }
+  .drop .meta h2::after { content: "  drop"; font: 600 12px Switzer, sans-serif; color: var(--red); vertical-align: middle; }
+  @media (max-width: 900px) { .shot { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bash film 2.0: storyboard</h1>
+  <p>Treatment A with B: one red blueprint line Bash keeps drawing, a camera that never stops; the two drops jump a scale with a huge figure that dots fill. 76.7 s on Antonio's track, 123 BPM (a bar is 1.95 s). One key frame per shot, drawn in the Site's look. Shot list, voice-over and clips: <code>docs/film-2.md</code>, "Storyboard".</p>
+  <p>Times are seconds; "B16.1" is bar 16, beat 1. Bar 1 starts at 1.13 s; the drops are B16.1 (30.40 s) and B32.1 (61.62 s).</p>
+  <div class="sections" id="sections"></div>
+</header>
+<main id="shots"></main>
+<script>
+"use strict";
+const C = {
+  night: "#0e1632", paper: "#f6f8fc", mist: "#c3d3ec", red: "#e0193f", teal: "#2ec4b6", yellow: "#f2d94e",
+  pink: "#f4a6c8", peach: "#f5c28e", world: "#4c97de", deep: "#255191", magenta: "#9e1d59", violet: "#8b3aa1",
+  white: "#ffffff", grass: "#2b6a4f", mown: "#32795a", hedge: "#1d4a35", clay: "#c4623c", gold: "#c9a45c",
+  blush: "#e3aeb0", stone: "#d9d0c0", expo: "#a6afc6", slate: "#3c4566", carpet: "#4f2d4e", wood: "#a8714a",
+  seat: "#e0193f", neon: "#ff5a78", neonDeep: "#ff2e5b", neonCore: "#ffd0d9", green: "#2f9e6b", amber: "#e6a23c",
+};
+const CROWD = [C.pink, C.peach, C.world, C.magenta, C.violet];
+const W = 1280, H = 720;
+const CLASH = "'Clash Grotesk', sans-serif", SWITZER = "Switzer, sans-serif", ROUNDED = "'M PLUS Rounded 1c', sans-serif";
+
+/* A seeded random, so the frames draw the same way every time. */
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* A frame: SVG parts collected in order, with a 2:1 isometric projection (origin ox, oy; s px per metre). */
+function frame(seed = 1) {
+  const parts = [];
+  const f = {
+    r: rng(seed), ox: W / 2, oy: 200, s: 14,
+    add(x) { parts.push(x); return f; },
+    iso(x, y, z = 0) { return [f.ox + (x - y) * f.s, f.oy + ((x + y) * f.s) / 2 - z * f.s]; },
+    pts(list) { return list.map((p) => f.iso(...p).map((n) => n.toFixed(1)).join(",")).join(" "); },
+    quad(x0, x1, y0, y1, z, fill, o = 1) { return f.add(`<polygon points="${f.pts([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]])}" fill="${fill}" opacity="${o}"/>`); },
+    box(x0, x1, y0, y1, z0, z1, tone = C.paper) {
+      const top = shade(tone, 1), left = shade(tone, 0.78), right = shade(tone, 0.9);
+      f.add(`<polygon points="${f.pts([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]])}" fill="${left}"/>`);
+      f.add(`<polygon points="${f.pts([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]])}" fill="${right}"/>`);
+      return f.add(`<polygon points="${f.pts([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]])}" fill="${top}"/>`);
+    },
+    wire(x0, x1, y0, y1, z0, z1, o = 0.8, stroke = C.mist) {
+      const t = [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+      let d = `<polygon points="${f.pts(t)}" fill="none" stroke="${stroke}" stroke-opacity="${o}" stroke-width="1.6" stroke-linejoin="round"/>`;
+      if (z1 > z0) {
+        d += `<polyline points="${f.pts([[x0, y1, z0], [x1, y1, z0], [x1, y0, z0]])}" fill="none" stroke="${stroke}" stroke-opacity="${o}" stroke-width="1.6"/>`;
+        for (const [x, y] of [[x0, y1], [x1, y1], [x1, y0]]) d += `<polyline points="${f.pts([[x, y, z0], [x, y, z1]])}" fill="none" stroke="${stroke}" stroke-opacity="${o}" stroke-width="1.6"/>`;
+      }
+      return f.add(d);
+    },
+    floorWire(x0, x1, y0, y1, step, o = 0.18) {
+      let d = "";
+      for (let x = x0; x <= x1 + 1e-6; x += step) d += `<polyline points="${f.pts([[x, y0, 0], [x, y1, 0]])}"/>`;
+      for (let y = y0; y <= y1 + 1e-6; y += step) d += `<polyline points="${f.pts([[x0, y, 0], [x1, y, 0]])}"/>`;
+      return f.add(`<g fill="none" stroke="${C.mist}" stroke-opacity="${o}" stroke-width="1">${d}</g>`);
+    },
+    line(list, stroke = C.red, w = 4, extra = "") { return f.add(`<polyline points="${f.pts(list)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`); },
+    dots(n, x0, x1, y0, y1, z = 0, r = 3.2, colours = CROWD) {
+      let d = "";
+      for (let i = 0; i < n; i++) { const [x, y] = f.iso(x0 + f.r() * (x1 - x0), y0 + f.r() * (y1 - y0), z); d += `<circle cx="${x.toFixed(1)}" cy="${(y - r).toFixed(1)}" r="${r}" fill="${colours[i % colours.length]}"/>`; }
+      return f.add(d);
+    },
+    flat(x, y, r, fill) { return f.add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`); },
+    cursor(x, y, colour, label, scale = 1) {
+      const text = colour === C.yellow || colour === C.teal || colour === C.white ? C.night : C.white;
+      const lw = label ? label.length * 7.4 + 16 : 0;
+      return f.add(`<g transform="translate(${x},${y}) scale(${scale})"><path d="M0 0 L0 22 L6 16.5 L10.5 26 L14 24.5 L9.6 15.4 L17 15 Z" fill="${colour}" stroke="${C.night}" stroke-width="1.5" stroke-linejoin="round"/>${label ? `<rect x="14" y="24" width="${lw}" height="22" rx="11" fill="${colour}"/><text x="${14 + lw / 2}" y="39.5" text-anchor="middle" font-family="${SWITZER}" font-weight="600" font-size="12.5" fill="${text}">${esc(label)}</text>` : ""}</g>`);
+    },
+    card(x, y, w, h, rows, opts = {}) {
+      let d = `<g transform="translate(${x},${y})"><rect width="${w}" height="${h}" rx="14" fill="${opts.fill ?? C.white}" ${opts.shadow === false ? "" : `filter="url(#shadow)"`}/>`;
+      let ty = 30;
+      for (const row of rows) {
+        const r = typeof row === "string" ? { t: row } : row;
+        if (r.gap) { ty += r.gap; continue; }
+        const size = r.size ?? 15, weight = r.weight ?? 500, colour = r.colour ?? C.night, family = r.font ?? SWITZER;
+        if (r.badge) {
+          const bw = r.t.length * 7.3 + 22;
+          d += `<rect x="${r.x ?? 20}" y="${ty - 15}" width="${bw}" height="22" rx="11" fill="${r.badge}"/><text x="${(r.x ?? 20) + bw / 2}" y="${ty}" text-anchor="middle" font-family="${SWITZER}" font-weight="600" font-size="12.5" fill="${r.colour ?? C.night}">${esc(r.t)}</text>`;
+        } else {
+          if (r.tick) d += `<circle cx="${28}" cy="${ty - 5}" r="9" fill="${r.tick}"/><path d="M23.5 ${ty - 5} l3 3 l5.5 -6" stroke="${C.white}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+          d += `<text x="${r.tick ? 46 : r.x ?? 20}" y="${ty}" font-family="${family}" font-weight="${weight}" font-size="${size}" fill="${colour}" ${r.anchor ? `text-anchor="${r.anchor}"` : ""}>${esc(r.t)}</text>`;
+        }
+        ty += r.lh ?? size + 12;
+      }
+      return f.add(d + `</g>`);
+    },
+    low(text) { return f.add(`<text x="${W / 2}" y="${H - 64}" text-anchor="middle" font-family="${CLASH}" font-weight="500" font-size="36" fill="${C.white}">${esc(text)}</text>`); },
+    word(text, x = W / 2, y = H / 2 + 40, size = 150) { return f.add(`<text x="${x}" y="${y}" text-anchor="middle" font-family="${CLASH}" font-weight="600" font-size="${size}" fill="${C.white}">${esc(text)}</text>`); },
+    figure(text, sub, y = 470, size = 330) {
+      f.add(`<text x="${W / 2}" y="${y}" text-anchor="middle" font-family="${SWITZER}" font-weight="800" font-size="${size}" letter-spacing="-8" fill="url(#dotfill)" stroke="${C.mist}" stroke-opacity="0.35" stroke-width="1.5">${esc(text)}</text>`);
+      if (sub) f.add(`<text x="${W / 2}" y="${y + 84}" text-anchor="middle" font-family="${SWITZER}" font-weight="600" font-size="40" fill="${C.white}">${esc(sub)}</text>`);
+      return f;
+    },
+    ring(x, y, r, o = 0.9) { return f.add(`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r / 2}" fill="none" stroke="${C.white}" stroke-width="3" opacity="${o}"/><ellipse cx="${x}" cy="${y}" rx="${r * 0.62}" ry="${r * 0.31}" fill="none" stroke="${C.white}" stroke-width="2" opacity="${o * 0.5}"/>`); },
+    tick(x, y, r = 16) { return f.add(`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.white}"/><path d="M${x - r * 0.45} ${y} l${r * 0.32} ${r * 0.34} l${r * 0.6} ${-r * 0.66}" stroke="${C.night}" stroke-width="${r * 0.2}" fill="none" stroke-linecap="round"/>`); },
+    note(text) { return f.add(`<g><rect x="24" y="24" width="${text.length * 7.2 + 24}" height="26" rx="13" fill="${C.yellow}"/><text x="36" y="42" font-family="${SWITZER}" font-weight="600" font-size="12.5" fill="${C.night}">${esc(text)}</text></g>`); },
+    svg() {
+      return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img"><defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/></filter>
+        <filter id="neon" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b"/><feGaussianBlur in="SourceGraphic" stdDeviation="34" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+        <pattern id="dotfill" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="3" fill="${C.pink}"/><circle cx="10" cy="5" r="2.6" fill="${C.world}"/><circle cx="5" cy="11" r="2.6" fill="${C.peach}"/><circle cx="12" cy="12" r="2.4" fill="${C.violet}"/></pattern>
+        <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0%" stop-color="#17234f"/><stop offset="100%" stop-color="${C.night}"/></radialGradient>
+      </defs><rect width="${W}" height="${H}" fill="url(#bg)"/>${parts.join("")}</svg>`;
+    },
+  };
+  return f;
+}
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(Math.min(255, v * k)));
+  return `rgb(${c.join(",")})`;
+}
+
+/* ---------- Scenes in iso (metres), shared by several frames ---------- */
+function festa(f, solid) {
+  if (solid) {
+    f.quad(0, 30, 0, 26, 0, C.carpet);
+    f.quad(11.6, 19.4, 7.6, 14, 0.05, "#2a2f55");
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) f.quad(11.6 + i * 1.3, 12.9 + i * 1.3, 7.6 + j * 1.6, 9.2 + j * 1.6, 0.06, "#38407a");
+    f.box(13, 18, 2, 5, 0, 1.2, C.slate); // DJ stage
+    f.box(22, 27.5, 6, 8.5, 0, 1.1, C.wood); // bar
+    f.box(5.6, 8.4, 3.6, 6, 0, 1, C.paper); // cake table
+    f.box(6.4, 7.6, 4.2, 5.4, 1, 2.3, C.peach); // the cake
+    for (const [x, y] of [[10, 17], [14, 19], [18, 17], [22, 19], [12, 22], [17, 22.5]]) f.box(x - 1, x + 1, y - 1, y + 1, 0, 0.75, C.white);
+  } else {
+    f.floorWire(0, 30, 0, 26, 2);
+    f.wire(0, 30, 0, 26, 0, 4, 0.55);
+    f.wire(11.6, 19.4, 7.6, 14, 0, 0.1);
+    f.wire(13, 18, 2, 5, 0, 1.2);
+    f.wire(22, 27.5, 6, 8.5, 0, 1.1);
+    f.wire(5.6, 8.4, 3.6, 6, 0, 1);
+    for (const [x, y] of [[10, 17], [14, 19], [18, 17], [22, 19], [12, 22], [17, 22.5]]) f.wire(x - 1, x + 1, y - 1, y + 1, 0, 0.75);
+  }
+}
+function tennis(f, solid, dusk = false) {
+  const T = (c) => c;
+  if (solid) {
+    f.quad(0, 60, 0, 44, 0, T(C.grass));
+    for (const x of [6, 24]) { f.quad(x, x + 14, 6, 30, 0.02, T(C.clay)); }
+    for (const x of [6, 24]) {
+      f.add(`<g stroke="${T(C.white)}" stroke-width="1.6" fill="none"><polygon points="${f.pts([[x + 1.5, 8, 0.03], [x + 12.5, 8, 0.03], [x + 12.5, 28, 0.03], [x + 1.5, 28, 0.03]])}"/><polyline points="${f.pts([[x + 1.5, 18, 0.03], [x + 12.5, 18, 0.03]])}"/></g>`);
+      f.box(x + 1, x + 13, 17.9, 18.1, 0, 0.9, T(C.paper));
+    }
+    f.box(42, 47, 4, 34, 0, 3.5, T(C.seat)); // grandstand
+    f.dots(140, 42.3, 46.8, 4.5, 33.5, 3.6, 2.6);
+    f.box(4, 22, 34, 37, 0, 2.6, T(C.stone)); // clubhouse
+    for (let i = 0; i < 5; i++) f.box(26 + i * 4, 28.5 + i * 4, 36, 38.5, 0, 2.2, T([C.yellow, C.pink, C.teal, C.peach, C.world][i])); // stalls
+    f.dots(60, 24, 46, 39, 43, 0, 2.6);
+    const [bx, by] = f.iso(31, 14, 1.2);
+    f.flat(bx, by, 5, C.yellow);
+    if (dusk) f.add(`<rect width="${W}" height="${H}" fill="${C.night}" opacity="0.42"/>`);
+  } else {
+    f.floorWire(0, 60, 0, 44, 4);
+    for (const x of [6, 24]) f.wire(x + 1.5, x + 12.5, 8, 28, 0, 0);
+    f.wire(42, 47, 4, 34, 0, 3.5);
+    f.wire(4, 22, 34, 37, 0, 2.6);
+  }
+}
+function wedding(f, solid) {
+  if (solid) {
+    f.quad(0, 34, 0, 32, 0, C.grass);
+    f.box(0, 34, -1, 0, 0, 1.6, C.hedge);
+    f.quad(5, 18, 20.3, 21.7, 0.02, C.blush); // aisle runner
+    f.box(4, 5, 18.5, 23.5, 0, 3.2, C.white); // arch
+    for (const x of [8, 9.6, 11.2, 12.8, 14.4, 16]) for (const y of [16.6, 17.6, 18.6, 22.8, 23.8, 24.8]) f.box(x, x + 0.55, y, y + 0.55, 0, 0.7, C.white);
+    f.dots(70, 8, 16.5, 16.4, 25.4, 0.7, 2.8);
+    f.box(20, 30, 6, 14, 0, 3.4, C.white); // marquee
+    for (const y of [19.5, 23.5, 27.5]) f.box(20, 30, y, y + 1.1, 0, 0.75, C.paper);
+    const [ax, ay] = f.iso(10.5, 21, 0.1);
+    f.flat(ax - 5, ay - 4, 4, C.white); f.flat(ax + 5, ay - 2, 4, C.blush);
+  } else {
+    f.floorWire(0, 34, 0, 32, 2);
+    f.wire(4, 5, 18.5, 23.5, 0, 3.2);
+    f.wire(5, 18, 20.3, 21.7, 0, 0);
+    f.wire(8, 16.6, 16.6, 19.2, 0, 0.7, 0.5);
+    f.wire(8, 16.6, 22.8, 25.4, 0, 0.7, 0.5);
+    f.wire(20, 30, 6, 14, 0, 3.4);
+    for (const y of [19.5, 23.5, 27.5]) f.wire(20, 30, y, y + 1.1, 0, 0.75, 0.5);
+  }
+}
+function convention(f, solid) {
+  if (solid) {
+    f.quad(0, 140, 0, 110, 0, C.expo);
+    f.quad(40, 100, 6, 40, 0.05, C.slate);
+    f.box(45, 95, 0, 6, 0, 8, C.night);
+    f.add(`<polygon points="${f.pts([[48, 3, 9], [92, 3, 9], [92, 3, 15], [48, 3, 15]])}" fill="${C.world}" opacity="0.85"/>`);
+    f.dots(500, 42, 98, 10, 38, 0.1, 2.2);
+    const tones = [C.world, C.red, C.teal, C.yellow, C.pink, C.gold];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) f.box(104 + j * 8.5, 110 + j * 8.5, 10 + i * 18, 22 + i * 18, 0, 2.5, tones[(i + j * 2) % 6]);
+    for (let i = 0; i < 6; i++) f.box(6, 26, 10 + i * 14, 13 + i * 14, 0, 1, C.paper);
+    f.dots(260, 4, 136, 50, 108, 0, 2.2);
+    for (const [hx, col] of [[52, C.pink], [62, C.yellow], [70, C.world], [78, C.pink], [88, C.yellow]]) {
+      const [x1, y1] = f.iso(hx, 6, 14), [x2, y2] = f.iso(hx + 6, 26, 0);
+      f.add(`<polygon points="${x1},${y1} ${x2 - 40},${y2} ${x2 + 40},${y2}" fill="${col}" opacity="0.16"/>`);
+    }
+  } else {
+    f.floorWire(0, 140, 0, 110, 10);
+    f.wire(45, 95, 0, 6, 0, 8);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) f.wire(104 + j * 8.5, 110 + j * 8.5, 10 + i * 18, 22 + i * 18, 0, 2.5, 0.5);
+    for (let i = 0; i < 6; i++) f.wire(6, 26, 10 + i * 14, 13 + i * 14, 0, 1, 0.5);
+  }
+}
+
+/* A phone, in screen pixels, drawn by the red line. */
+function phone(f, x, y, w, h, drawn = 1) {
+  const per = 2 * (w + h);
+  return f.add(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="38" fill="#121c3d" stroke="${C.red}" stroke-width="4" stroke-dasharray="${per * drawn} ${per}" />`);
+}
+function bubble(f, x, y, text, mine = false, o = 1) {
+  const w = text.length * 7.6 + 28;
+  return f.add(`<g opacity="${o}"><rect x="${mine ? x - w : x}" y="${y}" width="${w}" height="34" rx="17" fill="${mine ? C.mist : C.white}"/><text x="${(mine ? x - w : x) + 14}" y="${y + 22}" font-family="${SWITZER}" font-weight="500" font-size="13.5" fill="${C.night}">${esc(text)}</text></g>`);
+}
+
+/* ---------- The shots ---------- */
+const SHOTS = [
+  { n: 1, title: "The line", when: "0.00 to 3.08 s · pickup to B2.1", draw() {
+      const f = frame(1);
+      f.add(`<path d="M -20 520 C 200 520, 300 420, 420 380 S 520 160, 548 150" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round"/>`);
+      phone(f, 548, 110, 230, 470, 0.62);
+      f.add(`<rect x="560" y="122" width="206" height="446" rx="30" fill="${C.world}" opacity="0.12"/>`);
+      f.flat(548, 150, 7, C.red);
+      bubble(f, 572, 170, "Sofia's 15th!!", false, 0.9);
+      return f; },
+    what: "Cold open on the pickup: the red line is already moving when the film starts. It sweeps in from the left and bends into the outline of a phone; on B1.1 (1.13 s) the screen lights and the first message pops.",
+    out: "The camera pushes into the screen without a cut.", type: "None (UI text only).", sound: "Soft whoosh with the line; a tap on B1.1 as the screen lights.", vo: "Sofia is turning fifteen." },
+  { n: 2, title: "The mess", when: "3.08 to 8.94 s · B2.1 to B5.1", draw() {
+      const f = frame(2);
+      phone(f, 470, 30, 340, 690);
+      f.add(`<text x="640" y="80" text-anchor="middle" font-family="${SWITZER}" font-weight="600" font-size="15" fill="${C.mist}">Festa da Sofia · 6 chats</text>`);
+      const msgs = [["Buffet: here is the quote", 0], ["Is 21 April still free?", 1], ["DJ: can you resend the PDF?", 0], ["Pix the sinal today?", 0], ["Which version of the budget?", 1], ["Decor: price valid until Friday", 0], ["Who is bringing the generator?", 1], ["Sound: we never got the contract", 0]];
+      msgs.forEach(([t, mine], i) => bubble(f, mine ? 790 : 490, 110 + i * 64, t, !!mine));
+      for (let i = 0; i < 9; i++) bubble(f, i % 2 ? 860 + (i % 3) * 40 : 70 + (i % 3) * 50, 60 + i * 70, ["Quote v3", "Still available?", "Call me", "PDF attached", "Price changed", "Deposit?", "Seen", "Any news?", "R$ ... ?"][i], false, 0.22);
+      return f; },
+    what: "Inside Ana's phone: quotes, PDFs and Pix requests pile up in six chats, a bubble on each beat, faster each bar, older ones drifting out of focus behind. The camera drifts slowly.",
+    out: "On B5.1 the teal cursor of Ana's agent enters from the right.", type: "None (the chat is UI).", sound: "A message tick on each beat, doubling to half-beats in B4.", vo: "Her mother, Ana, has two hundred and fifty guests, a budget, a phone full of quotes, and nobody to call." },
+  { n: 3, title: "One brief", when: "8.94 to 14.79 s · B5.1 to B8.1", draw() {
+      const f = frame(3);
+      f.add(`<path d="M 300 120 C 300 60, 360 40, 420 40" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round" opacity="0.6"/>`);
+      phone(f, 230, 40, 300, 640, 0.75);
+      for (let i = 0; i < 70; i++) { const t = i / 70; f.flat(330 + t * 360 + Math.sin(i) * 26 * (1 - t), 300 + Math.cos(i * 1.7) * 90 * (1 - t), 3.2, CROWD[i % 5]); }
+      f.card(700, 230, 380, 190, [{ t: "Brief from Ana's agent", size: 13, colour: "#5a6383" }, { t: "Sofia's festa de 15 anos", size: 22, weight: 600, font: CLASH }, { t: "250 guests · Barra da Tijuca", size: 15 }, { t: "Budget R$ 130.000", size: 15 }, { t: "Send to Bash", badge: C.red, colour: C.white }]);
+      f.cursor(960, 400, C.teal, "Ana's agent");
+      f.add(`<path d="M 1080 330 C 1180 330, 1240 330, 1300 330" fill="none" stroke="${C.red}" stroke-width="4" stroke-linecap="round"/>`);
+      return f; },
+    what: "Ana's agent sweeps across the chat: the bubbles collapse into dots that stream into one brief card (Sofia's festa de 15 anos, 250 guests, Barra, R$ 130.000). It clicks Send on B7.3; the phone's outline unbends back into the red line, which carries the card off to the right.",
+    out: "On B8.1 (14.79 s, the hats) the line speeds up: match on the red line.", type: "None (the card is UI).", sound: "A soft whoosh as the bubbles collapse; the send click on B7.3.", vo: "So her agent hands it all to Bash." },
+  { n: 4, title: "Bash plans it", when: "14.79 to 22.60 s · B8.1 to B12.1", draw() {
+      const f = frame(4); f.ox = 650; f.oy = 170; f.s = 17;
+      festa(f, false);
+      f.line([[0, 26, 0], [30, 26, 0], [30, 14, 0]]);
+      const a = f.iso(18, 26, 0), b = f.iso(30, 20, 0), c = f.iso(6, 26, 0);
+      f.cursor(a[0], a[1], C.red, "Bash"); f.cursor(b[0], b[1] - 6, C.red, ""); f.cursor(c[0], c[1], C.red, "");
+      f.card(40, 40, 340, 150, [{ t: "Bash is booking 14 suppliers", size: 16, weight: 600 }, { gap: 4 }, { t: "Venue · Casa Amendoeira", tick: C.teal, size: 14 }, { t: "Buffet · DJ · Bar · Lights", tick: C.teal, size: 14 }, { t: "9 of 14", size: 13, colour: "#5a6383" }]);
+      f.low("Bash plans it.");
+      return f; },
+    what: "Hats in. The line runs onto an empty floor and Bash's red swarm spreads along it, drawing the festa in mist wireframe, one part per bar: the hall (B8), dance floor and DJ stage (B9), tables and bar (B10), cake table and light rig (B11). A status card ticks suppliers on beats, up to 14. The camera travels with the line and rises.",
+    out: "Camera move, no cut: on B12.1 it dives down into the wireframe, which becomes the 3D Studio's view of the same room.", type: "\"Bash plans it.\" (B10.1 to B12.1).", sound: "The hats drive the line; a soft tick per supplier on the beats.", vo: "Bash plans it, finds a venue with the date free, and books every supplier it needs: fourteen of them." },
+  { n: 5, title: "See it before you pay", when: "22.60 to 28.45 s · B12.1 to B15.1", draw() {
+      const f = frame(5); f.ox = 520; f.oy = 120; f.s = 22;
+      festa(f, true);
+      f.dots(90, 12, 19, 8, 13.5, 0.06, 3.2);
+      f.dots(70, 9, 22, 15, 24, 0, 3.2);
+      f.add(`<rect x="0" y="0" width="${W}" height="54" fill="${C.night}" opacity="0.92"/><text x="28" y="34" font-family="${SWITZER}" font-weight="600" font-size="16" fill="${C.white}">3D Studio · Casa Amendoeira · Sofia's festa de 15 anos</text>`);
+      f.card(870, 90, 380, 250, [{ t: "Checks", size: 16, weight: 600 }, { gap: 2 }, { t: "Exits: 4 of 4 clear", tick: C.green, size: 14 }, { t: "Floor load OK", tick: C.green, size: 14 }, { t: "Sound after 22:00: 52 dB", tick: C.amber, size: 14 }, { t: "Turn the speakers 15°", size: 13, colour: "#5a6383", x: 46 }, { t: "Fixed", badge: "#d6f2e5", x: 46 }]);
+      f.low("See it before you pay.");
+      return f; },
+    what: "Inside the 3D Studio: the room in soft volumes, 250 guest dots arriving and queuing at the bar. Checks tick green on beats; one comes up amber (sound reaches the neighbours at 52 dB after 22:00), the speakers turn 15° and it goes green. The camera glides at guest eye height.",
+    out: "Camera move: on B15.1 it rises out of the Studio to the high three-quarter view.", type: "\"See it before you pay.\" (B12.1 to B14.1).", sound: "Check ticks on B12.3 and B13.1; an amber chime on B13.3; a turn whoosh; the green tick on B14.1.", vo: "Ana walks through her party in 3D before she pays a thing." },
+  { n: 6, title: "Pack", when: "28.45 to 30.40 s · B15.1 to B16.1", draw() {
+      const f = frame(6); f.ox = 640; f.oy = 260; f.s = 7;
+      f.add(`<g opacity="0.35">`); festa(f, false); f.add(`</g>`);
+      for (let i = 0; i < 250; i++) { const a = i * 2.399, r = 8 + Math.sqrt(i) * 13; f.flat(640 + Math.cos(a) * r * 1.6, 360 + Math.sin(a) * r * 0.8, 3, CROWD[i % 5]); }
+      f.flat(640, 360, 7, C.white);
+      f.add(`<text x="640" y="560" text-anchor="middle" font-family="${SWITZER}" font-weight="700" font-size="44" fill="${C.white}">250</text>`);
+      return f; },
+    what: "From high above, the festa's 250 guest dots leave the room and spiral into the centre while the wireframe fades; \"250\" sits small under them. On the pickup (B15.4, 29.91 s) everything packs into one bright point.",
+    out: "The drop: the point bursts (match on position).", type: "\"250\" small, Switzer.", sound: "A riser across the bar, peaking on the pickup at B15.4.", vo: "" },
+  { n: 7, title: "1,200 a day", drop: true, when: "30.40 to 32.35 s · B16.1 to B17.1", draw() {
+      const f = frame(7);
+      f.figure("1,200", "a day", 440, 320);
+      f.add(`<text x="640" y="610" text-anchor="middle" font-family="${CLASH}" font-weight="500" font-size="30" fill="${C.mist}">An amateur tennis open</text>`);
+      return f; },
+    what: "The riff drops: the point bursts into dots that fill a huge Switzer \"1,200\" (\"a day\" under it). Then cuts on the beats, each a match on the dots: B16.2 the swarm draws the courts' lines; B16.3 the grandstand; B16.4 the food stalls.",
+    out: "B17.1: the stalls' outline becomes the edge of a contract card (match on shape).", type: "\"1,200\" huge; \"a day\"; \"An amateur tennis open\" small.", sound: "A hit on the drop; a tick on each beat cut.", vo: "" },
+  { n: 8, title: "Contract.", drop: true, when: "32.35 to 34.30 s · B17.1 to B18.1", draw() {
+      const f = frame(8);
+      f.word("Contract.", 360, 410, 130);
+      f.card(700, 170, 470, 330, [{ t: "Standard contract", size: 13, colour: "#5a6383" }, { t: "Food stalls · Amateur tennis open", size: 20, weight: 600, font: CLASH }, { gap: 6 }, { t: "Signed by the club's agent", tick: C.teal, size: 15 }, { t: "Confirmed by the supplier", tick: C.teal, size: 15 }, { t: "Change, cancellation and force majeure", size: 13, colour: "#5a6383", x: 46 }, { gap: 8 }, { t: "Countersigned", badge: "#d6f2e5" }]);
+      return f; },
+    what: "One word on night blue on the downbeat, \"Contract.\", for two beats; on B17.3 a standard contract card slides in, signed by the club's agent and confirmed by the supplier, and the stamp lands on B17.4.",
+    out: "B18.1: the card folds into a coin that drops into the Wallet (match on the card's position).", type: "\"Contract.\" (one word, B17.1 to B17.3).", sound: "A paper slide; the stamp on B17.4.", vo: "" },
+  { n: 9, title: "Pay.", drop: true, when: "34.30 to 36.25 s · B18.1 to B19.1", draw() {
+      const f = frame(9);
+      f.word("Pay.", 260, 410, 130);
+      f.card(520, 110, 640, 420, [{ t: "Wallet · Amateur tennis open", size: 13, colour: "#5a6383" }, { t: "Ticket sales in", size: 22, weight: 600, font: CLASH }, { gap: 6 }, { t: "Courts and nets · Paid", tick: C.green, size: 15 }, { t: "Food stalls · Paid", tick: C.green, size: 15 }, { t: "Grandstands · Paid", tick: C.green, size: 15 }, { t: "Security · Paid", tick: C.green, size: 15 }, { gap: 4 }, { t: "26 suppliers", size: 34, weight: 700 }]);
+      for (let i = 0; i < 40; i++) f.flat(520 - 30 - (i % 8) * 22, 170 + Math.floor(i / 8) * 22, 4, CROWD[i % 5]);
+      f.low("Ticket money pays its 26 suppliers.");
+      return f; },
+    what: "\"Pay.\" on the downbeat for two beats; on B18.3 the Wallet: the gates' dots flow in as ticket sales and out again to the suppliers, rows turning Paid on the beats; \"26 suppliers\" ticks up in Switzer.",
+    out: "B19.1: the Wallet's rows slide down and become the grandstand's rows (match on lines).", type: "\"Pay.\" (B18.1 to B18.3); \"Ticket money pays its 26 suppliers.\" (B18.3 to B20.1).", sound: "Soft coin clicks on the beats.", vo: "" },
+  { n: 10, title: "The open, live", drop: true, when: "36.25 to 38.21 s · B19.1 to B20.1", draw() {
+      const f = frame(10); f.ox = 660; f.oy = 70; f.s = 13;
+      tennis(f, true);
+      f.note("Real clip C1 (optional): the stand from behind, the ball crossing");
+      f.low("Ticket money pays its 26 suppliers.");
+      return f; },
+    what: "Held: the tennis open, solid for the first time in the film, from the high three-quarter view: dots pour through the gates, a rally on the centre court, queues stepping up at the stalls on the beats. Where clip C1 exists, the camera pushes through the grandstand into it for the bar and comes back.",
+    out: "B20.1 (bass out): the camera pulls up and away; the line runs out of the grounds to the next brief.", type: "The line from shot 9 holds to B20.1.", sound: "Crowd air under the riff; a racket pop on B19.3.", vo: "" },
+  { n: 11, title: "Verified in person", when: "38.21 to 42.11 s · B20.1 to B22.1", draw() {
+      const f = frame(11); f.ox = 560; f.oy = 150; f.s = 15;
+      wedding(f, false);
+      f.line([[0, 32, 0], [34, 32, 0], [34, 0, 0]]);
+      f.card(40, 40, 330, 120, [{ t: "Brief from Clara and Rafael's agent", size: 13, colour: "#5a6383" }, { t: "Wedding · 150 guests", size: 20, weight: 600, font: CLASH }, { t: "A garden in Santa Teresa", size: 14 }]);
+      f.card(900, 120, 330, 120, [{ t: "Flowers · Jardim Leme", size: 16, weight: 600 }, { t: "Verified", badge: "#d4f3ef" }, { t: "Bash's Choice · 96% match", size: 13, colour: "#5a6383" }]);
+      f.card(940, 270, 290, 100, [{ t: "Marquee · Tenda Sul", size: 16, weight: 600 }, { t: "Verified", badge: "#d4f3ef" }]);
+      f.low("Verified in person.");
+      return f; },
+    what: "The bass is out and the voice comes in. The line draws a garden in wireframe (the arch, the aisle, rows of chairs, the marquee, long tables). Supplier cards from the Marketplace drop into their places, one per beat, each with its Verified badge; one carries Bash's Choice.",
+    out: "Camera move: on B22.1 the garden turns solid as the camera lowers behind the last row.", type: "\"Verified in person.\" (B20.1 to B22.1). Card names are placeholders for the build.", sound: "A soft card drop on the beats.", vo: "On Bash, every venue and supplier is verified in person, and rated only after paid, completed events." },
+  { n: 12, title: "The aisle", when: "42.11 to 46.01 s · B22.1 to B24.1", draw() {
+      const f = frame(12); f.ox = 600; f.oy = 90; f.s = 19;
+      wedding(f, true);
+      f.note("Real clip C2 (optional): the aisle from behind the seated guests");
+      return f; },
+    what: "The garden is solid: guests sit, and the couple (two dots) walk the blush aisle to the arch while the rows turn to follow them, the Hero world's own moment. Clip C2, where it exists, is the same moment, real, for B23.",
+    out: "B24.1 (the music thins): the camera rises into the dusk; every dot dims but one white dot, the Guardian (B's move).", type: "None: the voice and the moment carry it.", sound: "Light string-lights shimmer on B23.1.", vo: "(the line above ends about 45.4 s)" },
+  { n: 13, title: "A person answers for it", when: "46.01 to 53.82 s · B24.1 to B28.1", draw() {
+      const f = frame(13); f.ox = 640; f.oy = 40; f.s = 13;
+      tennis(f, true, true);
+      const [x, y] = f.iso(31, 18, 0);
+      f.ring(x, y, 230, 0.8);
+      f.cursor(x - 10, y - 30, C.white, "Marina · Guardian");
+      f.card(40, 40, 360, 92, [{ t: "Alert · Final day", size: 13, colour: "#5a6383" }, { t: "Rain from 16:40, 80%", size: 20, weight: 600, font: CLASH }]);
+      f.card(860, 40, 380, 150, [{ t: "Marina · Your Guardian", size: 13, colour: "#5a6383" }, { t: "Trophy ceremony moves under the", size: 15 }, { t: "clubhouse roof; tent crew on the way.", size: 15 }, { t: "Solved, organiser told", badge: "#d6f2e5" }]);
+      f.low("A person answers for it.");
+      return f; },
+    what: "The white dot becomes Marina's cursor over the tennis open at dusk, its final day. An alert slides in (rain from 16:40, 80%), her reply follows, the tent crew's dots move to the clubhouse, the timeline ticks to \"Solved, organiser told\", and her ring spreads across the courts on B27.1.",
+    out: "Camera move: the ring keeps spreading past the grounds as the camera pulls back over the city.", type: "\"A person answers for it.\" (B26.1 to B28.1).", sound: "Alert chime on B24.3; a message tick; the ring on B27.1.", vo: "And every event, at every size, has a Guardian: someone with a name, who picks up when it matters." },
+  { n: 14, title: "Every one", when: "53.82 to 59.67 s · B28.1 to B31.1", draw() {
+      const f = frame(14); f.ox = 640; f.oy = 90; f.s = 6;
+      f.floorWire(0, 80, 0, 80, 5, 0.12);
+      const r = rng(14);
+      for (let i = 0; i < 70; i++) { const x = 2 + r() * 74, y = 2 + r() * 74, w = 1.5 + r() * 3; f.box(x, x + w, y, y + w, 0, 0.4 + r() * 1.2, i % 9 === 0 ? C.blush : C.paper); const [tx, ty] = f.iso(x + w / 2, y + w / 2, 2.4); if (i % 3 !== 2) f.tick(tx, ty, 7); }
+      const [jx, jy] = f.iso(40, 46, 2);
+      f.cursor(jx, jy, C.white, "Juliana · Guardian");
+      f.add(`<text x="640" y="660" text-anchor="middle" font-family="${SWITZER}" font-weight="800" font-size="96" fill="${C.white}" letter-spacing="-2">110,000</text><text x="640" y="700" text-anchor="middle" font-family="${SWITZER}" font-weight="600" font-size="22" fill="${C.mist}">events a year</text>`);
+      return f; },
+    what: "Pulled back: the city at night as a field of venues, white ticks appearing on them on the beats, more each bar; \"110,000 events a year\" ticks up in Switzer. In the middle, still in wireframe, Ana's festa: Juliana's white cursor ticks it (\"Checked by Juliana · Guardian\").",
+    out: "B31.1 (the hats return): every venue's dots lift and stream to the centre.", type: "\"110,000\" and \"events a year\" (B28.1 to B30.1).", sound: "Soft ticks on the beats, thickening.", vo: "A hundred and ten thousand events a year. Every one answered for." },
+  { n: 15, title: "Pack again", when: "59.67 to 61.62 s · B31.1 to B32.1", draw() {
+      const f = frame(15);
+      for (let i = 0; i < 500; i++) { const a = i * 2.399, r = 4 + Math.sqrt(i) * 13; f.flat(640 + Math.cos(a) * r * 1.5, 360 + Math.sin(a) * r * 0.85, 2.6, i % 7 === 0 ? C.white : CROWD[i % 5]); }
+      f.flat(640, 360, 8, C.white);
+      return f; },
+    what: "The hats are back: the city's dots stream into a tight swirl at the centre, faster each beat; on the pickup (B31.4, 61.13 s) they pack into one point.",
+    out: "The drop: the point bursts (match on position).", type: "None.", sound: "A riser across the bar, peaking on B31.4.", vo: "" },
+  { n: 16, title: "10,000 a day", drop: true, when: "61.62 to 63.57 s · B32.1 to B33.1", draw() {
+      const f = frame(16);
+      f.figure("10,000", "a day", 430, 300);
+      for (let i = 0; i < 14; i++) f.cursor(30 + (i % 5) * 46, 120 + i * 34, i % 2 ? C.teal : C.yellow, "", 0.8);
+      f.add(`<text x="640" y="610" text-anchor="middle" font-family="${CLASH}" font-weight="500" font-size="30" fill="${C.mist}">A convention · 212 suppliers</text>`);
+      return f; },
+    what: "The final drop: the point bursts into a huge \"10,000\" that dots fill. Beat cuts: B32.2 the swarm draws the convention's halls; B32.3 agents' cursors in teal and yellow stream in by the hundred, each with a brief; B32.4 \"212 suppliers\" stacks up as rows.",
+    out: "B33.1: the rows become the expo floor's grid (match on lines).", type: "\"10,000\" huge; \"a day\"; \"A convention · 212 suppliers\" small.", sound: "The hit; a tick on each beat cut.", vo: "" },
+  { n: 17, title: "Plan. See. Contract. Pay.", drop: true, when: "63.57 to 65.52 s · B33.1 to B34.1", draw() {
+      const f = frame(17);
+      const quads = [["Plan.", 0, 0], ["See.", 1, 0], ["Contract.", 0, 1], ["Pay.", 1, 1]];
+      quads.forEach(([w, i, j], k) => {
+        const x = 20 + i * 630, y = 20 + j * 350;
+        f.add(`<rect x="${x}" y="${y}" width="610" height="330" rx="10" fill="#16204a"/>`);
+        const g = frame(170 + k); g.ox = x + 305; g.oy = y + 40; g.s = 2.2;
+        if (k === 0) convention(g, false); if (k === 1) { g.s = 2.2; convention(g, true); }
+        if (k === 2) for (let n = 0; n < 6; n++) g.card(x + 250 + n * 14, y + 30 + n * 12, 300, 170, [{ t: "Standard contract", size: 12, colour: "#5a6383" }, { t: "Exhibitor hall", size: 16, weight: 600 }, { t: "Signed", tick: C.teal, size: 13 }], { shadow: false });
+        if (k === 3) g.card(x + 140, y + 60, 330, 200, [{ t: "Wallet · Convention", size: 12, colour: "#5a6383" }, { t: "Milestone 50% · Released", tick: C.green, size: 14 }, { t: "Sinal · Paid", tick: C.green, size: 14 }, { t: "212 suppliers", size: 26, weight: 700 }], { shadow: false });
+        f.add(`<svg x="${x}" y="${y}" width="610" height="330" viewBox="${x} ${y} 610 330">${g.svg().replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/<rect width="1280" height="720" fill="url\(#bg\)"\/>/, "")}</svg>`);
+        f.add(`<text x="${x + 30}" y="${y + 300}" font-family="${CLASH}" font-weight="600" font-size="54" fill="${C.white}">${w}</text><text x="${x + 590}" y="${y + 300}" text-anchor="end" font-family="${SWITZER}" font-size="15" fill="${C.mist}">${["B33.1", "B33.2", "B33.3", "B33.4"][k]}</text>`);
+      });
+      return f; },
+    what: "Four cuts, one per beat, each a picture with one word low on it: Plan. (the swarm draws the expo floor), See. (the Studio's view of the main stage), Contract. (212 contracts stacking, signed), Pay. (the Wallet releasing a milestone). The frame shows the four beats as a strip.",
+    out: "B34.1: the Wallet's card drops away and the convention is live underneath (match on the floor grid).", type: "One word per beat: \"Plan.\", \"See.\", \"Contract.\", \"Pay.\"", sound: "A tick on each beat cut.", vo: "" },
+  { n: 18, title: "Run.", drop: true, when: "65.52 to 67.47 s · B34.1 to B35.1", draw() {
+      const f = frame(18); f.ox = 520; f.oy = 70; f.s = 4.3;
+      convention(f, true);
+      f.card(40, 560, 330, 100, [{ t: "Check-in · First morning", size: 13, colour: "#5a6383" }, { t: "8,412 of 10,000", size: 28, weight: 700 }]);
+      f.note("Real clip C3 (optional): the crowd under the stage lights, wide from behind");
+      f.word("Run.", 1100, 660, 80);
+      return f; },
+    what: "\"Run.\": the convention live, from high above: the stage lights sweep the audience, streams of dots flow between the halls, check-in counts up (8,412 of 10,000). Clip C3, where it exists, is the same crowd, real, for the bar.",
+    out: "Camera move: on B35.1 the camera pulls back fast.", type: "\"Run.\" (B34.1 to B35.1).", sound: "Crowd air; the lights' sweep whoosh.", vo: "" },
+  { n: 19, title: "All at once", when: "67.47 to 69.43 s · B35.1 to B36.1", draw() {
+      const f = frame(19);
+      const set = (fn, ox, oy, s, solid) => { const g = frame(190 + ox); g.ox = ox; g.oy = oy; g.s = s; fn(g, solid); f.add(g.svg().replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/<defs>[\s\S]*?<\/defs>/, "").replace(/<rect width="1280" height="720" fill="url\(#bg\)"\/>/, "")); };
+      set(wedding, 230, 110, 5.2, true);
+      set(tennis, 1030, 80, 3.6, true);
+      set(convention, 1030, 400, 1.4, true);
+      set(festa, 560, 300, 9, false);
+      f.add(`<g opacity="0.55">`); set(festa, 560, 300, 9, true); f.add(`</g>`);
+      return f; },
+    what: "Pulled back: the four events as lit dioramas on one night stage, all at once (the wedding, the tennis open, the convention, and in the middle Ana's festa, still in wireframe). On B35.3 the camera pushes into the festa and it turns solid, the last build of the film.",
+    out: "Camera move into the festa's dance floor.", type: "None.", sound: "A rising shimmer; the build's click on B35.3.", vo: "" },
+  { n: 20, title: "Sofia's party", when: "69.43 to 71.38 s · B36.1 to B37.1", draw() {
+      const f = frame(20); f.ox = 600; f.oy = 70; f.s = 26;
+      festa(f, true);
+      f.dots(120, 11.8, 19.2, 8, 13.8, 0.06, 3.6);
+      const [cx, cy] = f.iso(7, 4.8, 2.4);
+      for (const [hx, col] of [[12.8, C.pink], [15.5, C.yellow], [18.2, C.world]]) { const [x, y] = f.iso(hx, 6.9, 6); f.add(`<polygon points="${x},${y} ${cx - 26},${cy} ${cx + 26},${cy}" fill="${col}" opacity="0.22"/>`); }
+      for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; f.add(`<line x1="${cx}" y1="${cy - 10}" x2="${cx + Math.cos(a) * 22}" y2="${cy - 10 + Math.sin(a) * 22}" stroke="${C.gold}" stroke-width="2"/>`); }
+      f.note("Real clip C4 (optional): the cake and sparklers, from behind the guests");
+      return f; },
+    what: "Ana's party, complete: the dance floor full, then the moving heads swing onto the cake and the sparklers light, the Hero world's cake moment. Clip C4, where it exists, is the same moment, real.",
+    out: "B37.1: the sparklers' coral light becomes the neon wordmark's glow (match on colour and position).", type: "None: the moment carries it.", sound: "Sparkler crackle from B36.3, peaking on B37.1.", vo: "" },
+  { n: 21, title: "The wordmark", when: "71.38 to 76.70 s · B37.1 to the end", draw() {
+      const f = frame(21);
+      f.add(`<text x="640" y="390" text-anchor="middle" font-family="${ROUNDED}" font-weight="800" font-size="230" fill="none" stroke="${C.neonCore}" stroke-width="9" filter="url(#neon)" style="paint-order: stroke">bash</text>`);
+      f.add(`<text x="640" y="390" text-anchor="middle" font-family="${ROUNDED}" font-weight="800" font-size="230" fill="none" stroke="${C.neon}" stroke-width="3" opacity="0.7">bash</text>`);
+      f.add(`<text x="640" y="490" text-anchor="middle" font-family="${CLASH}" font-weight="500" font-size="36" fill="${C.white}">Every size, one place.</text>`);
+      f.add(`<text x="640" y="690" text-anchor="middle" font-family="${SWITZER}" font-size="14" fill="${C.mist}" opacity="0.7">Voice: ElevenLabs</text>`);
+      return f; },
+    what: "The neon wordmark alone on night blue, breathing slowly, for 5.3 s; the line \"Every size, one place.\" arrives under it on B38.1 and holds. The track's tail plays out (from 75.28 s).",
+    out: "The end (the track ends at 76.7 s).", type: "The wordmark; \"Every size, one place.\" (from B38.1); \"Voice: ElevenLabs\", small (the free plan's credit).", sound: "The track's tail; a low hum as the neon lights.", vo: "" },
+];
+
+/* The section strip, to scale. */
+const SECTIONS = [["intro", 0, 14.79, "#2a3768"], ["hats", 14.79, 30.4, "#4c6ab0"], ["riff drop", 30.4, 38.21, "#e0193f"], ["bass out", 38.21, 46.01, "#8b3aa1"], ["quiet build", 46.01, 59.67, "#5a4a8a"], ["lift", 59.67, 61.62, "#9e1d59"], ["final drop", 61.62, 75.28, "#ff5a78"], ["tail", 75.28, 76.7, "#2a3768"]];
+document.getElementById("sections").innerHTML = SECTIONS.map(([n, a, b, c]) => `<div style="flex:${b - a};background:${c};color:#fff" title="${a} to ${b} s">${n}</div>`).join("");
+document.getElementById("shots").innerHTML = SHOTS.map((s) => `
+  <section class="shot${s.drop ? " drop" : ""}" id="shot-${s.n}">
+    <div>${s.draw().svg()}</div>
+    <div class="meta">
+      <h2>${s.n}. ${esc(s.title)}</h2>
+      <div class="when">${esc(s.when)}</div>
+      <p>${esc(s.what)}</p>
+      <p><span class="k">Out</span>${esc(s.out)}</p>
+      <p><span class="k">Type</span>${esc(s.type)}</p>
+      <p><span class="k">Sound</span>${esc(s.sound)}</p>
+      ${s.vo ? `<p class="vo">${esc(s.vo)}</p>` : ""}
+    </div>
+  </section>`).join("");
+</script>
+</body>
+</html>

@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-12-04T13:05:03.371Z",
         "reason": "Claude: the founding document is a standalone reference doc with its own pre-existing styling, outside the Demo's design system; only its brand text was edited"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "grotesk\",sans-serif",
+        "createdAt": "2026-12-09T04:46:10.011Z",
+        "reason": "Claude: false positive, Clash Grotesk is DESIGN.md's display font; the hook misread the quoted family name in docs/film-2-storyboard.html"
       }
     ]
   },

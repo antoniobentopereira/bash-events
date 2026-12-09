@@ -8,11 +8,15 @@
 
 **Blocked by:** 75 (Creative research and treatments)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (drafted 2026-12-09; waiting for Antonio: the track by ear, and approval)
 
 - [ ] Antonio describes the track section by section (the riff, keys, hooks); the description is added to "The track" in `docs/film-2.md`
-- [ ] Shot list in `docs/film-2.md`: per shot, its start and end on the grid (bar and beat, and seconds), action, transition out, on-screen type, sounds
-- [ ] One key frame per shot (an image Antonio can look at), kept with the storyboard
-- [ ] Voice-over script of about 110 to 130 words, each line timed to a section; facts follow `docs/site-copy.md` and the glossary
-- [ ] The real-clip payoffs listed (crowds only, wide or from behind), each with its prompt idea and its start / end frame
+- [x] Shot list in `docs/film-2.md`: per shot, its start and end on the grid (bar and beat, and seconds), action, transition out, on-screen type, sounds
+- [x] One key frame per shot (an image Antonio can look at), kept with the storyboard
+- [x] Voice-over script of about 110 to 130 words, each line timed to a section; facts follow `docs/site-copy.md` and the glossary
+- [x] The real-clip payoffs listed (crowds only, wide or from behind), each with its prompt idea and its start / end frame
 - [ ] Antonio approves the storyboard and the script
+
+## Comment (2026-12-09)
+
+Drafted: the measured section-by-section description of the track ("The track", "Section by section" in `docs/film-2.md`, for Antonio to correct by ear), the storyboard (21 shots on the bar grid), the voice-over (111 words), the real-clip payoffs (C1 to C4, a spare C5) and the items to approve, all under "Storyboard" in `docs/film-2.md`; one key frame per shot in `docs/film-2-storyboard.html`. Left for Antonio: the track in his words, and approval.

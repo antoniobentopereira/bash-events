@@ -49,6 +49,26 @@ Measured with librosa (2026-12-09). Antonio is to describe what each section sou
 
 The big transitions land on 14.8, 30.4, 46.0 and 61.6 s; every cut lands on a beat (0.488 s) or a bar (1.95 s).
 
+### Section by section (ticket 76)
+
+Measured bar by bar (librosa, 2026-12-09: the energy of each bar in five bands, and beat by beat around each change). **Draft for Antonio to correct by ear:** the numbers say where things change, not what the instruments are; his words replace the "Sounds like" column.
+
+The bar grid: bar 1 starts at **1.13 s** (the first beat; 0 to 1.13 s is a pickup), and a bar is 1.951 s, so bar *n* starts at 1.132 + (*n* − 1) × 1.951 s. Beats are "B16.1" (bar 16, beat 1). The track has 39 bars and a tail.
+
+| Bars | Time (s) | Measured | Sounds like (Antonio) |
+|---|---|---|---|
+| pickup | 0 to 1.13 | A low hit at 0: the bass is already sounding. The film never opens on silence. | |
+| 1 to 7 | 1.13 to 14.79 | Intro: bass and a soft low end, no hats; the middle swells every other bar (a two-bar figure, like a chord answered). | |
+| 8 to 15 | 14.79 to 30.40 | Hats and the top end come in (+15 dB above 2 kHz) and hold; the two-bar figure goes on. No gap before the drop: beat 4 of bar 15 (29.91 s) is a pickup (mids and highs jump), then the drop. | |
+| **16 to 19** | **30.40 to 38.21** | **Riff drop:** the sub bass (under 90 Hz) jumps by 8 dB and stays for 4 bars; the strongest bar of the track at the bottom. | |
+| 20 to 23 | 38.21 to 46.01 | The sub bass leaves; bass, mids and hats stay. | |
+| 24 to 30 | 46.01 to 59.67 | The hats leave (−8 dB above 2 kHz); the rhythm in the bass and mids gets busier (the most onsets per bar in the track): a quieter build. | |
+| 31 | 59.67 to 61.62 | The hats come back for one bar: the lift. Beat 4 (61.13 s) is a pickup into the drop. | |
+| **32 to 38** | **61.62 to 75.28** | **Final drop:** the fullest bass (90 to 250 Hz, +5 dB) and middle (+5 dB) of the track, steady for 7 bars; less sub than the first drop. | |
+| tail | 75.28 to 76.70 | The highs drop away; the low end rings out. | |
+
+The film runs the whole track, **76.7 s** (the brief's "75 s" was the track's length rounded); the picture ends with the track.
+
 ## Tools (research, 2026-12-08)
 
 Free for an individual; to install in the build session:
@@ -189,3 +209,78 @@ A as the backbone, with B's counting in the middle: the one continuous line carr
 ### Choice
 
 **Antonio chose the mix, A with B (2026-12-09).** Treatment A, "One line", is the backbone: one red blueprint line that Bash keeps drawing, a camera that never stops following it, cuts only on drops and phrase lines, each a match cut (shape, position or colour carries across, so there is never a hard break, as the brief asks), small Clash lines held 2 bars. Treatment B, "Every size", gives the two drops their punch: at 30.4 s and 61.6 s the scale jumps, a huge Switzer figure (1,200 a day, 10,000 a day) fills the frame with dots running through it, and single words on night blue land on downbeats for a bar or two, with match cuts on beats for that passage only. B's dot fields (one dot becoming a crowd) can carry the moves between scales. C is set aside. Where the treatments say "black", the film uses night blue (the brief); the words in the sample beat sheets are placeholders, not approved copy: ticket 76 proposes the film's words for Antonio's approval (and uses the product's own verbs: plan, see, contract, pay, run). The craft rules above were updated for this choice (rules 2, 3 and 6, and the new rule 12). The grabbed frames and downloads were deleted after the choice.
+
+## Storyboard (ticket 76, 2026-12-09)
+
+**Status: proposed, for Antonio's approval.** The whole film on paper, on treatment A with B. One key frame per shot is drawn in the Site's look in **`docs/film-2-storyboard.html`** (open it in a browser from the repo; it loads the Site's fonts by relative path). The frames are drawings for reading the film, not the build: the build makes them in Remotion from the Site's own components and the Hero world.
+
+**How it moves.** One red line (the Bash swarm's colour) runs through the whole film: it draws Ana's phone, carries her brief, draws each venue in mist wireframe, and runs off to the next. The camera never stops; the first time anything turns solid is the riff drop. The two drops (B16, B32) jump a scale with a huge Switzer figure that dots fill, then cut on the beats for 3 bars (shots 7 to 9, 16 to 18), each cut a match on shape, position or colour. Everything else is camera moves. Ana's festa is drawn at the start and is the last thing to turn solid (shot 19), so the film opens on her problem and ends on her party.
+
+**Timing.** Times are seconds from the start; "B16.1" is bar 16, beat 1 (the grid is in "Section by section" above). Every shot starts on a bar line; small motions inside fall on beats. For the build: frame = round(seconds × 30).
+
+### Shot list
+
+| # | Shot | Start → end | Action | Out (transition) | On-screen type | Sounds |
+|---|---|---|---|---|---|---|
+| 1 | The line | 0.00 → 3.08 (pickup → B2.1) | Cold open: the red line is already moving; it sweeps in and bends into the outline of a phone; on B1.1 the screen lights and the first message pops ("Sofia's 15th!!"). | Push into the screen, no cut. | none (UI only) | whoosh with the line; a tap on B1.1 |
+| 2 | The mess | 3.08 → 8.94 (B2.1 → B5.1) | Ana's chats: quotes, PDFs, Pix requests pile up, one bubble a beat, then two; old ones blur behind. Slow drift. | Ana's agent's teal cursor enters on B5.1. | none (UI only) | a message tick per beat, half-beats in B4 |
+| 3 | One brief | 8.94 → 14.79 (B5.1 → B8.1) | The agent sweeps the chat: bubbles collapse into dots that stream into one brief card (Sofia's festa de 15 anos · 250 guests · Barra da Tijuca · Budget R$ 130.000); Send on B7.3; the phone unbends back into the line, which carries the card off. | Match on the red line, which speeds up on B8.1 (hats). | none (UI only) | collapse whoosh; send click on B7.3 |
+| 4 | Bash plans it | 14.79 → 22.60 (B8.1 → B12.1) | The swarm's red cursors spread along the line and draw the festa in wireframe, a part a bar: hall (B8), dance floor and DJ stage (B9), tables and bar (B10), cake table and light rig (B11). A card ticks "Bash is booking 14 suppliers" up on the beats. Camera travels and rises. | Camera dives into the wireframe, which becomes the 3D Studio's view (no cut). | "Bash plans it." (B10.1 → B12.1) | hats drive the line; a tick per supplier |
+| 5 | See it before you pay | 22.60 → 28.45 (B12.1 → B15.1) | The 3D Studio (Casa Amendoeira): soft volumes, 250 guest dots arriving and queuing at the bar. Checks tick green (Exits: 4 of 4 clear; Floor load OK); one amber (sound reaches the neighbours at 52 dB after 22:00), the speakers turn 15°, green. Guest eye height. | Camera rises out to the high three-quarter view (no cut). | "See it before you pay." (B12.1 → B14.1) | ticks on B12.3, B13.1; amber chime B13.3; green tick B14.1 |
+| 6 | Pack | 28.45 → 30.40 (B15.1 → B16.1) | From above, the 250 dots leave the room and spiral to the centre; the wireframe fades; on the pickup (B15.4, 29.91) all pack into one bright point. | The point bursts on the drop (match on position). | "250", small Switzer | riser, peak on B15.4 |
+| 7 | 1,200 a day | **30.40** → 32.35 (B16.1 → B17.1) | Riff drop: the point bursts into dots filling a huge "1,200". Beat cuts, each a match on the dots: B16.2 the swarm draws the courts; B16.3 the grandstand; B16.4 the food stalls. | The stalls' outline becomes a contract card's edge (shape). | "1,200" huge, "a day"; "An amateur tennis open" small | the hit; a tick per beat cut |
+| 8 | Contract. | 32.35 → 34.30 (B17.1 → B18.1) | "Contract." alone on night blue for two beats; on B17.3 a standard contract card slides in (food stalls: signed by the club's agent, confirmed by the supplier); the stamp on B17.4. | The card folds into a coin dropping into the Wallet (position). | "Contract." (B17.1 → B17.3) | paper slide; stamp on B17.4 |
+| 9 | Pay. | 34.30 → 36.25 (B18.1 → B19.1) | "Pay." for two beats; on B18.3 the Wallet: the gates' dots flow in as ticket sales and out to suppliers, rows turning Paid on the beats; "26 suppliers" ticks up. | The Wallet's rows become the grandstand's rows (lines). | "Pay." (B18.1 → B18.3); "Ticket money pays its 26 suppliers." (B18.3 → B20.1) | coin clicks on the beats |
+| 10 | The open, live | 36.25 → 38.21 (B19.1 → B20.1) | Held: the tennis open solid, the film's first solid world: dots pour through the gates, a rally on centre court, queues step up at the stalls. Clip C1 here if it exists. | Bass out: camera pulls up and away; the line runs off to the next brief (no cut). | (the line from shot 9) | crowd air; racket pop B19.3 |
+| 11 | Verified in person | 38.21 → 42.11 (B20.1 → B22.1) | The line draws a garden in wireframe (arch, aisle, chairs, marquee, long tables) for Clara and Rafael's brief (150 guests, Santa Teresa). Marketplace cards drop into place on the beats, each Verified; one with Bash's Choice. | The garden turns solid as the camera lowers behind the last row (no cut). | "Verified in person." (B20.1 → B22.1) | a soft card drop per beat |
+| 12 | The aisle | 42.11 → 46.01 (B22.1 → B24.1) | Guests sit; the couple (two dots) walk the blush aisle to the arch, the rows turning to follow (the Hero world's moment). Clip C2 for B23 if it exists. | The camera rises into dusk; every dot dims but one white dot, the Guardian (B's move). | none | string-light shimmer B23.1 |
+| 13 | A person answers for it | 46.01 → 53.82 (B24.1 → B28.1) | The white dot becomes Marina's cursor over the tennis open at dusk, its final day: "Rain from 16:40, 80%"; her reply ("Trophy ceremony moves under the clubhouse roof; tent crew on the way"); the crew's dots move; "Solved, organiser told"; her ring spreads on B27.1. | The ring keeps spreading as the camera pulls back over the city (no cut). | "A person answers for it." (B26.1 → B28.1) | alert chime B24.3; message tick; the ring B27.1 |
+| 14 | Every one | 53.82 → 59.67 (B28.1 → B31.1) | The city at night as a field of venues; white ticks land on them on the beats, more each bar; "110,000 events a year" ticks up. In the middle, Ana's festa (still wireframe) gets Juliana's tick ("Checked by Juliana · Guardian"). | Hats back on B31.1: every venue's dots lift and stream to the centre. | "110,000", "events a year" (B28.1 → B30.1) | ticks on the beats, thickening |
+| 15 | Pack again | 59.67 → 61.62 (B31.1 → B32.1) | The city's dots swirl to the centre, faster each beat; on the pickup (B31.4, 61.13) one point. | The point bursts on the drop (position). | none | riser, peak on B31.4 |
+| 16 | 10,000 a day | **61.62** → 63.57 (B32.1 → B33.1) | Final drop: a huge "10,000" that dots fill. Beat cuts: B32.2 the swarm draws the convention's halls; B32.3 agents' cursors in teal and yellow stream in by the hundred, each with a brief; B32.4 "212 suppliers" stacks up as rows. | The rows become the expo floor's grid (lines). | "10,000" huge, "a day"; "A convention · 212 suppliers" small | the hit; a tick per beat cut |
+| 17 | Plan. See. Contract. Pay. | 63.57 → 65.52 (B33.1 → B34.1) | One cut a beat, one word low on each picture: Plan. (the swarm draws the expo floor) · See. (the Studio's view of the main stage) · Contract. (contracts stacking, signed) · Pay. (the Wallet releasing a milestone). | The Wallet card drops away onto the live convention (floor grid). | "Plan." "See." "Contract." "Pay." one a beat | a tick per beat cut |
+| 18 | Run. | 65.52 → 67.47 (B34.1 → B35.1) | The convention live from high above: stage lights sweep the audience, streams flow between halls, check-in counts up ("8,412 of 10,000"). Clip C3 if it exists. | Fast pull back (no cut). | "Run." (B34.1 → B35.1) | crowd air; light-sweep whoosh |
+| 19 | All at once | 67.47 → 69.43 (B35.1 → B36.1) | The four events as lit dioramas on one night stage (the wedding, the tennis open, the convention, and Ana's festa in the middle, still wireframe). On B35.3 the camera pushes into the festa and it turns solid: the film's last build. | Camera move onto the dance floor. | none | rising shimmer; build click on B35.3 |
+| 20 | Sofia's party | 69.43 → 71.38 (B36.1 → B37.1) | The dance floor full; the moving heads swing onto the cake and the sparklers light (the Hero world's cake moment). Clip C4 if it exists. | The sparklers' coral light becomes the wordmark's glow (colour and position). | none | sparkler crackle from B36.3, peak B37.1 |
+| 21 | The wordmark | 71.38 → 76.70 (B37.1 → end) | The neon wordmark alone on night blue, breathing slowly, held 5.3 s (rule 12); the track's tail plays out. | The end. | the wordmark; "Every size, one place." (from B38.1); "Voice: ElevenLabs" small | the tail; a low neon hum |
+
+Section cuts with weight: 4 (the two drops, B24.1's dim to the white dot, B37.1's light to the wordmark); beat cuts only inside the drop passages (B16.2 to B18.3, B32.2 to B33.4); everything else is a camera move. Capabilities, in order: Agents bring the brief (3), the swarm plans and books (4), the 3D Studio (5), standard contracts (8), the Wallet (9), verified supply (11), the Guardian (13, 14), agents at scale (16), and all five verbs (17, 18).
+
+### Voice-over script
+
+About 111 words, in the intro, under the hats (quietly, before the drop), and in the two quiet sections (38 to 61.6 s); the drops and the ending are left to the music and the type. The times are where each line should sit; the real takes will move them a little, and the captions follow the real takes.
+
+| # | Section | Time (s) | Line | Words |
+|---|---|---|---|---|
+| 1 | intro | 1.3 → 3.2 | Sofia is turning fifteen. | 4 |
+| 2 | intro | 3.6 → 10.6 | Her mother, Ana, has two hundred and fifty guests, a budget, a phone full of quotes, and nobody to call. | 20 |
+| 3 | intro | 11.2 → 14.4 | So her agent hands it all to Bash. | 8 |
+| 4 | hats | 15.2 → 22.3 | Bash plans it, finds a venue with the date free, and books every supplier it needs: fourteen of them. | 19 |
+| 5 | hats | 23.0 → 27.6 | Ana walks through her party in 3D before she pays a thing. | 12 |
+| 6 | bass out | 38.6 → 45.4 | On Bash, every venue and supplier is verified in person, and rated only after paid, completed events. | 17 |
+| 7 | quiet build | 46.6 → 54.6 | And every event, at every size, has a Guardian: someone with a name, who picks up when it matters. | 19 |
+| 8 | quiet build | 55.4 → 59.8 | A hundred and ten thousand events a year. Every one answered for. | 12 |
+
+Read warm and unhurried, about 2.5 words a second, a smile in lines 1 and 5. Lines 2 and 3 set up what the film pays off: "nobody to call" is answered by line 7, and "a phone full of quotes" by the swarm's booking.
+
+### The facts on screen and in the voice
+
+All from `docs/site-copy.md`, the Demo's data or the Hero world: Ana and Sofia's festa de 15 anos, 250 guests, Barra da Tijuca, budget R$ 130.000, 14 suppliers ("Bash is booking 14 suppliers"), Casa Amendoeira, the Studio's checks (exits 4 of 4, floor load, 52 dB after 22:00, speakers 15°); the tennis open: 1,200 a day, 26 suppliers paid from ticket money, Marina, "Rain from 16:40, 80%" and her reply, "Solved, organiser told"; Clara and Rafael's wedding: 150 guests, Santa Teresa, verified in person, ratings only from paid, completed events, Bash's Choice; the Guardian line ("someone with a name, who picks up when it matters"); 110,000 events a year, every one with a person who answers for it; the convention: 10,000 a day, 212 suppliers, 8,412 of 10,000 checked in; Juliana as Ana's Guardian; "Every size, one place." **New, to approve:** the chat's messages in shot 2 (invented, generic); the supplier names on the cards in shot 11 ("Jardim Leme", "Tenda Sul", "96% match"), placeholders the build may replace with the Demo's real suppliers; the 3D Studio walked "in 3D" in line 5; the Wallet's rows in shot 9 (supplier types, no amounts).
+
+### Real-clip payoffs (for ticket 78)
+
+Only if Higgsfield's free generation is available (never a credit). Crowds only, wide or from behind, no faces to remember, no recurring people; each 2 to 3 s, of which the film uses about one bar (1.95 s). Each starts from the coded scene's own frame at the diorama's high three-quarter view (the clip's start frame is a still of that shot, rendered from the build), so the push into the clip and back out lands both ways. Without clips, the same beats are the Hero diorama at its richest. Kling, start and end frames, General preset.
+
+| Clip | In shot | Time (s) | What it shows | Start frame | End frame | Prompt idea |
+|---|---|---|---|---|---|---|
+| C1 | 10 | 36.25 → 38.21 (B19) | A full grandstand at an amateur tennis open, seen from behind and above; the ball crosses the net, heads turn with it; afternoon sun, clay courts. | Shot 10's diorama still, the camera behind the grandstand's top row | The same framing, the crowd mid-applause (or shot 10's still again, for the way back) | "Wide shot from behind the top row of a small grandstand at a clay-court tennis tournament, afternoon sun, crowd seen from behind following a rally, the ball crossing the net, slow push forward, documentary, no faces visible" |
+| C2 | 12 | 44.06 → 46.01 (B23) | A garden wedding from behind the last row of seated guests: the couple walks the flower-lined aisle away from the camera to the arch; golden hour, string lights. | Shot 12's diorama still from behind the last row | The couple at the arch, guests rising | "Wide shot from behind the last row of guests at a garden wedding in Rio at golden hour, a couple walking away down a blush aisle lined with flowers toward a flower arch, guests turning to watch, string lights, gentle push forward, no faces visible" |
+| C3 | 18 | 65.52 → 67.47 (B34) | A convention hall's main stage crowd from high at the back: moving-head lights sweeping over thousands of people, the LED screen glowing. | Shot 18's diorama still, high behind the audience | Same framing, the lights swung the other way | "High wide shot from the back of a huge convention hall, thousands of people facing a stage with a large LED screen, coloured moving-head lights sweeping over the crowd, slow drift forward, no faces visible" |
+| C4 | 20 | 69.43 → 71.38 (B36) | A festa de 15 at night from behind the guests: the cake on its table, sparklers lit on top, pink, yellow and blue beams converging on it. | Shot 20's diorama still, behind the dance floor toward the cake table | The sparklers at full burst | "Wide shot from behind guests at a Brazilian 15th birthday party at night, a tall white cake with lit sparklers on a table, pink yellow and blue stage lights converging on it, confetti in the air, slow push forward, no faces visible" |
+| (C5) | 19 | spare | The festa's dance floor from a high corner, full and moving: a spare, in case C4 cannot be made without faces. | Shot 19's festa, once solid | | "High corner wide shot of a packed dance floor at a night party, coloured moving lights, people seen from above and behind, no faces visible" |
+
+### For Antonio
+
+1. **The track:** correct the "Section by section" draft by ear (what the riff is, the keys, any hook or vocal), above all where the two-bar figure is and what happens at 46 s. If a hook lands somewhere the storyboard should use, the shots move to it.
+2. **Approve or change:** the shot list and frames, the voice-over (111 words), the on-screen words (above all "Contract." and "Pay." at the riff drop and "Plan. See. Contract. Pay. Run." at the final drop; "Every size, one place." under the wordmark), and the new items listed under the facts.
+3. **Small calls:** the film runs the full 76.7 s; "Voice: ElevenLabs" sits small on the wordmark card (or only in the film band's caption).
