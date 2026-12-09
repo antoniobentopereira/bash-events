@@ -56,3 +56,60 @@ export function walkAt(w: Walk, t: number) {
 export function rise(t: number, at: number, seed: number): number {
   return easeInOut(clamp((t - at - seed * 0.8) / 0.7));
 }
+
+/** A path's length in metres (floor points). */
+export const pathLength = (path: [number, number][]) => path.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - path[i][0], p[1] - path[i][1]), 0);
+
+/** When the walk reaches its end, in seconds. */
+export const walkEnds = (w: Walk) => w.start + Math.hypot(w.to[0] - w.from[0], w.to[1] - w.from[1]) / w.speed;
+
+/**
+ * A late guest's way to their chair (an outermost one, so they pass nobody's knees): from behind the last row,
+ * up the outer side of the rows, then into their row's legroom to stand in front of the chair.
+ */
+export function seatPath(c: Ceremony, s: Seat): [number, number][] {
+  const side = Math.sign(s.y - c.aisleY);
+  const outer = c.aisleY + side * (c.runnerHalf + AISLE_MARGIN + CHAIR.side + (c.perSide - 1) * SEAT_PITCH + 0.6);
+  // The legroom: halfway between this chair's front edge and the back of the row in front.
+  const lane = s.x - CHAIR.side / 2 - (ROW_PITCH - CHAIR.side) / 2;
+  return [
+    [c.lastRow + 3, outer],
+    [lane, outer],
+    [lane, s.y],
+  ];
+}
+
+/** How long sitting down takes: a turn to face the arch and a step back onto the chair. */
+const SIT_FOR = 0.9;
+
+/** A late guest's arrival: their path, their seat, when they set off and when they are seated, their pace (m/s). */
+export type Arrival = { path: [number, number][]; seat: Seat; start: number; seated: number; speed: number };
+
+/** A late guest walking to `seat`, seated by `seatedBy` seconds, at `speed` metres a second. */
+export function arrival(c: Ceremony, seat: Seat, seatedBy: number, speed: number): Arrival {
+  const path = seatPath(c, seat);
+  return { path, seat, start: seatedBy - SIT_FOR - pathLength(path) / speed, seated: seatedBy, speed };
+}
+
+/**
+ * Where a late guest is at `t`: away before setting off; walking the path (how far they have walked, for the
+ * stride); then turning to face the arch and sitting down (`sit` 0 to 1) as they step back onto the chair.
+ */
+export function arrivalAt(a: Arrival, t: number) {
+  const present = t >= a.start;
+  const gone = Math.max(0, t - a.start) * a.speed;
+  let left = gone;
+  for (let i = 0; i < a.path.length - 1; i++) {
+    const [[x0, y0], [x1, y1]] = [a.path[i], a.path[i + 1]];
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    if (left < len) return { present, x: x0 + ((x1 - x0) * left) / len, y: y0 + ((y1 - y0) * left) / len, heading: Math.atan2(y1 - y0, x1 - x0), walked: gone, sit: 0 };
+    left -= len;
+  }
+  const [[xa, ya], [xb, yb]] = [a.path[a.path.length - 2], a.path[a.path.length - 1]];
+  const u = clamp((t - (a.seated - SIT_FOR)) / SIT_FOR);
+  if (u >= 1) return { present, x: a.seat.x, y: a.seat.y, heading: a.seat.facing, walked: gone, sit: 1 };
+  const from = Math.atan2(yb - ya, xb - xa);
+  const turn = Math.atan2(Math.sin(a.seat.facing - from), Math.cos(a.seat.facing - from));
+  const e = easeInOut(u);
+  return { present, x: xb + (a.seat.x - xb) * e, y: yb + (a.seat.y - yb) * e, heading: from + turn * clamp(u * 1.6), walked: gone, sit: e };
+}

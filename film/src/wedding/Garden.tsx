@@ -1,14 +1,16 @@
 /*
  * The garden wedding's built world, at real size, from the Hero world's plan (layout.ts): the lawn inside the
- * hedges and the parkland beyond, trees in the wind, the flower arch (white posts and a top thick with roses), the
- * blush runner lined with flowers, the white chairs in their rows, the marquee, the long tables and the bar, and
- * strings of warm bulbs crossing over the aisle. Lit by a golden-hour sky and a low sun. Static geometry is merged
- * per material (one draw call each).
+ * hedges and the parkland beyond, trees in the wind, the flower arch (white posts and a top thick with roses, both
+ * posts climbed by flowers, as in clip C2), the blush runner lined with flowers, the white chairs in their rows,
+ * the marquee (a pitched white roof, side poles, a parquet dance floor), the long tables laid for dinner (white
+ * linen, gold runners, flowers, plates, glasses and candles, chairs down both sides) under their own strings of
+ * lights, the bar, and strings of warm bulbs crossing over the aisle. Lit by a golden-hour sky and a low sun.
+ * Static geometry is merged per material (one draw call each).
  */
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { HUE } from "../festa/kit";
+import { clipTo, HUE } from "../festa/kit";
 import { box, merge, metresUV, rod } from "../festa/geometry";
 import { rng } from "../festa/crowd";
 import { useWorld } from "../festa/World";
@@ -16,7 +18,8 @@ import { drift } from "../motion";
 import { slab, treeGeometry } from "../tennis/Grounds";
 import { useGarden, type GardenMaterials } from "./kit";
 import {
-  AISLE_BLOOMS, ARCH, ARCH_BLOOMS, BAR, CEREMONY, GARDEN, GROUND, HEDGE_TOP, HEDGES, LIGHT_POST, LIGHT_POSTS, RUNNER, SEATS, STRINGS, TABLES, TENT, TREES,
+  AISLE_BLOOMS, ARCH, ARCH_BLOOMS, BAR, CEREMONY, GARDEN, GROUND, HEDGE_TOP, HEDGES, LIGHT_POST, LIGHT_POSTS, MARQUEE, RUNNER, SEATS, STRINGS, TABLE_BLOOMS,
+  TABLE_LIGHT_POSTS, TABLE_SEATS, TABLE_STRINGS, TABLES, TREES,
 } from "./layout";
 import { CHAIR } from "./plan";
 import type { FlowerTone } from "../../../src/site/heroWorld/scene";
@@ -83,29 +86,79 @@ function buildGarden() {
   b.add("paint", slab(ARCH.x - post, ARCH.x + post, ARCH.y0 - 0.3, ARCH.y1 + 0.3, ARCH.top - 0.12, ARCH.top));
   ARCH_BLOOMS.forEach((p, i) => bloom(b, [p.x, p.z, p.y], p.r, p.tones, 100 + i));
   for (let y = ARCH.y0 - 0.2, i = 0; y <= ARCH.y1 + 0.2; y += 0.38, i++) bloom(b, [ARCH.x, ARCH.top + 0.05, y], 0.42, ["blush", "white", "pink", "white"], 200 + i, 0.6);
-  // A cascade down the near post, and flowers at both posts' feet.
-  for (let z = ARCH.top - 0.4, i = 0; z > 1.2; z -= 0.35, i++) bloom(b, [ARCH.x + 0.05, z, ARCH.y0 + 0.05 * Math.sin(i)], 0.3 - i * 0.02, ["white", "blush", "pink"], 300 + i);
+  // Both posts climbed by flowers from the top to the ground (clip C2's arch), and flowers at both posts' feet.
+  for (const [k, y] of [ARCH.y0, ARCH.y1].entries())
+    for (let z = ARCH.top - 0.35, i = 0; z > 0.5; z -= 0.3, i++) bloom(b, [ARCH.x + 0.05, z, y + 0.06 * Math.sin(i * 1.7 + k)], 0.3 - (i % 3) * 0.03, ["white", "blush", "pink", "white"], 300 + k * 40 + i);
   for (const y of [ARCH.y0, ARCH.y1]) bloom(b, [ARCH.x + 0.1, GROUND + 0.35, y], 0.5, ["white", "blush", "pink", "red"], 400 + Math.round(y), 0.7);
 
   // The blush runner down the aisle, and low flowers at each row's end along it.
   b.add("runner", slab(RUNNER.x0, RUNNER.x1, RUNNER.y0, RUNNER.y1, GROUND, GROUND + 0.012));
   AISLE_BLOOMS.forEach((p, i) => bloom(b, [p.x, GROUND + 0.28, p.y], 0.24, ["white", "blush", "white", "pink"], 500 + i));
 
-  // The marquee: four poles and a white canvas roof with a raised ridge; the long tables in white linen with gold
-  // runners; the bar.
-  for (const [x, y] of [[TENT.x0, TENT.y0], [TENT.x1, TENT.y0], [TENT.x0, TENT.y1], [TENT.x1, TENT.y1]]) b.add("paint", rod([x, GROUND, y], [x, TENT.pole, y], 0.08, 10));
-  b.add("canvas", slab(TENT.x0 - 0.4, TENT.x1 + 0.4, TENT.y0 - 0.4, TENT.y1 + 0.4, TENT.pole, TENT.pole + 0.3));
-  const mid = (TENT.y0 + TENT.y1) / 2;
-  b.add("canvas", slab(TENT.x0 - 0.4, TENT.x1 + 0.4, mid - 1.8, mid + 1.8, TENT.pole + 0.3, TENT.pole + 1.2));
+  marquee(b);
+  tables(b);
+  b.add("bar", slab(BAR.x0, BAR.x1, BAR.y0, BAR.y1, GROUND, BAR.z1));
+
+  // The string lights' wooden posts (over the aisle, and over the long tables).
+  for (const p of LIGHT_POSTS) b.add("wood", box(0.12, LIGHT_POST, 0.12).translate(p.x, GROUND, p.y));
+  for (const p of TABLE_LIGHT_POSTS) b.add("wood", box(0.12, p.top, 0.12).translate(p.x, GROUND, p.y));
+  return b.build();
+}
+
+/**
+ * The marquee: poles at the corners and every few metres down its long sides, a pitched canvas roof (two slopes
+ * from the eaves up to the ridge along its length, a gable at each end) with a valance round the eaves, and a
+ * parquet dance floor inside.
+ */
+function marquee(b: Builder) {
+  const m = MARQUEE;
+  const o = m.overhang;
+  const mid = (m.y0 + m.y1) / 2;
+  const half = (m.y1 - m.y0) / 2 + o;
+  const xs = Array.from({ length: m.sidePoles + 1 }, (_, i) => m.x0 + ((m.x1 - m.x0) * i) / m.sidePoles);
+  for (const x of xs) for (const y of [m.y0, m.y1]) b.add("paint", rod([x, GROUND, y], [x, m.pole, y], 0.06, 10));
+  // The ridge pole's two end poles.
+  for (const x of [m.x0, m.x1]) b.add("paint", rod([x, GROUND, mid], [x, m.pole + m.ridge, mid], 0.07, 10));
+  const slope = Math.hypot(half, m.ridge);
+  const pitch = Math.atan2(m.ridge, half);
+  for (const side of [-1, 1]) {
+    const roof = new THREE.BoxGeometry(m.x1 - m.x0 + 2 * o, 0.04, slope);
+    roof.rotateX(side * pitch).translate((m.x0 + m.x1) / 2, m.pole + m.ridge / 2, mid + (side * half) / 2);
+    b.add("canvas", metresUV(roof));
+  }
+  // The gables: a triangle of canvas at each end.
+  const gable = new THREE.Shape([new THREE.Vector2(-half, 0), new THREE.Vector2(half, 0), new THREE.Vector2(0, m.ridge)]);
+  for (const x of [m.x0 - o, m.x1 + o]) b.add("canvas", metresUV(new THREE.ExtrudeGeometry(gable, { depth: 0.04, bevelEnabled: false }).rotateY(Math.PI / 2).translate(x, m.pole, mid)));
+  // The valance: a short skirt of canvas hanging round the eaves.
+  const v = 0.35;
+  b.add("canvas", slab(m.x0 - o, m.x1 + o, m.y0 - o, m.y0 - o + 0.03, m.pole - v, m.pole));
+  b.add("canvas", slab(m.x0 - o, m.x1 + o, m.y1 + o - 0.03, m.y1 + o, m.pole - v, m.pole));
+  b.add("canvas", slab(m.x0 - o, m.x0 - o + 0.03, m.y0 - o, m.y1 + o, m.pole - v, m.pole));
+  b.add("canvas", slab(m.x1 + o - 0.03, m.x1 + o, m.y0 - o, m.y1 + o, m.pole - v, m.pole));
+  b.add("parquet", slab(m.floor.x0, m.floor.x1, m.floor.y0, m.floor.y1, GROUND, GROUND + 0.04));
+}
+
+/**
+ * The long tables laid for dinner: white linen to the ground, a gold runner, the Hero world's flowers down the
+ * middle, and at every place a plate, a glass, and between the flowers candles.
+ */
+function tables(b: Builder) {
   for (const t of TABLES) {
     b.add("linen", slab(t.x0, t.x1, t.y0, t.y1, GROUND, t.z1));
     b.add("gold", slab(t.x0, t.x1, t.y0 + 0.35, t.y1 - 0.35, t.z1, t.z1 + 0.01));
+    for (let x = t.x0 + 0.6; x < t.x1 - 0.4; x += 0.8) {
+      const y = (t.y0 + t.y1) / 2 + (Math.round(x * 10) % 2 ? 0.08 : -0.08);
+      b.add("china", metresUV(new THREE.CylinderGeometry(0.03, 0.035, 0.12, 10).translate(x, t.z1 + 0.07, y)));
+      b.add("flame", new THREE.SphereGeometry(0.012, 6, 4).scale(1, 1.8, 1).translate(x, t.z1 + 0.15, y));
+    }
   }
-  b.add("bar", slab(BAR.x0, BAR.x1, BAR.y0, BAR.y1, GROUND, BAR.z1));
-
-  // The string lights' wooden posts.
-  for (const p of LIGHT_POSTS) b.add("wood", box(0.12, LIGHT_POST, 0.12).translate(p.x, GROUND, p.y));
-  return b.build();
+  TABLE_BLOOMS.forEach((p, i) => bloom(b, [p.x, p.z, p.y], p.r * 0.8, p.tones, 700 + i, 0.55));
+  for (const s of TABLE_SEATS) {
+    const table = TABLES.find((t) => s.x > t.x0 && s.x < t.x1 && Math.abs(s.y - (t.y0 + t.y1) / 2) < 1.2)!;
+    const edge = s.turn > 0 ? table.y0 + 0.22 : table.y1 - 0.22;
+    b.add("china", metresUV(new THREE.CylinderGeometry(0.13, 0.11, 0.015, 20).translate(s.x, table.z1 + 0.01, edge)));
+    b.add("glass", metresUV(new THREE.CylinderGeometry(0.035, 0.03, 0.15, 10).translate(s.x + 0.2, table.z1 + 0.08, edge + Math.sign(s.turn) * 0.12)));
+  }
 }
 
 /**
@@ -114,18 +167,22 @@ function buildGarden() {
  */
 function treeSpots() {
   const rand = rng(11);
-  const spots = TREES.map((t) => ({ x: t.x, y: t.y, h: 6.5 + rand() * 2, r: 2.2 + rand() * 0.6 }));
+  const spots = TREES.map((t) => ({ x: t.x, y: t.y, h: 6.5 + rand() * 2, r: 2.2 + rand() * 0.6, far: false }));
   // Beyond the hedge behind the arch, thinning out toward the left (the sun's side, so it reaches the rows).
   for (let i = 0; i < 24; i++) {
     const x = -10 - rand() * 50;
     const y = -14 + rand() * 46;
-    spots.push({ x, y, h: 6 + rand() * 5, r: 2.6 + rand() * 1.6 });
+    spots.push({ x, y, h: 6 + rand() * 5, r: 2.6 + rand() * 1.6, far: true });
   }
-  for (let i = 0; i < 14; i++) spots.push({ x: 4 + rand() * 26, y: -4 - rand() * 14, h: 7 + rand() * 5, r: 2.6 + rand() * 1.4 });
+  for (let i = 0; i < 14; i++) spots.push({ x: 4 + rand() * 26, y: -4 - rand() * 14, h: 7 + rand() * 5, r: 2.6 + rand() * 1.4, far: true });
   return spots;
 }
 
-function Tree({ x, y, h, r, seed }: { x: number; y: number; h: number; r: number; seed: number }) {
+/** The crowns' two greens, in the garden and in the parkland beyond. */
+const LEAVES = { near: ["leaves", "leavesLight"], far: ["leavesFar", "leavesLightFar"] } as const;
+
+/** A tree swaying in the wind; `far` ones (the parkland beyond the hedge) are outside the reveal's wipe. */
+function Tree({ x, y, h, r, seed, far }: { x: number; y: number; h: number; r: number; seed: number; far: boolean }) {
   const { mats } = useGarden();
   const crown = useRef<THREE.Group>(null);
   const geo = useMemo(() => treeGeometry(h, r, seed), [h, r, seed]);
@@ -137,30 +194,30 @@ function Tree({ x, y, h, r, seed }: { x: number; y: number; h: number; r: number
   });
   return (
     <group position={[x, GROUND, y]}>
-      <mesh geometry={geo.trunk} material={mats.trunk} castShadow receiveShadow />
+      <mesh geometry={geo.trunk} material={far ? mats.trunkFar : mats.trunk} castShadow receiveShadow />
       <group ref={crown}>
-        <mesh geometry={geo.crown} material={seed % 2 > 1 ? mats.leavesLight : mats.leaves} position={[0, h * 0.62 + r * 0.35, 0]} castShadow receiveShadow />
+        <mesh geometry={geo.crown} material={mats[LEAVES[far ? "far" : "near"][seed % 2 > 1 ? 1 : 0]]} position={[0, h * 0.62 + r * 0.35, 0]} castShadow receiveShadow />
       </group>
     </group>
   );
 }
 
-/** The strings of warm bulbs over the aisle, on a dark wire, each bulb flickering very slightly. */
-function StringLights({ glow }: { glow: number }) {
-  const { mats } = useGarden();
+/** Strings of warm bulbs (over the aisle, over the long tables), on a dark wire, each bulb flickering very slightly. */
+function StringLights({ glow, strings }: { glow: number; strings: typeof STRINGS }) {
+  const { mats, real } = useGarden();
   const bulbs = useRef<THREE.InstancedMesh>(null);
   const g = useMemo(() => {
     const points: THREE.Vector3[] = [];
     const wires: Geo[] = [];
-    for (const s of STRINGS) {
+    for (const s of strings) {
       const [a, b] = [new THREE.Vector3(...s.from), new THREE.Vector3(...s.to)];
       const p = (u: number) => a.clone().lerp(b, u).add(new THREE.Vector3(0, -s.sag * 4 * u * (1 - u), 0));
       for (let i = 0; i < s.bulbs; i++) points.push(p((i + 0.5) / s.bulbs).add(new THREE.Vector3(0, -0.07, 0)));
       wires.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 16 }, (_, i) => p(i / 15))), 32, 0.006, 4));
     }
     const rand = rng(5);
-    return { points, wire: merge(wires), bulb: new THREE.SphereGeometry(0.04, 10, 8), material: new THREE.MeshBasicMaterial({ color: "#ffffff" }), seeds: points.map(() => rand() * 10) };
-  }, []);
+    return { points, wire: merge(wires), bulb: new THREE.SphereGeometry(0.04, 10, 8), material: clipTo(new THREE.MeshBasicMaterial({ color: "#ffffff" }), real), seeds: points.map(() => rand() * 10) };
+  }, [strings, real]);
   useLayoutEffect(() => {
     const mesh = bulbs.current!;
     g.points.forEach((p, i) => mesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)));
@@ -188,7 +245,7 @@ function StringLights({ glow }: { glow: number }) {
 export const GOLDEN = { env: 0.3, background: 1, rotation: 4.8, sun: 9, sunColor: "#ffb466", sunFrom: [0.5, 0.26, 0.82] as THREE.Vector3Tuple, fog: "#e9c79c", fogNear: 50, fogFar: 220, bulbs: 4 };
 
 /** Surfaces lying on the ground, which cast no shadow. */
-const FLAT = new Set<MatName>(["lawn", "lawnFar", "runner"]);
+const FLAT = new Set<MatName>(["lawn", "lawnFar", "runner", "parquet", "flame"]);
 
 const MIDDLE = new THREE.Vector3((CEREMONY.firstRow + CEREMONY.lastRow) / 2, 0, CEREMONY.aisleY);
 const REACH = 26;
@@ -232,6 +289,9 @@ function Light() {
   );
 }
 
+/** The long tables' chairs: the ceremony's chair, turned to face its table. */
+const TABLE_CHAIRS = TABLE_SEATS.map((s) => new THREE.Matrix4().compose(new THREE.Vector3(s.x, GROUND, s.y), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.turn), new THREE.Vector3(1, 1, 1)));
+
 export function Garden() {
   const { mats } = useGarden();
   const parts = useMemo(buildGarden, []);
@@ -253,10 +313,21 @@ export function Garden() {
         castShadow
         receiveShadow
       />
+      <instancedMesh
+        args={[chair, mats.paint, TABLE_CHAIRS.length]}
+        ref={(mesh) => {
+          if (!mesh) return;
+          TABLE_CHAIRS.forEach((m, i) => mesh.setMatrixAt(i, m));
+          mesh.instanceMatrix.needsUpdate = true;
+        }}
+        castShadow
+        receiveShadow
+      />
       {trees.map((t, i) => (
         <Tree key={i} {...t} seed={i * 1.37} />
       ))}
-      <StringLights glow={GOLDEN.bulbs} />
+      <StringLights glow={GOLDEN.bulbs} strings={STRINGS} />
+      <StringLights glow={GOLDEN.bulbs} strings={TABLE_STRINGS} />
     </>
   );
 }

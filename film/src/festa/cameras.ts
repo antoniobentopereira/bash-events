@@ -4,10 +4,21 @@
  * hall's back wall (the Hero world's x), Y up, Z along the bar's wall (the Hero world's y). The camera always
  * focuses on its target (the depth of field's focus).
  */
+import * as THREE from "three";
 import { easeInOut, smooth } from "../motion.ts";
 
 export type Vec3 = [number, number, number];
 export type CameraKey = { position: Vec3; target: Vec3; fov: number };
+
+/** Where a world point lands on screen (pixels) under a camera key: for the UI laid over a world. */
+export function toScreen(key: CameraKey, point: THREE.Vector3Tuple, width: number, height: number) {
+  const cam = new THREE.PerspectiveCamera(key.fov, width / height, 0.3, 900);
+  cam.position.set(...key.position);
+  cam.lookAt(...key.target);
+  cam.updateMatrixWorld();
+  const p = new THREE.Vector3(...point).project(cam);
+  return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, front: p.z < 1 };
+}
 
 /** A path through keys [u, value] on each axis, smooth through every mark. */
 const path = (u: number, keys: [number, Vec3][]): Vec3 =>

@@ -16,7 +16,7 @@ import * as THREE from "three";
 import { HUE } from "../festa/kit";
 import { useAssets } from "../festa/materials";
 import { useWorld, World } from "../festa/World";
-import type { CameraKey } from "../festa/cameras";
+import { toScreen, type CameraKey } from "../festa/cameras";
 import { shot10, shot13, shot7 } from "./cameras";
 import { makeOpen, OpenContext } from "./kit";
 import { Open } from "./Open";
@@ -61,16 +61,6 @@ const REVEAL: RevealTiming = { drawFrom: 0.05, perPart: 0.45, parts: 3, wipeFrom
 
 /** When the tent crew sets off (world seconds): so they reach the clubhouse as shot 13 ends. */
 const CREW_FROM = -40;
-
-/** Where a world point lands on screen (pixels) under a camera key. */
-function toScreen(key: CameraKey, point: THREE.Vector3Tuple, width: number, height: number) {
-  const cam = new THREE.PerspectiveCamera(key.fov, width / height, 0.3, 900);
-  cam.position.set(...key.position);
-  cam.lookAt(...key.target);
-  cam.updateMatrixWorld();
-  const p = new THREE.Vector3(...point).project(cam);
-  return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height };
-}
 
 /**
  * Marina over the open at dusk (shot 13): her white cursor glides onto the clubhouse's veranda, and on her click
