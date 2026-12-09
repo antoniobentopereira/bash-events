@@ -6,7 +6,7 @@
 
 **What to build:** The film's ending to the storyboard: the quieter build from 46 s, a Guardian catching a problem and holding the event, the final drop at 61.6 s on Ana's party complete (the cake moment), and the neon wordmark with the end line approved in 76 ("Every size, one place." in the draft) The whole film renders end to end.
 
-**Blocked by:** 83 (Build 14.8 to 46 s), 81a (Realistic world, the convention), 82a (Realistic city at night and the four worlds together), 79b and 82b (clips C4 and C3, or their skip)
+**Blocked by:** 83 (Build 14.8 to 46 s), 81a (Realistic world, the convention), 82a (Realistic city at night and the four worlds together), 79d, 79f and 82c (clips C4, C5 and C3)
 
 **Status:** ready-for-agent
 

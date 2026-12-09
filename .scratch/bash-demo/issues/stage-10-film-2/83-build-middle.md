@@ -6,7 +6,7 @@
 
 **What to build:** The film's middle to the storyboard: the lift at 14.8 s, the first drop at 30.4 s and Bash's capabilities at speed across the scales (Agents bring the brief and arrive at scale, the swarm builds, the 3D Studio, verified supply in the Marketplace, standard contracts and money waiting in the Wallet), with every transition, sound and voice line, and the real clips where 77b to 82b made them. The film from 0 to 46 s plays continuously.
 
-**Blocked by:** 77a (Film tracer, the opening), 78 (Realistic look test, Ana's festa), 79a (Realistic world, the tennis open), 80a (Realistic world, the garden wedding), 80b and 81b (clips C1 and C2, or their skip)
+**Blocked by:** 77a (Film tracer, the opening), 78 (Realistic look test, Ana's festa), 79a (Realistic world, the tennis open), 80a (Realistic world, the garden wedding), 80c and 81c (clips C1 and C2)
 
 **Status:** ready-for-agent
 
