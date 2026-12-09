@@ -10,14 +10,14 @@
 
 **Runs beside 80b** (Clip C1, the tennis stand) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 80b's outcome from 80b's comment. **Do not edit:** ticket 80b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** ready-for-human (built; waiting for Antonio's review)
+**Status:** done
 
 - [x] Garden, arch, aisle, chairs, marquee and tables modelled at real sizes; the wireframe reveal as in 82
 - [x] Life: leaves in the wind, string lights, guests taking their seats, the couple walking the aisle while the rows turn to follow
 - [x] The Marketplace cards (shot 11) sit on the world without hiding the action
 - [x] Every material from a CC0 source, listed with its licence in `docs/film-2.md`
 - [x] A middle frame of each of its shots checked against a real photo of such a place (craft rule 13); a short test render
-- [ ] Antonio reviews the world; his notes recorded here
+- [x] Antonio reviews the world; his notes recorded here
 
 ## Comment (2026-12-09)
 
@@ -32,3 +32,7 @@ Built in `film/src/wedding/`, grown from 81b's blockout and matched to clip C2's
 **For Antonio:** watch `film/out/wedding-test.mp4`: does the cut into C2 land (the world's framing against the clip's)? Do the cards read, and is the left column the right place for them? Any notes on the garden, the marquee or the tables.
 
 **Code review (two axes) ran.** Fixed: the long tables' light posts stood 0.2 m too tall (the Hero world's heights count from under the lawn); a hidden 0.2 constant on the table flowers; stale file headers and a timing comment; the doc's counts (90 places, not 96; eleven late guests appear, not twelve, as one's chair is empty); the golden haze now comes in with the parkland, not a moment later (a pop); one shared `pathLength`; the trees' materials from a small map; the cards' timings computed once; `WORLD` renamed `WORLD_OFFSET`. Added `TIMES.afterC2` for a shot that comes back to the world after the clip (the world's rise and the couple's turn are timed later than the clip's, which compresses them). Left: the rise into dusk at the end of shot 12 (a transition into shot 13, the build's: 83); the third card covers the garden's left edge during the draw; no book in the officiant's hands; `toScreen` moved out of the tennis test into `festa/cameras.ts` (behaviour unchanged); long positional argument lists in `people.ts` and a `[number, number][]` floor path type (as in the tennis open's code); the caterers and bartenders (life no line asked for, kept as "life" in the world); `C2Start` and `C2End` now render the grown world (the clip's input PNGs are kept; do not re-run `stills:c2`).
+
+## Closed (2026-12-09)
+
+Antonio approved the garden wedding as built (`film/out/wedding-test.mp4`): the cut into C2, the cards (the Demo's own suppliers, in the left column) and the garden, with no notes.
