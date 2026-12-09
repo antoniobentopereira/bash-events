@@ -10,12 +10,22 @@
 
 **Blocked by:** 80c (one clip at a time)
 
-**Status:** ready-for-agent
+**Status:** ready-for-human (Antonio: the Nano Banana step)
 
 - **Start frame:** `LookTest` frame 162 (shot 20 at its start: behind the dance floor toward the cake table, the beams swinging in).
 - **End frame:** `LookTest` frame 222 (the sparklers at full burst, every beam on the cake).
 - **Nano Banana prompt (for Antonio):** "Make this photorealistic, as a party photographer's photo: keep the exact composition, room, cake, lights and beams; turn the mannequins into real guests seen from behind (adults, no faces to the camera), real fabrics, real light and haze."
 
-- [ ] Both frames rendered (`npx remotion still ... --gl=angle --scale=1.5`) to `film/public/clips/frames/input_start_C4.png` and `input_end_C4.png`; the same camera move links them (a slight push or drift), so the video model only has to fill 3 to 4 s between them
-- [ ] Checked: crowds only, no figure large and alone in frame, nothing the model would read as text or a logo
-- [ ] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C4.png` and `real_end_C4.png` in the same folder
+- [x] Both frames rendered (`npx remotion still ... --gl=angle --scale=1.5`) to `film/public/clips/frames/input_start_C4.png` and `input_end_C4.png`; the same camera move links them (a slight push or drift), so the video model only has to fill 3 to 4 s between them
+- [x] Checked: crowds only, no figure large and alone in frame, nothing the model would read as text or a logo
+- [x] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C4.png` and `real_end_C4.png` in the same folder
+
+## Comment (2026-12-09)
+
+Rendered in `film/` with `npx remotion still LookTest public/clips/frames/input_start_C4.png --frame=162 --gl=angle --scale=1.5` (and `input_end_C4.png` at `--frame=222`); no code changed, and no npm script added because a parallel session (79e) was editing `film/package.json`.
+
+Checked: the start frame is the whole dancing crowd from behind, toward the cake table and the DJ truss; the end frame is the cake with the sparklers at full burst, a few guests at the bottom-right edge as a group. No readable text or logo (the LED wall and the bar shelf are plain).
+
+Caveat: the two frames are linked by shot 20's own camera move, which is a big crane (from behind the crowd up and in toward the cake), not a slight drift; the crowd almost leaves the frame by the end. If the video model struggles in 79d, render a closer end frame (e.g. `--frame=190`) instead.
+
+Handed to Antonio with the Nano Banana prompt above; he saves `real_start_C4` and `real_end_C4` (`.png` or `.jpg`) in the same folder. Then 79d.
