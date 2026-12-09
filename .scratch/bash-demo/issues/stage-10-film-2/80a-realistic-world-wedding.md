@@ -1,4 +1,4 @@
-# 84: Realistic world, the garden wedding
+# 80a: Realistic world, the garden wedding
 
 **Stage:** 10 (Film 2.0)
 
@@ -6,7 +6,9 @@
 
 **What to build:** Clara and Rafael's garden wedding in Santa Teresa as a realistic 3D world: mown grass, hedges and trees, the flower arch, the blush aisle runner, rows of chairs, the white marquee with string lights and the long dressed tables, at golden hour (shots 11 and 12). Built to the look recipe approved in 82 and to the storyboard's shots, as a reusable scene the build tickets place and animate.
 
-**Blocked by:** 82 (Realistic look test, Ana's festa)
+**Blocked by:** 78 (Realistic look test, Ana's festa), 79a (Realistic world, the tennis open: one world at a time)
+
+**Runs beside 80b** (Clip C1, the tennis stand) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 80b's outcome from 80b's comment. **Do not edit:** ticket 80b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
 **Status:** ready-for-agent
 

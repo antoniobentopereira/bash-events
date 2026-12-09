@@ -1,4 +1,4 @@
-# 82: Realistic look test, Ana's festa
+# 78: Realistic look test, Ana's festa
 
 **Stage:** 10 (Film 2.0)
 
@@ -6,7 +6,7 @@
 
 **What to build:** The realistic 3D look, proven on one world before any other is built: Ana's festa venue (Casa Amendoeira's hall: dance floor, DJ stage, round tables, bar, cake table, light rig) modelled in three.js inside the film's Remotion project, with physically based materials, real light, a film camera, stylised faceless figures moving like a real party, and the film's recurring reveal (the red line and mist wireframe turning into the realistic room). A short test render that Antonio judges against real photos of a festa de 15; the look he approves is the bar for every other world.
 
-**Blocked by:** 77 (Film tracer, the opening)
+**Blocked by:** 77a (Film tracer, the opening)
 
 **Status:** ready-for-agent
 

@@ -1,4 +1,4 @@
-# 83: Realistic world, the tennis open
+# 79a: Realistic world, the tennis open
 
 **Stage:** 10 (Film 2.0)
 
@@ -6,7 +6,9 @@
 
 **What to build:** The amateur tennis open as a realistic 3D world: two clay courts with lines and nets, a grandstand, the clubhouse, food stalls, gates and grass, in daylight (shots 7 and 10) and at dusk under rain clouds for the Guardian's shot (13). Built to the look recipe approved in 82 and to the storyboard's shots, as a reusable scene the build tickets place and animate.
 
-**Blocked by:** 82 (Realistic look test, Ana's festa)
+**Blocked by:** 78 (Realistic look test, Ana's festa)
+
+**Runs beside 79b** (Clip C4, the cake) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 79b's outcome from 79b's comment. **Do not edit:** ticket 79b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
 **Status:** ready-for-agent
 

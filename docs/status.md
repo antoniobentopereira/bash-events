@@ -1,6 +1,22 @@
 # Status
 
-**Last updated:** 2026-12-09 (ticket 76 done: Antonio approved the storyboard, the script and every open call; no track description by ear needed. Next: `implement` ticket 77 in a fresh session; ticket 78 may start in a second session, the free check first.)
+**Last updated:** 2026-12-09 (stage 10 tickets renumbered into a running order with parallel a/b pairs. Next: 77a (main session) and 77b (side session) at the same time.)
+
+**Stage 10 running order (2026-12-09, renumbered at Antonio's request).** Tickets with the same number and an "a" / "b" suffix run at the same time in two sessions ("a" is the main session and owns this file; "b" is the side session; rules in `CLAUDE.md`, "Parallel sessions", and in each ticket's "Do not edit" line). The clip ticket was split so each clip is made from its finished realistic world:
+
+| Step | Main session (a) | Side session (b) |
+|---|---|---|
+| 77 | 77a Film tracer, the opening | 77b Clips: the free-generation check |
+| 78 | 78 Realistic look test, Ana's festa (Antonio approves the look) | none |
+| 79 | 79a Realistic world: the tennis open | 79b Clip C4, the cake (from 78's festa) |
+| 80 | 80a Realistic world: the garden wedding | 80b Clip C1, the tennis stand (from 79a) |
+| 81 | 81a Realistic world: the convention | 81b Clip C2, the wedding aisle (from 80a) |
+| 82 | 82a The city at night and the four worlds together | 82b Clip C3, the convention crowd (from 81a) |
+| 83 | 83 Build 14.8 to 46 s | none |
+| 84 | 84 Build 46 to 76.7 s | none |
+| 85 | 85 Final cut and release 11 (also deletes "Parallel sessions" from `CLAUDE.md`) | none |
+
+If 77b finds no free generation, or makes every clip early because the allowance is ending, 79b to 82b close without work. Old numbers, for older entries below: 77 → 77a, 78 → 77b plus 79b to 82b, 79 → 83, 80 → 84, 81 → 85, 82 → 78, 83 → 79a, 84 → 80a, 85 → 81a, 86 → 82a.
 
 **Realistic worlds decided (2026-12-09).** Antonio: every coded world in the film must be realistic 3D, better than Hero 2.0, modelled for the film even if it takes more work; people are stylised faceless figures (option A); the drops stay graphic on night blue; the Higgsfield clips stay where the storyboard places them (if free). Recorded as "Realistic worlds" in `docs/film-2.md` (with tools: `@remotion/three`, post effects, CC0 assets from Poly Haven, CC0 animated figures; craft rule 13), in the spec (story 346 revised, new 346a, the Look decision) and on the storyboard. New tickets: 82 realistic look test on Ana's festa (Antonio approves the look; after 77), then 83 tennis, 84 wedding, 85 convention (each after 82), 86 the city at night and the four worlds together (after 83 to 85); 79 now waits for 82 to 84, 80 for 85 and 86. **Order now:** 76 (approval) → 77 → 82 → 83, 84, 85 (and 78 beside them) → 86 → 79 → 80 → 81.
 

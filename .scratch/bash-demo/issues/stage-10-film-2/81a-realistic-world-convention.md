@@ -1,4 +1,4 @@
-# 85: Realistic world, the convention
+# 81a: Realistic world, the convention
 
 **Stage:** 10 (Film 2.0)
 
@@ -6,7 +6,9 @@
 
 **What to build:** The promoter's convention as a realistic 3D world: the expo floor, the main stage with its LED screen, speaker stacks and moving heads, the exhibitor hall's booths, artist alley, food courts and gates, for 10,000 a day (shots 16 to 18). Built to the look recipe approved in 82 and to the storyboard's shots, as a reusable scene the build tickets place and animate.
 
-**Blocked by:** 82 (Realistic look test, Ana's festa)
+**Blocked by:** 78 (Realistic look test, Ana's festa), 80a (Realistic world, the garden wedding: one world at a time)
+
+**Runs beside 81b** (Clip C2, the wedding aisle) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 81b's outcome from 81b's comment. **Do not edit:** ticket 81b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
 **Status:** ready-for-agent
 

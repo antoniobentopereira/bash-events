@@ -1,4 +1,4 @@
-# 86: Realistic city at night and the four worlds together
+# 82a: Realistic city at night and the four worlds together
 
 **Stage:** 10 (Film 2.0)
 
@@ -6,7 +6,9 @@
 
 **What to build:** The two pulled-back shots: the city at night as a realistic aerial with lit venues among its streets, where the Guardians' white ticks land (shot 14), and the four worlds together as lit miniatures on one dark stage, Ana's festa still in wireframe in the middle before it turns real (shot 19). Built to the look recipe approved in 82 and to the storyboard's shots, as a reusable scene the build tickets place and animate.
 
-**Blocked by:** 83, 84, 85 (the three other worlds)
+**Blocked by:** 79a, 80a, 81a (the three other worlds)
+
+**Runs beside 82b** (Clip C3, the convention crowd) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 82b's outcome from 82b's comment. **Do not edit:** ticket 82b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
 **Status:** ready-for-agent
 

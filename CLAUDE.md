@@ -31,10 +31,11 @@ At the end of every session, update `docs/status.md`: current state and next ste
 
 ### Parallel sessions
 
-Antonio may run two sessions at once in this same folder: a **main session** (the funnel's next ticket) and a **side session** (a ticket the funnel allows in parallel, such as 78 beside 77). Both share one working tree, so:
+*Temporary, for the film (stage 10): delete this section when ticket 85 (final cut and release 11) is done; that ticket has it as a box.*
 
-- **Know which you are.** If the ticket you were given is the lowest unblocked one in `docs/status.md`'s "Next", you are the main session; if Antonio says it runs beside another ticket, you are the side session. If unsure, ask.
-- **The side session edits only its own ticket file and its own section of the docs** (for ticket 78: its ticket and the real-clips parts of `docs/film-2.md`). It never edits `docs/status.md`, `docs/spec.md`, `CLAUDE.md` or another ticket; anything for them goes in its ticket's comment, and its final message tells Antonio what the main session should copy into `docs/status.md`.
+Tickets that run together share a number with an "a" and "b" suffix (77a and 77b): Antonio runs them in two sessions at once in this same folder. The **"a" ticket is the main session; the "b" ticket is the side session.** Each such ticket says what it must not edit; that list wins. Both share one working tree, so:
+
+- **The side session edits only its own ticket file and the parts its ticket names** (for the clip tickets: their row in "Clips made" in `docs/film-2.md` and `film/public/clips/`). It never edits `docs/status.md`, `docs/spec.md`, `CLAUDE.md` or another ticket; anything for them goes in its ticket's comment, and its final message tells Antonio what the main session should copy into `docs/status.md`.
 - **Only the main session updates `docs/status.md`,** and it adds the side session's outcome from that ticket's comment when it next updates the file.
 - **Commit only your own files:** `git add` with explicit paths, never `git add -A` or `git add .`; check `git status` first and leave the other session's changes unstaged.
 - **Never undo a change you did not make.** A file changed on disk by the other session is its work: re-read before editing.
