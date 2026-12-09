@@ -10,14 +10,14 @@
 
 **Runs beside 81b** (Clip C2, the wedding aisle) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 81b's outcome from 81b's comment. **Do not edit:** ticket 81b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** built, waiting for Antonio's review
+**Status:** done
 
 - [x] Halls, stage, booths and courts modelled at real sizes; the wireframe reveal as in 82
 - [x] Life: stage beams sweeping an audience through haze, streams of figures between the halls, a queue at an artist's table; thousands of figures by instancing, the render time per frame noted
 - [x] The check-in card (8,412 of 10,000) and the one-word type of shots 17 and 18 read over it
 - [x] Every material from a CC0 source, listed with its licence in `docs/film-2.md`
 - [x] A middle frame of each of its shots checked against a real photo of such a place (craft rule 13); a short test render
-- [ ] Antonio reviews the world; his notes recorded here
+- [x] Antonio reviews the world; his notes recorded here
 
 ## Comment (2026-12-09)
 
@@ -33,3 +33,9 @@ Built in `film/src/convention/`, grown from 82b's blockout and matched to clip C
 - **Review notes not acted on (recorded for Antonio):** the "Contract." and "Pay." beats and the drop's "10,000" are stand-ins in the test (their cards are 83's and 84's); the check-in pods, booth meeting tables and house lights are dressing beyond the ticket's list; the convention keeps 82b's haze (0.006) and fill (0.04) and drops the lift (see "Look recipe in the hall"); `ConventionCamera`, `ConventionCanvas` and `Figures` repeat the wedding's (a shared module would remove the copies, across worlds).
 
 **For the main session to copy into `docs/status.md`:** "Ticket 81a built (2026-12-09, side session beside 83): the convention as a realistic world in `film/src/convention/`, matched to clip C3 (seated audience, the panel of five), at real size (hall 124 x 171 m, booths, artist alley, food courts, gates), with streams, the artist's queue and over 4,000 figures; test `npm run render:convention`; about 3.3 s a frame; recorded in `docs/film-2.md`, 'The convention'. Waiting for Antonio's review; then 82a."
+
+## Closed (2026-12-09)
+
+Antonio approved ticket 81a and its world as built, with no notes. Shot 18's reading (C3 for two beats, then the pull back) stands as built; `SHOT18_CUT` is the switch if 84 wants the high view held longer.
+
+**For the main session to copy into `docs/status.md`:** "Ticket 81a done (2026-12-09): Antonio approved the convention as built (side session beside 83); `film/src/convention/`, test `npm run render:convention`, about 3.3 s a frame; recorded in `docs/film-2.md`, 'The convention'. Next: 82a (the city at night and the four worlds), now unblocked."
