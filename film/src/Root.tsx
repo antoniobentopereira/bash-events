@@ -7,15 +7,17 @@ import { C3End, C3Start } from "./convention/Convention";
 import { ConventionTest, CONVENTION_TEST_SECONDS } from "./convention/ConventionTest";
 import { C2End, C2Start } from "./wedding/Wedding";
 import { WeddingTest, WEDDING_TEST_SECONDS } from "./wedding/WeddingTest";
+import { BashFilm, FILM_END } from "./film/BashFilm";
 
 /*
  * The film's compositions. "Opening" is ticket 77a's tracer (0 to 15 s); "LookTest" is ticket 78's realistic
  * festa (the look every realistic world follows); "TennisTest" is ticket 79a's tennis open, and "C1Start" and
- * "C1End" its real clip's two frames; "C5Start" and "C5End" are the festa's dance-floor clip's two frames (79e); "C3Start" and "C3End" the convention's (82b, its main hall blocked out); "C2Start" and "C2End" the garden wedding's (81b); "WeddingTest" is ticket 80a's garden wedding (shots 11 and 12, clip C2 cut in); the whole film (BashFilm, 76.7 s) is put together in tickets
- * 83 to 85.
+ * "C1End" its real clip's two frames; "C5Start" and "C5End" are the festa's dance-floor clip's two frames (79e); "C3Start" and "C3End" the convention's (82b, its main hall blocked out); "C2Start" and "C2End" the garden wedding's (81b); "WeddingTest" is ticket 80a's garden wedding (shots 11 and 12, clip C2 cut in); "BashFilm" is the whole film, put
+ * together in tickets 83 (0 to 46 s, so far) to 85.
  */
 export const Root = () => (
   <>
+    <Composition id="BashFilm" component={BashFilm} durationInFrames={toFrame(FILM_END)} fps={FPS} width={1280} height={720} />
     <Composition id="Opening" component={Opening} durationInFrames={toFrame(OPENING_END)} fps={FPS} width={1280} height={720} />
     <Composition id="LookTest" component={LookTest} durationInFrames={toFrame(LOOK_TEST_SECONDS)} fps={FPS} width={1280} height={720} />
     <Composition id="TennisTest" component={TennisTest} durationInFrames={toFrame(TENNIS_TEST_SECONDS)} fps={FPS} width={1280} height={720} />

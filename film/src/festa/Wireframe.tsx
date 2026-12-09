@@ -12,7 +12,7 @@ import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeome
 import type { Shape } from "../../../src/site/heroWorld/scene";
 import { clipTo, HUE, setWipe, useFesta } from "./kit";
 import { HALL, piece } from "./layout";
-import { drawn, wipe, WIPE_FROM, WIPE_TO, type RevealTiming } from "./reveal";
+import { drawnCount, wipe, wireOpacity, WIPE_FROM, WIPE_TO, type RevealTiming } from "./reveal";
 import { useWorld } from "./World";
 
 /** The parts the line draws, a part a bar in the storyboard (shot 4). */
@@ -55,6 +55,9 @@ export function Wireframe({ timing }: { timing: RevealTiming }) {
   return <Reveal timing={timing} parts={parts} planes={festa} area={FESTA_AREA} />;
 }
 
+/** The faint grid under every wireframe. */
+const GRID_OPACITY = 0.1;
+
 /** Where a world's reveal happens: the floor it covers (the wipe's front spans it), its height, the grid. */
 export type RevealArea = { x0: number; x1: number; y0: number; y1: number; height: number; floor: number; grid: { x: number; y: number; size: number }; from: number; to: number };
 const FESTA_AREA: RevealArea = { x0: HALL.x0, x1: HALL.x1, y0: HALL.y0, y1: HALL.y1, height: HALL.height, floor: 0.27, grid: { x: 16, y: 14, size: 60 }, from: WIPE_FROM, to: WIPE_TO };
@@ -69,7 +72,6 @@ export function Reveal({ timing, parts, planes, area }: { timing: RevealTiming; 
   const front = useRef<THREE.Group>(null);
   const w = useMemo(() => {
     const segs = parts.flat();
-    const starts = parts.map((_, i) => parts.slice(0, i).reduce((n, p) => n + p.length, 0));
     const geo = new LineSegmentsGeometry();
     geo.setPositions(segs.flatMap(([a, b]) => [...a, ...b]));
     const mat = clipTo(new LineMaterial({ linewidth: 1.6, vertexColors: true, transparent: true, depthWrite: false }), planes.wire) as LineMaterial;
@@ -78,13 +80,13 @@ export function Reveal({ timing, parts, planes, area }: { timing: RevealTiming; 
     const grid = new THREE.GridHelper(area.grid.size, area.grid.size, HUE.mist, HUE.mist);
     const gm = grid.material as THREE.LineBasicMaterial;
     gm.transparent = true;
-    gm.opacity = 0.1;
+    gm.opacity = GRID_OPACITY;
     clipTo(gm, planes.wire);
     grid.position.set(area.grid.x, area.floor - 0.266, area.grid.y);
     return {
       parts,
       segs,
-      starts,
+      sizes: parts.map((p) => p.length),
       geo,
       mat,
       line,
@@ -102,8 +104,7 @@ export function Reveal({ timing, parts, planes, area }: { timing: RevealTiming; 
   const red = new THREE.Color(HUE.red).multiplyScalar(4);
   useWorld((t) => {
     // How many segments are drawn, and where the pen is.
-    let count = 0;
-    w.parts.forEach((p, i) => (count = Math.max(count, w.starts[i] + Math.floor(p.length * drawn(timing, i, t)))));
+    const count = drawnCount(timing, w.sizes, t);
     w.geo.instanceCount = count;
     const glow = Math.max(24, count * 0.06);
     for (let i = 0; i < w.segs.length; i++) {
@@ -112,7 +113,11 @@ export function Reveal({ timing, parts, planes, area }: { timing: RevealTiming; 
       w.colors.set([c.r, c.g, c.b, c.r, c.g, c.b], i * 6);
     }
     w.geo.setColors(w.colors);
-    const drawing = count > 0 && count < w.segs.length;
+    const fade = wireOpacity(timing, t);
+    w.mat.opacity = fade;
+    w.line.visible = fade > 0;
+    (w.grid.material as THREE.LineBasicMaterial).opacity = GRID_OPACITY * fade;
+    const drawing = count > 0 && count < w.segs.length && fade > 0;
     pen.current!.visible = drawing;
     if (drawing) pen.current!.position.set(...w.segs[count - 1][1]);
 

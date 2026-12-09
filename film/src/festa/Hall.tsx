@@ -11,6 +11,7 @@ import { clipTo, HUE, useFesta } from "./kit";
 import { rng } from "./crowd";
 import { BEAT, BAR_1 } from "../beats";
 import { useWorld } from "./World";
+import { clamp, easeInOut } from "../motion";
 
 const m4 = () => new THREE.Matrix4();
 const T = (x: number, y: number, z: number) => m4().makeTranslation(x, y, z);
@@ -99,11 +100,18 @@ function Architecture() {
   );
 }
 
-/** The DJ stage: the deck, the booth with its red LED front and decks, two speakers whose cones pump on the beat, the LED wall. */
-function DjStage() {
+/** How far the speakers turn (15°, toward the dance floor's middle, away from the neighbours) and how fast. */
+const SPEAKER_TURN = THREE.MathUtils.degToRad(15);
+export const SPEAKER_TURN_FOR = 0.45;
+
+/**
+ * The DJ stage: the deck, the booth with its red LED front and decks, two speakers whose cones pump on the beat, the
+ * LED wall. From `speakersTurnAt` (world seconds) the speakers turn 15° (the 3D Studio's sound check, shot 5).
+ */
+function DjStage({ speakersTurnAt }: { speakersTurnAt?: number }) {
   const { mats, real } = useFesta();
   const deckTop = 1.1;
-  const cones = useRef<THREE.Group>(null);
+  const speakers = useRef<(THREE.Group | null)[]>([]);
   const led = useMemo(() => {
     // The LED wall: bands of pink, violet and Bash red that scroll; a pixel grid over them.
     const c = document.createElement("canvas");
@@ -145,7 +153,10 @@ function DjStage() {
     led.tex.offset.x = t * 0.08;
     const beat = ((t - BAR_1) / BEAT) % 1;
     const pump = 1 + 0.9 * Math.exp(-beat * 9);
-    cones.current?.children.forEach((c) => c.scale.set(1, 1, pump));
+    speakers.current.forEach((g) => g?.children.forEach((c) => c.name === "cone" && c.scale.set(1, 1, pump)));
+    const turn = speakersTurnAt === undefined ? 0 : SPEAKER_TURN * easeInOut(clamp((t - speakersTurnAt) / SPEAKER_TURN_FOR));
+    // The left speaker turns right and the right one left: both toward the floor's middle.
+    speakers.current.forEach((g, i) => g && (g.rotation.y = i === 0 ? turn : -turn));
   });
   return (
     <>
@@ -153,14 +164,15 @@ function DjStage() {
       <Solid geometry={g.booth} material={mats.black} position={[15.5, deckTop, 4.2]} />
       <mesh geometry={g.redFront} material={redFront} position={[15.5, deckTop + 0.5, 4.81]} />
       <Solid geometry={g.decks} material={mats.black} position={[15.5, deckTop + 1, 4.15]} />
-      {[12.55, 18.75].map((x) => (
-        <Solid key={x} geometry={g.speaker} material={mats.black} position={[x, deckTop, 3.95]} />
+      {/* Each speaker turns about its own middle, its cones with it. */}
+      {[12.55, 18.75].map((x, i) => (
+        <group key={x} ref={(el) => void (speakers.current[i] = el)} position={[x, deckTop, 3.95]}>
+          <Solid geometry={g.speaker} material={mats.black} />
+          {[0.5, 1.25].map((y) => (
+            <mesh key={y} name="cone" geometry={g.cone} material={mats.rubber} position={[0, y, 0.55]} />
+          ))}
+        </group>
       ))}
-      <group ref={cones}>
-        {[12.55, 18.75].flatMap((x) =>
-          [deckTop + 0.5, deckTop + 1.25].map((y) => <mesh key={`${x}${y}`} geometry={g.cone} material={mats.rubber} position={[x, y, 4.5]} />),
-        )}
-      </group>
       <mesh geometry={g.led} material={led.mat} position={[15.5, 3.55, HALL.y0 + 0.02]} />
     </>
   );
@@ -388,11 +400,12 @@ function Rig() {
   return <Solid geometry={g} material={mats.steel} />;
 }
 
-export function Hall() {
+/** The hall; `speakersTurnAt` turns the DJ's speakers 15° from that moment (world seconds). */
+export function Hall({ speakersTurnAt }: { speakersTurnAt?: number } = {}) {
   return (
     <>
       <Architecture />
-      <DjStage />
+      <DjStage speakersTurnAt={speakersTurnAt} />
       <Tables />
       <Bar />
       <CakeTable />

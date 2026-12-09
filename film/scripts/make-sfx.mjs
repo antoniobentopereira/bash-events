@@ -166,6 +166,73 @@ const SOUNDS = {
     filteredNoise(b, rnd, { centre: () => 7000, q: 0.7, env: (t) => 0.04 * Math.min(1, t / 1.2) * (t > 1.25 ? Math.exp(-(t - 1.25) / 0.2) : 1) });
     return b;
   },
+  /** A riser: noise sweeping up and swelling for two seconds into its peak at the end (the packs before the drops). */
+  riser() {
+    const b = buffer(2.05);
+    const rnd = random(31);
+    const env = (t) => (t < 1.95 ? Math.pow(t / 1.95, 2.6) : Math.exp(-(t - 1.95) / 0.02)) * 0.45;
+    filteredNoise(b, rnd, { centre: (t) => 300 + 5200 * Math.pow(Math.min(t, 1.95) / 1.95, 2), q: 3, env });
+    partial(b, { at: 1.2, freq: 220, gain: 0.15, decay: 0.6, attack: 0.7 });
+    return b;
+  },
+  /** The hit on a drop: a deep sub thump with a short bright snap. */
+  hit() {
+    const b = buffer(0.9);
+    const rnd = random(37);
+    partial(b, { freq: 62, gain: 1, decay: 0.28, attack: 0.002, drop: 0.25 });
+    partial(b, { freq: 124, gain: 0.35, decay: 0.12, attack: 0.002 });
+    filteredNoise(b, rnd, { centre: () => 2600, q: 0.8, env: (t) => 0.6 * Math.exp(-t / 0.02) });
+    return b;
+  },
+  /** A stamp: a firm, dry thud on paper. */
+  stamp() {
+    const b = buffer(0.3);
+    const rnd = random(41);
+    partial(b, { freq: 140, gain: 0.9, decay: 0.045, attack: 0.001, drop: 0.4 });
+    filteredNoise(b, rnd, { centre: () => 1400, q: 1, env: (t) => 0.7 * Math.exp(-t / 0.012) });
+    return b;
+  },
+  /** A coin: two bright, slightly detuned metal partials (money moving in the Wallet). */
+  coin() {
+    const b = buffer(0.35);
+    partial(b, { freq: 3950, gain: 0.6, decay: 0.07, attack: 0.001 });
+    partial(b, { freq: 5310, gain: 0.35, decay: 0.05, attack: 0.001 });
+    partial(b, { at: 0.045, freq: 4120, gain: 0.4, decay: 0.08, attack: 0.001 });
+    return b;
+  },
+  /** An amber chime: a soft two-note fall (a check that needs attention), gentler than the Guardian's ring. */
+  chime() {
+    const b = buffer(0.9);
+    partial(b, { freq: 1046, gain: 0.6, decay: 0.22, attack: 0.004 });
+    partial(b, { at: 0.12, freq: 880, gain: 0.6, decay: 0.3, attack: 0.004 });
+    partial(b, { at: 0.12, freq: 1760, gain: 0.12, decay: 0.12, attack: 0.002 });
+    return b;
+  },
+  /** A paper slide: a short brushed noise, rising then gone (a card sliding in). */
+  slide() {
+    const b = buffer(0.4);
+    const rnd = random(43);
+    const env = (t) => (t < 0.22 ? Math.pow(t / 0.22, 1.5) : Math.exp(-(t - 0.22) / 0.04)) * 0.5;
+    filteredNoise(b, rnd, { centre: (t) => 1800 + 2400 * (t / 0.4), q: 0.9, env });
+    return b;
+  },
+  /** Crowd air: two seconds of a murmuring crowd outdoors (a band of noise, slowly breathing), for a world's life. */
+  crowd() {
+    const b = buffer(2.2);
+    const rnd = random(47);
+    const env = (t) => 0.22 * Math.min(1, t / 0.4) * Math.min(1, (2.2 - t) / 0.5) * (0.8 + 0.2 * Math.sin(t * 7.3) * Math.sin(t * 2.1));
+    filteredNoise(b, rnd, { centre: (t) => 650 + 120 * Math.sin(t * 3.1), q: 0.7, env });
+    return b;
+  },
+  /** A racket's pop: a hollow, short knock. */
+  pop() {
+    const b = buffer(0.2);
+    const rnd = random(53);
+    partial(b, { freq: 520, gain: 0.8, decay: 0.022, attack: 0.001, drop: 0.2 });
+    partial(b, { freq: 1300, gain: 0.3, decay: 0.012, attack: 0.001 });
+    filteredNoise(b, rnd, { centre: () => 3000, q: 1.5, env: (t) => 0.4 * Math.exp(-t / 0.005) });
+    return b;
+  },
 };
 
 mkdirSync(OUT, { recursive: true });

@@ -9,7 +9,7 @@ import { clamp } from "./motion";
 import peaks from "../public/sfx/peaks.json";
 import { VOICE, voiceFile } from "./voice";
 
-export type SfxName = "tick" | "tick-high" | "tap" | "click" | "whoosh" | "ring" | "sparkle";
+export type SfxName = "tick" | "tick-high" | "tap" | "click" | "whoosh" | "ring" | "sparkle" | "riser" | "hit" | "stamp" | "coin" | "chime" | "slide" | "crowd" | "pop";
 
 /** About -3 dB under full scale for the effects. */
 const SFX_GAIN = 0.7;
@@ -40,14 +40,22 @@ function underVoice(t: number): number {
   return d;
 }
 
-/** Antonio's track from the start, ducked under the voice; `fadeOutAt` ends a partial render cleanly. */
-export function Music({ fadeOutAt }: { fadeOutAt?: number }) {
+/** How far the music dips under a hit (craft rule 9): about -3 dB at the hit, back within 0.35 s. */
+const HIT_DIP = 0.3;
+const HIT_FOR = 0.35;
+const underHits = (t: number, hits: number[]) => hits.reduce((d, at) => Math.max(d, t >= at - 0.02 && t < at + HIT_FOR ? 1 - Math.max(0, t - at) / HIT_FOR : 0), 0);
+
+/**
+ * Antonio's track from the start, ducked under the voice and dipped under the `hits` (seconds); `fadeOutAt` ends a
+ * partial render cleanly.
+ */
+export function Music({ fadeOutAt, hits = [] }: { fadeOutAt?: number; hits?: number[] }) {
   return (
     <Audio
       src={staticFile("music/bash-launch-edit.mp3")}
       volume={(f) => {
         const t = f / FPS;
-        const level = MUSIC - (MUSIC - MUSIC_UNDER_VOICE) * underVoice(t);
+        const level = (MUSIC - (MUSIC - MUSIC_UNDER_VOICE) * underVoice(t)) * (1 - HIT_DIP * underHits(t, hits));
         return fadeOutAt === undefined ? level : level * clamp((fadeOutAt + 0.4 - t) / 0.4);
       }}
     />

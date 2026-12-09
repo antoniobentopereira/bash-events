@@ -9,7 +9,6 @@
  * camera pushed in a little, the couple near the arch and the guests rising. The clip was made from them, so they
  * stay as they are: shot 12 lands on `C2Start`'s framing at the cut.
  */
-import { useThree } from "@react-three/fiber";
 import { ThreeCanvas } from "@remotion/three";
 import { useMemo } from "react";
 import { AbsoluteFill, useVideoConfig } from "remotion";
@@ -18,7 +17,7 @@ import type { CameraKey } from "../festa/cameras";
 import { HUE } from "../festa/kit";
 import { useAssets } from "../festa/materials";
 import type { RevealTiming } from "../festa/reveal";
-import { LOOK, useWorld, World, type Look } from "../festa/World";
+import { LOOK, ShotCamera, World, type Look } from "../festa/World";
 import { c2 } from "./cameras";
 import { Figures } from "./Figures";
 import { Garden } from "./Garden";
@@ -66,20 +65,6 @@ export function Wedding({ reveal }: { reveal?: RevealTiming }) {
   );
 }
 
-/** Drives the camera from `camera` at the World's every sample (motion blur included), focusing on its target. */
-export function WeddingCamera({ camera: key, focus }: { camera: (t: number) => CameraKey; focus: THREE.Vector3 }) {
-  const { camera } = useThree();
-  useWorld((t) => {
-    const k = key(t);
-    const cam = camera as THREE.PerspectiveCamera;
-    cam.position.set(...k.position);
-    cam.lookAt(...k.target);
-    cam.fov = k.fov;
-    cam.updateProjectionMatrix();
-    focus.set(...k.target);
-  });
-  return null;
-}
 
 /** The wedding on a canvas: world time `t`, the camera as a function of world time, an optional reveal. */
 export function WeddingCanvas({ t, frame, camera, reveal }: { t: number; frame: number; camera: (t: number) => CameraKey; reveal?: RevealTiming }) {
@@ -93,7 +78,7 @@ export function WeddingCanvas({ t, frame, camera, reveal }: { t: number; frame: 
         <ThreeCanvas width={width} height={height} shadows="soft" flat camera={{ fov: 38, near: 0.3, far: 600 }}>
           <GardenContext.Provider value={world}>
             <World t={t} frame={frame} fps={fps} focus={focus} look={GOLDEN_LOOK}>
-              <WeddingCamera camera={camera} focus={focus} />
+              <ShotCamera camera={camera} focus={focus} />
               <Wedding reveal={reveal} />
             </World>
           </GardenContext.Provider>

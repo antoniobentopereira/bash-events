@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { c5, shot4, shot5, shot20, type CameraKey } from "./cameras.ts";
-import { drawn, wipe, WIPE_FROM, WIPE_TO, type RevealTiming } from "./reveal.ts";
+import { drawn, wipe, wireOpacity, WIPE_FROM, WIPE_TO, type RevealTiming } from "./reveal.ts";
 
 const step = (shot: (u: number) => CameraKey) => {
   let most = 0;
@@ -54,4 +54,14 @@ test("the line draws the parts one after another, then the wipe crosses in one b
   assert.equal(wipe(R, 1.2), WIPE_FROM);
   assert.ok(wipe(R, 2.2) > WIPE_FROM && wipe(R, 2.2) < WIPE_TO);
   assert.equal(wipe(R, 1.2 + 1.951), WIPE_TO);
+});
+
+test("the reveal can run back (real to wireframe) and fade the wireframe away", () => {
+  const R: RevealTiming = { drawFrom: 0, perPart: 0.3, parts: 4, wipeFrom: 1.2, wipeFor: 1, unwipeFrom: 5, unwipeFor: 0.5, fadeFrom: 6, fadeFor: 0.5 };
+  assert.equal(wipe(R, 4), WIPE_TO);
+  assert.ok(wipe(R, 5.25) < WIPE_TO && wipe(R, 5.25) > WIPE_FROM);
+  assert.equal(wipe(R, 5.5), WIPE_FROM);
+  assert.equal(wireOpacity(R, 5.9), 1);
+  assert.equal(wireOpacity(R, 6.5), 0);
+  assert.equal(wireOpacity({ ...R, fadeFrom: undefined }, 99), 1);
 });

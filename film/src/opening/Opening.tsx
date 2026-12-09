@@ -207,9 +207,14 @@ function agentCursor(t: number) {
 
 /* ---------- The picture ---------- */
 
-export function Opening() {
+/**
+ * The opening. In the whole film (`inFilm`) it carries no sound of its own (the film's sound plays the opening's
+ * effects) and its night blue clears on the hats, so the festa's wireframe (shot 4) shows through as the line runs off.
+ */
+export function Opening({ inFilm = false }: { inFilm?: boolean }) {
   const frame = useCurrentFrame();
   const t = frame / FPS;
+  const clear = inFilm ? clamp((t - HATS) / 0.3) : 0;
   const cam = camera(t);
   const line = lineAt(t);
   const lit = spring(t - LIGHT, 20, 1) * (1 - easeIn(clamp((t - SEND - 0.08) / (HATS - SEND - 0.08))));
@@ -218,7 +223,7 @@ export function Opening() {
   const shift = cardShift(t);
 
   return (
-    <AbsoluteFill style={{ background: C.night, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: clear > 0 ? `color-mix(in srgb, ${C.night} ${Math.round((1 - clear) * 100)}%, transparent)` : C.night, overflow: "hidden" }}>
       <div style={{ position: "absolute", width: 1280, height: 720, transformOrigin: "0 0", transform: `translate(${640 - cam.cx * cam.s}px, ${360 - cam.cy * cam.s}px) scale(${cam.s})` }}>
         {/* The mess outside the phone, out of focus */}
         {GHOSTS.map((g, i) => {
@@ -319,7 +324,7 @@ export function Opening() {
         <Cursor x={agent.x} y={agent.y} colour={C.teal} label="Ana's agent" press={agent.press} opacity={agent.o} />
       </div>
 
-      <OpeningSound />
+      {!inFilm && <OpeningSound />}
     </AbsoluteFill>
   );
 }
@@ -331,6 +336,15 @@ function OpeningSound() {
     <>
       <Music fadeOutAt={OPENING_END - 0.4} />
       <Voice until={OPENING_END} />
+      <OpeningSfx />
+    </>
+  );
+}
+
+/** The opening's sound effects (the whole film plays them under its own music and voice). */
+export function OpeningSfx() {
+  return (
+    <>
       <Sfx name="whoosh" at={bar(0, 4)} gain={0.5} />
       <Sfx name="tap" at={LIGHT} gain={0.9} />
       {MSGS.slice(1).map((m, i) => (

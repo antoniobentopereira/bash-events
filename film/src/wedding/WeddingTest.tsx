@@ -19,16 +19,16 @@ import { shot11, shot12, SHOT12_CUT } from "./cameras";
 import { ARCH, CEREMONY, GROUND, MARQUEE, TABLES, TIMES } from "./layout";
 import { WeddingCanvas } from "./Wedding";
 
-const SHOT11 = { start: 0, length: bar(22) - bar(20) };
-const SHOT12 = { start: SHOT11.length, length: bar(24) - bar(22) };
+export const SHOT11 = { start: 0, length: bar(22) - bar(20) };
+export const SHOT12 = { start: SHOT11.length, length: bar(24) - bar(22) };
 export const WEDDING_TEST_SECONDS = SHOT12.start + SHOT12.length;
 /** Where clip C2 cuts in (B23.1), in the test's seconds. */
-const CUT = SHOT12.start + SHOT12.length * SHOT12_CUT;
+export const CUT = SHOT12.start + SHOT12.length * SHOT12_CUT;
 /** The world's clock is the test's plus this: the cut lands on C2's start frame. */
-const WORLD_OFFSET = TIMES.c2Start - CUT;
+export const WORLD_OFFSET = TIMES.c2Start - CUT;
 
 /** The camera at test time `s`. */
-function cameraAt(s: number): CameraKey {
+export function cameraAt(s: number): CameraKey {
   return s < SHOT12.start ? shot11((s - SHOT11.start) / SHOT11.length) : shot12(Math.min(1, (s - SHOT12.start) / SHOT12.length));
 }
 
@@ -37,7 +37,7 @@ function cameraAt(s: number): CameraKey {
  * marquee and the tables) in the first bar, then the wipe through the second as the camera comes down.
  */
 const BEAT = (bar(21) - bar(20)) / 4;
-const REVEAL: RevealTiming = { drawFrom: WORLD_OFFSET + 0.05, perPart: 0.62, parts: 3, wipeFrom: WORLD_OFFSET + 4 * BEAT, wipeFor: 1.8 };
+export const REVEAL: RevealTiming = { drawFrom: WORLD_OFFSET + 0.05, perPart: 0.62, parts: 3, wipeFrom: WORLD_OFFSET + 4 * BEAT, wipeFor: 1.8 };
 
 /** The four cards, on the beats of the first bar, each pinned to what it supplies. */
 const CARDS: { supplier: MarketSupplier; anchor: [number, number, number]; beat: number }[] = [
@@ -56,7 +56,7 @@ const CARD_GAP = 122;
 const cardTimes = (beat: number, i: number) => ({ appear: beat * BEAT - 0.08, leave: CARDS_LEAVE + i * 0.08 });
 
 /** The cards and their pins at test time `s`. */
-function Cards({ s }: { s: number }) {
+export function Cards({ s }: { s: number }) {
   const { width, height } = useVideoConfig();
   if (s > CARDS_LEAVE + 1) return null;
   const key = cameraAt(s);

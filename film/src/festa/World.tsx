@@ -11,6 +11,7 @@ import { useThree, useFrame } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, DepthOfFieldEffect, Effect, EffectComposer, EffectPass, Pass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
+import type { CameraKey } from "./cameras";
 
 type Update = (t: number) => void;
 const Registry = createContext<Set<{ current: Update }> | null>(null);
@@ -235,5 +236,23 @@ function Director({ set, t, frame, fps, look, focus }: { set: Set<{ current: Upd
     chain.dof.bokehScale = look.bokeh * Math.min(1, 9 / distance);
     chain.composer.render();
   }, 1);
+  return null;
+}
+
+/**
+ * Drives the canvas's camera from `camera` (a camera key as a function of the world's time) at every sample the
+ * Director renders (motion blur included), and keeps the depth of field focused on its target.
+ */
+export function ShotCamera({ camera: key, focus }: { camera: (t: number) => CameraKey; focus: THREE.Vector3 }) {
+  const { camera } = useThree();
+  useWorld((t) => {
+    const k = key(t);
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.position.set(...k.position);
+    cam.lookAt(...k.target);
+    cam.fov = k.fov;
+    cam.updateProjectionMatrix();
+    focus.set(...k.target);
+  });
   return null;
 }

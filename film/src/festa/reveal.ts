@@ -14,10 +14,27 @@ export type RevealTiming = {
   /** When the wipe starts, and how long it takes to cross (about one bar). */
   wipeFrom: number;
   wipeFor: number;
+  /** Optional: when the wipe runs back (the realistic world gives way to the wireframe again), and how long it takes. */
+  unwipeFrom?: number;
+  unwipeFor?: number;
+  /** Optional: when the wireframe fades away, and how long it takes. */
+  fadeFrom?: number;
+  fadeFor?: number;
 };
 
 /** How much of part `i` the line has drawn, 0 to 1. */
 export const drawn = (r: RevealTiming, i: number, t: number) => easeInOut(clamp((t - r.drawFrom - i * r.perPart) / r.perPart));
+
+/** How many segments the line has drawn at `t`, given each part's segment count (the parts drawn one after another). */
+export function drawnCount(r: RevealTiming, sizes: number[], t: number) {
+  let start = 0;
+  let count = 0;
+  sizes.forEach((n, i) => {
+    count = Math.max(count, start + Math.floor(n * drawn(r, i, t)));
+    start += n;
+  });
+  return count;
+}
 
 /**
  * Where the wipe is: the realistic room shows where X + Z (three.js metres) is below this, the wireframe above it.
@@ -26,4 +43,10 @@ export const drawn = (r: RevealTiming, i: number, t: number) => easeInOut(clamp(
  */
 export const WIPE_FROM = 2;
 export const WIPE_TO = 58;
-export const wipe = (r: RevealTiming, t: number, from = WIPE_FROM, to = WIPE_TO) => from + (to - from) * easeInOut(clamp((t - r.wipeFrom) / r.wipeFor));
+export function wipe(r: RevealTiming, t: number, from = WIPE_FROM, to = WIPE_TO) {
+  const back = r.unwipeFrom === undefined ? 0 : easeInOut(clamp((t - r.unwipeFrom) / (r.unwipeFor ?? 1)));
+  return from + (to - from) * easeInOut(clamp((t - r.wipeFrom) / r.wipeFor)) * (1 - back);
+}
+
+/** How much of the wireframe (its lines and grid) shows: 1 until `fadeFrom`, then down to 0. */
+export const wireOpacity = (r: RevealTiming, t: number) => (r.fadeFrom === undefined ? 1 : 1 - easeInOut(clamp((t - r.fadeFrom) / (r.fadeFor ?? 1))));
