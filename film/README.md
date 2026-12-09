@@ -22,14 +22,15 @@ the storyboard and the craft rules are in `../docs/film-2.md`.
   each placed by its peak.
 - `src/opening/`: shots 1 to 3. `src/ui/`: the Platform pieces the film draws (cursor, bubble, brief card).
 - `public/music/`: Antonio's track, `bash-launch-edit.mp3`, copied from `.scratch/film-v2/` (Antonio OK'd it for the public repo, 2026-12-09). `public/sfx/`: the sound kit (made by `scripts/make-sfx.mjs`, our own code).
-- `public/voice/`: the voice-over. `scratch/` holds a stand-in from Windows' speech engine
-  (`scripts/make-scratch-voice.ps1`, git-ignored), only for timing; it is never released.
+- `public/voice/`: the voice-over takes (see below).
 
 ## The voice-over takes
 
-Antonio generates them in the ElevenLabs web app (no API key comes near the repo). Save them as
-`public/voice/line-1.mp3` to `line-8.mp3`, one per line of the script in `src/voice.ts`, then set `TAKES` to
-`"elevenlabs"` in that file and update each line's `length`. Credit: "Voice: ElevenLabs" (required by the free plan).
+ElevenLabs, voice "Kittie KaBoom", model Eleven v4, made by Antonio in the web app (the free plan's API cannot use
+library voices). The whole script was generated in one go with delivery tags, three times:
+`public/voice/takes/take-1.mp3` to `take-3.mp3`, each cut at its pauses into `public/voice/take-<n>/line-<1 to 8>.mp3`.
+`TAKE` in `src/voice.ts` picks the take; a render can override it: `npx remotion render Opening out/o.mp4 --props='{"take":2}'`.
+Credit: "Voice: ElevenLabs" (required by the free plan). The Windows stand-in (`public/voice/scratch/`) is no longer used.
 
 ## Agent skills
 

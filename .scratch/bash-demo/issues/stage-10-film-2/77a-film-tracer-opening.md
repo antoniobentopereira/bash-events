@@ -10,7 +10,7 @@
 
 **Runs beside 77b** (Clips: free-generation check) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 77b's outcome from 77b's comment. **Do not edit:** ticket 77b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** ready-for-human (built and reviewed; waiting only for Antonio's voice takes)
+**Status:** done (2026-12-09; Antonio's pick of the take, 1 to 3, can still change `TAKE` in `film/src/voice.ts`)
 
 - [x] The film's Remotion project in its own folder with its own package; the Site's build and tests are untouched
 - [x] Remotion's agent skills and the motion-design skills from `docs/film-2.md` installed for the film project
@@ -18,7 +18,7 @@
 - [x] A beat-grid helper (bar and beat to frame); a small test is optional
 - [x] Coded sound kit: UI tick, click, whoosh, the Guardian's ring, sparkle (WAV, made by script, free licences)
 - [x] Antonio's track in the project; the music ducks under the voice
-- [ ] Voice audition: three ElevenLabs voices reading one line; Antonio picks, then generates the full script's takes himself (no API key in the repo); the credit "Voice: ElevenLabs" is noted for ticket 85
+- [x] Voice audition: three ElevenLabs voices reading one line; Antonio picks, then generates the full script's takes himself (no API key in the repo); the credit "Voice: ElevenLabs" is noted for ticket 85
 - [x] 0 to 14.8 s animated to the storyboard, sounds placed by their peak; a middle frame of each shot checked; rendered at 1280x720, 30 fps
 - [x] Antonio reviews the opening; his notes recorded in this ticket
 
@@ -56,3 +56,5 @@
 **2026-12-09, Antonio's review.** He liked the opening; no changes asked.
 
 **2026-12-09, the voice.** Antonio chose the ElevenLabs voice **Kittie Kaboom** himself, in place of the three-voice audition. He generates the takes in his own ElevenLabs account (about 10,000 free credits); Claude has no ElevenLabs access, and no API key comes near the repo. Still to do: the 8 lines as `film/public/voice/line-1.mp3` to `line-8.mp3`; then a session switches `TAKES` in `film/src/voice.ts`, fits each line's length, re-renders the opening, and closes this ticket. Credit for ticket 85: "Voice: ElevenLabs".
+
+**2026-12-09, the takes.** The API route failed: ElevenLabs' free plan cannot use library voices through the API (HTTP 402, nothing spent). Claude researched ElevenLabs' own guidance on delivery (Eleven v4 recommended; bracketed delivery tags such as `[warm, smiling, conversational]` instead of SSML; `[long pause]` / `[short pause]` and ellipses for pacing; generate several takes and choose) and wrote the prompt; Antonio ran it in Claude in Chrome: the whole script in one generation with a tag per line and `[long pause]` between lines, three times (Eleven v4, Kittie KaBoom, stability 50%; about 1,850 credits; 8,146 left). The three takes are in `film/public/voice/takes/`, cut at the pauses into `film/public/voice/take-<n>/line-<1 to 8>.mp3` (in takes 2 and 3 line 8 came out in two parts around its short pause, joined). Every line fits its slot in the script; line 2 (7.4 to 7.8 s) now starts at 3.5 s and line 3 at 11.45 s. The music ducks by each take's real lengths. Take 1 is the default (`TAKE` in `film/src/voice.ts`); the opening is rendered with each take as `film/out/opening-take-1.mp4` to `-3.mp4` for Antonio to choose. The ElevenLabs API key in `film/.env.local` (git-ignored) is no longer needed: Antonio to delete it and revoke it.
