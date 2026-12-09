@@ -203,28 +203,39 @@ function StringLights() {
   );
 }
 
-/** Uplights at the foot of the walls, amber and pink, washing the plaster and the drapes. */
+/** An uplight: where it stands, the point up the wall it aims at, its colour. */
+type Uplight = { at: Vec3; aim: Vec3; colour: string };
+const AMBER = "#ffb070";
+const ROSE = "#ff7aa8";
+const UPLIGHTS: Uplight[] = [
+  ...[5.2, 9, 21.3, 24.9, 28.2].map((x, i): Uplight => ({ at: [x, FLOOR + 0.15, 3.45], aim: [x, 6, 3.05], colour: i % 2 ? ROSE : AMBER })),
+  ...[6.3, 8.6, 20.2, 22.9].map((z, i): Uplight => ({ at: [3.45, FLOOR + 0.15, z], aim: [3.05, 6, z], colour: i % 2 ? AMBER : ROSE })),
+];
+
+/** Uplights at the foot of the walls, amber and rose, washing the plaster and the drapes. */
 function Uplights() {
   const { mats } = useFesta();
-  const spots = [
-    ...[5.2, 9, 21.3, 24.9, 28.2].map((x, i): [Vec3, Vec3, string] => [[x, FLOOR + 0.15, 3.45], [x, 6, 3.05], i % 2 ? "#ff7aa8" : "#ffb070"]),
-    ...[6.3, 8.6, 20.2, 22.9].map((z, i): [Vec3, Vec3, string] => [[3.45, FLOOR + 0.15, z], [3.05, 6, z], i % 2 ? "#ffb070" : "#ff7aa8"]),
-  ];
-  const can = useMemo(() => new THREE.CylinderGeometry(0.1, 0.12, 0.2, 16), []);
+  const g = useMemo(
+    () => ({
+      can: new THREE.CylinderGeometry(0.1, 0.12, 0.2, 16),
+      targets: UPLIGHTS.map((u) => {
+        const o = new THREE.Object3D();
+        o.position.set(...u.aim);
+        o.updateMatrixWorld();
+        return o;
+      }),
+    }),
+    [],
+  );
   return (
     <>
-      {spots.map(([p, target, colour], i) => {
-        const tgt = new THREE.Object3D();
-        tgt.position.set(...target);
-        tgt.updateMatrixWorld();
-        return (
-          <group key={i}>
-            <primitive object={tgt} />
-            <mesh geometry={can} material={mats.black} position={[p[0], FLOOR + 0.1, p[2]]} />
-            <spotLight position={p} target={tgt} color={colour} intensity={130} angle={0.42} penumbra={0.9} decay={2} distance={9} />
-          </group>
-        );
-      })}
+      {UPLIGHTS.map((u, i) => (
+        <group key={i}>
+          <primitive object={g.targets[i]} />
+          <mesh geometry={g.can} material={mats.black} position={[u.at[0], FLOOR + 0.1, u.at[2]]} />
+          <spotLight position={u.at} target={g.targets[i]} color={u.colour} intensity={130} angle={0.42} penumbra={0.9} decay={2} distance={9} />
+        </group>
+      ))}
     </>
   );
 }

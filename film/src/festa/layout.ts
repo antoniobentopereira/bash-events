@@ -21,18 +21,33 @@ export const piece = (name: string): Piece => {
 type Drum = Extract<Shape, { kind: "drum" }>;
 const drums = (p: Piece) => p.shapes.filter((s): s is Drum => s.kind === "drum");
 
+type Box = Extract<Shape, { kind: "box" }>;
+const boxes = (p: Piece) => p.shapes.filter((s): s is Box => s.kind === "box");
+
+const carpet = boxes(piece("hall"))[0];
+const dance = boxes(piece("dance floor"))[0];
+const [postA, postB, beam] = boxes(piece("light rig"));
+const bar = boxes(piece("bar"))[0];
+const stools = (piece("bar").props ?? []).filter((q): q is Drum => q.kind === "drum");
+
 /** The carpet's top and the dance floor's top. */
-export const FLOOR = 0.25;
-export const DANCE = { x0: 11, x1: 20, y0: 7, y1: 14.5, top: 0.35 };
-/** The hall: its carpet, the two walls (the back wall along x at y = 3, the bar's wall along y at x = 3). */
-export const HALL = { x0: 3, x1: 29, y0: 3, y1: 25, wall: 0.3, height: 6.2 };
+export const FLOOR = carpet.z1;
+export const DANCE = { x0: dance.x0, x1: dance.x1, y0: dance.y0, y1: dance.y1, top: dance.z1 };
+/**
+ * The hall: its carpet, the two walls (the back wall along x at y = 3, the bar's wall along y at x = 3), and its
+ * real height (the Hero world's walls are a diorama's 3.4 m).
+ */
+export const HALL = { x0: carpet.x0, x1: carpet.x1, y0: carpet.y0, y1: carpet.y1, wall: 0.3, height: 6.2 };
 
 export const TABLES = drums(piece("round tables"));
 export const CAKE = FESTA.moment!.cake!;
 export const LIGHTS = FESTA.moment!.lights!;
-export const TRUSS = { x0: 10.6, x1: 20.4, y: 6.75, top: 4.8, posts: [10.75, 20.25] };
-/** The bar: the counter along the bar's wall, the back bar's lit shelves, the stools in front. */
-export const BAR = { y0: 10, y1: 18, counter: [4.1, 4.8] as const, top: 1.4 + FLOOR - 0.25, stools: [11, 12.6, 14.2, 15.8, 17.4], stoolX: 5.6 };
+export const TRUSS = { x0: beam.x0, x1: beam.x1, y: (beam.y0 + beam.y1) / 2, top: beam.z1, posts: [postA, postB].map((p) => (p.x0 + p.x1) / 2) };
+/**
+ * The bar: along the bar's wall where the Hero world has it, its stools where the Hero world puts them. The film's
+ * counter is only its front 0.7 m (x 4.1 to 4.8), leaving room behind it for the bartenders.
+ */
+export const BAR = { y0: bar.y0, y1: bar.y1, counter: [4.1, bar.x1] as const, top: bar.z1, stools: stools.map((s) => s.y), stoolX: stools[0].x };
 
 /** The string lights, as the Hero world hangs them (along the walls, and from the truss to the front corners). */
 export const STRINGS = FESTA.pieces.flatMap((p) => (p.props ?? []).filter((q): q is Extract<typeof q, { kind: "string" }> => q.kind === "string"));

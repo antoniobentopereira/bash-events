@@ -6,20 +6,29 @@
 import { createContext, useContext } from "react";
 import * as THREE from "three";
 import { surface, type Assets } from "./materials";
+import "../theme"; // the Site's tokens and the Hero world's palette, as CSS variables
 
-/** The Hero world's and the Site's colours (src/styles/hero-world.css and tokens.css), as three.js needs them. */
+/** A CSS colour variable's value (three.js needs the colour itself, not var(--...)). */
+const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+/**
+ * The Site's and the Hero world's colours (src/styles/tokens.css and hero-world.css), read from the CSS rather
+ * than copied, so a token changed on the Site changes the film too.
+ */
 export const HUE = {
-  night: "#0e1632",
-  red: "#e0193f",
-  mist: "#c3d3ec",
-  pink: "#f4a6c8",
-  yellow: "#f2d94e",
-  worldBlue: "#4c97de",
-  carpet: "#4f2d4e",
-  blush: "#e3aeb0",
-  gold: "#c9a45c",
-  bulb: "#ffe3a3",
-  flowerRed: "#d2344f",
+  get night() { return css("--night-blue"); },
+  get red() { return css("--bash-red"); },
+  get mist() { return css("--mist"); },
+  get pink() { return css("--pink"); },
+  get yellow() { return css("--yellow"); },
+  get worldBlue() { return css("--world-blue"); },
+  get violet() { return css("--violet"); },
+  get magenta() { return css("--magenta"); },
+  get carpet() { return css("--hw-carpet"); },
+  get blush() { return css("--hw-blush"); },
+  get gold() { return css("--hw-gold"); },
+  get bulb() { return css("--hw-bulb"); },
+  get flowerRed() { return css("--hw-flower-red"); },
 };
 
 export function festaMaterials(assets: Assets) {

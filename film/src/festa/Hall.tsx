@@ -58,6 +58,8 @@ function Architecture() {
       ...[9.2, 19.2, 24.6].map((y) => [box(0.16, HALL.height, 0.5), T(HALL.x0 + 0.08, 0, y)] as [THREE.BufferGeometry, THREE.Matrix4]),
     ];
     return {
+      dance: box(DANCE.x1 - DANCE.x0, DANCE.top - FLOOR, DANCE.y1 - DANCE.y0),
+      drapes: DRAPES.map((dr) => drapeGeometry(dr.to - dr.from + 1.2, HALL.height - 0.9 - FLOOR)),
       voidFloor: box(160, 0.02, 160),
       carpet: box(w, FLOOR, d),
       backWall: box(w + HALL.wall, HALL.height, HALL.wall),
@@ -83,8 +85,7 @@ function Architecture() {
       <Solid geometry={g.cornice} material={mats.plaster} />
       <Solid geometry={g.skirting} material={mats.walnut} />
       {DRAPES.map((d, i) => {
-        const w = d.to - d.from + 1.2;
-        const geometry = drapeGeometry(w, HALL.height - 0.9 - FLOOR);
+        const geometry = g.drapes[i];
         const mid = (d.from + d.to) / 2;
         // The back wall's drapes face +Z; the bar wall's turn to face +X.
         return d.plane === "y" ? (
@@ -93,7 +94,7 @@ function Architecture() {
           <mesh key={i} geometry={geometry} material={mats.drape} position={[HALL.x0 + 0.12, FLOOR, mid]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow />
         );
       })}
-      <Solid geometry={useMemo(() => box(DANCE.x1 - DANCE.x0, DANCE.top - FLOOR, DANCE.y1 - DANCE.y0), [])} material={mats.parquet} position={[(DANCE.x0 + DANCE.x1) / 2, FLOOR, (DANCE.y0 + DANCE.y1) / 2]} />
+      <Solid geometry={g.dance} material={mats.parquet} position={[(DANCE.x0 + DANCE.x1) / 2, FLOOR, (DANCE.y0 + DANCE.y1) / 2]} />
     </>
   );
 }
@@ -110,7 +111,7 @@ function DjStage() {
     c.height = 64;
     const g = c.getContext("2d")!;
     const grad = g.createLinearGradient(0, 0, 256, 0);
-    ["#f4a6c8", "#8b3aa1", "#e0193f", "#9e1d59", "#f4a6c8"].forEach((col, i, a) => grad.addColorStop(i / (a.length - 1), col));
+    [HUE.pink, HUE.violet, HUE.red, HUE.magenta, HUE.pink].forEach((col, i, a) => grad.addColorStop(i / (a.length - 1), col));
     g.fillStyle = grad;
     g.fillRect(0, 0, 256, 64);
     g.fillStyle = "rgba(0,0,0,0.55)";
@@ -191,7 +192,7 @@ function Tables() {
     const petalColors: THREE.Color[] = [];
     const leaves: THREE.Matrix4[] = [];
     const rand = rng(63);
-    const tones = ["#f4a6c8", HUE.flowerRed, "#fbf6f0", "#f7c6d4"].map((c) => new THREE.Color(c));
+    const tones = [HUE.pink, HUE.flowerRed, "#fbf6f0", "#f7c6d4"].map((c) => new THREE.Color(c));
     for (const t of TABLES) {
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2 + 0.2;
@@ -330,7 +331,7 @@ function CakeTable() {
     const rand = rng(5);
     const petals: THREE.Matrix4[] = [];
     const colors: THREE.Color[] = [];
-    const tones = ["#f4a6c8", "#fbf6f0", HUE.flowerRed].map((c) => new THREE.Color(c));
+    const tones = [HUE.pink, "#fbf6f0", HUE.flowerRed].map((c) => new THREE.Color(c));
     for (const [cx, cz] of [
       [x - 0.75, z + 0.35],
       [x + 0.6, z + 0.45],
