@@ -8,6 +8,7 @@ import { ConventionTest, CONVENTION_TEST_SECONDS } from "./convention/Convention
 import { C2End, C2Start } from "./wedding/Wedding";
 import { WeddingTest, WEDDING_TEST_SECONDS } from "./wedding/WeddingTest";
 import { BashFilm, FILM_END } from "./film/BashFilm";
+import { CityTest, CITY_TEST_SECONDS } from "./city/CityTest";
 
 /*
  * The film's compositions. "Opening" is ticket 77a's tracer (0 to 15 s); "LookTest" is ticket 78's realistic
@@ -31,5 +32,6 @@ export const Root = () => (
     <Composition id="WeddingTest" component={WeddingTest} durationInFrames={toFrame(WEDDING_TEST_SECONDS)} fps={FPS} width={1280} height={720} />
     <Composition id="C2Start" component={C2Start} durationInFrames={1} fps={FPS} width={1280} height={720} />
     <Composition id="C2End" component={C2End} durationInFrames={1} fps={FPS} width={1280} height={720} />
+    <Composition id="CityTest" component={CityTest} durationInFrames={toFrame(CITY_TEST_SECONDS)} fps={FPS} width={1280} height={720} />
   </>
 );

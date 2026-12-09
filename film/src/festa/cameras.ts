@@ -12,7 +12,8 @@ export type CameraKey = { position: Vec3; target: Vec3; fov: number };
 
 /** Where a world point lands on screen (pixels) under a camera key: for the UI laid over a world. */
 export function toScreen(key: CameraKey, point: THREE.Vector3Tuple, width: number, height: number) {
-  const cam = new THREE.PerspectiveCamera(key.fov, width / height, 0.3, 900);
+  // Far enough for the city seen from a kilometre and more (shot 14): `front` is only "not behind the camera".
+  const cam = new THREE.PerspectiveCamera(key.fov, width / height, 0.3, 1e5);
   cam.position.set(...key.position);
   cam.lookAt(...key.target);
   cam.updateMatrixWorld();

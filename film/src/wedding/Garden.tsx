@@ -292,14 +292,18 @@ function Light() {
 /** The long tables' chairs: the ceremony's chair, turned to face its table. */
 const TABLE_CHAIRS = TABLE_SEATS.map((s) => new THREE.Matrix4().compose(new THREE.Vector3(s.x, GROUND, s.y), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.turn), new THREE.Vector3(1, 1, 1)));
 
-export function Garden() {
+/** The bulbs at night (the four worlds' night stage), when they carry the garden's light. */
+const NIGHT_BULBS = 16;
+
+/** The garden; `night` leaves out the golden-hour sky and sun (the night stage lights it) and turns the bulbs up. */
+export function Garden({ night = false }: { night?: boolean } = {}) {
   const { mats } = useGarden();
   const parts = useMemo(buildGarden, []);
   const chair = useMemo(chairGeometry, []);
   const trees = useMemo(treeSpots, []);
   return (
     <>
-      <Light />
+      {!night && <Light />}
       {parts.map(([m, g]) => (
         <mesh key={m} geometry={g} material={mats[m]} castShadow={!FLAT.has(m)} receiveShadow />
       ))}
@@ -326,8 +330,8 @@ export function Garden() {
       {trees.map((t, i) => (
         <Tree key={i} {...t} seed={i * 1.37} />
       ))}
-      <StringLights glow={GOLDEN.bulbs} strings={STRINGS} />
-      <StringLights glow={GOLDEN.bulbs} strings={TABLE_STRINGS} />
+      <StringLights glow={night ? NIGHT_BULBS : GOLDEN.bulbs} strings={STRINGS} />
+      <StringLights glow={night ? NIGHT_BULBS : GOLDEN.bulbs} strings={TABLE_STRINGS} />
     </>
   );
 }

@@ -53,12 +53,15 @@ function everyone() {
   ];
 }
 
-/** The garden wedding inside a <World>: give `reveal` to draw it in wireframe first and wipe it real. */
-export function Wedding({ reveal }: { reveal?: RevealTiming }) {
+/**
+ * The garden wedding inside a <World>: give `reveal` to draw it in wireframe first and wipe it real; `night` for
+ * the night stage (no golden-hour sky or sun, the strings of bulbs turned up).
+ */
+export function Wedding({ reveal, night }: { reveal?: RevealTiming; night?: boolean }) {
   const people = useMemo(everyone, []);
   return (
     <>
-      <Garden />
+      <Garden night={night} />
       <Figures people={people} />
       {reveal && <Wire timing={reveal} />}
     </>

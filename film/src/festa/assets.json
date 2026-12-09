@@ -11,7 +11,8 @@
     "lawn": { "id": "leafy_grass", "res": "1k", "metres": 2.5 },
     "concrete": { "id": "concrete_floor_02", "res": "1k", "metres": 3.0 },
     "planks": { "id": "weathered_planks", "res": "1k", "metres": 2.0 },
-    "roof": { "id": "corrugated_iron", "res": "1k", "metres": 2.0 }
+    "roof": { "id": "corrugated_iron", "res": "1k", "metres": 2.0 },
+    "asphalt": { "id": "asphalt_02", "res": "1k", "metres": 3.0 }
   },
   "hdris": {
     "room": { "id": "warm_restaurant_night", "res": "1k" },
