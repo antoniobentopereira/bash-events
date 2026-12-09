@@ -1,6 +1,6 @@
 # Status
 
-**Last updated:** 2026-12-09 (ticket 76 drafted and revised for realistic worlds; waiting for Antonio's approval of the storyboard and his track description.)
+**Last updated:** 2026-12-09 (ticket 76 done: Antonio approved the storyboard, the script and every open call; no track description by ear needed. Next: `implement` ticket 77 in a fresh session; ticket 78 may start in a second session, the free check first.)
 
 **Realistic worlds decided (2026-12-09).** Antonio: every coded world in the film must be realistic 3D, better than Hero 2.0, modelled for the film even if it takes more work; people are stylised faceless figures (option A); the drops stay graphic on night blue; the Higgsfield clips stay where the storyboard places them (if free). Recorded as "Realistic worlds" in `docs/film-2.md` (with tools: `@remotion/three`, post effects, CC0 assets from Poly Haven, CC0 animated figures; craft rule 13), in the spec (story 346 revised, new 346a, the Look decision) and on the storyboard. New tickets: 82 realistic look test on Ana's festa (Antonio approves the look; after 77), then 83 tennis, 84 wedding, 85 convention (each after 82), 86 the city at night and the four worlds together (after 83 to 85); 79 now waits for 82 to 84, 80 for 85 and 86. **Order now:** 76 (approval) → 77 → 82 → 83, 84, 85 (and 78 beside them) → 86 → 79 → 80 → 81.
 

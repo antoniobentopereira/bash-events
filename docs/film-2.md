@@ -52,7 +52,7 @@ The big transitions land on 14.8, 30.4, 46.0 and 61.6 s; every cut lands on a be
 
 ### Section by section (ticket 76)
 
-Measured bar by bar (librosa, 2026-12-09: the energy of each bar in five bands, and beat by beat around each change). **Draft for Antonio to correct by ear:** the numbers say where things change, not what the instruments are; his words replace the "Sounds like" column.
+Measured bar by bar (librosa, 2026-12-09: the energy of each bar in five bands, and beat by beat around each change). The numbers say where things change, not what the instruments are; Antonio approved this description as it stands (2026-12-09), so the "Sounds like" column stays empty.
 
 The bar grid: bar 1 starts at **1.13 s** (the first beat; 0 to 1.13 s is a pickup), and a bar is 1.951 s, so bar *n* starts at 1.132 + (*n* − 1) × 1.951 s. Beats are "B16.1" (bar 16, beat 1). The track has 39 bars and a tail.
 
@@ -215,7 +215,7 @@ A as the backbone, with B's counting in the middle: the one continuous line carr
 
 ## Storyboard (ticket 76, 2026-12-09)
 
-**Status: proposed, for Antonio's approval.** **Revised for "Realistic worlds" (2026-12-09):** wherever a shot below says a world turns "solid", it turns into the realistic 3D world; wherever guests, crowds or a couple are "dots" inside a world, they are stylised figures (they become dots only as the camera rises into a graphic pass, as in shots 6 and 15, and back). The key frames show composition and timing only; the look is set by the look test (ticket 82). The whole film on paper, on treatment A with B. One key frame per shot is drawn in the Site's look in **`docs/film-2-storyboard.html`** (open it in a browser from the repo; it loads the Site's fonts by relative path). The frames are drawings for reading the film, not the build: the build makes them in Remotion from the Site's own components and the Hero world.
+**Status: approved by Antonio (2026-12-09)**, with everything under "For Antonio" below. **Revised for "Realistic worlds" (2026-12-09):** wherever a shot below says a world turns "solid", it turns into the realistic 3D world; wherever guests, crowds or a couple are "dots" inside a world, they are stylised figures (they become dots only as the camera rises into a graphic pass, as in shots 6 and 15, and back). The key frames show composition and timing only; the look is set by the look test (ticket 82). The whole film on paper, on treatment A with B. One key frame per shot is drawn in the Site's look in **`docs/film-2-storyboard.html`** (open it in a browser from the repo; it loads the Site's fonts by relative path). The frames are drawings for reading the film, not the build: the build makes them in Remotion from the Site's own components and the Hero world.
 
 **How it moves.** One red line (the Bash swarm's colour) runs through the whole film: it draws Ana's phone, carries her brief, draws each venue in mist wireframe, and runs off to the next. The camera never stops; the first time anything turns solid is the riff drop. The two drops (B16, B32) jump a scale with a huge Switzer figure that dots fill, then cut on the beats for 3 bars (shots 7 to 9, 16 to 18), each cut a match on shape, position or colour. Everything else is camera moves. Ana's festa is drawn at the start and is the last thing to turn solid (shot 19), so the film opens on her problem and ends on her party.
 
