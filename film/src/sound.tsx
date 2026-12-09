@@ -1,0 +1,68 @@
+/*
+ * Sound: the music with its ducking, the voice-over and the coded sound effects, each placed by its peak
+ * (craft rule 9). Times are seconds; the composition's frame rate turns them into frames.
+ */
+import { Audio } from "@remotion/media";
+import { Sequence, staticFile } from "remotion";
+import { FPS, toFrame } from "./beats";
+import { clamp } from "./motion";
+import peaks from "../public/sfx/peaks.json";
+import { VOICE, voiceFile } from "./voice";
+
+export type SfxName = "tick" | "tick-high" | "tap" | "click" | "whoosh" | "ring" | "sparkle";
+
+/** About -3 dB under full scale for the effects. */
+const SFX_GAIN = 0.7;
+const MUSIC = 0.9;
+/** The music under the voice: about -8 dB below its own level. */
+const MUSIC_UNDER_VOICE = 0.36;
+const RAMP = 0.25;
+
+/** One sound effect whose loudest moment lands at `at` seconds. */
+export function Sfx({ name, at, gain = 1 }: { name: SfxName; at: number; gain?: number }) {
+  const from = toFrame(at - peaks[name]);
+  return (
+    <Sequence from={from} layout="none" name={`${name} @ ${at.toFixed(2)} s`}>
+      <Audio src={staticFile(`sfx/${name}.wav`)} volume={SFX_GAIN * gain} />
+    </Sequence>
+  );
+}
+
+/** How far the music is ducked at time t: 1 in the clear, 0 fully under a voice line. */
+function underVoice(t: number): number {
+  let d = 0;
+  for (const line of VOICE) {
+    const end = line.at + line.length;
+    const inRamp = clamp((t - (line.at - RAMP)) / RAMP);
+    const outRamp = clamp((end + RAMP - t) / RAMP);
+    d = Math.max(d, Math.min(inRamp, outRamp));
+  }
+  return d;
+}
+
+/** Antonio's track from the start, ducked under the voice; `fadeOutAt` ends a partial render cleanly. */
+export function Music({ fadeOutAt }: { fadeOutAt?: number }) {
+  return (
+    <Audio
+      src={staticFile("music/bash-launch-edit.mp3")}
+      volume={(f) => {
+        const t = f / FPS;
+        const level = MUSIC - (MUSIC - MUSIC_UNDER_VOICE) * underVoice(t);
+        return fadeOutAt === undefined ? level : level * clamp((fadeOutAt + 0.4 - t) / 0.4);
+      }}
+    />
+  );
+}
+
+/** The voice-over lines that start before `until` seconds. */
+export function Voice({ until = Infinity }: { until?: number }) {
+  return (
+    <>
+      {VOICE.filter((l) => l.at < until).map((l) => (
+        <Sequence key={l.n} from={toFrame(l.at)} layout="none" name={`voice ${l.n}`}>
+          <Audio src={staticFile(voiceFile(l.n))} />
+        </Sequence>
+      ))}
+    </>
+  );
+}

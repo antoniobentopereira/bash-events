@@ -7,3 +7,11 @@ dist/
 .scratch/film/keyframes/
 .scratch/studio-renders/*.png
 .scratch/film-v2/references/
+
+# The film (stage 10): renders, and the agent skills installed locally (film/README.md says how to reinstall)
+film/out/
+film/.agents/
+film/.claude/
+# Kept local: the stand-in voice (never released) and Antonio's raw track (public repo; his call to commit it)
+film/public/voice/scratch/
+film/public/music/
