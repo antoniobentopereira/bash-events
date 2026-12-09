@@ -293,28 +293,34 @@ function treeSpots() {
   return spots;
 }
 
+/**
+ * A tree's shapes, `h` metres tall with a crown `r` metres across (half): a crown of overlapping leafy masses
+ * (smooth spheres, their surfaces lumpy; shared vertices, so no facets) and a tapering trunk. The wedding's
+ * garden uses it too.
+ */
+export function treeGeometry(h: number, r: number, seed: number) {
+  const rand = rng(Math.floor(seed * 1000) + 3);
+  const blobs = Array.from({ length: 9 }, (_, i) => {
+    const g = mergeVertices(new THREE.IcosahedronGeometry(r * (i === 0 ? 0.85 : 0.45 + rand() * 0.3), 4).deleteAttribute("normal").deleteAttribute("uv"));
+    const pos = g.getAttribute("position");
+    const phase = rand() * 10;
+    for (let k = 0; k < pos.count; k++) {
+      const [x, y, z] = [pos.getX(k), pos.getY(k), pos.getZ(k)];
+      const bump = 1 + 0.12 * Math.sin(x * 3.1 + phase) * Math.sin(y * 2.7 + phase) * Math.sin(z * 3.3);
+      pos.setXYZ(k, x * bump, y * bump * 0.8, z * bump);
+    }
+    g.computeVertexNormals();
+    const a = rand() * Math.PI * 2;
+    const d = i === 0 ? 0 : r * (0.45 + rand() * 0.35);
+    return metresUV(g.translate(Math.cos(a) * d, (rand() - 0.35) * r * 0.7, Math.sin(a) * d));
+  });
+  return { crown: merge(blobs), trunk: drum(0.18 + h * 0.012, h * 0.62, 10, 0.26 + h * 0.015) };
+}
+
 function Tree({ x, y, h, r, seed, far }: { x: number; y: number; h: number; r: number; seed: number; far: boolean }) {
   const { mats } = useOpen();
   const crown = useRef<THREE.Group>(null);
-  const geo = useMemo(() => {
-    const rand = rng(Math.floor(seed * 1000) + 3);
-    // A crown of overlapping leafy masses: smooth spheres, their surfaces lumpy (shared vertices, so no facets).
-    const blobs = Array.from({ length: 9 }, (_, i) => {
-      const g = mergeVertices(new THREE.IcosahedronGeometry(r * (i === 0 ? 0.85 : 0.45 + rand() * 0.3), 4).deleteAttribute("normal").deleteAttribute("uv"));
-      const pos = g.getAttribute("position");
-      const phase = rand() * 10;
-      for (let k = 0; k < pos.count; k++) {
-        const [x, y, z] = [pos.getX(k), pos.getY(k), pos.getZ(k)];
-        const bump = 1 + 0.12 * Math.sin(x * 3.1 + phase) * Math.sin(y * 2.7 + phase) * Math.sin(z * 3.3);
-        pos.setXYZ(k, x * bump, y * bump * 0.8, z * bump);
-      }
-      g.computeVertexNormals();
-      const a = rand() * Math.PI * 2;
-      const d = i === 0 ? 0 : r * (0.45 + rand() * 0.35);
-      return metresUV(g.translate(Math.cos(a) * d, (rand() - 0.35) * r * 0.7, Math.sin(a) * d));
-    });
-    return { crown: merge(blobs), trunk: drum(0.18 + h * 0.012, h * 0.62, 10, 0.26 + h * 0.015) };
-  }, [h, r, seed]);
+  const geo = useMemo(() => treeGeometry(h, r, seed), [h, r, seed]);
   useWorld((t) => {
     const g = crown.current;
     if (!g) return;
