@@ -13,7 +13,7 @@ import { beamMaterial, HAZE } from "../festa/Lights";
 import { useWorld } from "../festa/World";
 import { sweepTarget } from "./audience";
 import { useConvention } from "./kit";
-import { DECK, FACING, FLOOR, HEADS, SCREEN, SWEEP, TRUSS } from "./layout";
+import { DECK, FACING, FLOOR, HALL, HEADS, SCREEN, SWEEP, TRUSS } from "./layout";
 
 /** A beam's half-angle (radians): a hall's moving heads throw a narrow beam a long way. */
 const BEAM = 0.05;
@@ -22,7 +22,8 @@ const COLOURS = { pink: HUE.pink, yellow: HUE.yellow, blue: HUE.worldBlue };
 const heads = HEADS.map((h) => ({ pos: at(h.x, TRUSS.y, TRUSS.top - 1.1), colour: COLOURS[h.colour] }));
 
 function MovingHeads() {
-  const { mats } = useConvention();
+  const { mats, real } = useConvention();
+  const rigs = useRef<THREE.Group[]>([]);
   const parts = useRef<{ head: THREE.Group; beam: THREE.Mesh; spot: THREE.SpotLight }[]>([]);
   const g = useMemo(
     () => ({
@@ -43,6 +44,9 @@ function MovingHeads() {
     for (const p of parts.current) p.spot.target = new THREE.Object3D();
   }, []);
   useWorld((t) => {
+    // The beams are shaders the reveal's clipping plane does not reach: each head shows once the wipe has passed it.
+    const wiped = real.constant * Math.SQRT2;
+    rigs.current.forEach((r, i) => (r.visible = heads[i].pos[0] + heads[i].pos[2] < wiped));
     parts.current.forEach((p, i) => {
       const [x, y] = sweepTarget(i, t, SWEEP);
       const from = new THREE.Vector3(...heads[i].pos);
@@ -61,7 +65,13 @@ function MovingHeads() {
   return (
     <>
       {heads.map((h, i) => (
-        <group key={i} position={h.pos}>
+        <group
+          key={i}
+          position={h.pos}
+          ref={(r) => {
+            if (r) rigs.current[i] = r;
+          }}
+        >
           <mesh geometry={g.yoke} material={mats.black} position={[0, 0.55, 0]} />
           <group
             ref={(head) => {
@@ -128,18 +138,61 @@ function StageLight() {
   );
 }
 
-/** The world around: the hall dark, the haze, the light map turned down to a faint fill. */
+/** The haze inside the hall; from outside (the pull back) the camera sees the hall through clear night air. */
+const HAZE_IN = 0.006;
+const HAZE_OUT = 0.0007;
+
+/**
+ * The world around: night blue outside the hall (the four worlds' night stage), the haze, the light map turned
+ * down to a faint fill. The haze thins as the camera rises out through the roof.
+ */
 function Air() {
-  const { scene } = useThree();
+  const { scene, camera } = useThree();
   const { assets } = useConvention();
   useLayoutEffect(() => {
-    scene.background = new THREE.Color("#05060c");
-    scene.fog = new THREE.FogExp2(HAZE.color, 0.006);
+    scene.background = new THREE.Color(HUE.night);
+    scene.fog = new THREE.FogExp2(HAZE.color, HAZE_IN);
     scene.environment = assets.room;
     scene.environmentIntensity = 0.04;
     scene.environmentRotation.set(0, 1.2, 0);
   }, [scene, assets]);
+  useWorld(() => {
+    const out = Math.min(1, Math.max(0, (camera.position.y - HALL.height) / 30));
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = HAZE_IN + (HAZE_OUT - HAZE_IN) * out;
+  });
   return null;
+}
+
+/**
+ * The expo floor's house lights (a show day: the halls lit, the main stage's end dark for the panel): a grid of
+ * wide warm-white lights from the roof over the booths, artist alley and the food courts, and a dim warm key from
+ * high above the whole hall casting soft shadows (the roof casts none).
+ */
+function HouseLights() {
+  const key = useMemo(() => {
+    const light = new THREE.DirectionalLight("#ffe2c0", 0.7);
+    light.position.set(HALL.x0 + 30, 140, HALL.y1 + 20);
+    light.target.position.set((HALL.x0 + HALL.x1) / 2, 0, (HALL.y0 + HALL.y1) / 2 + 10);
+    light.castShadow = true;
+    const cam = light.shadow.camera;
+    [cam.left, cam.right, cam.top, cam.bottom, cam.near, cam.far] = [-115, 115, 115, -115, 10, 400];
+    light.shadow.mapSize.set(4096, 4096);
+    light.shadow.bias = -0.0004;
+    light.shadow.normalBias = 0.05;
+    light.shadow.radius = 3;
+    return light;
+  }, []);
+  const bays: [number, number][] = [];
+  for (const y of [92, 128, 162]) for (const x of [32, 74, 116]) bays.push([x, y]);
+  return (
+    <>
+      <primitive object={key} />
+      <primitive object={key.target} />
+      {bays.map(([x, y]) => (
+        <Aimed key={`${x},${y}`} from={at(x, y, HALL.height - 6)} to={at(x, y + 0.01, FLOOR)} color="#fff4e8" intensity={2000} angle={1} penumbra={1} />
+      ))}
+    </>
+  );
 }
 
 export function Lights() {
@@ -147,6 +200,7 @@ export function Lights() {
     <>
       <Air />
       <StageLight />
+      <HouseLights />
       <hemisphereLight args={["#5a6cff", "#120f1f", 0.35]} />
       <MovingHeads />
     </>

@@ -1,23 +1,19 @@
 /*
- * The convention's audience on screen: one instanced mesh per body part (festa/rig.ts), posed every sample from
- * audience.ts, each figure in its own clothes' colour (the tennis open's muted everyday palette, darker on the
- * whole, as a concert crowd dresses).
+ * The convention's people on screen: one instanced mesh per body part (festa/rig.ts), posed every sample from
+ * people.ts, each figure in its own clothes' colour; anyone not `present` is folded away.
  */
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { bodyMatrices, partGeometry, PER_FIGURE, type PartName } from "../festa/rig";
 import { useWorld } from "../festa/World";
-import { CLOTHES } from "../tennis/people";
-import { audiencePose, placeAudience, type AudienceSpec } from "./audience";
+import type { Person } from "../tennis/people";
 import { useConvention } from "./kit";
-import { FLOOR } from "./layout";
 
 const NAMES = Object.keys(PER_FIGURE) as PartName[];
-const TONES = [...CLOTHES, "#1d1e22", "#26324a", "#2b2b30", "#4a4f5c"];
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
-export function Crowd({ specs }: { specs: AudienceSpec[] }) {
+export function Figures({ people }: { people: Person[] }) {
   const { mats } = useConvention();
-  const people = useMemo(() => specs.flatMap(placeAudience), [specs]);
   const geometries = useMemo(() => Object.fromEntries(NAMES.map((n) => [n, partGeometry(n)])) as Record<PartName, THREE.BufferGeometry>, []);
   const meshes = useRef<Partial<Record<PartName, THREE.InstancedMesh>>>({});
 
@@ -26,7 +22,7 @@ export function Crowd({ specs }: { specs: AudienceSpec[] }) {
     for (const n of NAMES) {
       const mesh = meshes.current[n]!;
       people.forEach((p, i) => {
-        colour.set(TONES[p.tone % TONES.length]);
+        colour.set(p.tone);
         for (let k = 0; k < PER_FIGURE[n]; k++) mesh.setColorAt(i * PER_FIGURE[n] + k, colour);
       });
       mesh.instanceColor!.needsUpdate = true;
@@ -35,8 +31,9 @@ export function Crowd({ specs }: { specs: AudienceSpec[] }) {
 
   useWorld((t) => {
     people.forEach((person, i) => {
-      const body = bodyMatrices(audiencePose(person, t), person.height, FLOOR);
-      for (const n of NAMES) for (let k = 0; k < PER_FIGURE[n]; k++) meshes.current[n]!.setMatrixAt(i * PER_FIGURE[n] + k, body[n][k]);
+      const p = person.pose(t);
+      const body = p.present === false ? null : bodyMatrices(p, person.height, person.floor(p));
+      for (const n of NAMES) for (let k = 0; k < PER_FIGURE[n]; k++) meshes.current[n]!.setMatrixAt(i * PER_FIGURE[n] + k, body ? body[n][k] : ZERO);
     });
     for (const n of NAMES) meshes.current[n]!.instanceMatrix.needsUpdate = true;
   });

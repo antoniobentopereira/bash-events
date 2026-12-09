@@ -4,6 +4,7 @@ import { Opening, OPENING_END } from "./opening/Opening";
 import { C5End, C5Start, LookTest, LOOK_TEST_SECONDS } from "./festa/LookTest";
 import { C1End, C1Start, TennisTest, TENNIS_TEST_SECONDS } from "./tennis/TennisTest";
 import { C3End, C3Start } from "./convention/Convention";
+import { ConventionTest, CONVENTION_TEST_SECONDS } from "./convention/ConventionTest";
 import { C2End, C2Start } from "./wedding/Wedding";
 import { WeddingTest, WEDDING_TEST_SECONDS } from "./wedding/WeddingTest";
 
@@ -24,6 +25,7 @@ export const Root = () => (
     <Composition id="C5End" component={C5End} durationInFrames={1} fps={FPS} width={1280} height={720} />
     <Composition id="C3Start" component={C3Start} durationInFrames={1} fps={FPS} width={1280} height={720} />
     <Composition id="C3End" component={C3End} durationInFrames={1} fps={FPS} width={1280} height={720} />
+    <Composition id="ConventionTest" component={ConventionTest} durationInFrames={toFrame(CONVENTION_TEST_SECONDS)} fps={FPS} width={1280} height={720} />
     <Composition id="WeddingTest" component={WeddingTest} durationInFrames={toFrame(WEDDING_TEST_SECONDS)} fps={FPS} width={1280} height={720} />
     <Composition id="C2Start" component={C2Start} durationInFrames={1} fps={FPS} width={1280} height={720} />
     <Composition id="C2End" component={C2End} durationInFrames={1} fps={FPS} width={1280} height={720} />
