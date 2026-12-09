@@ -305,3 +305,46 @@ The free-generation check, read-only calls first (balance, plan, models, price q
 | C2 wedding | 81b | not yet | |
 | C3 convention | 82b | not yet | |
 | C4 cake (and C5) | 79b | not yet | |
+
+## The realistic look (ticket 78, 2026-12-09)
+
+The look test: Ana's festa (Casa Amendoeira's hall) as a realistic 3D world, in `film/src/festa/`, rendered by the `LookTest` composition (7.5 s: the red line draws the hall and the wipe turns it real, shot 4's move; the room alive at a guest's eye height by the bar, rising to the high three-quarter view, shot 5's move; the beams swing onto the cake and the sparklers light, shot 20's move). `npm run render:look` writes `film/out/look-test.mp4`. **Status: waiting for Antonio's review** against real photos of a festa de 15.
+
+### Assets and licences
+
+All from Poly Haven (polyhaven.com), licence **CC0** (public domain: free, no credit needed). Fetched by `npm run assets` into `film/public/polyhaven/` (git-ignored, 22 MB); the list is `film/src/festa/assets.json`. Each texture is used with its colour, normal and roughness maps, tiled at its real size, and tinted to the Hero world's palette where needed (the tint keeps the texture's own light and dark).
+
+| Use | Poly Haven asset | Resolution | Tint |
+|---|---|---|---|
+| The hall's carpet (and the stage's, near black) | `velour_velvet` (texture) | 1k | plum `--hw-carpet` |
+| The dance floor | `herringbone_parquet` (texture) | 2k | none (lacquered) |
+| The bar, the skirting | `dark_wood` (texture) | 1k | none (lacquered) |
+| Walls, cornice, the cake's fondant, the bar's stone top | `white_stucco` (texture) | 1k | warm stone, fondant pink and white |
+| Tablecloths, cushions | `rough_linen` (texture) | 1k | white, blush |
+| Drapes | `crepe_satin` (texture) | 1k | blush `--hw-blush` |
+| Chairs and vases (brass), truss and stools (steel), speakers and lights (black) | `metal_plate` (texture) | 1k | gold `--hw-gold`, steel, black |
+| The room's light (reflections and soft fill) | `warm_restaurant_night` (HDRI) | 1k | |
+
+The figures, the furniture, the lights, the sparklers, the LED wall and the wireframe are our own code (no third-party models).
+
+### What changed from the plan (Tools)
+
+- **Figures:** coded, not downloaded. A ten-part mannequin (capsules, matte, faceless) posed by code (`rig.ts`) and moved by `crowd.ts`: walking in through the gates, chatting in groups, a bar queue that steps up while the served guest walks back, dancing on the track's beat (three styles), everyone turning to the cake. 250 guests and two bartenders as instanced meshes (one per body part), so the crowd costs almost nothing to render. CC0 rigged characters were not needed, and nothing has to be credited.
+- **Post effects:** the `postprocessing` library directly (MIT), not `@react-three/postprocessing`. **Motion blur** is our own: each frame is rendered at five moments across a 180° shutter and averaged (Remotion's `CameraMotionBlur` would copy the whole 3D canvas five times).
+- **GPU:** Remotion's default leaves headless Chrome drawing in software on this laptop (about 29 s a frame); `--gl=angle` uses the GPU (Intel Arc). The render script sets it, with two tabs and a 3-minute timeout.
+- **Real heights:** the Hero world's walls are 3.4 m (a diorama); the film's hall keeps its plan (it reads `FESTA` from `src/site/heroWorld/scene.ts`) and stands 6.2 m tall. The bar has room behind its counter for the bartenders.
+
+### Render time
+
+About **0.6 s a frame** on Antonio's laptop: 225 frames in 136 to 213 s (two tabs, GPU, after the first bundle). The whole 76.7 s film at that rate would take about 25 minutes.
+
+### Look recipe (proposed; final once Antonio approves)
+
+Every realistic world starts from these settings (`LOOK` in `film/src/festa/World.tsx`, lights in `Lights.tsx`):
+
+- **Camera:** motion blur 5 samples, 180° shutter; depth of field focused on the shot's target, sharp over 60% of the distance to it, blur shrinking with distance (shallow at a guest's eye height, deep in wide views); 33 to 40° lenses.
+- **Tone:** exposure 1, AgX tone mapping, bloom 0.9 on what is brighter than 1.1 (light sources only: bulbs, lenses, LED, sparks), vignette 0.45, grain 0.022 (frame-seeded, stronger in the shadows).
+- **Light at night:** the HDRI fill low (0.1); a dim warm key from high above (soft shadows); the practicals carry the picture: string-light bulbs (glowing, with a warm point light for every other string), coloured uplights washing the walls, moving heads (narrow beams, about 10°, through haze: fog density 0.005). Surfaces are mid-toned (walls a warm stone, not white), so the coloured light shows.
+- **Materials:** real textures at real size on every surface that has one in life; the Hero world's palette as tints.
+- **People:** matte clay figures, mostly stone white, some in muted crowd colours; nobody stands still for a whole shot.
+- **The reveal:** the red line draws the world part by part in mist (its newest stretch Bash red, a pen point at its tip) on a faint grid; a wipe from the back corner to the front (a red floor line, a faint red veil) turns it real in one bar.

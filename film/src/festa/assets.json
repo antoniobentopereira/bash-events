@@ -1,0 +1,14 @@
+{
+  "textures": {
+    "carpet": { "id": "velour_velvet", "res": "1k", "metres": 1.2 },
+    "parquet": { "id": "herringbone_parquet", "res": "2k", "metres": 3.4 },
+    "walnut": { "id": "dark_wood", "res": "1k", "metres": 1.5 },
+    "plaster": { "id": "white_stucco", "res": "1k", "metres": 2.5 },
+    "linen": { "id": "rough_linen", "res": "1k", "metres": 0.6 },
+    "velvet": { "id": "crepe_satin", "res": "1k", "metres": 1.0 },
+    "metal": { "id": "metal_plate", "res": "1k", "metres": 1.0 }
+  },
+  "hdris": {
+    "room": { "id": "warm_restaurant_night", "res": "1k" }
+  }
+}

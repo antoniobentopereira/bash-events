@@ -8,20 +8,27 @@
     "still": "remotion still Opening",
     "sfx": "node scripts/make-sfx.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/beats.test.ts"
+    "test": "node --test --experimental-strip-types src/beats.test.ts src/festa/*.test.ts",
+    "render:look": "remotion render LookTest out/look-test.mp4 --gl=angle --concurrency=2 --timeout=180000",
+    "assets": "node scripts/fetch-assets.mjs"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "^4.0.549",
     "@remotion/fonts": "^4.0.549",
     "@remotion/media": "^4.0.549",
     "@remotion/paths": "^4.0.549",
+    "@remotion/three": "^4.0.549",
+    "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "remotion": "^4.0.549"
+    "remotion": "^4.0.549",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
     "typescript": "^5.9.3"
   }
 }

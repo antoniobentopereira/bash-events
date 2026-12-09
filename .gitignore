@@ -14,3 +14,4 @@ film/.agents/
 film/.claude/
 # Kept local: the stand-in voice (never released)
 film/public/voice/scratch/
+film/public/polyhaven/
