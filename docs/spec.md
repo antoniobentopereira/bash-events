@@ -344,7 +344,7 @@ Release 4c (added in the 4c grill)
 247. As an evaluator, I want a "Take the tour" button beside "Open Bash" in the Home hero, the closing band and the footer, which signs in as Ana and starts the Tour, so that I reach the guided path in one click.
 248. As an evaluator, I want sections to ease in gently as I scroll, and to appear instantly under reduced motion, so that the Site feels alive without getting in my way.
 249. As an evaluator, I want the Home hero, then an arched paper card that states the problem in one line and gives three beats (AI plans, Bash makes it real, a person answers for it), so that I get the thesis in seconds.
-250. As an evaluator, I want a film band on Home with Bash's 90 second brand film (play on demand, poster first), so that I can watch the company's story; until the file exists, a styled "film coming soon" poster, never a broken player.
+250. *(Revised by 337: the film is now a 75 s launch film.)* As an evaluator, I want a film band on Home with Bash's 90 second brand film (play on demand, poster first), so that I can watch the company's story; until the file exists, a styled "film coming soon" poster, never a broken player.
 251. As an evaluator, I want "AI plans. Bash makes it real." in huge type on its own night blue band, with "And a person answers for it." below, so that the brand line sticks.
 252. As an evaluator, I want Home bands on the agent drafting the event, the 3D Studio, money that waits for the work and the person who answers for it, each with one product visual, so that I see the four things Bash does differently.
 253. As an evaluator, I want the Home 3D Studio band to look like a state-of-the-art professional tool (a photoreal render of a venue ready for a party, with measurements, a circuit's amps, sound coverage, crowd flow and a layers panel over it), so that "see it before you pay" is believable.
@@ -448,6 +448,42 @@ Release 4c (added in the 4c grill)
 334. As Antonio, I want the link to show a title, a one-line description and an image when pasted into WhatsApp, LinkedIn or a form, so that it looks professional when shared.
 335. As Antonio, I want a connection note for the mysite session, so that my personal site and the Demo stay in step after this project ends.
 336. As Antonio, I want each piece of stage 8 released as soon as it is done, so that evaluators who open the link any day see the latest work.
+
+### Film 2.0 (added in the stage 10 grill)
+
+*The film on the Site*
+
+337. As an evaluator, I want the film band on Home to play a new 75 second launch film, so that I see Bash presented with the energy of a real product launch. (Revises 250's 90 second brand film.)
+338. As an evaluator, I want the film to look like the Site I just scrolled (night blue, the blueprint turning into the diorama, the cursors, the Platform's own screens, the neon wordmark), so that the film and the product read as one brand.
+339. As an evaluator, I want the film to show the product at speed (many screens, transitions and visuals), so that it feels like a launch, not a tutorial.
+340. As an evaluator, I want the film to open on Ana's party problem and close on Ana's party complete, so that a story frames the showcase.
+341. As an evaluator, I want the middle of the film to show Bash's capabilities across every size of event (a festa de 15, a wedding, a tennis open, a convention), so that I understand Bash works at any scale.
+342. As an evaluator, I want to see Agents bring a brief to Bash and agents arrive at scale, so that I get the agent-first thesis in seconds.
+343. As an evaluator, I want to see the swarm plan and build an event, and the 3D Studio show it before it exists, so that I see what Bash's planning does.
+344. As an evaluator, I want to see verified venues and suppliers, standard contracts and money waiting in the Wallet until the work is done, so that I see why both sides trust Bash.
+345. As an evaluator, I want to see a Guardian catch a problem and hold the event together, so that I remember that every event has a person who answers for it.
+346. As an evaluator, I want people shown as dots, as in the Hero world, so that the film keeps the Site's rule and never shows uncanny faces.
+347. As an evaluator, I want every shot to move and hand over to the next without a hard break, so that the film feels crafted and continuous.
+348. As an evaluator, I want the cuts to land on the music, with the biggest reveals on its drops, so that the film has rhythm.
+349. As an evaluator, I want a voice-over that carries the story in the quieter parts of the music, so that I follow it without reading every line.
+350. As an evaluator, I want on-screen type that is short and held long enough to read, so that the film also works with the sound off.
+351. As an evaluator, I want sound effects that match what moves (ticks, clicks, whooshes, the Guardian's ring, sparklers), so that the motion feels physical.
+352. As an evaluator who is deaf or hard of hearing, I want English captions of the voice-over, so that I get the whole story.
+353. As an evaluator, I want short real event moments where a coded scene becomes real, if they can be made for free, so that the 2035 world feels tangible.
+354. As an evaluator, I want the film to load only when I press play, behind a poster taken from the new film, so that Home stays fast.
+355. As an evaluator, I want the film band's title to state the film's real length, so that nothing on the Site is out of date.
+
+*Making it*
+
+356. As Antonio, I want the film to use my own music track, so that it sounds the way I want (jazz-house with prominent bass riffs).
+357. As Antonio, I want a creative research step before any storyboard, looking at today's best launch films, so that the film's direction is deliberate and current.
+358. As Antonio, I want three treatments to choose from, so that I pick the direction.
+359. As Antonio, I want to approve a storyboard (one key frame per shot) and the voice-over script before the film is built, so that nothing is built on the wrong idea.
+360. As Antonio, I want to pick the voice from a short audition, so that the voice fits Bash.
+361. As Antonio, I want the film made with free tools only, never spending credits or paying for a service, so that it costs me nothing.
+362. As Antonio, I want the reference frames grabbed during research kept out of the public repo and deleted after I choose, so that other companies' work is not published.
+363. As Antonio, I want the film's project kept apart from the Site's code, so that the Site's build and tests are untouched by it.
+364. As Antonio, I want the new film released like every other release (synced into mysite, committed from mysite), so that the process does not change.
 
 ### Hosting and quality
 
@@ -635,6 +671,21 @@ The binding record of the grill is "Stage 8 decisions" in `docs/status.md`.
 - **Founding memo: PDF.** "Download PDF" downloads a real static PDF that ships with the build. It is made by a local script that prints the built memo page with headless Chrome using a print layout (the cover, still, as page 1; no nav; page breaks before major sections; visuals kept). It runs as part of the release, so the PDF always matches the page. No server, no paid service.
 - **Finish.** One ticket: technical audit (accessibility to WCAG 2.2 AA, first-load weight, console errors, the build under a `/bash/` subpath); a light mobile check at 390 and 768 px (the Site fully, elsewhere blockers only); a sweep of every finding deferred from earlier critiques (fix the cheap ones, close the rest as won't fix in writing); the share preview in `index.html` (title, description, an image from the Site hero, with absolute URLs to `antoniobento.me/bash/` in its preview tags, since link previews need them, while every asset path stays relative); the connection note for the mysite session (short: the T portal already links into `bash/`); the final release.
 
+### Film 2.0 (stage 10)
+
+The binding record of the grill is `docs/film-2.md` (decisions, the track's analysis, tools, craft rules); this section is the summary.
+
+- **Format.** 75 s, 1280x720, 30 fps, one MP4 under 25 MiB (Cloudflare's per-file limit), plus English captions of the voice-over (WebVTT) made from the final voice timings.
+- **Made with Remotion,** as its own project in the repo with its own package, outside the Site's build and tests. Remotion's licence is free for an individual. Every shot is a React composition animated frame by frame; no still images with pans.
+- **Look.** The Site's design system: its tokens, fonts and the Hero world's colours are reused, not redrawn. Coded scenes in the Hero 2.0 diorama language, the cursors' roles and colours (Agents, the Bash swarm, the Guardian's cursor, tick and ring), coded Platform UI and the real neon wordmark. People are dots in every coded frame.
+- **Story.** "Every size, one place": Ana's party problem opens it, the capabilities play at speed across the festa de 15, the wedding, the tennis open and the convention, and Ana's party complete closes it. High energy: a product launch, not an explainer.
+- **Music and timing.** Antonio's own track (76.7 s, 123 BPM, 8-bar phrases of 15.6 s; phrase changes at 14.8, 30.4, 46.0 and 61.6 s; drops at 30.4 and 61.6 s). Cuts land on its beat grid, the biggest reveals on the drops.
+- **Voice and sound.** A voice-over of about 110 to 130 words from ElevenLabs on Antonio's free account, credited ("Voice: ElevenLabs") on the film band or at the film's end; Antonio generates the takes himself, so no API key enters the repo. Sound effects are made in code. The music ducks under the voice.
+- **Real clips (optional).** A few short payoffs where a coded scene becomes real, generated on Higgsfield only while free generation is available; never a paid credit. Crowds only, wide or from behind; matched to the coded scene through start (and end) frames rendered from it. If no free generation is available, the film is all motion graphics.
+- **Order and checkpoints.** Creative research and three treatments (Antonio picks) → storyboard and voice-over script (Antonio approves) → project setup, sound kit and voice audition (Antonio picks a voice) → real clips, if free → build → final cut, then release 11. Tickets are numbered from 75.
+- **On the Site.** The new film and its captions replace the old ones in the film band; the poster is a frame from the new film; the band's title states the new length. The player keeps loading the film only on play, with captions on. *Revises the stage 6 film band (90 s brand film).*
+- **Research hygiene.** Frames grabbed from other companies' films stay out of git and are deleted once Antonio has chosen a treatment; only links and notes are kept.
+
 ## Testing Decisions
 
 - **One seam: the event state module.** Tests drive it only through its public actions and assert on what it exposes (Feature status, Payment status, choices, today's date, event ready). They never inspect its internals, so the implementation can change freely.
@@ -650,6 +701,7 @@ The binding record of the grill is "Stage 8 decisions" in `docs/status.md`.
 - **Stage 6 adds no seam and almost no tests (Antonio: speed first).** Site pages are content, checked by looking. If a page computes a number (for example the Pricing worked example), that calculation is a small pure function tested directly; otherwise no new tests. Existing tests must keep passing; code review stays light.
 - **Stage 7 adds no seam and no tests (Antonio: time first).** The Hero world is motion and drawing, with no event state and no number logic; it is checked by eye in headless Chrome at desktop and phone sizes, including reduced motion and the off-screen pause. If a pure helper with real logic appears (for example the isometric projection or the cycle's beat timings), a small direct test is allowed but not required. The existing tests must keep passing.
 - **Stage 8 adds no seam and no tests (Antonio: time first).** Hero 2.0, the Founding memo and its PDF are drawing and content, checked by eye in headless Chrome at desktop and phone sizes (including reduced motion, the pause button and the PDF's pages) and by the Impeccable critique. A small direct test is allowed only if a pure helper with real logic appears (for example the rally's ball path or the beat timings). The existing tests must keep passing.
+- **Stage 10 adds no seam and no tests (agreed with Antonio).** The film is motion and sound, checked by eye: a middle frame of every shot, then the full render, then the film band on the built Site. The film's project sits outside the Site's tests and build; the Site's existing tests must keep passing after the film band changes. A small direct test is allowed, not required, for a beat-grid helper (a bar and beat to a frame number).
 - **Prior art.** The event state tests and the Tour script tests already in the repo (Vitest, ADR 0001) are the pattern for every new test.
 
 ## Out of Scope
@@ -663,13 +715,14 @@ The binding record of the grill is "Stage 8 decisions" in `docs/status.md`.
 - In stage 5: the Infrastructure layer (power, exits, feasibility checks; only a disabled toggle), walk mode, dragging or editing the layout, sunset, comments from venues and suppliers, people with faces or motion, realistic textures or downloaded 3D models, Venue twins for venues that do not fit Ana's event, a live 3D canvas in the Studio preview card.
 - In stage 7: scroll-driven animation, Lenis or ScrollTrigger anywhere on the Site; characters or figures in the Hero world; more than four scenes; interaction with the world (hover, click, drag); sound; reading the event state; changes to the hero copy or to other Site pages.
 - In stage 8: new Platform features or screens; characters or figures in the Hero world (people stay dots); image textures or AI-made images in the Hero world; interaction with the world beyond pause / play; a fifth scene; partner logos; claims that the Platform does things it does not show beyond the memo's 2035 vision; changes to the brand film; a full mobile redesign of the Platform, Tour or 3D Studio; the stage 9 submission itself (the list of AI tools, the process video).
+- In stage 10: changes to the Platform, the Tour or other Site pages; faces or recurring characters in the film; any paid service or credit; a film longer than 75 s or above 720p; real company logos or footage from other companies' films in the film.
 - Tours for other personas (Lucas, Fernanda) and other events.
 - Any backend, real payments, real authentication, real Agents or a real API.
 - Ticketing beyond a "not used for this event" state.
 
 ## Further Notes
 
-- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world; added in stage 4: Action point, Event phase, Next step, Marketplace (replaces Feature marketplace), Package, Mandate, Bash plan, Supplier commission, and the Included Payment status; added in stage 5: 3D Studio, Venue twin; added in stage 8: Founding memo.
+- Vocabulary follows `GLOSSARY.md`: Demo, Site, Platform, Tour, Choice point, Workspace home, Agent's draft, Event overview, Studio preview, Guardian, Event feature, Feature status, Standard contract, Payment status, Sinal, Wallet, Payment rule, Payment mode, Ops centre, Agent, Hero world; added in stage 4: Action point, Event phase, Next step, Marketplace (replaces Feature marketplace), Package, Mandate, Bash plan, Supplier commission, and the Included Payment status; added in stage 5: 3D Studio, Venue twin; added in stage 8: Founding memo. Stage 10 adds no term.
 - **Stage 2 (tracer bullet) builds a rough version of all of this.** Plain HTML with minimal CSS; placeholder data in one data file, separate from the rules ("Venue A / B / C", "Sound: Large / Small", round prices near R$130k, no photos); the screens the Tour visits that are not designed yet are bare pages printing the event state; the intro clip is a text pop-up with Replay; the time jump is a plain "6 weeks later" message; the party night (run sheet, check-in count, live alert) and the ratings are static text; Play advances every 6 seconds. The event state rules are complete and tested from stage 2. The Site is a stub Home with its navigation bar ("coming soon" pages), "Open Bash" and the link back.
 - The founding document and `docs/bash-summary.md` were updated to match the sinal model (no timed refundable holds). Their brand sections (cobalt, coral, teal, Archivo, Inter) are replaced by the stage 3 brand at the end of stage 3.
 - **Design references.**

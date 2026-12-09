@@ -3,3 +3,7 @@ dist/
 *.tsbuildinfo
 .env.local
 .scratch/photo-candidates/
+.scratch/film/bash-film.mp4
+.scratch/film/keyframes/
+.scratch/studio-renders/*.png
+.scratch/film-v2/references/
