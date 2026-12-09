@@ -8,12 +8,13 @@
     "still": "remotion still Opening",
     "sfx": "node scripts/make-sfx.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/beats.test.ts src/festa/*.test.ts src/tennis/*.test.ts",
+    "test": "node --test --experimental-strip-types src/beats.test.ts src/festa/*.test.ts src/tennis/*.test.ts src/convention/*.test.ts",
     "render:look": "remotion render LookTest out/look-test.mp4 --gl=angle --concurrency=2 --timeout=180000",
     "assets": "node scripts/fetch-assets.mjs",
     "render:tennis": "remotion render TennisTest out/tennis-test.mp4 --gl=angle --concurrency=2 --timeout=180000",
     "stills:c1": "remotion still C1Start public/clips/frames/input_start_C1.png --gl=angle --scale=1.5 && remotion still C1End public/clips/frames/input_end_C1.png --gl=angle --scale=1.5",
-    "stills:c5": "remotion still C5Start public/clips/frames/input_start_C5.png --gl=angle --scale=1.5 --timeout=180000 && remotion still C5End public/clips/frames/input_end_C5.png --gl=angle --scale=1.5 --timeout=180000"
+    "stills:c5": "remotion still C5Start public/clips/frames/input_start_C5.png --gl=angle --scale=1.5 --timeout=180000 && remotion still C5End public/clips/frames/input_end_C5.png --gl=angle --scale=1.5 --timeout=180000",
+    "stills:c3": "remotion still C3Start public/clips/frames/input_start_C3.png --gl=angle --scale=1.5 --timeout=180000 && remotion still C3End public/clips/frames/input_end_C3.png --gl=angle --scale=1.5 --timeout=180000"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

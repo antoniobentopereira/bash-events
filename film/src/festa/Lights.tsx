@@ -40,7 +40,7 @@ const BEAM_COLOURS = { pink: HUE.pink, yellow: HUE.yellow, blue: HUE.worldBlue }
 const heads = LIGHTS.heads.map((h) => ({ pos: at(h.x, h.y, h.z), colour: BEAM_COLOURS[h.colour] }));
 
 /** A beam in haze: a cone, brightest along its core and near the lamp, added to what is behind it. */
-function beamMaterial(colour: string) {
+export function beamMaterial(colour: string) {
   return new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color(colour) }, strength: { value: 0.55 } },
     vertexShader: `
