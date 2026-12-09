@@ -73,3 +73,23 @@ export function shot20(u: number): CameraKey {
     fov: 36 - 3 * u,
   };
 }
+
+/**
+ * Clip C5, "the dance floor" (the real clip's spare for shots 19 and 20): high in the hall's front corner, across
+ * the dance floor toward the DJ stage and the two walls, the truss and its beams over the dancers; across the
+ * clip the camera drifts sideways a little along the hall's edge, so the video model has only a small move to fill.
+ */
+export function c5(u: number): CameraKey {
+  const e = easeInOut(u);
+  return {
+    position: path(e, [
+      [0, [25.4, 5.6, 20.6]],
+      [1, [26.1, 5.5, 19.9]],
+    ]),
+    target: path(e, [
+      [0, [15.4, 0.6, 10.9]],
+      [1, [15.8, 0.6, 10.5]],
+    ]),
+    fov: 42 - 1.5 * e,
+  };
+}
