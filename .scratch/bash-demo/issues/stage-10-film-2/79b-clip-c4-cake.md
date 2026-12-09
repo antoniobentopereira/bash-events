@@ -31,18 +31,47 @@
 
 **For `docs/status.md` (main session to copy):** "79b done: C4 (the cake) made free on Seedance 2.5 from the festa look test's shot-20 still (frame 162), Antonio approved take 2: `film/public/clips/c4-cake.mp4` (4 s; mannequins kept, photographic light, sparklers, smoke, confetti); it starts exactly on the render and cuts back out; use about 1.5 to 3.5 s for shot 20. Made before 78's look approval because the free allowance ends 2026-12-09 11:37 UTC; 80b to 82b will have no free route after that unless it is renewed."
 
-## Handover for the main session (2026-12-09, from 79b): the clip lesson
+## Handoff to the main session (2026-12-09, from 79b)
 
-**Lesson.** Seedance (the only free model) keeps whatever figures and room an input image shows, whether the image is the start frame, the end frame or a reference: every C4 take made from the festa's still kept the mannequins, even when the prompt asked for real people. Real people and real rooms come only from **text-only** clips, which then do not match our worlds. So the storyboard's premise for the clips ("each starts from the coded scene's own frame ... the push into the clip and back out lands both ways") cannot work with Higgsfield's free models.
+Written by the side session for the main session (78 / 79a and whoever runs 80a to 85). The side session could only edit this ticket, C4's row in "Clips made" and `film/public/clips/`; everything below that touches other files is for the main session to apply.
 
-**Where it should go (only the main session may edit these):**
-- `docs/film-2.md`, "Real-clip payoffs": replace the start/end-frame premise with the reversed one below; drop "Kling, start and end frames".
-- Tickets 80b, 81b, 82b: generate text-only, no stills, and hand the clip's first and last frames to the matching world ticket.
-- Tickets 79a (tennis, being built now), 80a, 81a: build the shot around the clip, matching the clip's first and last frames (camera height and angle, where the subject sits in the frame, light colour and direction). The worlds keep their own layouts (read from the Hero world's data, as the festa does); only the camera and light follow the clip.
-- `docs/status.md`: the lesson in one line.
+### What was decided (Antonio, 2026-12-09)
 
-**The reversed workflow (Antonio's idea):** clip first, world second. Generate the clip from text; take its first and last frames; frame the coded world's shot on them, so the film moves world → clip → world as a match cut on composition, hidden by a motivated flash or move (the ball crossing the net, a beam sweeping the lens, the sparklers firing). It cannot be pixel-exact (a real room against a coded one), but on a 2 s insert a composition match plus a flash reads as one move.
+1. **C4 is take 2:** `film/public/clips/c4-cake.mp4`, made from the festa look test's shot-20 still (frame 162). Mannequins kept, photographic light (fountain sparklers, smoke, confetti); it starts exactly on the render and cuts back out; use about 1.5 to 3.5 s for shot 20.
+2. **The clip premise changes.** Seedance (the only free model) keeps whatever figures and room an input image shows, in any slot (start frame, end frame or reference): every C4 take made from our still kept the mannequins. Real people come only from **text-only** clips, which do not match our worlds. So the storyboard's "each clip starts from the coded scene's own frame" cannot work.
+3. **Reverse it (Antonio's idea): clip first, world second.** Each clip is made from text; its first and last frames are the targets the world's shot is framed on (camera height and angle, where the subject sits in the frame, light colour and direction). World → clip → world becomes a match cut on composition, hidden by a motivated flash or move (the ball over the net, a beam across the lens, the sparklers firing). The worlds keep their own layouts (from the Hero world's data); only camera and light follow the clip.
+4. **Clips while free.** The Ultra allowance ends 2026-12-09 at 11:37 UTC; after that each clip costs credits (Kling 3 a clip, 0.4 in the account), which only Antonio can choose. Antonio first asked this session to make C2, C3, a new C4 and C5 from text, then stopped the queue after C2 (he has another idea and moved the work to the main session). Made: C1 (saved) and C2. Not made: the new C4 and C5. C3 was already running and could not be cancelled; it is not downloaded.
+5. Text-only clips show a few small, one-off faces at the edges; the rule stays "no recurring faces", and the edit uses the part where the crowd is mostly backs.
 
-**What text-only clips bring:** a few small, one-off faces at the edges (the ticket rule is "no recurring faces"; use the part where the crowd is mostly backs); a room that is not ours, so the clip reads as "and this is it for real".
+### What was made (all free, 0 credits; Seedance 2.5, 720p, 4 s, 24 fps, no audio)
 
-**The deadline:** the free allowance ends 2026-12-09 at 11:37 UTC. After that, every clip costs credits (Kling 3 credits a clip; the account has 0.4), so any clip the film wants has to be made before then, or never without Antonio choosing to pay.
+| Clip | File | Job | How | Status |
+|---|---|---|---|---|
+| C1 tennis (shot 10) | `c1-tennis.mp4` | be037034-a3b5-445b-9b5f-905870b2ce96 | text only (77b's test, the storyboard prompt) | saved; Antonio liked it ("the grandstand shot was great") |
+| C2 wedding (shot 12) | `c2-wedding.mp4` | 44061181-f15b-483b-8fa7-88217fc86560 | text only | saved; not yet reviewed by Antonio. Golden hour, palms, string lights, blush aisle with roses, flower arch, the couple walking away; every guest from behind |
+| C3 convention (shot 18) | not saved | 7c6c9a68-8393-4c6b-9b9f-54e5b1945a3c | text only | was rendering when Antonio stopped the queue; will be in the Higgsfield library, not downloaded |
+| C4 cake (shot 20) | `c4-cake.mp4` | be96c09b-564c-41f9-8119-8fed6e28ad0d | start frame = festa still | **approved C4** |
+| C4 spares | `c4-cake-ref.mp4`, `c4-cake-text.mp4` | 4436ac7f-9fed-45cd-9d73-f04d4db4b0ce, 08d7c832-db3a-4516-a7fe-ccd9604af316 | still as reference; text only | kept, not used (Antonio did not like the text one) |
+| C4 text, new try | none | none | text only, prompt from the festa's own decor | not made (queue stopped) |
+| C5 dance floor (spare, shot 19/20) | none | none | text only | not made (queue stopped) |
+
+Prompts: the C4 takes are in C4's row of "Clips made". The others:
+
+- C1: "Wide shot from behind the top row of a small grandstand at a clay-court tennis tournament, afternoon sun, crowd seen from behind following a rally, the ball crossing the net, slow push forward, documentary, no faces visible" (the storyboard's prompt, as 77b sent it).
+- C2: "Wide shot from behind the last row of seated guests at an outdoor garden wedding in Rio de Janeiro at golden hour. A couple walks away from the camera down a blush-pink aisle lined with flowers toward a flower arch at the far end; the seated guests, seen only from behind, turn their heads to watch. Warm low sun through tropical trees, string lights overhead, petals drifting in the air. Gentle slow push forward along the aisle. Real live-action film footage, photorealistic, shallow depth of field, film grain. No faces visible."
+- C3: "High wide shot from above and behind the audience at a huge pop culture convention in a vast exhibition hall: thousands of people seen from behind, packed in front of a main stage with a giant glowing LED screen, tall speaker stacks on either side, coloured moving-head stage lights sweeping beams across the crowd through haze; beyond the audience, rows of exhibitor booths and streams of people walking between halls. Slow drift forward over the crowd. Real live-action film footage, photorealistic event cinematography, film grain. No faces visible."
+
+**Antonio has another idea for the clips and is moving this work to the main session; the changes below are this session's proposal, to be weighed against that idea, not a settled plan.**
+
+### What the main session should change
+
+- **`docs/film-2.md`, "Real-clip payoffs":** replace the premise paragraph with decisions 2 to 5 above; drop "Kling, start and end frames, General preset"; the table's "Start frame / End frame" columns become "Frame the world on" (the clip's first and last frames). Fill C1 to C3 and C5 rows in "Clips made" from the table above.
+- **Ticket 79a (tennis, in progress):** frame shot 10's camera on `c1-tennis.mp4`'s first and last frames (behind the top row of the grandstand, looking down the court).
+- **Tickets 80a (wedding) and 81a (convention):** the same, on `c2-wedding.mp4` (shot 12) and `c3-convention.mp4` (shot 18).
+- **Shot 20 (festa, ticket 84 or wherever it is built):** C4 starts on frame 162 of the look test, so shot 20's camera must reach exactly that framing at the cut.
+- **Tickets 80b, 81b, 82b:** C1 and C2 exist from text; once Antonio approves them, 80b and 81b can close as "already made in 79b". 82b (C3) depends on fetching job 7c6c9a68 or the new idea.
+- **`docs/status.md`:** the summary below.
+
+### For `docs/status.md`
+
+"79b done: C4 (the cake) = take 2, `film/public/clips/c4-cake.mp4`, made free from the festa look test's shot-20 still; mannequins kept, photographic light. Lesson: Seedance keeps whatever an input image shows, so real people need text-only clips, which do not match our worlds. Decision (Antonio): clip first, world second; each world's shot is framed on its clip's first and last frames, joined by a match cut and a flash. Text-only clips saved: C1 tennis and C2 wedding (`film/public/clips/`); C3 convention rendered in Higgsfield but not downloaded; queue stopped by Antonio, who has another idea for the clips (main session). The free allowance ends 2026-12-09 11:37 UTC. Handoff at the end of ticket 79b."
