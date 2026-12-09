@@ -6,7 +6,7 @@
 
 **What to build:** Clip C5 (spare for shots 19 and 20) made on Higgsfield from Antonio's photoreal start and end frames (from 79e): Seedance 2.5, start and end frames, 720p, 4 s, no audio. A spare: the edit uses it only if C4 needs cover.
 
-**The clip pipeline (Antonio, 2026-12-09), one clip at a time:** (1) a frames ticket renders the clip's start and end frames from the coded world; (2) Antonio makes both photoreal with Nano Banana (Google AI Pro) and saves them as `<clip>-start-real.png` and `<clip>-end-real.png` in `film/public/clips/frames/`; (3) the video ticket makes the clip on Higgsfield from those two frames. Seedance kept our mannequins whenever it was given a mannequin frame (79b), so the realism comes from the Nano Banana step, not the video model.
+**The clip pipeline (Antonio, 2026-12-09), one clip at a time:** (1) a frames ticket renders the clip's start and end frames from the coded world; (2) Antonio makes both photoreal with Nano Banana (Google AI Pro) and saves them as `real_start_XX.png` and `real_end_XX.png` (XX: the clip code) in `film/public/clips/frames/`; (3) the video ticket makes the clip on Higgsfield from those two frames. Seedance kept our mannequins whenever it was given a mannequin frame (79b), so the realism comes from the Nano Banana step, not the video model.
 
 **Credits:** Higgsfield's free allowance (Seedance 2.5, 720p) ends **2026-12-09 at 11:37 UTC**. Before then: free only, checked before every job. After it: no job without Antonio's explicit yes to the cost.
 
@@ -16,7 +16,7 @@
 
 - **Video prompt (from the storyboard, adjusted to the frames):** "High corner wide shot of a packed dance floor at a night party, coloured moving lights sweeping over the crowd, people dancing seen from above and behind, slow drift, no faces visible"
 
-- [ ] `film/public/clips/frames/c5-start-real.png` and `c5-end-real.png` there; uploaded as the start and end frames
+- [ ] `film/public/clips/frames/real_start_C5.png` and `real_end_C5.png` there; uploaded as the start and end frames
 - [ ] Free checked before the job (quote 0 credits); nothing spent without Antonio's yes
 - [ ] The clip made: crowds only, wide or from behind, no recurring faces; Antonio approves (one retry at most)
 - [ ] Saved as `film/public/clips/c5-floor.mp4` (earlier takes kept beside it), with its job id, prompt and frames recorded in "Clips made" in `docs/film-2.md`

@@ -21,7 +21,7 @@
 
 ## Comment (2026-12-09, build session)
 
-**Built.** The tennis open in `film/src/tennis/` (full record: "The tennis open" in `docs/film-2.md`). `cd film`, then `npm run render:tennis` (writes `out/tennis-test.mp4`, 11.7 s: shot 7's reveal, shot 10 held behind the top row then pulling away, shot 13 at dusk with Marina's cursor and ring) and `npm run stills:c1` (writes `out/c1/c1-start.png` and `c1-end.png`, 1920x1080).
+**Built.** The tennis open in `film/src/tennis/` (full record: "The tennis open" in `docs/film-2.md`). `cd film`, then `npm run render:tennis` (writes `out/tennis-test.mp4`, 11.7 s: shot 7's reveal, shot 10 held behind the top row then pulling away, shot 13 at dusk with Marina's cursor and ring) and `npm run stills:c1` (writes `public/clips/frames/input_start_C1.png` and `input_end_C1.png`, 1920x1080).
 
 - **C1 first, as asked:** the start frame (shot 10's framing behind the back stand's top row, the rally on) and an end frame (the same framing pushed in a little, the stands mid-applause) were first rendered at 08:13 UTC and re-rendered at 08:41 UTC after the photo check and the review fixes, ahead of the free allowance's end (11:37 UTC): use the 08:41 files. Making the clip is 80b's.
 - **Reuse:** the festa's World, materials loader, rig and crowd code are imported, not copied. Small additions there: the rig takes an optional seated pose, head turn and arms-forward reach (the festa leaves them out, so it is unchanged); the asset loader keeps every HDRI by name; the reveal became `Reveal` (parts, area and wipe range as props), the festa's `Wireframe` a wrapper with its old values.
