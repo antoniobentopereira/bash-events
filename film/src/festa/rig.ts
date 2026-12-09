@@ -57,10 +57,10 @@ export function bodyMatrices(p: Pose, height: number, floorY: number): Body {
   const pelvis = mul(root, tr(0, HIP - p.drop, 0));
   // The torso rolls with the sway and leans forward from the hips.
   const torso = mul(pelvis, rx(p.sway), rz(-p.lean));
-  const head = mul(torso, tr(0, NECK, 0), rz(p.lean * 0.5));
+  const head = mul(torso, tr(0, NECK, 0), ry(p.look ?? 0), rz(p.lean * 0.5));
 
   const arm = (side: 1 | -1, raise: number, swing: number, elbow: number) => {
-    const upper = mul(torso, tr(0, SHOULDER.y, SHOULDER.z * side), rx(-side * raise), rz(swing));
+    const upper = mul(torso, tr(0, SHOULDER.y, SHOULDER.z * side), rx(-side * raise), rz(swing + (p.reach ?? 0)));
     const fore = mul(upper, tr(0, -UPPER_ARM, 0), rz(elbow));
     return [upper, fore];
   };
@@ -71,7 +71,9 @@ export function bodyMatrices(p: Pose, height: number, floorY: number): Body {
   };
   const [ul, fl] = arm(1, p.armRaiseL, p.armSwing, p.elbowL);
   const [ur, fr] = arm(-1, p.armRaiseR, -p.armSwing, p.elbowR);
-  const [tl, sl] = leg(1, p.legSwing, p.kneeL);
-  const [tR, sR] = leg(-1, -p.legSwing, p.kneeR);
+  // Seated: both thighs swing forward to the horizontal (and the knees bend to put the shins down).
+  const sit = (p.sit ?? 0) * (Math.PI / 2);
+  const [tl, sl] = leg(1, p.legSwing + sit, p.kneeL);
+  const [tR, sR] = leg(-1, -p.legSwing + sit, p.kneeR);
   return { torso: [torso], head: [head], upperArm: [ul, ur], forearm: [fl, fr], thigh: [tl, tR], shin: [sl, sR] };
 }

@@ -18,10 +18,10 @@ import { useWorld } from "./World";
 /** The parts the line draws, a part a bar in the storyboard (shot 4). */
 export const PARTS = [["hall"], ["dance floor", "DJ stage"], ["round tables", "bar"], ["cake table", "light rig"]];
 
-type Seg = [THREE.Vector3Tuple, THREE.Vector3Tuple];
+export type Seg = [THREE.Vector3Tuple, THREE.Vector3Tuple];
 
 /** A shape's edges in three.js metres (a wall of the Hero world's diorama gets the hall's real height). */
-function edges(s: Shape, isHall: boolean): Seg[] {
+export function edges(s: Shape, isHall = false): Seg[] {
   const top = (z1: number) => (isHall && z1 > 3 ? HALL.height : z1);
   if (s.kind === "box") {
     const z0 = s.z0 ?? 0;
@@ -48,26 +48,39 @@ function edges(s: Shape, isHall: boolean): Seg[] {
   return out;
 }
 
+/** The festa's reveal: its parts, a part a bar, over the hall. */
 export function Wireframe({ timing }: { timing: RevealTiming }) {
   const festa = useFesta();
+  const parts = useMemo(() => PARTS.map((names) => names.flatMap((name) => piece(name).shapes.flatMap((s) => edges(s, name === "hall")))), []);
+  return <Reveal timing={timing} parts={parts} planes={festa} area={FESTA_AREA} />;
+}
+
+/** Where a world's reveal happens: the floor it covers (the wipe's front spans it), its height, the grid. */
+export type RevealArea = { x0: number; x1: number; y0: number; y1: number; height: number; floor: number; grid: { x: number; y: number; size: number }; from: number; to: number };
+const FESTA_AREA: RevealArea = { x0: HALL.x0, x1: HALL.x1, y0: HALL.y0, y1: HALL.y1, height: HALL.height, floor: 0.27, grid: { x: 16, y: 14, size: 60 }, from: WIPE_FROM, to: WIPE_TO };
+
+/**
+ * Any world's reveal: the red line draws `parts` (segments, in three.js metres) one after another, then the wipe
+ * crosses `area` and moves `planes` (the realistic world's and the wireframe's clipping planes).
+ */
+export function Reveal({ timing, parts, planes, area }: { timing: RevealTiming; parts: Seg[][]; planes: { real: THREE.Plane; wire: THREE.Plane }; area: RevealArea }) {
   const { size } = useThree();
   const pen = useRef<THREE.Mesh>(null);
   const front = useRef<THREE.Group>(null);
   const w = useMemo(() => {
-    const parts = PARTS.map((names) => names.flatMap((name) => piece(name).shapes.flatMap((s) => edges(s, name === "hall"))));
     const segs = parts.flat();
     const starts = parts.map((_, i) => parts.slice(0, i).reduce((n, p) => n + p.length, 0));
     const geo = new LineSegmentsGeometry();
     geo.setPositions(segs.flatMap(([a, b]) => [...a, ...b]));
-    const mat = clipTo(new LineMaterial({ linewidth: 1.6, vertexColors: true, transparent: true, depthWrite: false }), festa.wire) as LineMaterial;
+    const mat = clipTo(new LineMaterial({ linewidth: 1.6, vertexColors: true, transparent: true, depthWrite: false }), planes.wire) as LineMaterial;
     const line = new LineSegments2(geo, mat);
     line.frustumCulled = false;
-    const grid = new THREE.GridHelper(60, 60, HUE.mist, HUE.mist);
+    const grid = new THREE.GridHelper(area.grid.size, area.grid.size, HUE.mist, HUE.mist);
     const gm = grid.material as THREE.LineBasicMaterial;
     gm.transparent = true;
     gm.opacity = 0.1;
-    clipTo(gm, festa.wire);
-    grid.position.set(16, 0.004, 14);
+    clipTo(gm, planes.wire);
+    grid.position.set(area.grid.x, area.floor - 0.266, area.grid.y);
     return {
       parts,
       segs,
@@ -81,7 +94,7 @@ export function Wireframe({ timing }: { timing: RevealTiming }) {
       sheet: new THREE.MeshBasicMaterial({ color: new THREE.Color(HUE.red).multiplyScalar(0.5), transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
       floorLine: new THREE.MeshBasicMaterial({ color: new THREE.Color(HUE.red).multiplyScalar(5) }),
     };
-  }, [festa.wire]);
+  }, [planes.wire, parts, area]);
 
   useLayoutEffect(() => void w.mat.resolution.set(size.width, size.height), [w, size]);
 
@@ -103,12 +116,12 @@ export function Wireframe({ timing }: { timing: RevealTiming }) {
     pen.current!.visible = drawing;
     if (drawing) pen.current!.position.set(...w.segs[count - 1][1]);
 
-    const s = wipe(timing, t);
-    setWipe(festa, s);
-    const crossing = s > WIPE_FROM && s < WIPE_TO;
-    // The front spans only the hall: where the line X + Z = s crosses its floor.
-    const xa = Math.max(HALL.x0, s - HALL.y1);
-    const xb = Math.min(HALL.x1, s - HALL.y0);
+    const s = wipe(timing, t, area.from, area.to);
+    setWipe(planes, s);
+    const crossing = s > area.from && s < area.to;
+    // The front spans only the area: where the line X + Z = s crosses its floor.
+    const xa = Math.max(area.x0, s - area.y1);
+    const xb = Math.min(area.x1, s - area.y0);
     front.current!.visible = crossing && xb > xa;
     const xc = (xa + xb) / 2;
     front.current!.position.set(xc, 0, s - xc);
@@ -124,10 +137,10 @@ export function Wireframe({ timing }: { timing: RevealTiming }) {
       </mesh>
       {/* The wipe's front: a vertical plane through X + Z = s (normal along X + Z), and its line on the floor. */}
       <group ref={front} rotation={[0, Math.PI / 4, 0]}>
-        <mesh material={w.sheet} position={[0, HALL.height / 2 + 0.25, 0]}>
-          <planeGeometry args={[1, HALL.height]} />
+        <mesh material={w.sheet} position={[0, area.height / 2 + area.floor - 0.02, 0]}>
+          <planeGeometry args={[1, area.height]} />
         </mesh>
-        <mesh material={w.floorLine} position={[0, 0.27, 0]}>
+        <mesh material={w.floorLine} position={[0, area.floor, 0]}>
           <boxGeometry args={[1, 0.025, 0.04]} />
         </mesh>
       </group>

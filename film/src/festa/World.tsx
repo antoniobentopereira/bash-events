@@ -45,6 +45,12 @@ export type Look = {
   focusRange: number;
   vignette: number;
   grain: number;
+  /**
+   * Lift the picture by the scene's background colour (the festa's night blue): how the look test Antonio approved
+   * rendered (its motion blur's sum started from the background, not black), kept so the festa and the clip cut
+   * from it (C4) stay as approved. A daylight world turns it off, or its sky would fog every frame.
+   */
+  lift: boolean;
 };
 
 export const LOOK: Look = {
@@ -57,6 +63,7 @@ export const LOOK: Look = {
   focusRange: 0.6,
   vignette: 0.45,
   grain: 0.022,
+  lift: true,
 };
 
 /** Exposure, as an effect so it sits before tone mapping. */
@@ -138,7 +145,15 @@ class MotionBlurPass extends Pass {
 
   private accumulate(renderer: THREE.WebGLRenderer, from: THREE.Texture, weight: number, clear: boolean) {
     renderer.setRenderTarget(this.sum);
-    if (clear) renderer.clear();
+    if (clear && this.look.lift) renderer.clear();
+    else if (clear) {
+      // Start the sum from black: the renderer's clear colour is the scene's background, which would add a veil.
+      const colour = renderer.getClearColor(new THREE.Color());
+      const alpha = renderer.getClearAlpha();
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.setClearColor(colour, alpha);
+    }
     this.add.material.uniforms.map.value = from;
     this.add.material.uniforms.weight.value = weight;
     renderer.render(this.add.scene, this.add.camera);

@@ -6,9 +6,16 @@
     "plaster": { "id": "white_stucco", "res": "1k", "metres": 2.5 },
     "linen": { "id": "rough_linen", "res": "1k", "metres": 0.6 },
     "velvet": { "id": "crepe_satin", "res": "1k", "metres": 1.0 },
-    "metal": { "id": "metal_plate", "res": "1k", "metres": 1.0 }
+    "metal": { "id": "metal_plate", "res": "1k", "metres": 1.0 },
+    "clay": { "id": "red_sand", "res": "1k", "metres": 2.0 },
+    "lawn": { "id": "leafy_grass", "res": "1k", "metres": 2.5 },
+    "concrete": { "id": "concrete_floor_02", "res": "1k", "metres": 3.0 },
+    "planks": { "id": "weathered_planks", "res": "1k", "metres": 2.0 },
+    "roof": { "id": "corrugated_iron", "res": "1k", "metres": 2.0 }
   },
   "hdris": {
-    "room": { "id": "warm_restaurant_night", "res": "1k" }
+    "room": { "id": "warm_restaurant_night", "res": "1k" },
+    "sky": { "id": "kloofendal_48d_partly_cloudy_puresky", "res": "2k" },
+    "dusk": { "id": "aarfontein_dusk", "res": "2k" }
   }
 }

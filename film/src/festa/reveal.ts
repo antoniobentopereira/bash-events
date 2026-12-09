@@ -21,8 +21,9 @@ export const drawn = (r: RevealTiming, i: number, t: number) => easeInOut(clamp(
 
 /**
  * Where the wipe is: the realistic room shows where X + Z (three.js metres) is below this, the wireframe above it.
- * Before the wipe it sits behind the hall's back corner; after it, past its front.
+ * Before the wipe it sits behind the hall's back corner; after it, past its front (another world gives its own
+ * `from` and `to`).
  */
 export const WIPE_FROM = 2;
 export const WIPE_TO = 58;
-export const wipe = (r: RevealTiming, t: number) => WIPE_FROM + (WIPE_TO - WIPE_FROM) * easeInOut(clamp((t - r.wipeFrom) / r.wipeFor));
+export const wipe = (r: RevealTiming, t: number, from = WIPE_FROM, to = WIPE_TO) => from + (to - from) * easeInOut(clamp((t - r.wipeFrom) / r.wipeFor));

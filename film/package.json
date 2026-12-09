@@ -8,9 +8,11 @@
     "still": "remotion still Opening",
     "sfx": "node scripts/make-sfx.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types src/beats.test.ts src/festa/*.test.ts",
+    "test": "node --test --experimental-strip-types src/beats.test.ts src/festa/*.test.ts src/tennis/*.test.ts",
     "render:look": "remotion render LookTest out/look-test.mp4 --gl=angle --concurrency=2 --timeout=180000",
-    "assets": "node scripts/fetch-assets.mjs"
+    "assets": "node scripts/fetch-assets.mjs",
+    "render:tennis": "remotion render TennisTest out/tennis-test.mp4 --gl=angle --concurrency=2 --timeout=180000",
+    "stills:c1": "remotion still C1Start out/c1/c1-start.png --gl=angle --scale=1.5 && remotion still C1End out/c1/c1-end.png --gl=angle --scale=1.5"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

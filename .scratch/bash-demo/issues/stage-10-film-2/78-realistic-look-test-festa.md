@@ -8,7 +8,7 @@
 
 **Blocked by:** 77a (Film tracer, the opening)
 
-**Status:** in progress (built; waiting for Antonio's review of the look)
+**Status:** done
 
 - [x] `@remotion/three` and post effects set up in the film project; a frame renders in headless Chrome (WebGL option checked)
 - [x] The hall modelled to the Hero world's festa layout, at real sizes; materials from CC0 sources (Poly Haven or equal), each source and licence listed in `docs/film-2.md`
@@ -17,7 +17,7 @@
 - [x] Figures (option A): matte, faceless, CC0, animated (walking in, queuing at the bar, dancing, turning to the cake), enough to fill 250 guests without stalling the render
 - [x] The reveal: wireframe drawn by the red line, turning into the realistic room in about one bar
 - [x] A 6 to 8 s test render (the wireframe reveal, the room alive, the cake moment with sparklers); render time per frame noted
-- [ ] Antonio approves the look (or notes recorded here and fixed); the approved settings written down as the film's look recipe in `docs/film-2.md`
+- [x] Antonio approves the look (or notes recorded here and fixed); the approved settings written down as the film's look recipe in `docs/film-2.md`
 
 ## Comment (2026-12-09, build session)
 
@@ -39,3 +39,5 @@ Code review (standards and spec, 2026-12-09). Fixed: colours now read from the S
 3. Say yes or no to coded figures instead of CC0 characters.
 
 His notes go here and get fixed; then the look recipe in `docs/film-2.md` is marked final and the last box is ticked.
+
+**Antonio's verdict (2026-12-09, given when 79a started):** the look recipe is approved as it is, coded figures included; no notes. The recipe in `docs/film-2.md` is marked final. 79a found that the motion blur's sum started from the scene's background colour, lifting every frame by it (on the festa a night-blue lift that is part of the approved look; in daylight a grey fog). It is now an explicit switch, `lift` in `Look`: on for the festa (it renders exactly as approved, and C4's start still still matches it), off for the tennis open.

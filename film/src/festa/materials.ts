@@ -11,12 +11,14 @@ import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import raw from "./assets.json";
 
 /** assets.json: each texture's Poly Haven id, resolution and real size in metres; the HDRIs. */
-type AssetList = { textures: Record<"carpet" | "parquet" | "walnut" | "plaster" | "linen" | "velvet" | "metal", { id: string; res: string; metres: number }>; hdris: Record<string, { id: string; res: string }> };
-const list = raw as unknown as AssetList;
+export type TextureName = keyof typeof raw.textures;
+export type HdriName = keyof typeof raw.hdris;
+type AssetList = { textures: Record<TextureName, { id: string; res: string; metres: number }>; hdris: Record<HdriName, { id: string; res: string }> };
+const list = raw as AssetList;
 
-export type TextureName = keyof typeof list.textures;
 export type TextureSet = { diff: THREE.Texture; nor: THREE.Texture; rough: THREE.Texture; metres: number; lum: number };
-export type Assets = { textures: Record<TextureName, TextureSet>; room: THREE.DataTexture };
+/** Every texture set, and every HDRI by name (`room` is the festa's; the tennis open has `sky` and `dusk`). */
+export type Assets = { textures: Record<TextureName, TextureSet>; hdris: Record<HdriName, THREE.DataTexture>; room: THREE.DataTexture };
 
 /** The average linear luminance of an image (drawn small), so a tint keeps the texture's mean brightness. */
 function meanLuminance(image: HTMLImageElement): number {
@@ -46,17 +48,22 @@ function load(): Promise<Assets> {
     const [diff, nor, rough] = await Promise.all([tex(`${name}_diff.jpg`, true), tex(`${name}_nor.jpg`, false), tex(`${name}_rough.jpg`, false)]);
     return [name, { diff, nor, rough, metres: t.metres, lum: meanLuminance(diff.image as HTMLImageElement) }] as const;
   });
-  const room = new HDRLoader().loadAsync(staticFile("polyhaven/room.hdr")).then((t) => {
-    t.mapping = THREE.EquirectangularReflectionMapping;
-    return t;
+  const hdris = Object.keys(list.hdris).map((name) =>
+    new HDRLoader().loadAsync(staticFile(`polyhaven/${name}.hdr`)).then((t) => {
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      return [name, t] as const;
+    }),
+  );
+  return Promise.all([Promise.all(sets), Promise.all(hdris)]).then(([s, h]) => {
+    const all = Object.fromEntries(h) as Assets["hdris"];
+    return { textures: Object.fromEntries(s) as Assets["textures"], hdris: all, room: all.room };
   });
-  return Promise.all([Promise.all(sets), room]).then(([s, r]) => ({ textures: Object.fromEntries(s) as Assets["textures"], room: r }));
 }
 
 /** The assets, loaded once; the render waits for them (null until then). */
 export function useAssets(): Assets | null {
   const [assets, setAssets] = useState<Assets | null>(null);
-  const [handle] = useState(() => delayRender("The festa's textures and light"));
+  const [handle] = useState(() => delayRender("The worlds' textures and light"));
   useEffect(() => {
     loading ??= load();
     loading.then(

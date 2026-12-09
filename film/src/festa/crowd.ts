@@ -82,6 +82,12 @@ export type Pose = Spot & {
   elbowR: number;
   sway: number;
   lean: number;
+  /** Seated (1) or standing (0): the thighs swing forward and the hips drop onto a seat. Standing when left out. */
+  sit?: number;
+  /** The head's turn from the body's heading, in radians (positive: the head turns to heading minus look). */
+  look?: number;
+  /** Both arms brought forward (radians at the shoulder), as in clapping or holding something. */
+  reach?: number;
 };
 
 /** A small seeded random generator (mulberry32), so the crowd is the same in every render. */
@@ -209,9 +215,9 @@ const TURN_DELAY = 0.6;
 const STEP_AT = 0.35;
 const SIDE = -0.7;
 
-const angleLerp =(a: number, b: number, u: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
+export const angleLerp = (a: number, b: number, u: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * u;
 
-const still = (x: number, y: number, heading: number): Pose => ({
+export const still = (x: number, y: number, heading: number): Pose => ({
   x,
   y,
   heading,
@@ -230,7 +236,7 @@ const still = (x: number, y: number, heading: number): Pose => ({
 });
 
 /** The walk cycle at `walked` metres along the way. */
-function walking(p: Pose, walked: number): Pose {
+export function walking(p: Pose, walked: number): Pose {
   const ph = (walked / STRIDE) * Math.PI * 2;
   const s = Math.sin(ph);
   return {

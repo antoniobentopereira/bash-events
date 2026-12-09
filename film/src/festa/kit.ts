@@ -9,7 +9,7 @@ import { surface, type Assets } from "./materials";
 import "../theme"; // the Site's tokens and the Hero world's palette, as CSS variables
 
 /** A CSS colour variable's value (three.js needs the colour itself, not var(--...)). */
-const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+export const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /**
  * The Site's and the Hero world's colours (src/styles/tokens.css and hero-world.css), read from the CSS rather
@@ -95,7 +95,7 @@ export const useFesta = () => {
 };
 
 /** Move the reveal's planes so the realistic room shows where X + Z < s. */
-export function setWipe(f: Festa, s: number) {
+export function setWipe(f: Pick<Festa, "real" | "wire">, s: number) {
   f.real.constant = s / Math.SQRT2;
   f.wire.constant = -s / Math.SQRT2;
 }
