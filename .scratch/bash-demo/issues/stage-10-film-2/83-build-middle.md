@@ -14,5 +14,6 @@
 - [ ] Every hand-over seamless (no hard break between the opening and this part either)
 - [ ] The worlds from 78, 79a and 80a placed and animated (realistic, people as stylised figures); the drops graphic on night blue; on-screen facts as approved in 76
 - [ ] Real clips placed with their matched transitions, or their coded replacements
+- [ ] The tennis open turns solid without rushing (Antonio, 79a review: the test's reveal was too fast): shot 7 stays wireframe, the club is first solid in shot 10, and C1 (`c1-stand-take2.mp4`, matched to shot 10's framing) cuts in there
 - [ ] A middle frame of every shot checked for clipped text, overlaps and wrong facts; 0 to 46 s rendered
 - [ ] Antonio reviews; his notes recorded in this ticket

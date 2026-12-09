@@ -10,14 +10,14 @@
 
 **Runs beside 79b** (Clip C4, the cake) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 79b's outcome from 79b's comment. **Do not edit:** ticket 79b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** in progress (built; waiting for Antonio's review of the world)
+**Status:** done
 
 - [x] Courts, grandstand, clubhouse, stalls and gates modelled at real sizes; the swarm's wireframe reveal as in 82
 - [x] Life: a rally with a believable ball path, a full stand following it, queues stepping up at the stalls, figures pouring through the gates
 - [x] A dusk variant with rain clouds and the tent crew moving to the clubhouse; Marina's white cursor and ring read on it
 - [x] Every material from a CC0 source, listed with its licence in `docs/film-2.md`
 - [x] A middle frame of each of its shots checked against a real photo of such a place (craft rule 13); a short test render
-- [ ] Antonio reviews the world; his notes recorded here
+- [x] Antonio reviews the world; his notes recorded here
 
 ## Comment (2026-12-09, build session)
 
@@ -38,3 +38,7 @@
 3. Seats: keep the Hero world's red, or green as at most clubs?
 
 His notes go here; then the last box is ticked.
+
+## Antonio's review (2026-12-09): approved
+
+Antonio approved the world's appearance as built. His one note was on the test's reveal: the club turned solid too fast. That is the test's compression (shot 7 squeezed into 1.95 s), not the film: in the film shot 7 stays wireframe and the club is first solid in shot 10, after "Contract." and "Pay."; ticket 83 carries the note that the turn to solid must not feel rushed. Seats: no change asked, so they stay the Hero world's red.
