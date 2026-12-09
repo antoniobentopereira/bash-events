@@ -10,7 +10,7 @@
 
 **Blocked by:** 79a (Realistic world, the tennis open)
 
-**Status:** in progress (frames rendered; waiting for Antonio's Nano Banana pass)
+**Status:** done
 
 - **Start frame:** the `C1Start` composition (shot 10's framing: behind the back grandstand's top row, the full stand from behind, the rally on, afternoon sun).
 - **End frame:** the `C1End` composition (the same framing pushed in a little, the stands mid-applause).
@@ -18,8 +18,10 @@
 
 - [x] Both frames rendered (`npx remotion still ... --gl=angle --scale=1.5`) to `film/public/clips/frames/input_start_C1.png` and `input_end_C1.png`; the same camera move links them (a slight push or drift), so the video model only has to fill 3 to 4 s between them
 - [x] Checked: crowds only, no figure large and alone in frame, nothing the model would read as text or a logo
-- [ ] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C1.png` and `real_end_C1.png` in the same folder
+- [x] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C1.jpg` and `real_end_C1.jpg` in the same folder
 
 ## Comment (2026-12-09)
 
 Rendered with `npm run stills:c1` (in `film/`): `input_start_C1.png` and `input_end_C1.png` in `film/public/clips/frames/` (see its README). Handed to Antonio.
+
+Antonio made both photoreal with Nano Banana: `real_start_C1.jpg` and `real_end_C1.jpg` (JPEG) are in the folder. Next: 80c.

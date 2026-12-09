@@ -16,7 +16,7 @@
 
 - **Video prompt (from the storyboard, adjusted to the frames):** "Wide shot from behind the top row of a small grandstand at a clay-court tennis tournament, afternoon sun, crowd seen from behind following a rally, the ball crossing the net, heads turning with it, then applause, slow push forward, documentary, no faces visible"
 
-- [ ] `film/public/clips/frames/real_start_C1.png` and `real_end_C1.png` there; uploaded as the start and end frames
+- [ ] `film/public/clips/frames/real_start_C1.jpg` and `real_end_C1.jpg` there; uploaded as the start and end frames
 - [ ] Free checked before the job (quote 0 credits); nothing spent without Antonio's yes
 - [ ] The clip made: crowds only, wide or from behind, no recurring faces; Antonio approves (one retry at most)
 - [ ] Saved as `film/public/clips/c1-stand.mp4` (earlier takes kept beside it), with its job id, prompt and frames recorded in "Clips made" in `docs/film-2.md`
