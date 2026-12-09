@@ -10,7 +10,7 @@
 
 **Blocked by:** 80c (one clip at a time)
 
-**Status:** ready-for-human (Antonio: the Nano Banana step)
+**Status:** done
 
 - **Start frame:** `LookTest` frame 162 (shot 20 at its start: behind the dance floor toward the cake table, the beams swinging in).
 - **End frame:** `LookTest` frame 222 (the sparklers at full burst, every beam on the cake).
@@ -29,3 +29,7 @@ Checked: the start frame is the whole dancing crowd from behind, toward the cake
 Caveat: the two frames are linked by shot 20's own camera move, which is a big crane (from behind the crowd up and in toward the cake), not a slight drift; the crowd almost leaves the frame by the end. If the video model struggles in 79d, render a closer end frame (e.g. `--frame=190`) instead.
 
 Handed to Antonio with the Nano Banana prompt above; he saves `real_start_C4` and `real_end_C4` (`.png` or `.jpg`) in the same folder. Then 79d.
+
+## Closed (2026-12-09)
+
+Antonio's real versions are in `film/public/clips/frames/` (`real_start_C4.jpg`, `real_end_C4.jpg`) and clip C4 was made from them in 79d.

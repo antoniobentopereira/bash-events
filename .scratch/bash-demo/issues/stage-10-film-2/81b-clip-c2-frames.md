@@ -10,7 +10,7 @@
 
 **Blocked by:** none. Frames tickets run independently of the clip queue (Antonio, 2026-12-09); only the video tickets go one at a time. If running beside another session, `film/src/Root.tsx` is shared: re-read it just before adding compositions, and commit only this ticket's files.
 
-**Status:** ready-for-human (frames rendered; waiting for Antonio's real versions)
+**Status:** done
 
 - **Start frame:** behind the last row of seated guests, looking down the blush aisle to the flower arch, the couple partway down it, golden hour, string lights.
 - **End frame:** the couple at the arch, the guests rising and turning.
@@ -33,3 +33,7 @@ Rendered with `npm run stills:c2` (in `film/`): `input_start_C2.png` and `input_
 **For 80a (review notes):** `Garden.tsx` copies `Builder`, the swaying `Tree` and the string lights' shape from the tennis open and the festa, and the camera's `mix` is now in three worlds: worth moving `slab`, `treeGeometry`, `Builder` and `mix` into `festa/geometry.ts` / `motion.ts` when the wedding is grown (not done here, as the festa files were being edited by a parallel session).
 
 **For the main session's `docs/status.md`:** 81b: C2's input frames rendered from a wedding blockout (`film/src/wedding/`, `npm run stills:c2`); waiting for Antonio's `real_start_C2` and `real_end_C2`; then 81c.
+
+## Closed (2026-12-09)
+
+Antonio's real versions are in `film/public/clips/frames/` (`real_start_C2.jpg`, `real_end_C2.jpg`) and clip C2 was made from them in 81c.

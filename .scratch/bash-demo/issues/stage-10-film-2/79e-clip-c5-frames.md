@@ -10,7 +10,7 @@
 
 **Blocked by:** none. Frames tickets run independently of the clip queue (Antonio, 2026-12-09); only the video tickets go one at a time. If running beside another session, `film/src/Root.tsx` is shared: re-read it just before adding compositions, and commit only this ticket's files.
 
-**Status:** ready-for-human (frames rendered; waiting for Antonio's real versions)
+**Status:** done
 
 - **Start frame:** a new still composition (a high corner of the hall over the dance floor, the floor full and dancing, beams sweeping), added to `film/src/festa/` as `C5Start`.
 - **End frame:** `C5End`: the same view, the camera drifted a little along the wall, the beams swung.
@@ -18,7 +18,7 @@
 
 - [x] Both frames rendered (`npx remotion still ... --gl=angle --scale=1.5`) to `film/public/clips/frames/input_start_C5.png` and `input_end_C5.png`; the same camera move links them (a slight push or drift), so the video model only has to fill 3 to 4 s between them
 - [x] Checked: crowds only, no figure large and alone in frame, nothing the model would read as text or a logo
-- [ ] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C5.png` and `real_end_C5.png` in the same folder
+- [x] Handed to Antonio with the Nano Banana prompt; he saves the real versions as `real_start_C5.png` and `real_end_C5.png` in the same folder
 
 ## Comment (2026-12-09)
 
@@ -29,3 +29,7 @@ Built alongside 79d (frames tickets no longer wait for the clip queue).
 - **Rendered** with `npm run stills:c5` (in `film/`; the script carries `--timeout=180000`, as the texture loading needed more than the default) to `film/public/clips/frames/input_start_C5.png` and `input_end_C5.png`. Checked: the floor full and dancing, the beams swung between the two, no figure large and alone, the LED wall only colour bands and its pixel grid.
 - **For Antonio:** make both photoreal with the Nano Banana prompt above and save them as `real_start_C5.png` and `real_end_C5.png` (or `.jpg`) in the same folder; then tick the last box and 79f can run (after 79d, one video at a time).
 - **For `docs/status.md`** (the main session copies it): 79e built, C5's input frames rendered, waiting for Antonio's real versions; frames tickets 79e, 81b, 82b run independently of the clip queue.
+
+## Closed (2026-12-09)
+
+Antonio's real versions are in `film/public/clips/frames/` (`real_start_C5.jpg`, `real_end_C5.jpg`) and clip C5 was made from them in 79f.
