@@ -21,7 +21,7 @@ the storyboard and the craft rules are in `../docs/film-2.md`.
 - `src/sound.tsx` and `src/voice.ts`: the music (ducked under the voice), the voice-over and the sound effects,
   each placed by its peak.
 - `src/opening/`: shots 1 to 3. `src/ui/`: the Platform pieces the film draws (cursor, bubble, brief card).
-- `public/music/`: Antonio's track, `bash-launch-edit.mp3`, copied from `.scratch/film-v2/` (git-ignored: the repo is public). `public/sfx/`: the sound kit (made by `scripts/make-sfx.mjs`, our own code).
+- `public/music/`: Antonio's track, `bash-launch-edit.mp3`, copied from `.scratch/film-v2/` (Antonio OK'd it for the public repo, 2026-12-09). `public/sfx/`: the sound kit (made by `scripts/make-sfx.mjs`, our own code).
 - `public/voice/`: the voice-over. `scratch/` holds a stand-in from Windows' speech engine
   (`scripts/make-scratch-voice.ps1`, git-ignored), only for timing; it is never released.
 

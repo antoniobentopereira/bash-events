@@ -10,7 +10,7 @@
 
 **Runs beside 77b** (Clips: free-generation check) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 77b's outcome from 77b's comment. **Do not edit:** ticket 77b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** ready-for-human (built; waiting for Antonio's voice pick and his review of the opening)
+**Status:** ready-for-human (built and reviewed; waiting only for Antonio's voice takes)
 
 - [x] The film's Remotion project in its own folder with its own package; the Site's build and tests are untouched
 - [x] Remotion's agent skills and the motion-design skills from `docs/film-2.md` installed for the film project
@@ -20,7 +20,7 @@
 - [x] Antonio's track in the project; the music ducks under the voice
 - [ ] Voice audition: three ElevenLabs voices reading one line; Antonio picks, then generates the full script's takes himself (no API key in the repo); the credit "Voice: ElevenLabs" is noted for ticket 85
 - [x] 0 to 14.8 s animated to the storyboard, sounds placed by their peak; a middle frame of each shot checked; rendered at 1280x720, 30 fps
-- [ ] Antonio reviews the opening; his notes recorded in this ticket
+- [x] Antonio reviews the opening; his notes recorded in this ticket
 
 ## For Antonio
 
@@ -50,4 +50,9 @@
 - **Skills:** Remotion's skills and both motion packs are installed in `film/` (`film/.agents/skills`, about 26 MB of other people's files), git-ignored; `film/skills-lock.json` records them and the README has the install commands.
 - **Code review (standards and spec, two agents).** Fixed: words in Clash Grotesk, Switzer only for numbers (DESIGN.md; the first pass set the chats, the card's labels and the cursor pill in Switzer); a non-breaking space after R$; the first message now pops exactly on B1.1; the blurred chats around the phone arrive on half-beats and the bubbles collapse a sixteenth note apart (both were off the grid); the opening whoosh peaks on the pickup beat (0.644 s); the phone's glass is mixed from tokens (it had a hand-picked hex); a font that fails to load now stops the render with an error instead of hanging. Kept on purpose: the opening renders to 15.0 s (a little past 14.79, so the line is seen speeding off); the blurred chats outside the phone (the storyboard's key frame draws them); soft taps as the card's rows land, and the two extra kit sounds (tap, tick-high). Left for later: ducking the music under the hits (craft rule 9) goes in with the drops (tickets 83 and 84); the Hero world palette is imported for the worlds, though the opening itself uses none of it.
 - **Kept out of git (public repo):** Antonio's track (`film/public/music/`, copied from `.scratch/film-v2/`) and the stand-in voice. **Question for Antonio:** may the raw track be committed to the public repo? It will be public inside the film anyway; until then, renders work only on this machine.
+- **Question answered:** the track may be in the public repo (Antonio, 2026-12-09); it is now committed.
 - **Not done here:** motion blur on the line's fast exit (craft rule 8) is left for the build tickets, which add `@remotion/motion-blur` where moves are fast.
+
+**2026-12-09, Antonio's review.** He liked the opening; no changes asked.
+
+**2026-12-09, the voice.** Antonio chose the ElevenLabs voice **Kittie Kaboom** himself, in place of the three-voice audition. He generates the takes in his own ElevenLabs account (about 10,000 free credits); Claude has no ElevenLabs access, and no API key comes near the repo. Still to do: the 8 lines as `film/public/voice/line-1.mp3` to `line-8.mp3`; then a session switches `TAKES` in `film/src/voice.ts`, fits each line's length, re-renders the opening, and closes this ticket. Credit for ticket 85: "Voice: ElevenLabs".

@@ -12,6 +12,5 @@ dist/
 film/out/
 film/.agents/
 film/.claude/
-# Kept local: the stand-in voice (never released) and Antonio's raw track (public repo; his call to commit it)
+# Kept local: the stand-in voice (never released)
 film/public/voice/scratch/
-film/public/music/
