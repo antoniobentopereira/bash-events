@@ -287,3 +287,21 @@ Only if Higgsfield's free generation is available (never a credit). Crowds only,
 1. **The track:** correct the "Section by section" draft by ear (what the riff is, the keys, any hook or vocal), above all where the two-bar figure is and what happens at 46 s. If a hook lands somewhere the storyboard should use, the shots move to it.
 2. **Approve or change:** the shot list and frames, the voice-over (111 words), the on-screen words (above all "Contract." and "Pay." at the riff drop and "Plan. See. Contract. Pay. Run." at the final drop; "Every size, one place." under the wordmark), and the new items listed under the facts.
 3. **Small calls:** the film runs the full 76.7 s; "Voice: ElevenLabs" sits small on the wordmark card (or only in the film band's caption).
+
+## Clips made (ticket 77b, 2026-12-09)
+
+The free-generation check, read-only calls first (balance, plan, models, price quotes), at 05:20 UTC on 2026-12-09.
+
+- **Account:** Ultra plan, 0.4 credits (nothing can be paid with credits), 2 free "cameo" generations (not usable for these clips).
+- **Kling (start and end frames) is not free:** Kling 3.0 Omni (Frames), 3 s, standard, no sound, costs 3 credits a clip; no Kling model is in the free allowance.
+- **What is free:** the plan's unlimited allowance covers Seedance 2.5 and Seedance 2.0 only. Tested: Seedance 2.5, text to video, 4 s (its minimum), 720p, no audio, 16:9 is accepted free; the same at 1080p is refused (not covered). One job at a time. No count is given (unlimited until it ends). Seedance 2.5 takes start and end frames in its "omni_reference" mode; whether that mode is covered free was not tested.
+- **It ends:** the allowance expires on **2026-12-09 at 11:37 UTC**, before the realistic worlds (79a to 82a) are built, so a clip started from a world's own frame cannot be free.
+- **Antonio's call:** no clips are made in 77b; each clip ticket (79b to 82b) generates its own clip when it runs, if a free route still exists then. If none does, that ticket records "all motion graphics: the payoffs are the realistic worlds at their richest" and closes as won't fix.
+- **One test job:** while finding the free setting, C1 (tennis, text prompt, Seedance 2.5, 720p) was submitted once before Antonio stopped generation (job be037034-a3b5-445b-9b5f-905870b2ce96, paid from the allowance, no credits). It is not saved or used here; 80b may look at it in the Higgsfield library.
+
+| Clip | Ticket | Made | File |
+|---|---|---|---|
+| C1 tennis | 80b | not yet | |
+| C2 wedding | 81b | not yet | |
+| C3 convention | 82b | not yet | |
+| C4 cake (and C5) | 79b | not yet | |
