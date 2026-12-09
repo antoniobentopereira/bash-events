@@ -91,6 +91,7 @@ function NightSky({ timing }: { timing: RevealTiming }) {
     // The parkland comes in as the wipe passes the arch, so it rises behind the arch with the garden.
     const parkland = s >= AT_ARCH;
     for (const name of FAR) mats[name].visible = parkland;
+    mats.lawnFar.visible = parkland;
     // No haze over the blueprint: the golden haze comes in with the parkland, which it softens.
     if (scene.fog instanceof THREE.Fog) {
       scene.fog.near = parkland ? GOLDEN.fogNear : 1e5;

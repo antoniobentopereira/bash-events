@@ -49,8 +49,12 @@ export function gardenMaterials(assets: Assets) {
 
 export type GardenMaterials = ReturnType<typeof gardenMaterials>;
 
-/** The parkland's materials: outside the wipe, shown once the garden has turned real. */
-export const FAR = ["lawnFar", "trunkFar", "leavesFar", "leavesLightFar"] as const;
+/**
+ * The parkland's trees: outside the wipe (they stand beyond the garden, where the wipe would show them before it
+ * starts), switched on as it passes the arch. The lawn beyond (lawnFar) is clipped by the wipe like the garden, so
+ * it spreads with it; it too waits for the arch, so nothing shows behind the garden's back corner while the line draws.
+ */
+export const FAR = ["trunkFar", "leavesFar", "leavesLightFar"] as const;
 
 export type Garden = { assets: Assets; mats: GardenMaterials; real: THREE.Plane; wire: THREE.Plane };
 
