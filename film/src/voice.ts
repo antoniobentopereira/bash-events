@@ -13,7 +13,7 @@ import { getInputProps } from "remotion";
 export const TAKE: 1 | 2 | 3 = 2;
 
 const props = getInputProps() as { take?: number };
-const take = props.take === 2 || props.take === 3 ? props.take : TAKE;
+const take = props.take === 1 || props.take === 2 || props.take === 3 ? props.take : TAKE;
 
 export const voiceFile = (n: number) => `voice/take-${take}/line-${n}.mp3`;
 
