@@ -12,11 +12,17 @@
 
 **Blocked by:** 79c (its frames, made real by Antonio)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - **Video prompt (from the storyboard, adjusted to the frames):** "Wide shot from behind guests at a Brazilian 15th birthday party at night, a tall white cake with sparklers lighting on top, pink yellow and blue stage lights converging on it, confetti in the air, slow push forward, no faces visible"
 
-- [ ] `film/public/clips/frames/real_start_C4.png` and `real_end_C4.png` there; uploaded as the start and end frames
-- [ ] Free checked before the job (quote 0 credits); nothing spent without Antonio's yes
-- [ ] The clip made: crowds only, wide or from behind, no recurring faces; Antonio approves (one retry at most)
-- [ ] Saved as `film/public/clips/c4-cake.mp4` (earlier takes kept beside it), with its job id, prompt and frames recorded in "Clips made" in `docs/film-2.md`
+- [x] `film/public/clips/frames/real_start_C4.jpg` and `real_end_C4.jpg` there; uploaded as the start and end frames
+- [x] Free checked before the job (quote 0 credits); nothing spent without Antonio's yes
+- [x] The clip made: crowds only, wide or from behind, no recurring faces; Antonio approves (one retry at most)
+- [x] Saved as `film/public/clips/c4-cake.mp4` (earlier takes kept beside it), with its job id, prompt and frames recorded in "Clips made" in `docs/film-2.md`
+
+## Comment (2026-12-09)
+
+Made on the free allowance (quoted at 0 credits first, 10:00 UTC). Take 1 (job 9b98a897-7d65-423f-841a-93590397a7cf): Seedance 2.5, `omni_reference`, `real_start_C4.jpg` as the start frame and `real_end_C4.jpg` as the end frame, 4 s, 720p, 16:9, no audio. Photoreal throughout, shot 20's crane move in one continuous push from over the dancing crowd up to the cake; the sparklers ignite at about 3 s and it lands on the real end frame. **Antonio approved take 1; it replaces 79b's take 2 as C4:** `film/public/clips/c4-cake.mp4`; 79b's take 2 kept as `c4-cake-take2.mp4`. No retry used. Prompt and details in "Clips made" in `docs/film-2.md`. The frames are `.jpg`, not `.png` as this ticket first said.
+
+**For the main session to copy into `docs/status.md`:** 79d done: C4 remade free (Seedance 2.5 from Antonio's real start and end frames), Antonio approved take 1, `film/public/clips/c4-cake.mp4` (photoreal, the crane push to the cake, sparklers at about 3 s; shot 20 uses about 2 to 4 s); 79b's take 2 kept as the spare `c4-cake-take2.mp4`. Next clip: 79f once C5's real frames are in (`real_start_C5.jpg` and `real_end_C5.jpg` are now there), before 11:37 UTC.
