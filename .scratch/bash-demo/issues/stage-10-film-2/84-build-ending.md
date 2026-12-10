@@ -8,7 +8,7 @@
 
 **Blocked by:** 83 (Build 14.8 to 46 s), 81a (Realistic world, the convention), 82a (Realistic city at night and the four worlds together), 79d, 79f and 82c (clips C4, C5 and C3)
 
-**Status:** built, waiting for Antonio's review (2026-12-09)
+**Status:** done (2026-12-10): Antonio approved the film after review round 1
 
 - [x] Every shot from 46 to 75 s animated to the storyboard, the final drop on 61.6 s
 - [x] The worlds from 78, 79a, 81a and 82a placed and animated (realistic, people as stylised figures); the final drop graphic on night blue
@@ -21,7 +21,7 @@
   - `Modern UI Vol.1` (Romain Raynal, Open Sounds, 272 WAV): free for films, no credit needed, but **the files must not be redistributed**, so never commit them to this public repo (keep them in a git-ignored folder; renders then work only on Antonio's machine, as the music did before).
   - `Free UI Click Sound Effects Pack` (Swish Swoosh, 200 WAV in Button, Crispy, Liquid, Metallic, Plastic, Pop, Sci-Fi, Wooden): no licence file in the download; **Antonio confirmed (2026-12-09) he has agreement to use it, so no licence check is needed**. Still never committed, like Modern UI, since sharing the files is not covered.
 - [x] **Shot 4's supplier counter fills up (Antonio's tweak).** While Sofia's party blueprint is in the background and the Booking card counts the 14 suppliers (`booked()` and `BOOKINGS` in `film/src/film/timeline.ts`, one a beat from B8.3 to B11.4), the count accelerates instead of a steady one a beat: the first few take longer, the rest come faster and faster (exponential), still all 14 by B11.4. Each booking's UI sound rises in pitch as the count climbs, like a water bottle filling up (a real sound from the packs, pitched up step by step, or a rising series; the Liquid and Pop folders and Kenney's `drop_` sounds are candidates). The ticks on the blueprint follow the new times. Update `timeline.test.ts` first.
-- [ ] Antonio reviews the whole film; his notes recorded in this ticket
+- [x] Antonio reviews the whole film; his notes recorded in this ticket
 
 ## Comment (build, 2026-12-09)
 
@@ -63,3 +63,7 @@ V2 is the first track sample for sample to the end of bar 38 (75.3 s); then it a
 
 - The wordmark now holds about 4 s (B47 to the end), not the 5 s of craft rule 12: the new music leaves 17.7 s after "10,000", and the convention took most of it. "Every size, one place." comes in two beats after the wordmark (was a bar). If you want the 5 s, the cheapest is to shorten Run. by half a bar.
 - V2's old final drop (61.6 s) now plays under the pull back over the city, with voice lines 7 and 8 over it (the music ducks under the voice as before).
+
+### Approved (2026-12-10)
+
+Antonio watched round 1's render (94.9 s on V2): "The video is awesome." Approved as built, including the wordmark's 4 s hold and the reveals now drawn part by part. Next: 85.
