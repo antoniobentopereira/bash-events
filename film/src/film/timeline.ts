@@ -1,17 +1,20 @@
 /*
- * The film's middle, 14.8 to 46 s (storyboard shots 4 to 12, docs/film-2.md), as pure functions of the film's time
- * in seconds: where each shot starts and ends on the bar grid, the swarm's booking count, the pack of dots before
- * the drop, and the festa's one continuous camera (shots 4 to 6: the wireframe, the dive into the 3D Studio's
+ * The film from the hats to the end, 14.8 to 76.7 s (storyboard shots 4 to 21, docs/film-2.md), as pure functions of
+ * the film's time in seconds: where each shot starts and ends on the bar grid, the swarm's booking count, the packs
+ * of dots before the two drops, the ending's moments (tickets 83 and 84), and the festa's one continuous camera (shots 4 to 6: the wireframe, the dive into the 3D Studio's
  * view at a guest's eye height, the rise to the high view, then straight above for the pack).
  */
-import { BEAT, bar } from "../beats.ts";
+import { bar } from "../beats.ts";
 import { shot4, shot5, type CameraKey, type Vec3 } from "../festa/cameras.ts";
 import { clamp, easeInOut, smooth } from "../motion.ts";
 
 /** A shot of the storyboard: its number, its name there, and where it starts and ends (film seconds). */
 export type Shot = { n: number; name: string; from: number; to: number };
 
-/** Every shot of the middle, back to back, each starting on a bar line. */
+/** The film ends with the track (76.7 s). */
+export const FILM_END = 76.7;
+
+/** Every shot from the hats to the end, back to back, each starting on a bar line. */
 export const SHOTS: Shot[] = [
   { n: 4, name: "Bash plans it", from: bar(8), to: bar(12) },
   { n: 5, name: "See it before you pay", from: bar(12), to: bar(15) },
@@ -22,21 +25,38 @@ export const SHOTS: Shot[] = [
   { n: 10, name: "The open, live", from: bar(19), to: bar(20) },
   { n: 11, name: "Verified in person", from: bar(20), to: bar(22) },
   { n: 12, name: "The aisle", from: bar(22), to: bar(24) },
+  { n: 13, name: "A person answers for it", from: bar(24), to: bar(28) },
+  { n: 14, name: "Every one", from: bar(28), to: bar(31) },
+  { n: 15, name: "Pack again", from: bar(31), to: bar(32) },
+  { n: 16, name: "10,000 a day", from: bar(32), to: bar(33) },
+  { n: 17, name: "Plan. See. Contract. Pay.", from: bar(33), to: bar(34) },
+  { n: 18, name: "Run.", from: bar(34), to: bar(35) },
+  { n: 19, name: "All at once", from: bar(35), to: bar(36) },
+  { n: 20, name: "Sofia's party", from: bar(36), to: bar(37) },
+  { n: 21, name: "The wordmark", from: bar(37), to: FILM_END },
 ];
 
 /* ---------- Shot 4: the swarm books Ana's suppliers ---------- */
 
 export const SUPPLIERS = 14;
 const FIRST_BOOKING = bar(8, 3);
+const LAST_BOOKING = bar(11, 4);
+/** Each gap between bookings is this much of the one before (Antonio's tweak in 84: the count fills up like a bottle). */
+const SPEED_UP = 0.82;
 
-/** How many suppliers Bash has booked: one a beat from B8.3, all 14 by B11.4. */
-export function booked(t: number): number {
-  if (t < FIRST_BOOKING - 1e-9) return 0;
-  return Math.min(SUPPLIERS, Math.floor((t - FIRST_BOOKING) / BEAT + 1e-6) + 1);
-}
+/**
+ * The time each supplier is booked (for its sound and its tick): from B8.3 to the 14th on B11.4, the gaps shrinking
+ * geometrically, so the first few take their time and the rest come faster and faster.
+ */
+export const BOOKINGS = (() => {
+  const gaps = Array.from({ length: SUPPLIERS - 1 }, (_, i) => Math.pow(SPEED_UP, i));
+  const unit = (LAST_BOOKING - FIRST_BOOKING) / gaps.reduce((a, b) => a + b, 0);
+  let at = FIRST_BOOKING;
+  return [at, ...gaps.map((g, i) => (i === gaps.length - 1 ? LAST_BOOKING : (at += g * unit)))];
+})();
 
-/** The time each supplier is booked (for its tick). */
-export const BOOKINGS = Array.from({ length: SUPPLIERS }, (_, i) => FIRST_BOOKING + i * BEAT);
+/** How many suppliers Bash has booked at `t`. */
+export const booked = (t: number): number => BOOKINGS.filter((at) => t >= at - 1e-9).length;
 
 /* ---------- Shot 6: the 250 pack into one point ---------- */
 
@@ -87,3 +107,43 @@ const KEYS: TimedKey[] = [
 
 /** The festa's camera at film time `t`. */
 export const festaCamera = (t: number): CameraKey => throughKeys(t, KEYS);
+
+/* ---------- Shot 13: Marina answers for the tennis open ---------- */
+
+/**
+ * Shot 13's moments: the rain alert reaches her (B24.3); she replies (B25.3) and the tent crew sets off (B25.4);
+ * "Solved, organiser told" (B26.3); her ring spreads from the clubhouse on B27.1 and keeps spreading into shot 14.
+ */
+export const MARINA = { alert: bar(24, 3), reply: bar(25, 3), crew: bar(25, 4), solved: bar(26, 3), ring: bar(27) };
+/** How long the ring takes to spread past the frame's edges and fade. */
+export const RING_FOR = 3.4;
+
+/** The ring's radius (px) and opacity at `t`: from her click on B27.1, spreading steadily (a touch faster at first) as it fades. */
+export function ring(t: number): { r: number; o: number } {
+  const u = clamp((t - MARINA.ring) / RING_FOR);
+  if (t < MARINA.ring) return { r: 0, o: 0 };
+  return { r: 18 + 1400 * Math.pow(u, 0.8), o: u >= 1 ? 0 : 1 - Math.pow(u, 1.6) };
+}
+
+/* ---------- Shot 15: the city's dots pack into one point ---------- */
+
+export const CITY_PACK_FROM = bar(31);
+export const CITY_PACK_AT = bar(31, 4);
+
+/** How far the city's dots have gone to the centre: slow off the mark, faster each beat, one point on the pickup (B31.4). */
+export const cityPacked = (t: number) => Math.pow(clamp((t - CITY_PACK_FROM) / (CITY_PACK_AT - CITY_PACK_FROM)), 2.2);
+
+/* ---------- Shot 20: clip C4, the cake ---------- */
+
+/**
+ * C4 runs from 0.75 s into the clip at 1.45 times its speed, so its sparklers (lit about 3.05 s in) catch just after
+ * B36.4 and blaze on B37.1, when their light becomes the wordmark's glow.
+ */
+export const C4 = { at: bar(36), from: 0.75, rate: 1.45 };
+/** The clip's own time at film time `t`. */
+export const c4Time = (t: number) => C4.from + (t - C4.at) * C4.rate;
+/** When the sparklers light (in the film) and the crackle that peaks on B37.1. */
+export const SPARKLERS_LIT = C4.at + (3.05 - C4.from) / C4.rate;
+export const GLOW_AT = bar(37);
+/** The end line under the wordmark arrives a bar after it (B38.1). */
+export const END_LINE_AT = bar(38);

@@ -15,3 +15,5 @@ film/.claude/
 # Kept local: the stand-in voice (never released)
 film/public/voice/scratch/
 film/public/polyhaven/
+# The film's sounds from Modern UI Vol.1 and the Swish Swoosh pack: never redistributed (ticket 84; npm run kit)
+film/public/sfx/local/

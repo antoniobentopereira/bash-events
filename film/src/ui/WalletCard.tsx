@@ -12,7 +12,33 @@ export const WALLET_ROWS = ["Food stalls", "Grandstands", "Courts and nets", "Se
  * beat (`paidAt`) while the count of suppliers paid ticks up to 26. `rowsOut` (0 to 1) thins the card to its rows'
  * lines as it hands over to the grandstand's rows.
  */
-export function WalletCard({ t, x, y, appear, leave, paidAt, paid, rowsOut = 0 }: { t: number; x: number; y: number; appear: number; leave: number; paidAt: number[]; paid: number; rowsOut?: number }) {
+export function WalletCard({
+  t,
+  x,
+  y,
+  appear,
+  leave,
+  paidAt,
+  paid,
+  rowsOut = 0,
+  event = "Amateur tennis open",
+  rows = WALLET_ROWS,
+  total = 26,
+  from = "From ticket sales, on each contract's milestones",
+}: {
+  t: number;
+  x: number;
+  y: number;
+  appear: number;
+  leave: number;
+  paidAt: number[];
+  paid: number;
+  rowsOut?: number;
+  event?: string;
+  rows?: string[];
+  total?: number;
+  from?: string;
+}) {
   const v = vis(t, appear, leave, 0.16);
   if (v.o <= 0.001) return null;
   const body = 1 - rowsOut;
@@ -34,15 +60,15 @@ export function WalletCard({ t, x, y, appear, leave, paidAt, paid, rowsOut = 0 }
       }}
     >
       <div style={{ opacity: body }}>
-        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted }}>Wallet · Amateur tennis open</div>
+        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted }}>Wallet · {event}</div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 6 }}>
           <span style={{ font: `600 34px/40px ${FONT.numbers}`, color: C.night, fontVariantNumeric: "tabular-nums", minWidth: 44 }}>{paid}</span>
-          <span style={{ font: `600 18px/24px ${FONT.text}`, color: C.night }}>of 26 suppliers paid</span>
+          <span style={{ font: `600 18px/24px ${FONT.text}`, color: C.night }}>of {total} suppliers paid</span>
         </div>
-        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted, marginTop: 2 }}>From ticket sales, on each contract's milestones</div>
+        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted, marginTop: 2 }}>{from}</div>
       </div>
       <div style={{ marginTop: 12 }}>
-        {WALLET_ROWS.map((name, i) => {
+        {rows.map((name, i) => {
           const on = t >= paidAt[i];
           const k = easeOut(clamp((t - paidAt[i]) / 0.18));
           return (

@@ -79,13 +79,13 @@ export function StudioChecks({ t, x, y, appear, leave, exits, floor, sound, soun
 }
 
 /** The 3D Studio's own small label over its view (where the Platform shows the Studio's name and the venue). */
-export function StudioLabel({ t, appear, leave }: { t: number; appear: number; leave: number }) {
+export function StudioLabel({ t, appear, leave, place = "Casa Amendoeira · walk-through" }: { t: number; appear: number; leave: number; place?: string }) {
   const v = vis(t, appear, leave, 0.2);
   if (v.o <= 0.001) return null;
   return (
     <div style={{ position: "absolute", left: 40, top: 36, display: "flex", gap: 8, alignItems: "center", opacity: v.o, transform: `translateY(${v.dy}px)` }}>
       <div style={{ height: 28, padding: "0 12px", borderRadius: 14, background: C.night, color: C.white, font: `600 13px/28px ${FONT.text}` }}>3D Studio</div>
-      <div style={{ height: 28, padding: "0 12px", borderRadius: 14, background: "rgba(14, 22, 50, 0.6)", color: C.mist, font: `500 13px/28px ${FONT.text}` }}>Casa Amendoeira · walk-through</div>
+      <div style={{ height: 28, padding: "0 12px", borderRadius: 14, background: "rgba(14, 22, 50, 0.6)", color: C.mist, font: `500 13px/28px ${FONT.text}` }}>{place}</div>
     </div>
   );
 }

@@ -5,15 +5,39 @@ import { Check } from "./icons";
 export const CONTRACT_CARD = { w: 420, h: 250 };
 
 /**
- * A standard contract as the Platform shows one (storyboard shot 8): the food stalls at the tennis open, signed by the
- * club's agent and confirmed by the supplier; the stamp lands at `stampAt`. `t` is the film's time. The card's edge
+ * A standard contract as the Platform shows one (storyboard shot 8: the food stalls at the tennis open, signed by the
+ * club's agent and confirmed by the supplier; shot 17 stacks three of the convention's); the stamp lands at `stampAt`. `t` is the film's time. The card's edge
  * is drawn first (the outline it grew from), then it fills.
  */
-export function ContractCard({ t, x, y, appear, signAt, confirmAt, stampAt, fill = 1 }: { t: number; x: number; y: number; appear: number; signAt: number; confirmAt: number; stampAt: number; fill?: number }) {
+export function ContractCard({
+  t,
+  x,
+  y,
+  appear,
+  signAt,
+  confirmAt,
+  stampAt,
+  fill = 1,
+  event = "Amateur tennis open",
+  supplier = "Food stalls",
+  signer = "the club's agent",
+}: {
+  t: number;
+  x: number;
+  y: number;
+  appear: number;
+  signAt: number;
+  confirmAt: number;
+  stampAt: number;
+  fill?: number;
+  event?: string;
+  supplier?: string;
+  signer?: string;
+}) {
   const v = vis(t, appear);
   const stamp = spring(t - stampAt, 26, 0.75);
   const rows = [
-    { text: "Signed by the club's agent", at: signAt },
+    { text: `Signed by ${signer}`, at: signAt },
     { text: "Confirmed by the supplier", at: confirmAt },
   ];
   return (
@@ -32,8 +56,8 @@ export function ContractCard({ t, x, y, appear, signAt, confirmAt, stampAt, fill
       }}
     >
       <div style={{ opacity: v.o * fill, transform: `translateY(${v.dy * 0.6}px)` }}>
-        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted }}>Standard contract · Amateur tennis open</div>
-        <div style={{ font: `600 27px/32px ${FONT.text}`, color: C.night, marginTop: 6 }}>Food stalls</div>
+        <div style={{ font: `500 13px/18px ${FONT.text}`, color: C.muted }}>Standard contract · {event}</div>
+        <div style={{ font: `600 27px/32px ${FONT.text}`, color: C.night, marginTop: 6 }}>{supplier}</div>
         <div style={{ font: `500 14px/20px ${FONT.text}`, color: C.muted, marginTop: 4 }}>Same terms for every supplier · milestones in the Wallet</div>
         <div style={{ marginTop: 16 }}>
           {rows.map((r) => {

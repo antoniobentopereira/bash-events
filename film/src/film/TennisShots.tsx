@@ -22,7 +22,7 @@ import { throughKeys, type TimedKey } from "./timeline";
 import { shot10, shot7 } from "../tennis/cameras";
 import { makeOpen, OpenContext } from "../tennis/kit";
 import { Open } from "../tennis/Open";
-import { DAY_LOOK } from "../tennis/Sky";
+import { DAY_LOOK, DUSK_LOOK, type Variant } from "../tennis/Sky";
 import { openParts, Wire } from "../tennis/Wire";
 import { C } from "../theme";
 import { Cursor } from "../ui/Cursor";
@@ -83,8 +83,11 @@ export const liveCamera = (t: number): CameraKey => throughKeys(t, LIVE_KEYS);
 
 /* ---------- The canvas ---------- */
 
-/** The open in daylight on a canvas, at world time `t`, its camera a function of world time, revealed by `reveal`. */
-function OpenCanvas({ t, frame, camera, reveal }: { t: number; frame: number; camera: (t: number) => CameraKey; reveal: RevealTiming }) {
+/**
+ * The open on a canvas, at world time `t`, its camera a function of world time: in daylight revealed by `reveal`, or
+ * at dusk (shot 13) with the tent crew setting off at `crewFrom` (world seconds).
+ */
+export function OpenCanvas({ t, frame, camera, reveal, variant = "day", crewFrom }: { t: number; frame: number; camera: (t: number) => CameraKey; reveal?: RevealTiming; variant?: Variant; crewFrom?: number }) {
   const { width, height, fps } = useVideoConfig();
   const assets = useAssets();
   const open = useMemo(() => (assets ? makeOpen(assets) : null), [assets]);
@@ -94,10 +97,10 @@ function OpenCanvas({ t, frame, camera, reveal }: { t: number; frame: number; ca
       {open && (
         <ThreeCanvas width={width} height={height} shadows="soft" flat camera={{ fov: 38, near: 0.3, far: 900 }}>
           <OpenContext.Provider value={open}>
-            <World t={t} frame={frame} fps={fps} focus={focus} look={DAY_LOOK}>
+            <World t={t} frame={frame} fps={fps} focus={focus} look={variant === "day" ? DAY_LOOK : DUSK_LOOK}>
               <ShotCamera camera={camera} focus={focus} />
-              <Open variant="day" />
-              <Wire timing={reveal} />
+              <Open variant={variant} crewFrom={crewFrom} />
+              {reveal && <Wire timing={reveal} />}
             </World>
           </OpenContext.Provider>
         </ThreeCanvas>

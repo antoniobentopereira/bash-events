@@ -1,12 +1,16 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BAR, BAR_1, bar } from "../beats.ts";
-import { booked, festaCamera, packed, SHOTS, spiral } from "./timeline.ts";
+import { BAR, BAR_1, BEAT, bar } from "../beats.ts";
+import { BOOKINGS, SUPPLIERS, booked, C4, c4Time, cityPacked, CITY_PACK_AT, CITY_PACK_FROM, FILM_END, festaCamera, GLOW_AT, MARINA, packed, ring, SHOTS, SPARKLERS_LIT, spiral } from "./timeline.ts";
 import { shot5 } from "../festa/cameras.ts";
 
-test("the middle's shots run back to back from the hats (B8.1) to B24.1, each starting on a bar line", () => {
+test("the shots run back to back from the hats (B8.1) to the end of the track, each starting on a bar line", () => {
   assert.equal(SHOTS[0].from, bar(8));
-  assert.equal(SHOTS[SHOTS.length - 1].to, bar(24));
+  assert.equal(SHOTS[SHOTS.length - 1].to, FILM_END);
+  assert.equal(FILM_END, 76.7);
+  // The drops: shot 7 on the riff drop (30.4 s), shot 16 on the final drop (61.6 s).
+  assert.ok(Math.abs(SHOTS.find((s) => s.n === 16)!.from - 61.6) < 0.05);
   SHOTS.forEach((s, i) => {
     if (i > 0) assert.equal(s.from, SHOTS[i - 1].to);
     const bars = (s.from - BAR_1) / BAR;
@@ -14,16 +18,35 @@ test("the middle's shots run back to back from the hats (B8.1) to B24.1, each st
   });
   assert.deepEqual(
     SHOTS.map((s) => s.n),
-    [4, 5, 6, 7, 8, 9, 10, 11, 12],
+    [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
   );
 });
 
-test("Bash books one supplier a beat from B8.3, reaching 14 on B11.4 and staying there", () => {
+test("Bash books the 14 suppliers faster and faster from B8.3, the 14th on B11.4, and stays there", () => {
   assert.equal(booked(bar(8, 2)), 0);
   assert.equal(booked(bar(8, 3)), 1);
-  assert.equal(booked(bar(11, 3)), 13);
+  assert.equal(booked(bar(11, 4) - 0.001), 13);
   assert.equal(booked(bar(11, 4)), 14);
   assert.equal(booked(bar(14)), 14);
+  assert.equal(BOOKINGS.length, 14);
+  assert.equal(BOOKINGS[0], bar(8, 3));
+  assert.ok(Math.abs(BOOKINGS[13] - bar(11, 4)) < 1e-9);
+});
+
+test("the booking count accelerates: every gap shorter than the last, the first over a beat, the last under half a beat", () => {
+  const gaps = BOOKINGS.slice(1).map((at, i) => at - BOOKINGS[i]);
+  gaps.slice(1).forEach((g, i) => assert.ok(g < gaps[i], `gap ${i + 1} (${g}) is shorter than gap ${i} (${gaps[i]})`));
+  assert.ok(gaps[0] > BEAT, `first gap ${gaps[0]}`);
+  assert.ok(gaps[gaps.length - 1] < BEAT / 2, `last gap ${gaps[gaps.length - 1]}`);
+  // Never faster than the eye (and the sound) can follow: three frames at least.
+  assert.ok(gaps[gaps.length - 1] >= 3 / 30, `last gap ${gaps[gaps.length - 1]}`);
+});
+
+test("the count steps up exactly at each booking's time (its sound and tick land on it)", () => {
+  BOOKINGS.forEach((at, i) => {
+    assert.equal(booked(at), i + 1);
+    assert.equal(booked(at - 0.001), i);
+  });
 });
 
 test("a dot spirals from where it is into the centre, and the pack is one point on the pickup (B15.4)", () => {
@@ -45,4 +68,36 @@ test("the festa's camera dives from the wireframe to a guest's eye height on B12
     most = Math.max(most, Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
   }
   assert.ok(most < 1.2, `largest step a frame: ${most}`);
+});
+
+test("Marina's moments fall in shot 13 in order, her ring on B27.1, spreading past the frame into shot 14 and gone", () => {
+  const shot13 = SHOTS.find((s) => s.n === 13)!;
+  const times = [MARINA.alert, MARINA.reply, MARINA.crew, MARINA.solved, MARINA.ring];
+  times.forEach((at, i) => {
+    assert.ok(at > shot13.from && at < shot13.to);
+    if (i > 0) assert.ok(at > times[i - 1]);
+  });
+  assert.equal(MARINA.ring, bar(27));
+  assert.equal(ring(bar(27) - 0.01).o, 0);
+  assert.ok(ring(bar(28)).r > 900 && ring(bar(28)).o > 0, "still spreading across the cut to the city");
+  assert.ok(ring(bar(28)).r > ring(bar(27, 3)).r);
+  assert.equal(ring(bar(29)).o, 0);
+});
+
+test("the city's dots start slow and close in faster each beat, one point on the pickup (B31.4)", () => {
+  assert.equal(cityPacked(CITY_PACK_FROM), 0);
+  assert.equal(cityPacked(CITY_PACK_AT), 1);
+  const beat = (n: number) => cityPacked(bar(31, n + 1)) - cityPacked(bar(31, n));
+  assert.ok(beat(2) > beat(1) && beat(3) > beat(2));
+});
+
+test("clip C4 starts on B36.1, its sparklers catch inside shot 20 after B36.3, and it never runs past its 4 s", () => {
+  assert.equal(C4.at, bar(36));
+  assert.ok(SPARKLERS_LIT > bar(36, 3) && SPARKLERS_LIT < GLOW_AT);
+  assert.ok(c4Time(GLOW_AT + 0.05) <= 4);
+});
+
+test("the sound kit has a rising drop for every supplier booked (fill-1 to fill-14, scripts/make-kit.mjs)", () => {
+  const peaks = JSON.parse(readFileSync(new URL("../../public/sfx/peaks.json", import.meta.url), "utf8"));
+  for (let i = 1; i <= SUPPLIERS; i++) assert.ok(`fill-${i}` in peaks, `fill-${i}`);
 });

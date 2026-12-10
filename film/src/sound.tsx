@@ -1,15 +1,20 @@
 /*
- * Sound: the music with its ducking, the voice-over and the coded sound effects, each placed by its peak
- * (craft rule 9). Times are seconds; the composition's frame rate turns them into frames.
+ * Sound: the music with its ducking, the voice-over and the sound effects (real UI sounds from Antonio's packs and
+ * our own coded ones; scripts/make-kit.mjs and make-sfx.mjs), each placed by its peak (craft rule 9). Times are seconds; the composition's frame rate turns them into frames.
  */
 import { Audio } from "@remotion/media";
 import { Sequence, staticFile } from "remotion";
 import { FPS, toFrame } from "./beats";
 import { clamp } from "./motion";
 import peaks from "../public/sfx/peaks.json";
+import local from "../public/sfx/local.json";
 import { VOICE, voiceFile } from "./voice";
 
-export type SfxName = "tick" | "tick-high" | "tap" | "click" | "whoosh" | "ring" | "sparkle" | "riser" | "hit" | "stamp" | "coin" | "chime" | "slide" | "crowd" | "pop";
+export type SfxName = keyof typeof peaks;
+
+/** The real sounds from packs that may not be redistributed sit in sfx/local/ (git-ignored; scripts/make-kit.mjs). */
+const LOCAL = new Set<string>(local);
+const sfxFile = (name: SfxName) => `sfx/${LOCAL.has(name) ? "local/" : ""}${name}.wav`;
 
 /** About -3 dB under full scale for the effects. */
 const SFX_GAIN = 0.7;
@@ -23,7 +28,7 @@ export function Sfx({ name, at, gain = 1 }: { name: SfxName; at: number; gain?: 
   const from = toFrame(at - peaks[name]);
   return (
     <Sequence from={from} layout="none" name={`${name} @ ${at.toFixed(2)} s`}>
-      <Audio src={staticFile(`sfx/${name}.wav`)} volume={SFX_GAIN * gain} />
+      <Audio src={staticFile(sfxFile(name))} volume={SFX_GAIN * gain} />
     </Sequence>
   );
 }

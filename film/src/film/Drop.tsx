@@ -32,22 +32,42 @@ const OUT = bar(19);
 
 /* ---------- Shot 7: "1,200" ---------- */
 
-const FIG = { text: "1,200", size: 300, cx: 640, cy: 318, count: 1200 };
-/** Where the figure goes on B16.3: small in the top left corner, the club drawn behind it. */
+/** A drop's huge figure: its text, size and centre, how many dots fill it, and its moments (film seconds). */
+export type FigureSpec = {
+  text: string;
+  size: number;
+  cx: number;
+  cy: number;
+  count: number;
+  /** The drop (the point bursts), the swarm starting behind it, its move into the corner, and when it leaves. */
+  drop: number;
+  behind: number;
+  small: number;
+  leave: number;
+  seed: number;
+};
+
+const FIG: FigureSpec = { text: "1,200", size: 300, cx: 640, cy: 318, count: 1200, drop: DROP, behind: BEHIND, small: SMALL, leave: CONTRACT, seed: 7 };
+/** Where the figure goes on its third beat: small in the top left corner, the world drawn behind it. */
 const CORNER = { cx: 196, cy: 92, k: 0.3 };
 const CENTRE: [number, number] = [640, 360];
 
-function HugeFigure({ t }: { t: number }) {
-  const dots = useFigureDots(FIG.text, FIG.size, FIG.cx, FIG.cy, FIG.count);
-  if (!dots || t < DROP || t > CONTRACT + 0.3) return null;
-  const r = rng(7);
+/**
+ * The drop's hero type (craft rule 6): on the drop the pack's point bursts into dots that fill a huge Switzer figure,
+ * "a day" under it; it steps back a little as the swarm starts drawing behind it, moves into the corner on its third
+ * beat (the dots carry across the beat cuts), and flies apart when it leaves.
+ */
+export function DropFigure({ t, fig }: { t: number; fig: FigureSpec }) {
+  const dots = useFigureDots(fig.text, fig.size, fig.cx, fig.cy, fig.count);
+  if (!dots || t < fig.drop || t > fig.leave + 0.3) return null;
+  const r = rng(fig.seed);
   const fc: [number, number] = [(dots.box.x0 + dots.box.x1) / 2, (dots.box.y0 + dots.box.y1) / 2];
-  // To the corner on B16.2, quickly (a beat cut: the dots are what carries across it).
-  const m = easeInOut(clamp((t - SMALL + 0.06) / 0.22));
+  // To the corner, quickly (a beat cut: the dots are what carries across it).
+  const m = easeInOut(clamp((t - fig.small + 0.06) / 0.22));
   const k = lerp(1, CORNER.k, m);
   const c: [number, number] = [lerp(fc[0], CORNER.cx, m), lerp(fc[1], CORNER.cy, m)];
-  // They leave on B17.1, flying outward and fading.
-  const leave = easeIn(clamp((t - CONTRACT) / 0.22));
+  // They leave flying outward and fading.
+  const leave = easeIn(clamp((t - fig.leave) / 0.22));
   const width = (dots.box.x1 - dots.box.x0) * k;
   const aDay = { x: c[0] + width / 2 + lerp(-width / 2 - 70, 14, m), y: lerp(fc[1] + 150, c[1] - 14, m), size: lerp(56, 26, m) };
   return (
@@ -55,13 +75,13 @@ function HugeFigure({ t }: { t: number }) {
       <svg width={1280} height={720} style={{ position: "absolute", inset: 0 }}>
         {dots.points.map(([x, y], i) => {
           const d = Math.hypot(x - CENTRE[0], y - CENTRE[1]);
-          const burst = spring(t - DROP - (d / 700) * 0.14 - r() * 0.04, 17, 0.88);
+          const burst = spring(t - fig.drop - (d / 700) * 0.14 - r() * 0.04, 17, 0.88);
           const tx = c[0] + (x - fc[0]) * k;
           const ty = c[1] + (y - fc[1]) * k;
           const px = lerp(CENTRE[0], tx, burst) + (tx - c[0]) * leave * 0.8;
           const py = lerp(CENTRE[1], ty, burst) + (ty - c[1]) * leave * 0.8;
-          // While the club is drawn behind it, still huge (B16.2), the figure steps back a little so the line reads.
-          const behind = 1 - 0.3 * clamp((t - BEHIND) / 0.12) * (1 - m);
+          // While the world is drawn behind it, still huge, the figure steps back a little so the line reads.
+          const behind = 1 - 0.3 * clamp((t - fig.behind) / 0.12) * (1 - m);
           return <circle key={i} cx={px} cy={py} r={lerp(3.1, 1.4, m)} style={{ fill: CROWD[i % CROWD.length], opacity: clamp(burst * 3) * (1 - leave) * behind }} />;
         })}
       </svg>
@@ -73,7 +93,7 @@ function HugeFigure({ t }: { t: number }) {
           font: `600 ${aDay.size}px/1 ${FONT.text}`,
           color: C.white,
           whiteSpace: "nowrap",
-          opacity: clamp((t - DROP - 0.12) / 0.15) * (1 - leave),
+          opacity: clamp((t - fig.drop - 0.12) / 0.15) * (1 - leave),
         }}
       >
         a day
@@ -198,7 +218,7 @@ export function Drop({ t }: { t: number }) {
   const fold = easeIn(clamp((t - PAY) / 0.16));
   return (
     <>
-      <HugeFigure t={t} />
+      <DropFigure t={t} fig={FIG} />
       <Title t={t} from={DROP + 0.1} to={CONTRACT} text="An amateur tennis open" size={26} bottom={48} />
       <StallsToCard t={t} />
       <Word t={t} at={CONTRACT} text="Contract." />

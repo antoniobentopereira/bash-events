@@ -1,9 +1,11 @@
 /*
- * The film's coded sound kit: every sound is synthesised here (our own code, so no licence to check) and
+ * The film's coded sound kit: the sounds below are synthesised here (our own code, so no licence to check) and
  * written as a 16-bit mono WAV to public/sfx/, with the time of each sound's peak in public/sfx/peaks.json
  * so the film can place a sound by its peak on the beat (craft rule 9). Run: npm run sfx
+ * Since ticket 84 the UI sounds (tick, tick-high, tap, click, coin, chime, check, alert, the bottle's fill) are real
+ * sounds from Antonio's packs, made by make-kit.mjs (npm run kit); this file keeps the rest.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -104,36 +106,6 @@ function wav(buf) {
 /* ---------- The kit ---------- */
 
 const SOUNDS = {
-  /** A UI tick: a short, bright glass blip (messages arriving, checks ticking). */
-  tick() {
-    const b = buffer(0.12);
-    partial(b, { freq: 2300, gain: 0.8, decay: 0.018, attack: 0.0015 });
-    partial(b, { freq: 4600, gain: 0.25, decay: 0.008, attack: 0.001 });
-    return b;
-  },
-  /** A second tick a step higher, so runs of ticks don't sound like a machine gun. */
-  "tick-high"() {
-    const b = buffer(0.12);
-    partial(b, { freq: 2750, gain: 0.8, decay: 0.016, attack: 0.0015 });
-    partial(b, { freq: 5500, gain: 0.22, decay: 0.007, attack: 0.001 });
-    return b;
-  },
-  /** A tap: a soft, rounder pop (a screen waking, a card landing). */
-  tap() {
-    const b = buffer(0.2);
-    partial(b, { freq: 1150, gain: 0.9, decay: 0.035, attack: 0.002, drop: 0.35 });
-    partial(b, { freq: 420, gain: 0.4, decay: 0.05, attack: 0.003 });
-    return b;
-  },
-  /** A click: a button pressed, with a short noise snap over a low thump. */
-  click() {
-    const b = buffer(0.18);
-    const rnd = random(7);
-    filteredNoise(b, rnd, { centre: () => 4200, q: 1.2, env: (t) => 0.9 * Math.exp(-t / 0.004) });
-    partial(b, { freq: 190, gain: 0.8, decay: 0.03, attack: 0.002, drop: 0.3 });
-    partial(b, { freq: 1600, gain: 0.25, decay: 0.012, attack: 0.001 });
-    return b;
-  },
   /** A whoosh: noise through a sweeping band-pass, swelling to its peak at about 0.6 s, then gone fast. */
   whoosh() {
     const b = buffer(1.0);
@@ -142,10 +114,10 @@ const SOUNDS = {
     filteredNoise(b, rnd, { centre: (t) => 250 + 2600 * Math.pow(Math.min(t, 0.7) / 0.7, 1.6), q: 2.2, env });
     return b;
   },
-  /** The Guardian's ring: a clear, warm two-note bell with inharmonic partials, ringing out. */
+  /** The Guardian's ring: a clear, warm two-note bell with inharmonic partials, ringing out (an octave lower since 84). */
   ring() {
     const b = buffer(2.4);
-    for (const [at, root] of [[0, 784], [0.11, 1175]]) {
+    for (const [at, root] of [[0, 392], [0.11, 587]]) {
       partial(b, { at, freq: root, gain: 0.7, decay: 0.75, attack: 0.003 });
       partial(b, { at, freq: root * 2.01, gain: 0.3, decay: 0.4, attack: 0.002 });
       partial(b, { at, freq: root * 2.76, gain: 0.18, decay: 0.25, attack: 0.002 });
@@ -192,22 +164,6 @@ const SOUNDS = {
     filteredNoise(b, rnd, { centre: () => 1400, q: 1, env: (t) => 0.7 * Math.exp(-t / 0.012) });
     return b;
   },
-  /** A coin: two bright, slightly detuned metal partials (money moving in the Wallet). */
-  coin() {
-    const b = buffer(0.35);
-    partial(b, { freq: 3950, gain: 0.6, decay: 0.07, attack: 0.001 });
-    partial(b, { freq: 5310, gain: 0.35, decay: 0.05, attack: 0.001 });
-    partial(b, { at: 0.045, freq: 4120, gain: 0.4, decay: 0.08, attack: 0.001 });
-    return b;
-  },
-  /** An amber chime: a soft two-note fall (a check that needs attention), gentler than the Guardian's ring. */
-  chime() {
-    const b = buffer(0.9);
-    partial(b, { freq: 1046, gain: 0.6, decay: 0.22, attack: 0.004 });
-    partial(b, { at: 0.12, freq: 880, gain: 0.6, decay: 0.3, attack: 0.004 });
-    partial(b, { at: 0.12, freq: 1760, gain: 0.12, decay: 0.12, attack: 0.002 });
-    return b;
-  },
   /** A paper slide: a short brushed noise, rising then gone (a card sliding in). */
   slide() {
     const b = buffer(0.4);
@@ -233,14 +189,25 @@ const SOUNDS = {
     filteredNoise(b, rnd, { centre: () => 3000, q: 1.5, env: (t) => 0.4 * Math.exp(-t / 0.005) });
     return b;
   },
+  /** The neon wordmark's hum: a low mains buzz (100 Hz and its overtones), breathing in and out over 5 s. */
+  hum() {
+    const b = buffer(5.4);
+    const env = (t) => Math.min(1, t / 0.8) * Math.min(1, (5.4 - t) / 1.2) * (0.85 + 0.15 * Math.sin(t * 1.75));
+    for (const [f, g] of [[100, 0.5], [200, 0.22], [300, 0.12], [400, 0.05]]) {
+      for (let i = 0; i < b.length; i++) b[i] += g * env(i / RATE) * sine(f, i / RATE);
+    }
+    return b;
+  },
 };
 
 mkdirSync(OUT, { recursive: true });
-const peaks = {};
+// Merge: the real sounds of make-kit.mjs keep their peaks.
+const peaksFile = join(OUT, "peaks.json");
+const peaks = existsSync(peaksFile) ? JSON.parse(readFileSync(peaksFile, "utf8")) : {};
 for (const [name, make] of Object.entries(SOUNDS)) {
   const buf = finish(make());
   writeFileSync(join(OUT, `${name}.wav`), wav(buf));
   peaks[name] = Number(peakOf(buf).toFixed(4));
 }
-writeFileSync(join(OUT, "peaks.json"), JSON.stringify(peaks, null, 2) + "\n");
+writeFileSync(peaksFile, JSON.stringify(peaks, null, 2) + "\n");
 console.log(peaks);
