@@ -93,6 +93,8 @@ Made with Nano Banana on the free unlimited plan, 16:9. Juliana's reference uplo
 
 ## Result (2026-12-06)
 
+*Cleanup, 2026-12-10: film 1 was replaced by Film 2.0 and `.scratch/film/` was deleted. The mp4 and captions are in git history (commit 10ce9c3, `src/assets/film/`); `build.py`, `srt.py` and `film-jobs.txt` in the history of `.scratch/film/`; the key frames were not kept.*
+
 Delivered: `.scratch/film/bash-film.mp4` (86 s, 1280x720, H.264 + AAC, 18 MB, under Cloudflare's 25 MiB file limit) and `.scratch/film/bash-film.en.srt` (English captions, includes Juliana's Portuguese line translated). Ready for the Site session to place on the landing page.
 
 - Video: Seedance 2.5 at 720p, one clip per shot from the key frames (Higgsfield job IDs in `.scratch/film/film-jobs.txt`). S09 and S10 are one clip: a start-to-end morph from the blueprint to the real party. S08 and S13 were re-run after false content-filter flags.

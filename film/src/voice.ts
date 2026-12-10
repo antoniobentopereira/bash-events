@@ -6,7 +6,7 @@
  *
  * Which take plays: TAKE below, or `--props='{"take":2}'` on a render. `at` is where each line starts (near the
  * script's times, nudged to fit the real takes); `length` is each cut's length per take, and the music's
- * ducking follows it. The Windows stand-in (voice/scratch/, scripts/make-scratch-voice.ps1) is no longer used.
+ * ducking follows it.
  */
 import { getInputProps } from "remotion";
 

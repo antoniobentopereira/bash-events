@@ -3,17 +3,11 @@ dist/
 *.tsbuildinfo
 .env.local
 .scratch/photo-candidates/
-.scratch/film/bash-film.mp4
-.scratch/film/keyframes/
-.scratch/studio-renders/*.png
-.scratch/film-v2/references/
 
 # The film (stage 10): renders, and the agent skills installed locally (film/README.md says how to reinstall)
 film/out/
 film/.agents/
 film/.claude/
-# Kept local: the stand-in voice (never released)
-film/public/voice/scratch/
 film/public/polyhaven/
 # The film's sounds from Modern UI Vol.1 and the Swish Swoosh pack: never redistributed (ticket 84; npm run kit)
 film/public/sfx/local/

@@ -9,6 +9,7 @@ the storyboard and the craft rules are in `../docs/film-2.md`.
 - `npm install`: once. Then `npm run assets`: fetches the realistic worlds' CC0 textures and light map from Poly Haven
   into `public/polyhaven/` (22 MB, git-ignored; the list is `src/festa/assets.json`).
 - `npm run studio`: open Remotion Studio, to scrub the film in the browser.
+- `npm run render:film`: render the whole film to `out/film.mp4` (git-ignored; the approved master render is kept there).
 - `npm run render:opening`: render the opening (0 to 15 s) to `out/opening.mp4` (git-ignored).
 - `npm run render:look`: render ticket 78's look test (the realistic festa, 7.5 s) to `out/look-test.mp4`.
 - `npm run still -- out/frame.png --frame=180`: one frame, to check a shot's middle (`npx remotion still LookTest out/f.png --frame=120` for the look test).
@@ -30,7 +31,7 @@ the storyboard and the craft rules are in `../docs/film-2.md`.
   `crowd.ts` (where the 250 guests are and how they move) and `rig.ts` (their bodies) are pure and tested; `Hall.tsx`,
   `Lights.tsx`, `Guests.tsx`, `Sparklers.tsx` and `Wireframe.tsx` draw it; `cameras.ts` holds shots 4, 5 and 20;
   `reveal.ts` times the red line and the wipe; `LookTest.tsx` puts the test together.
-- `public/music/`: Antonio's track, `bash-launch-edit.mp3`, copied from `.scratch/film-v2/` (Antonio OK'd it for the public repo, 2026-12-09). `public/sfx/`: the sound kit (made by `scripts/make-sfx.mjs`, our own code).
+- `public/music/`: Antonio's track, `bash-launch-edit.mp3`, Antonio's V2 cut, 94.9 s (Antonio OK'd it for the public repo, 2026-12-09). `public/sfx/`: the sound kit (made by `scripts/make-sfx.mjs`, our own code).
 - `public/voice/`: the voice-over takes (see below).
 
 ## The voice-over takes
@@ -39,7 +40,7 @@ ElevenLabs, voice "Kittie KaBoom", model Eleven v4, made by Antonio in the web a
 library voices). The whole script was generated in one go with delivery tags, three times:
 `public/voice/takes/take-1.mp3` to `take-3.mp3`, each cut at its pauses into `public/voice/take-<n>/line-<1 to 8>.mp3`.
 `TAKE` in `src/voice.ts` picks the take; a render can override it: `npx remotion render Opening out/o.mp4 --props='{"take":2}'`.
-Credit: "Voice: ElevenLabs" (required by the free plan). The Windows stand-in (`public/voice/scratch/`) is no longer used.
+Credit: "Voice: ElevenLabs" (required by the free plan).
 
 ## Agent skills
 
