@@ -29,17 +29,6 @@ Work one stage of the funnel in `docs/status.md` at a time, with Matt Pocock's s
 
 At the end of every session, update `docs/status.md`: current state and next step. A separate claude.ai planning chat reads this file, so keep it accurate.
 
-### Parallel sessions
-
-*Temporary, for the film (stage 10): delete this section when ticket 85 (final cut and release 11) is done; that ticket has it as a box.*
-
-Tickets that run together share a number with an "a" and "b" suffix (77a and 77b): Antonio runs them in two sessions at once in this same folder. The **"a" ticket is the main session; the "b" ticket is the side session.** Each such ticket says what it must not edit; that list wins. Both share one working tree, so:
-
-- **The side session edits only its own ticket file and the parts its ticket names** (for the clip tickets: their row in "Clips made" in `docs/film-2.md` and `film/public/clips/`). It never edits `docs/status.md`, `docs/spec.md`, `CLAUDE.md` or another ticket; anything for them goes in its ticket's comment, and its final message tells Antonio what the main session should copy into `docs/status.md`.
-- **Only the main session updates `docs/status.md`,** and it adds the side session's outcome from that ticket's comment when it next updates the file.
-- **Commit only your own files:** `git add` with explicit paths, never `git add -A` or `git add .`; check `git status` first and leave the other session's changes unstaged.
-- **Never undo a change you did not make.** A file changed on disk by the other session is its work: re-read before editing.
-
 ## Hosting constraints
 
 The Demo lives at `antoniobento.me/bash/`. Its build output is copied by hand into Antonio's personal site repo (`mysite`, public, hosted on Cloudflare) under `public/bash/`; the method is in `docs/release-to-mysite.md`.

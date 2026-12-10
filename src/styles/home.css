@@ -64,9 +64,9 @@
 }
 
 /*
- * Film band (critique F19): a 16:9 card holding a frame from the film (the Guardian at the festa, on the right).
- * The play button and the line sit centred top to bottom in the card's left half, over the crowd and clear of her
- * face, on a night blue scrim from the left.
+ * Film band (critique F19; Film 2.0, ticket 85): a 16:9 card holding a frame from the film (the festa's cake, its
+ * sparklers lit, a little left of centre). The play button and the line sit centred top to bottom in the card's
+ * left part, over the bar and the first table and clear of the cake, on a night blue scrim from the left.
  */
 .film-frame {
   overflow: hidden;
@@ -95,10 +95,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% 30%;
+  object-position: 50% 30%;
 }
 
-/* The scrim: night blue from the left, gone before the Guardian's face. */
+/* The scrim: night blue from the left, thinning out before the cake. */
 .film-poster::before {
   content: "";
   position: absolute;
@@ -107,8 +107,8 @@
   background: linear-gradient(
     to right,
     color-mix(in srgb, var(--night-blue) 85%, transparent),
-    color-mix(in srgb, var(--night-blue) 55%, transparent) 40%,
-    transparent 62%
+    color-mix(in srgb, var(--night-blue) 55%, transparent) 34%,
+    transparent 52%
   );
 }
 
@@ -161,6 +161,13 @@
   margin: 0;
 }
 
+.film-credit {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--s-text-sm);
+  text-align: right;
+}
+
 .film-video {
   display: block;
   width: 100%;
@@ -180,7 +187,7 @@
     min-height: 0;
   }
 
-  /* The button and the line at the card's foot, the scrim rising from below, so the Guardian's face stays clear. */
+  /* The button and the line at the card's foot, the scrim rising from below, so the cake and its sparklers stay clear. */
   .film-poster {
     min-height: 26rem;
     justify-content: flex-end;

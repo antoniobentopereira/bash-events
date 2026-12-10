@@ -4,7 +4,7 @@ All words for the Site's five pages and the footer, drafted for review before an
 
 **How to read this.** Pages run band by band, in the order the spec gives. Each band has its copy and, where it has one, a **Visual** line: a one-line description of the coded 2035 screen or object it shows (built in HTML, CSS and JS for the Site, not taken from the Demo). Notes in *italics* are for the build, not for the page.
 
-**Rules.** Present tense of 2035. Bash's figures are stated as facts. Real-world sources appear only on Our story, cited. Sentence case, short lines, no em dashes. Terms follow `GLOSSARY.md`. Money as the Platform writes it, "R$ 122.500" (`formatMoney`; ticket 65 F4). The numbers do not need to match the brand film.
+**Rules.** Present tense of 2035. Bash's figures are stated as facts. Real-world sources appear only on Our story, cited (a licence credit, such as the film band's "Voice: ElevenLabs", is not a source). Sentence case, short lines, no em dashes. Terms follow `GLOSSARY.md`. Money as the Platform writes it, "R$ 122.500" (`formatMoney`; ticket 65 F4). The numbers do not need to match the brand film.
 
 ---
 
@@ -49,12 +49,13 @@ Cities: every Brazilian state capital (27), Buenos Aires, Santiago, Bogotá, Mex
 ### 1.3 Film band
 
 - **Eyebrow:** The film
-- **Title:** Bash in under 90 seconds
+- **Title:** Bash in 95 seconds
 - **Poster line:** From a 15th birthday to a stadium, one place to make it real.
-- **Button:** Play the film (1:26)
+- **Button:** Play the film (1:35)
+- **Credit (small, under the card):** Voice: ElevenLabs
 - **Placeholder until the file exists:** Film coming soon. *(Styled poster, no player.)*
 
-**Visual:** a poster frame on night blue with the neon wordmark and a round play button; captions on by default when played.
+**Visual:** a poster frame from the film (the festa's cake, its sparklers lit) with a round play button; captions on by default when played.
 
 ### 1.4 Brand line band (night blue)
 

@@ -1,3 +1,7 @@
+**Last updated:** 2026-12-10, 05:30 UTC (85 done, stage 10 done: Film 2.0 is in the Site's film band and release 11 is synced into `mysite/public/bash/`. Next: Antonio commits and pushes `public/bash/` from the mysite project.)
+
+**Ticket 85 done (2026-12-10): final cut and release 11. Stage 10 is done.** No notes were open (84 approved as built), so the approved 94.9 s render was compressed to `src/assets/film/bash-film.mp4` (22.8 MiB, 1280x720, 30 fps). New English captions (13 cues from the voice take's measured timings), a new poster (90.8 s: the cake's sparklers at full burst), the band titled "Bash in 95 seconds" with "Play the film (1:35)" and "Voice: ElevenLabs" under the card. DESIGN.md, `docs/site-copy.md` and the film folder's README updated; the "Parallel sessions" section is gone from `CLAUDE.md`. 329 tests and the build pass; checked from a `/bash/` subpath at 1440 and 390 in headless Chrome, before and after the sync. Details in the ticket's comment. **Next (Antonio, in the mysite project):** `git add -A public/bash`, `git commit -m "Bash: release 11 (Film 2.0 in the film band)" -- public/bash`, push; then check `antoniobento.me/bash/`. Small things left for Antonio, if wanted: the player shows 1:34 (the browser rounds down), and the captions write numbers as numerals.
+
 **Last updated:** 2026-12-10, 02:30 UTC (84 done: Antonio approved the 94.9 s film on V2, "the video is awesome", as built (the wordmark's 4 s hold included). Next: 85 (final cut and release 11), in a fresh session.)
 
 **Last updated:** 2026-12-10, 01:30 UTC (84, Antonio's review round 1 built: the film now runs the longer track V2, 0 to 94.9 s, at the pace Antonio asked; waiting for his review of the new render. Next: Antonio watches `film/out/film.mp4` and gives notes in ticket 84; then 85 (final cut and release 11).)
@@ -308,7 +312,7 @@ Work top to bottom, one stage at a time. Build order is a tracer bullet: a rough
 - [x] **7. Hero world.** Its own grill (characters, scenes, and every other Hero world decision), then build it (ADR 0003). *Done 2026-12-06 (tickets 58 to 61), released with ticket 57.*
 - [x] **8. Polish and publish.** Review, mobile check, connection note for `mysite`, final release. *Done 2026-12-08 with ticket 70 (release 10).*
 - [x] **9. Submission.** Link (open to anyone), list of AI tools, process video (made elsewhere by Antonio). *Done 2026-12-09 (submitted by Antonio).*
-- [ ] **10. Film 2.0.** A new launch film for the Site's film band, made in Remotion, then release 11. Decisions in `docs/film-2.md`.
+- [x] **10. Film 2.0.** A new launch film for the Site's film band, made in Remotion, then release 11. Decisions in `docs/film-2.md`. *Done 2026-12-10 with ticket 85 (release 11 synced; the mysite commit is Antonio's).*
 
 ## Planning decisions
 

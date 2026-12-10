@@ -7,11 +7,15 @@ import { Band } from "./blocks";
  * The film band (Home, ticket 50). The brand film is bundled from src/assets/film/ (see the README there):
  * the glob only knows the files' URLs, so the mp4 is fetched when the visitor presses play, never before.
  * Until the file exists the poster says "Film coming soon" and there is no player at all.
- * The poster is a frame from the film's last scene, the Guardian at the festa (critique F19: no second neon
- * wordmark; the play button and its line in the picture's left half, clear of her face).
+ * The poster is a frame from the film (Film 2.0, ticket 85): the festa's cake as its sparklers blaze, just before
+ * the wordmark (critique F19: no second neon wordmark; the play button and its line in the picture's left part,
+ * clear of the cake). The voice is credited under the frame, as the film credits it on its last card.
  */
 const FILM: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.mp4", { query: "?url", import: "default" }))[0];
 const CAPTIONS: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.en.vtt", { query: "?url", import: "default" }))[0];
+
+/** The band's title, also the player's name: Film 2.0 runs 94.9 s. */
+const TITLE = "Bash in 95 seconds";
 
 type Sources = { film: string; captions?: string };
 
@@ -35,7 +39,7 @@ export function FilmBand() {
   }, [sources]);
 
   return (
-    <Band tone="paper" align="end" title="Bash in under 90 seconds" className="band-film">
+    <Band tone="paper" align="end" title={TITLE} className="band-film">
       <div className="film-frame">
         {sources ? (
           <video
@@ -46,7 +50,7 @@ export function FilmBand() {
             controls
             autoPlay
             playsInline
-            aria-label="Bash in under 90 seconds"
+            aria-label={TITLE}
           >
             {sources.captions && <track kind="captions" src={sources.captions} srcLang="en" label="English" default />}
           </video>
@@ -59,7 +63,7 @@ export function FilmBand() {
                 <span className="film-play-disc" aria-hidden="true">
                   <Play size={28} />
                 </span>
-                Play the film (1:26)
+                Play the film (1:35)
               </button>
             ) : (
               <p className="site-soon-pill film-soon">
@@ -70,6 +74,7 @@ export function FilmBand() {
           </div>
         )}
       </div>
+      <p className="film-credit">Voice: ElevenLabs</p>
     </Band>
   );
 }
