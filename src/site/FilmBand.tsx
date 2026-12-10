@@ -1,58 +1,58 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Hourglass, Play } from "lucide-react";
 import poster from "../assets/film/film-poster.webp";
 import { Band } from "./blocks";
 
 /*
  * The film band (Home, ticket 50). The brand film is bundled from src/assets/film/ (see the README there):
- * the glob only knows the files' URLs, so the mp4 is fetched when the visitor presses play, never before.
- * Until the file exists the poster says "Film coming soon" and there is no player at all.
+ * the glob only knows the files' URLs (eager: the URL strings, not the files), so the mp4 is fetched when the
+ * visitor presses play, never before. Until the file exists the poster says "Film coming soon" and there is no
+ * player at all.
+ * Safari on iPhone plays a film with sound only if play() is called inside the tap itself: so the click mounts the
+ * player synchronously (flushSync) and calls play() at once, with no await before it and no autoPlay.
+ * The captions are a real .vtt file (no-inline): Vite would otherwise inline the small file as a data: URL.
  * The poster is a frame from the film (Film 2.0, ticket 85): the festa's cake as its sparklers blaze, just before
  * the wordmark (critique F19: no second neon wordmark; the play button and its line in the picture's left part,
  * clear of the cake). The voice is credited under the frame, as the film credits it on its last card.
  */
-const FILM: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.mp4", { query: "?url", import: "default" }))[0];
-const CAPTIONS: (() => Promise<string>) | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.en.vtt", { query: "?url", import: "default" }))[0];
+const FILM: string | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.mp4", { query: "?url&no-inline", import: "default", eager: true }))[0];
+const CAPTIONS: string | undefined = Object.values(import.meta.glob<string>("../assets/film/bash-film.en.vtt", { query: "?url&no-inline", import: "default", eager: true }))[0];
 
 /** The band's title, also the player's name: Film 2.0 runs 94.9 s. */
 const TITLE = "Bash in 95 seconds";
 
-type Sources = { film: string; captions?: string };
-
 export function FilmBand() {
-  const [sources, setSources] = useState<Sources | null>(null);
+  const [started, setStarted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  async function play() {
+  function play() {
     if (!FILM) return;
-    try {
-      const [film, captions] = await Promise.all([FILM(), CAPTIONS?.()]);
-      setSources({ film, captions });
-    } catch {
-      // The film's address could not be loaded (offline): the poster stays, and pressing again retries.
-    }
+    // Mount the player now, inside the tap, then start it from the same tap.
+    flushSync(() => setStarted(true));
+    const video = videoRef.current;
+    if (!video) return;
+    // The player takes the poster's place, so focus follows it there.
+    video.focus();
+    // If the browser still refuses to start it, the player's own controls are there to press.
+    video.play().catch(() => {});
   }
-
-  // The player takes the poster's place, so focus follows it there.
-  useEffect(() => {
-    if (sources) videoRef.current?.focus();
-  }, [sources]);
 
   return (
     <Band tone="paper" align="end" title={TITLE} className="band-film">
       <div className="film-frame">
-        {sources ? (
+        {started && FILM ? (
           <video
             ref={videoRef}
             className="film-video"
-            src={sources.film}
+            src={FILM}
             poster={poster}
             controls
-            autoPlay
             playsInline
+            preload="auto"
             aria-label={TITLE}
           >
-            {sources.captions && <track kind="captions" src={sources.captions} srcLang="en" label="English" default />}
+            {CAPTIONS && <track kind="captions" src={CAPTIONS} srcLang="en" label="English" default />}
           </video>
         ) : (
           <div className="film-poster">
