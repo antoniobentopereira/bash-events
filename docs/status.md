@@ -1,4 +1,4 @@
-**Last updated:** 2026-12-09, 16:45 UTC (83 done: Antonio approved the film 0 to 46 s, "turning out great"; one note: the beeps (`tick`, `tick-high`, `coin`) are too high pitched and annoying, carried to 84 as a box, source for new sounds being chosen with Antonio. 82a done: approved as built, no notes. Next: 84 (build 46 to 76.7 s), in a fresh session; then 85.)
+**Last updated:** 2026-12-09, 16:45 UTC (83 done: Antonio approved the film 0 to 46 s, "turning out great"; one note: the beeps (`tick`, `tick-high`, `coin`) are too high pitched and annoying, carried to 84 as a box: replace them with real sounds from the three packs Antonio downloaded (Kenney Interface Sounds, CC0; Modern UI Vol.1 and Swish Swoosh's Free UI Click pack, never committed, licences in ticket 84). Also for 84: shot 4's supplier counter accelerates (exponential) with a pitch that rises like a bottle filling. 82a done: approved as built, no notes. Next: 84 (build 46 to 76.7 s), in a fresh session; then 85.)
 
 **Ticket 83 done (2026-12-09): Antonio approved; the sound note goes to 84.**
 
