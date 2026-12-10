@@ -15,9 +15,6 @@ import { HALL, piece } from "./layout";
 import { drawnCount, wipe, wireOpacity, WIPE_FROM, WIPE_TO, type RevealTiming } from "./reveal";
 import { useWorld } from "./World";
 
-/** The parts the line draws, a part a bar in the storyboard (shot 4). */
-export const PARTS = [["hall"], ["dance floor", "DJ stage"], ["round tables", "bar"], ["cake table", "light rig"]];
-
 export type Seg = [THREE.Vector3Tuple, THREE.Vector3Tuple];
 
 /** A shape's edges in three.js metres (a wall of the Hero world's diorama gets the hall's real height). */
@@ -48,11 +45,37 @@ export function edges(s: Shape, isHall = false): Seg[] {
   return out;
 }
 
-/** The festa's reveal: its parts, a part a bar, over the hall. */
+/** The edges of a festa piece's shapes `from` to `to` (all of them by default). */
+const shapesOf = (name: string, from = 0, to?: number) => piece(name).shapes.slice(from, to).flatMap((s) => edges(s, name === "hall"));
+/** The round tables, nearest the hall's back corner first, in pairs and then one by one. */
+const tables = (from: number, to: number) => shapesOf("round tables", from, to);
+
+/**
+ * The parts the line draws, one for each of the 14 suppliers Bash books in shot 4 (timeline.ts's FESTA_REVEAL starts
+ * each on its booking): the venue's hall, the dance floor, the DJ stage, the truss, the bar, the cake table, the
+ * moving heads, then the tables, quicker and quicker.
+ */
+export const PARTS: Seg[][] = [
+  shapesOf("hall"),
+  shapesOf("dance floor"),
+  shapesOf("DJ stage"),
+  shapesOf("light rig", 0, 3),
+  shapesOf("bar"),
+  shapesOf("cake table"),
+  shapesOf("light rig", 3),
+  tables(0, 2),
+  tables(2, 4),
+  tables(4, 6),
+  tables(6, 8),
+  tables(8, 10),
+  tables(10, 11),
+  tables(11, 12),
+];
+
+/** The festa's reveal: its parts over the hall. */
 export function Wireframe({ timing }: { timing: RevealTiming }) {
   const festa = useFesta();
-  const parts = useMemo(() => PARTS.map((names) => names.flatMap((name) => piece(name).shapes.flatMap((s) => edges(s, name === "hall")))), []);
-  return <Reveal timing={timing} parts={parts} planes={festa} area={FESTA_AREA} />;
+  return <Reveal timing={timing} parts={PARTS} planes={festa} area={FESTA_AREA} />;
 }
 
 /** The faint grid under every wireframe. */

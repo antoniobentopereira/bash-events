@@ -20,7 +20,8 @@ import { shot19, tiltAt } from "../stage/cameras";
 import { StageCanvas, type StageClocks } from "../stage/Stage";
 import { C, FONT } from "../theme";
 import { TIMES as WEDDING_TIMES } from "../wedding/layout";
-import { C4, c4Time, END_LINE_AT, FILM_END, GLOW_AT } from "./timeline";
+import { PICTURE_END } from "./pace";
+import { C4, c4Time, END_LINE_AT, GLOW_AT } from "./timeline";
 
 export const FINALE_FROM = bar(35);
 const SHOT19 = { from: bar(35), to: bar(36) };
@@ -130,7 +131,7 @@ export function Finale({ t, frame }: { t: number; frame: number }) {
   const u = (t - SHOT19.from) / (SHOT19.to - SHOT19.from);
   const dim = easeInOut(clamp((t - DIM.from) / (DIM.to - DIM.from)));
   // The last seconds: the picture fades only with the track's tail (the low end ringing out).
-  const tail = 1 - clamp((t - (FILM_END - 0.5)) / 0.5) * 0.35;
+  const tail = 1 - clamp((t - (PICTURE_END - 0.5)) / 0.5) * 0.35;
   return (
     <AbsoluteFill style={{ background: C.night }}>
       {t < SHOT19.to + 0.02 && <StageCanvas t={t} frame={frame} camera={stageCamera} clocks={CLOCKS} festa={FESTA} tilt={tiltAt(u)} />}

@@ -50,6 +50,8 @@ Measured with librosa (2026-12-09). Antonio is to describe what each section sou
 
 The big transitions land on 14.8, 30.4, 46.0 and 61.6 s; every cut lands on a beat (0.488 s) or a bar (1.95 s).
 
+**V2 (2026-12-10, Antonio's notes on 84):** Antonio's longer cut, `Bash launch edit V2.mp3`, 94.9 s, now in `film/public/music/bash-launch-edit.mp3`. Measured against the first: identical sample for sample to the end of bar 38 (75.3 s); then B39 brings the sub in, **B40 to B46 (77.2 to 90.9 s) are the loudest bars of the track** (the first drop's sub and the final drop's bass at once), B47 releases, B48 fades out to 94.9 s. The film now runs to 94.9 s; how the shots sit on it is in "The pace on V2" below.
+
 ### Section by section (ticket 76)
 
 Measured bar by bar (librosa, 2026-12-09: the energy of each bar in five bands, and beat by beat around each change). The numbers say where things change, not what the instruments are; Antonio approved this description as it stands (2026-12-09), so the "Sounds like" column stays empty.
@@ -540,3 +542,22 @@ Antonio's note on 83: the coded beeps (`tick`, `tick-high`, `coin`, 2.3 to 5 kHz
 - **Sounds (by their peaks):** the alert, the reply, "Solved"'s check, the ring (B27.1); a soft tick per Guardian's tick, quieter as they thicken, Juliana's check; the lift's whoosh and the riser into B31.4; the final drop's hit (the music dips under it), a tick per beat cut, the rows' tap, the contracts' slide and stamp, a coin per row paid; the hall's air and the light-sweep whoosh; the build's click on B35.3, a shimmer into the push, the sparklers' crackle peaking on B37.1; the hum.
 - **Changed in shared pieces:** `ContractCard` and `WalletCard` take the event's words (defaults: the tennis open's); `StudioLabel` takes its place; `OpenCanvas` (TennisShots) runs at dusk with the crew; `DropFigure` (Drop.tsx) is shared by both drops.
 - **New words on screen (for Antonio to approve):** the alert card ("Amateur tennis open · Final day · Guardian: Marina", "Weather alert", the reply's author "Marina · Guardian"); the convention's supplier types on the rows (Stage and sound, LED screens, Exhibitor booths, Lighting, Food courts, Check-in gates, Security, Furniture, Signage, Cleaning, Medical team, Streaming) and "Booked"; "Standard contract · Convention", "Signed by the organiser's agent"; "Wallet · Convention", **"212 of 212 suppliers paid" and "Milestone released: day one, on each contract" (new facts)**; "3D Studio · Convention · main stage". Also for Antonio's ear: the Guardian's ring is an octave lower.
+
+## The pace on V2 (Antonio's notes on 84, 2026-12-10)
+
+Antonio found the riff drop's shots, clip C1, the wedding's real part and the convention too fast, and gave the longer track (V2, above) to make room; the Guardian's tennis open could give a little time back. The shot list above keeps its times on **the picture's clock**; `film/src/film/pace.ts` maps it onto the music (tested in `pace.test.ts`), so the shots and their beats stay as approved and only their pace changes:
+
+| Shots | Picture's clock | On V2 | Pace |
+|---|---|---|---|
+| 1 to 6 | 0 to 30.40 | 0 to 30.40 | as approved |
+| 7 "1,200", 8 "Contract.", 9 "Pay." | B16 to B19 | B16 to B22 (30.40 to 42.11) | half speed: each two bars, the beat cuts two beats apart |
+| 10 the open, live | B19 to B20 | B22 to B25 (42.11 to 47.96) | the club turns real at half speed, then clip C1 plays its whole 4 s, to the end of the point |
+| 11 and 12, the wedding | B20 to B24 | B25 to B29 (47.96 to 55.76) | the wireframe and cards at double speed (one bar), the aisle as it was, clip C2 its whole 4 s |
+| 13 Marina | B24 to B28 | B29 to B32 (55.76 to 61.62) | three bars, was four: the alert and reply at double speed; her ring on B31.1 |
+| 14 the city | B28 to B31 | B32 to B38 (61.62 to 73.32) | half speed, through V2's old final drop |
+| 15 the pack | B31 to B32 | B38 to B40 (73.32 to 77.22) | one point on the pickup B39.4 |
+| 16 "10,000", 17 Plan. See. Contract. Pay. | B32 to B34 | B40 to B44 (77.22 to 85.03) | half speed, on V2's biggest drop |
+| 18 Run., 19, 20 | B34 to B37 | B44 to B47 (85.03 to 90.88) | as approved |
+| 21 the wordmark | B37 to the end | B47 to 94.9 | 4 s as the track releases (craft rule 12 asks 5 s); "Every size, one place." two beats after it |
+
+The real clips play at their own speed from where they cut in; sounds and the voice are placed on V2 (voice lines 6 to 8 now at 48.2, 56.1 and 64.8 s). Shot 4 also changed: the festa's wireframe is drawn in 14 parts, one for each supplier booked, each starting on its booking.

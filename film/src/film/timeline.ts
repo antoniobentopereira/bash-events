@@ -1,20 +1,22 @@
 /*
- * The film from the hats to the end, 14.8 to 76.7 s (storyboard shots 4 to 21, docs/film-2.md), as pure functions of
- * the film's time in seconds: where each shot starts and ends on the bar grid, the swarm's booking count, the packs
+ * The film from the hats to the end (storyboard shots 4 to 21, docs/film-2.md), as pure functions of the picture's
+ * clock in seconds (pace.ts maps it onto the music): where each shot starts and ends on the bar grid, the swarm's booking count, the packs
  * of dots before the two drops, the ending's moments (tickets 83 and 84), and the festa's one continuous camera (shots 4 to 6: the wireframe, the dive into the 3D Studio's
  * view at a guest's eye height, the rise to the high view, then straight above for the pack).
  */
-import { bar } from "../beats.ts";
+import { BAR, BEAT, bar } from "../beats.ts";
 import { shot4, shot5, type CameraKey, type Vec3 } from "../festa/cameras.ts";
+import type { RevealTiming } from "../festa/reveal.ts";
 import { clamp, easeInOut, smooth } from "../motion.ts";
+import { PICTURE_END } from "./pace.ts";
 
 /** A shot of the storyboard: its number, its name there, and where it starts and ends (film seconds). */
 export type Shot = { n: number; name: string; from: number; to: number };
 
-/** The film ends with the track (76.7 s). */
-export const FILM_END = 76.7;
-
-/** Every shot from the hats to the end, back to back, each starting on a bar line. */
+/**
+ * Every shot from the hats to the end, back to back, each starting on a bar line, on the picture's clock (pace.ts:
+ * the film plays some of them slower or faster on the longer track; shot 21 runs to the track's end).
+ */
 export const SHOTS: Shot[] = [
   { n: 4, name: "Bash plans it", from: bar(8), to: bar(12) },
   { n: 5, name: "See it before you pay", from: bar(12), to: bar(15) },
@@ -33,7 +35,7 @@ export const SHOTS: Shot[] = [
   { n: 18, name: "Run.", from: bar(34), to: bar(35) },
   { n: 19, name: "All at once", from: bar(35), to: bar(36) },
   { n: 20, name: "Sofia's party", from: bar(36), to: bar(37) },
-  { n: 21, name: "The wordmark", from: bar(37), to: FILM_END },
+  { n: 21, name: "The wordmark", from: bar(37), to: PICTURE_END },
 ];
 
 /* ---------- Shot 4: the swarm books Ana's suppliers ---------- */
@@ -57,6 +59,25 @@ export const BOOKINGS = (() => {
 
 /** How many suppliers Bash has booked at `t`. */
 export const booked = (t: number): number => BOOKINGS.filter((at) => t >= at - 1e-9).length;
+
+/**
+ * The festa's reveal on the film's clock. Each supplier booked builds its part of the festa (Antonio's note on 84):
+ * the line starts drawing a part on each booking (festa/Wireframe.tsx's PARTS: the hall with the venue first),
+ * faster and faster with the count; the wipe crosses in one bar from B11.3 as the camera dives (the Studio's view
+ * is real by B12.3); shot 6 runs it back to wireframe and fades it before the pack.
+ */
+export const FESTA_REVEAL: RevealTiming = {
+  drawFrom: bar(8),
+  perPart: BEAT,
+  parts: SUPPLIERS,
+  partAt: BOOKINGS,
+  wipeFrom: bar(11, 3),
+  wipeFor: BAR,
+  unwipeFrom: bar(15),
+  unwipeFor: 0.7,
+  fadeFrom: bar(15) + 0.55,
+  fadeFor: 0.75,
+};
 
 /* ---------- Shot 6: the 250 pack into one point ---------- */
 
@@ -145,5 +166,8 @@ export const c4Time = (t: number) => C4.from + (t - C4.at) * C4.rate;
 /** When the sparklers light (in the film) and the crackle that peaks on B37.1. */
 export const SPARKLERS_LIT = C4.at + (3.05 - C4.from) / C4.rate;
 export const GLOW_AT = bar(37);
-/** The end line under the wordmark arrives a bar after it (B38.1). */
-export const END_LINE_AT = bar(38);
+/**
+ * The end line under the wordmark arrives two beats after it (B37.3): on the longer track the wordmark has 4 s
+ * before the music ends, so the line comes in sooner than the bar it had.
+ */
+export const END_LINE_AT = bar(37, 3);

@@ -2,15 +2,16 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BAR, BAR_1, BEAT, bar } from "../beats.ts";
-import { BOOKINGS, SUPPLIERS, booked, C4, c4Time, cityPacked, CITY_PACK_AT, CITY_PACK_FROM, FILM_END, festaCamera, GLOW_AT, MARINA, packed, ring, SHOTS, SPARKLERS_LIT, spiral } from "./timeline.ts";
+import { drawn, drawnCount } from "../festa/reveal.ts";
+import { BOOKINGS, FESTA_REVEAL, SUPPLIERS, booked, C4, c4Time, cityPacked, CITY_PACK_AT, CITY_PACK_FROM, festaCamera, GLOW_AT, MARINA, packed, ring, SHOTS, SPARKLERS_LIT, spiral } from "./timeline.ts";
 import { shot5 } from "../festa/cameras.ts";
+import { PICTURE_END } from "./pace.ts";
 
-test("the shots run back to back from the hats (B8.1) to the end of the track, each starting on a bar line", () => {
+test("on the picture's clock the shots run back to back from the hats (B8.1) to the end, each starting on a bar line", () => {
   assert.equal(SHOTS[0].from, bar(8));
-  assert.equal(SHOTS[SHOTS.length - 1].to, FILM_END);
-  assert.equal(FILM_END, 76.7);
-  // The drops: shot 7 on the riff drop (30.4 s), shot 16 on the final drop (61.6 s).
-  assert.ok(Math.abs(SHOTS.find((s) => s.n === 16)!.from - 61.6) < 0.05);
+  assert.equal(SHOTS[SHOTS.length - 1].to, PICTURE_END);
+  // On the picture's clock shot 16 is still on B32 (pace.ts puts it on the music's B40).
+  assert.equal(SHOTS.find((s) => s.n === 16)!.from, bar(32));
   SHOTS.forEach((s, i) => {
     if (i > 0) assert.equal(s.from, SHOTS[i - 1].to);
     const bars = (s.from - BAR_1) / BAR;
@@ -47,6 +48,22 @@ test("the count steps up exactly at each booking's time (its sound and tick land
     assert.equal(booked(at), i + 1);
     assert.equal(booked(at - 0.001), i);
   });
+});
+
+test("each booking builds something: the line starts drawing a part of the festa as each supplier is booked, done by the next", () => {
+  assert.equal(FESTA_REVEAL.partAt!.length, SUPPLIERS);
+  BOOKINGS.forEach((at, i) => {
+    assert.equal(drawn(FESTA_REVEAL, i, at), 0, `part ${i} waits for its booking`);
+    assert.ok(drawn(FESTA_REVEAL, i, at + 0.02) > 0, `part ${i} starts on its booking`);
+    const next = BOOKINGS[i + 1] ?? at + FESTA_REVEAL.perPart;
+    assert.equal(drawn(FESTA_REVEAL, i, next), 1, `part ${i} is drawn by the next booking`);
+  });
+  // Nothing shows before the first booking; then exactly the parts booked so far (ten segments a part here).
+  const sizes = Array(SUPPLIERS).fill(10);
+  assert.equal(drawnCount(FESTA_REVEAL, sizes, BOOKINGS[0]), 0);
+  assert.equal(drawnCount(FESTA_REVEAL, sizes, BOOKINGS[3]), 30);
+  // All drawn before the wipe turns the room real (B11.3 into the dive).
+  assert.equal(drawn(FESTA_REVEAL, SUPPLIERS - 1, FESTA_REVEAL.wipeFrom + FESTA_REVEAL.wipeFor / 2), 1);
 });
 
 test("a dot spirals from where it is into the centre, and the pack is one point on the pickup (B15.4)", () => {

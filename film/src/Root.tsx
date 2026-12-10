@@ -8,7 +8,7 @@ import { ConventionTest, CONVENTION_TEST_SECONDS } from "./convention/Convention
 import { C2End, C2Start } from "./wedding/Wedding";
 import { WeddingTest, WEDDING_TEST_SECONDS } from "./wedding/WeddingTest";
 import { BashFilm } from "./film/BashFilm";
-import { FILM_END } from "./film/timeline";
+import { FILM_END } from "./film/pace";
 import { CityTest, CITY_TEST_SECONDS } from "./city/CityTest";
 
 /*

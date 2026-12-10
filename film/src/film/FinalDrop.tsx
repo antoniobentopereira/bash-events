@@ -253,7 +253,8 @@ function Word({ t, from, to, text, right }: { t: number; from: number; to: numbe
 
 /* ---------- The shots ---------- */
 
-export function FinalDrop({ t, frame }: { t: number; frame: number }) {
+/** `t` is the picture's clock; `filmTime` places clip C3 on the film's (pace.ts), where it plays at its own speed. */
+export function FinalDrop({ t, frame, filmTime = (p) => p }: { t: number; frame: number; filmTime?: (p: number) => number }) {
   const shot = passageAt(t);
   // The camera belongs to this frame's passage, so the motion blur never smears across a beat cut.
   const camera = (w: number) => {
@@ -265,7 +266,7 @@ export function FinalDrop({ t, frame }: { t: number; frame: number }) {
     <AbsoluteFill style={{ background: C.night }}>
       {t >= bar(32, 2) - 0.02 && <ConventionCanvas t={t - ZERO} frame={frame} camera={camera} reveal={REVEAL} />}
       {(shot.blue || rowsDim > 0) && <AbsoluteFill style={{ background: C.night, opacity: shot.blue ? 1 : rowsDim }} />}
-      <Sequence from={toFrame(bar(34))} durationInFrames={toFrame(CLIP_OUT) - toFrame(bar(34))} layout="none">
+      <Sequence from={toFrame(filmTime(bar(34)))} durationInFrames={toFrame(filmTime(CLIP_OUT)) - toFrame(filmTime(bar(34)))} layout="none">
         <AbsoluteFill>
           <Video src={staticFile("clips/c3-stage.mp4")} muted />
         </AbsoluteFill>

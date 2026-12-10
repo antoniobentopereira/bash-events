@@ -11,6 +11,11 @@ export type RevealTiming = {
   perPart: number;
   /** How many parts are drawn one after another. */
   parts: number;
+  /**
+   * Optional: when each part starts instead (the festa's, on its suppliers' bookings); each is drawn by the next
+   * part's start, the last in `perPart`.
+   */
+  partAt?: number[];
   /** When the wipe starts, and how long it takes to cross (about one bar). */
   wipeFrom: number;
   wipeFor: number;
@@ -23,14 +28,20 @@ export type RevealTiming = {
 };
 
 /** How much of part `i` the line has drawn, 0 to 1. */
-export const drawn = (r: RevealTiming, i: number, t: number) => easeInOut(clamp((t - r.drawFrom - i * r.perPart) / r.perPart));
+export function drawn(r: RevealTiming, i: number, t: number) {
+  const from = r.partAt ? r.partAt[i] : r.drawFrom + i * r.perPart;
+  const length = r.partAt && i + 1 < r.partAt.length ? r.partAt[i + 1] - from : r.perPart;
+  return easeInOut(clamp((t - from) / length));
+}
 
 /** How many segments the line has drawn at `t`, given each part's segment count (the parts drawn one after another). */
 export function drawnCount(r: RevealTiming, sizes: number[], t: number) {
   let start = 0;
   let count = 0;
   sizes.forEach((n, i) => {
-    count = Math.max(count, start + Math.floor(n * drawn(r, i, t)));
+    // A part the line has not reached yet adds nothing (it used to count the parts before it as drawn).
+    const d = drawn(r, i, t);
+    if (d > 0) count = Math.max(count, start + Math.floor(n * d));
     start += n;
   });
   return count;

@@ -71,7 +71,11 @@ function Dusk({ t }: { t: number }) {
   );
 }
 
-export function WeddingShots({ t, frame }: { t: number; frame: number }) {
+/**
+ * `t` is the picture's clock; `filmTime` places clip C2 on the film's (pace.ts), where it plays at its own speed
+ * (the WeddingTest composition has one clock, so the default changes nothing).
+ */
+export function WeddingShots({ t, frame, filmTime = (p) => p }: { t: number; frame: number; filmTime?: (p: number) => number }) {
   const s = t - WEDDING_FROM;
   const rise = easeInOut(clamp((t - DIM.from) / (DIM.to - DIM.from)));
   return (
@@ -80,7 +84,7 @@ export function WeddingShots({ t, frame }: { t: number; frame: number }) {
       <Cards s={s} />
       <Brief t={t} />
       <Title t={t} from={WEDDING_FROM} to={bar(22)} text="Verified in person." bottom={36} />
-      <Sequence from={toFrame(C2_AT)} layout="none">
+      <Sequence from={toFrame(filmTime(C2_AT))} layout="none">
         <AbsoluteFill style={{ transform: `translateY(${rise * 40}px) scale(${1 + rise * 0.06})` }}>
           <Video src={staticFile("clips/c2-aisle.mp4")} muted />
         </AbsoluteFill>

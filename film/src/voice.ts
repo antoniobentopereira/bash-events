@@ -30,10 +30,10 @@ const LINES = [
   { n: 3, at: 11.45, text: "So her agent hands it all to Bash." },
   { n: 4, at: 15.2, text: "Bash plans it, finds a venue with the date free, and books every supplier it needs: fourteen of them." },
   { n: 5, at: 23.0, text: "Ana walks through her party in 3D before she pays a thing." },
-  { n: 6, at: 38.6, text: "On Bash, every venue and supplier is verified in person, and rated only after paid, completed events." },
-  // Lines 7 and 8 sit at the script's times; ticket 84 places them on its shots.
-  { n: 7, at: 46.6, text: "And every event, at every size, has a Guardian: someone with a name, who picks up when it matters." },
-  { n: 8, at: 55.4, text: "A hundred and ten thousand events a year. Every one answered for." },
+  // Lines 6 to 8 on the longer track (V2, pace.ts): the wedding from 48 s, Marina from 55.8 s, the city from 61.6 s.
+  { n: 6, at: 48.2, text: "On Bash, every venue and supplier is verified in person, and rated only after paid, completed events." },
+  { n: 7, at: 56.1, text: "And every event, at every size, has a Guardian: someone with a name, who picks up when it matters." },
+  { n: 8, at: 64.8, text: "A hundred and ten thousand events a year. Every one answered for." },
 ];
 
 export const VOICE = LINES.map((l) => ({ ...l, length: LENGTHS[take][l.n - 1] }));

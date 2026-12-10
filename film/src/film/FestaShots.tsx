@@ -14,18 +14,18 @@ import { ThreeCanvas } from "@remotion/three";
 import { useMemo } from "react";
 import { AbsoluteFill, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { BAR, bar } from "../beats";
+import { bar } from "../beats";
 import { toScreen } from "../festa/cameras";
 import { placeCrowd, pose } from "../festa/crowd";
 import { Guests } from "../festa/Guests";
 import { Hall, SPEAKER_TURN_FOR } from "../festa/Hall";
 import { FestaContext, HUE, makeFesta } from "../festa/kit";
-import { crowdSpec, FLOOR, piece } from "../festa/layout";
+import { crowdSpec, FLOOR } from "../festa/layout";
 import { Lights } from "../festa/Lights";
 import { useAssets } from "../festa/materials";
-import { drawnCount, wipe, WIPE_FROM, WIPE_TO, type RevealTiming } from "../festa/reveal";
+import { drawnCount, wipe, WIPE_FROM, WIPE_TO } from "../festa/reveal";
 import { Sparklers } from "../festa/Sparklers";
-import { edges, PARTS, Wireframe } from "../festa/Wireframe";
+import { PARTS, Wireframe } from "../festa/Wireframe";
 import { ShotCamera, World } from "../festa/World";
 import { clamp, easeInOut, easeOut, lerp } from "../motion";
 import { C, CROWD, FONT } from "../theme";
@@ -33,7 +33,7 @@ import { BookingCard, BOOKING_CARD } from "../ui/BookingCard";
 import { Cursor } from "../ui/Cursor";
 import { StudioChecks, StudioLabel, STUDIO_CHECKS } from "../ui/StudioChecks";
 import { Title } from "../ui/Title";
-import { booked, festaCamera, PACK_AT, packed, spiral, SUPPLIERS } from "./timeline";
+import { booked, festaCamera, FESTA_REVEAL, PACK_AT, packed, spiral, SUPPLIERS } from "./timeline";
 
 /** The festa's canvas is on screen from the hats to the drop. */
 export const FESTA_FROM = bar(8);
@@ -41,22 +41,6 @@ export const FESTA_TO = bar(16);
 
 /** No cake in the middle of the film: the sparklers are shot 20's. */
 const NO_CAKE = 600;
-
-/**
- * The reveal on the film's clock: a part a bar from B8.1; the wipe crosses in one bar from B11.3 as the camera dives
- * (the Studio's view is real by B12.3); shot 6 runs it back to wireframe and fades it before the pack.
- */
-export const FESTA_REVEAL: RevealTiming = {
-  drawFrom: bar(8),
-  perPart: BAR,
-  parts: 4,
-  wipeFrom: bar(11, 3),
-  wipeFor: BAR,
-  unwipeFrom: bar(15),
-  unwipeFor: 0.7,
-  fadeFrom: bar(15) + 0.55,
-  fadeFor: 0.75,
-};
 
 /** The crowd (no cake in the middle of the film). */
 const SPEC = crowdSpec(NO_CAKE);
@@ -97,10 +81,7 @@ function FestaCanvas({ t, frame }: { t: number; frame: number }) {
 /* ---------- Shot 4: the swarm's cursors ---------- */
 
 /** The festa's parts as the Wireframe draws them (same order): every segment, and each part's count. */
-const WIRE = (() => {
-  const parts = PARTS.map((names) => names.flatMap((name) => piece(name).shapes.flatMap((s) => edges(s, name === "hall"))));
-  return { segs: parts.flat(), sizes: parts.map((p) => p.length) };
-})();
+const WIRE = { segs: PARTS.flat(), sizes: PARTS.map((p) => p.length) };
 
 /** Three red cursors: the lead on the pen, two others behind it along the line (the swarm spread along it). */
 const SWARM = [

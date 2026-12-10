@@ -36,3 +36,30 @@ Code review (two axes):
 **The render:** `npm run render:film` wrote `film/out/film.mp4` (76.7 s, 2,301 frames, 1280x720, 30 fps, AAC; 210 MB, so 85 compresses it) in about 25 minutes. Remotion's ffmpeg reported an exit error (code 3221225794) as encoding finished, but the file is whole: every frame decodes, a remux runs clean, and frames from shots 13, 16, 20 and 21 were pulled from it and checked. If 85's render shows the error again, rerun it.
 
 **For Antonio:** watch `film/out/film.mp4` (run `npm run kit` first on any other machine). Notes go here. Above all: the new sounds (are they warm enough; the bottle filling in shot 4; the ring an octave lower); the new words and the two new facts listed at the end of the record ("212 of 212 suppliers paid", "Milestone released: day one"); C4 played a little fast; the ending's hold.
+
+## Antonio's review, round 1 (2026-12-10)
+
+Antonio liked the film. His notes:
+
+- **Major:** a longer cut of the same track, `Bash launch edit V2.mp3` (94.9 s instead of 76.7 s), so that scenes that are too fast can last longer.
+- **Too fast:** "Contract." (about 0:33), the Pay platform view (about 0:34 to 0:36, "too rushed"), the tennis open real (clip C1, about 0:37: "one of the best we made, make it last longer, until the end of the point"), the tennis open's blueprint build after the drop (about 0:30 to 0:32: "one song beat per shot, maybe use 2"), the convention (about 1:02 to 1:06).
+- **Wedding (about 0:41 to 0:45):** the 3D model appears faster, the real scene (C2) lasts longer.
+- **Supplier count (0:15 to 0:22), speed fine:** each supplier booked makes something in the scene appear, as if it is being built.
+- **Time can come from** the Guardian's part, only where the tennis open's 3D is in focus (voice line 7); the zoom out into the world is great.
+
+### What the analysis found
+
+V2 is the first track sample for sample to the end of bar 38 (75.3 s); then it adds new music: B39 brings the sub in, B40 to B46 (77.2 to 90.9 s) are the loudest bars of the whole track (the first drop's sub and the final drop's bass at once), B47 releases and B48 fades out to 94.9 s. Nothing was added in the middle, so lengthening the middle shots moves them off the music; the only drop left for "10,000" after a longer middle is V2's new one, B40, which needs the middle to grow by eight bars.
+
+### What was built (round 1)
+
+- **Two clocks (`film/src/film/pace.ts`, tested in `pace.test.ts`).** The shots keep their times on the picture's clock (the first cut's grid); `PACE` maps it onto V2. Every shot still starts on a bar of the music, every stretch starts on a beat, and the picture never runs more than twice as fast. Sounds and clips are placed on the film's clock; the clips play at their own speed.
+- **The new layout (film times):** 0 to 30.4 s unchanged; "1,200" and its cuts B16 to B18 (one cut every two beats); "Contract." B18 to B20; "Pay." B20 to B22; the club turns real B22 to B23, then C1 plays its whole 4 s (to the end of the point) to B25; the wedding B25 to B29 (wireframe and cards at double speed in one bar, the aisle as it was, C2 its whole 4 s); Marina B29 to B32 (three bars, was four: the alert and reply at double speed), her ring on B31.1; the pull back over the city at half speed B32 to B38, through V2's old final drop; the pack B38 to B39.4; "10,000" on B40 (77.2 s); the convention B40 to B44 at half speed (cuts every two beats, Plan. See. Contract. Pay. one every two beats); Run., the four worlds and the cake as they were, B44 to B47; the wordmark from B47 (90.9 s), as the track releases, to the end.
+- **Voice lines 6 to 8** moved with their shots (48.2, 56.1 and 64.8 s). V2 replaces the track in `film/public/music/bash-launch-edit.mp3`.
+- **Shot 4 builds on each booking:** the festa's wireframe is drawn in 14 parts, one per supplier, each starting on its booking (the hall with the venue, then the dance floor, the DJ stage, the truss, the bar, the cake table, the moving heads, and the tables in pairs, quicker and quicker).
+- **A bug found and fixed on the way:** the line's draw count (`drawnCount` in `film/src/festa/reveal.ts`) showed every part but the last from the first frame. Now each world (the festa, shot 7's club, the wedding's garden, the convention) is really drawn part by part, as the storyboard says.
+
+### For Antonio
+
+- The wordmark now holds about 4 s (B47 to the end), not the 5 s of craft rule 12: the new music leaves 17.7 s after "10,000", and the convention took most of it. "Every size, one place." comes in two beats after the wordmark (was a bar). If you want the 5 s, the cheapest is to shorten Run. by half a bar.
+- V2's old final drop (61.6 s) now plays under the pull back over the city, with voice lines 7 and 8 over it (the music ducks under the voice as before).
