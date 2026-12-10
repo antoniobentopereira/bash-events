@@ -6,9 +6,10 @@ import { BookVisual, PayVisual, PlanVisual, RunVisual, SuppliersVisual, WrapUpVi
 
 /*
  * How it works (ticket 52, stage 6). Words from docs/site-copy.md, "2. How it works"; styles in
- * src/styles/how.css. A night hero with the 12 steps grouped by Event phase, a phase strip that sticks
- * under the nav and marks the phase being read, five phase bands (words on one side, one coded visual on
- * the other, alternating), then the suppliers band as the page's one red band.
+ * src/styles/how.css. A night hero with the 12 steps grouped by Event phase, a phase rail that marks the
+ * phase being read (from 60rem the hero's rail of phases turns into it, at the left, as the hero leaves), five
+ * phase bands (words on one side, one coded visual on the other, alternating), then the suppliers band as the
+ * page's one red band.
  * Band rhythm: night hero, paper, mist, paper, night, mist, red, then the night footer.
  */
 
@@ -133,6 +134,7 @@ const WHO: { key: keyof Phase["who"]; label: string; Icon: LucideIcon }[] = [
 ];
 
 export function HowItWorks() {
+  const heroRail = useRef<HTMLOListElement>(null);
   return (
     <>
       <section className="how-hero" aria-labelledby="how-title">
@@ -144,12 +146,12 @@ export function HowItWorks() {
             Five phases, from the first idea to the last payment. Your agent does the work, suppliers deliver, and a Guardian answers for
             it all the way.
           </p>
-          <StepsByPhase />
+          <StepsByPhase listRef={heroRail} />
         </div>
       </section>
 
       <div className="how-phases">
-        <PhaseStrip />
+        <PhaseRail heroRail={heroRail} />
         {PHASES.map((phase, i) => (
           <PhaseBand key={phase.id} phase={phase} index={i} />
         ))}
@@ -164,9 +166,9 @@ export function HowItWorks() {
  * The 12 steps of an event, grouped under the five Event phases: the map of the page. From 60rem it is the hero's
  * object, a rail of the five phases in the right half (critique F26); each phase's name goes to its band.
  */
-function StepsByPhase() {
+function StepsByPhase({ listRef }: { listRef: RefObject<HTMLOListElement | null> }) {
   return (
-    <ol className="how-steps" aria-label={`The ${STEP_COUNT} steps of an event, by phase`}>
+    <ol ref={listRef} className="how-steps" aria-label={`The ${STEP_COUNT} steps of an event, by phase`}>
       {PHASES.map((phase, i) => (
         <li key={phase.id} className="how-steps-phase" style={{ flexGrow: phase.steps.length }}>
           <button type="button" className="how-steps-name" onClick={() => goToBandTitle(`#${phase.id}`)}>
@@ -209,41 +211,89 @@ function useCurrentPhase() {
   return current;
 }
 
-/**
- * Whether the strip is stuck at its place. From 60rem it then sits in the nav bar's centre slot and the Site
- * links step aside (how.css, critique F4), so the top of the page carries one bar, not two.
- */
-function useStuck(ref: RefObject<HTMLElement | null>) {
-  const [stuck, setStuck] = useState(false);
-  useScrollFrame(() => {
-    const el = ref.current;
-    if (!el) return;
-    const top = parseFloat(getComputedStyle(el).top) || 0;
-    const box = el.getBoundingClientRect();
-    // Stuck while at its sticky top and the phases are still on screen below it.
-    const phases = el.parentElement?.getBoundingClientRect();
-    setStuck(box.top <= top + 1 && !!phases && phases.bottom > box.bottom + 1);
-  });
-  return stuck;
+/** Clamp to 0..1. */
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+/** Ease in and out (smoothstep), so the morph starts and lands softly. */
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** The centre and size of a hero rail dot (its `::before`). */
+function heroDot(li: Element) {
+  const box = li.getBoundingClientRect();
+  const dot = getComputedStyle(li, "::before");
+  const size = parseFloat(dot.width) || 14;
+  return { x: box.left + (parseFloat(dot.left) || 0) + size / 2, y: box.top + (parseFloat(dot.top) || 0) + size / 2, size };
 }
 
-/** The phase strip: sticks through the five bands (in the nav bar from 60rem) and marks the phase being read. */
-function PhaseStrip() {
+/**
+ * The phase rail (Antonio, 2026-12-10; replaced the strip that sat over the nav bar). From 60rem it is a vertical
+ * rail at the left, vertically centred, beside the five bands. As the hero leaves, the hero's own rail of phases
+ * turns into it: each dot and name flies from its place in the hero to its place in the rail, tied to the scroll,
+ * and runs back if the reader scrolls up. Below 60rem (and under reduced motion) it simply fades in: below 60rem
+ * as a pill just under the nav bar. It marks the phase being read and hides after Wrap up.
+ * The motion is written to the DOM each frame (CSS variables and transforms), not through React state.
+ */
+function PhaseRail({ heroRail }: { heroRail: RefObject<HTMLOListElement | null> }) {
   const current = useCurrentPhase();
   const ref = useRef<HTMLElement>(null);
-  const stuck = useStuck(ref);
+  useScrollFrame(() => {
+    const rail = ref.current;
+    const hero = heroRail.current;
+    const phases = rail?.parentElement;
+    const heroSection = hero?.closest("section");
+    if (!rail || !hero || !phases || !heroSection) return;
+
+    const vh = window.innerHeight;
+    // 0 while the hero fills the screen, 1 once its foot is up at 30% of the viewport.
+    const raw = clamp01((0.8 * vh - heroSection.getBoundingClientRect().bottom) / (0.5 * vh));
+    const ended = phases.getBoundingClientRect().bottom < vh * 0.5;
+    const morph = window.matchMedia("(min-width: 60rem)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const p = morph ? ease(raw) : raw >= 1 ? 1 : 0;
+
+    rail.dataset.state = ended || p === 0 ? "hidden" : p < 1 ? "morphing" : "docked";
+    rail.style.setProperty("--p", String(p));
+    hero.style.setProperty("--p", String(p));
+    hero.classList.toggle("is-morphing", morph && p > 0 && !ended);
+
+    const items = Array.from(rail.querySelectorAll<HTMLElement>(".how-rail-item"));
+    const dots = items.map((item) => item.querySelector<HTMLElement>(".how-rail-dot"));
+    const names = items.map((item) => item.querySelector<HTMLElement>(".how-rail-name"));
+    // Each dot and name's resting place in the rail, read with no transform on.
+    for (const el of [...dots, ...names]) if (el) el.style.transform = "";
+    if (!morph || p === 0 || p === 1 || ended) return;
+
+    const dockedDots = dots.map((dot) => dot?.getBoundingClientRect());
+    const dockedNames = names.map((name) => name?.getBoundingClientRect());
+    const heroItems = Array.from(hero.children);
+    const k = 1 - p;
+    items.forEach((_, i) => {
+      const dot = dots[i];
+      const name = names[i];
+      const docked = dockedDots[i];
+      const dockedName = dockedNames[i];
+      const heroItem = heroItems[i];
+      const heroName = heroItem?.querySelector(".how-steps-name")?.getBoundingClientRect();
+      if (!dot || !name || !docked || !dockedName || !heroItem || !heroName) return;
+      const from = heroDot(heroItem);
+      const dotScale = 1 + (from.size / docked.width - 1) * k;
+      dot.style.transform = `translate(${(from.x - (docked.left + docked.width / 2)) * k}px, ${(from.y - (docked.top + docked.height / 2)) * k}px) scale(${dotScale})`;
+      const nameScale = 1 + (heroName.height / dockedName.height - 1) * k;
+      name.style.transform = `translate(${(heroName.left - dockedName.left) * k}px, ${(heroName.top - dockedName.top) * k}px) scale(${nameScale})`;
+    });
+  });
+
   return (
-    <nav ref={ref} className={stuck ? "how-strip is-stuck" : "how-strip"} aria-label="Event phases">
+    <nav ref={ref} className="how-rail" data-state="hidden" aria-label="Event phases">
       <ul>
         {PHASES.map((phase) => (
-          <li key={phase.id}>
+          <li key={phase.id} className="how-rail-item">
             <button
               type="button"
               className={current === phase.id ? "is-current" : undefined}
               aria-current={current === phase.id ? "location" : undefined}
               onClick={() => goToBandTitle(`#${phase.id}`)}
             >
-              {phase.name}
+              <span className="how-rail-dot" aria-hidden="true" />
+              <span className="how-rail-name">{phase.name}</span>
             </button>
           </li>
         ))}

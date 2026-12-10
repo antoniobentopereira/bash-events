@@ -1,6 +1,6 @@
 /*
  * How it works (ticket 52; src/site/HowItWorks.tsx, PhaseVisuals.tsx). DESIGN.md "Site How it works".
- * A night hero with the 12 steps by phase, the phase strip that sticks under the nav, five phase bands
+ * A night hero with the 12 steps by phase, the phase rail (at the left from 60rem), five phase bands
  * (words on five columns, the visual on six, alternating sides) and the suppliers band in red.
  */
 
@@ -190,85 +190,72 @@
   }
 }
 
-/* --- The phase strip: a night blue pill that sticks in the nav bar through the five bands --- */
+/* --- The phase rail (HowItWorks.tsx, PhaseRail): a side rail from 60rem, a pill under the nav bar below --- */
 /*
- * The strip's place, shared by the strip, the sticky visuals and the jump to a title. Once stuck it sits level
- * with the nav bar and above it (critique F4), so the top of the page carries one bar, not two: from 60rem in
- * the bar's centre slot, where the Site links step aside; below, at the bar's left, where the wordmark and
- * Open Bash step aside and Menu keeps only its icon.
+ * From 60rem the hero's rail of phases turns into this rail as the hero leaves (Antonio, 2026-12-10): the script
+ * sets --p from 0 (in the hero) to 1 (docked) and moves each dot and name between the two places. The bands
+ * leave room for it at their left. --strip-clear is where sticky things and jumped-to titles sit.
  */
 .how-phases {
-  --strip-top: calc(var(--space-4) + 2px); /* level with the bar: its 52px less the strip's 48px, halved */
-  --strip-height: 3rem;
-  --strip-clear: calc(var(--nav-foot) + var(--space-5));
+  --strip-clear: calc(var(--nav-foot) + var(--space-2) + 3rem + var(--space-4)); /* under the nav and the pill */
 }
 
-.how-strip {
-  position: sticky;
-  top: var(--strip-top);
-  z-index: 11; /* over the nav (10) */
-  width: fit-content;
-  height: var(--strip-height);
-  margin: var(--space-5) var(--site-gutter) calc(-1 * (var(--strip-height) + var(--space-5)));
-  margin-inline-start: calc(var(--site-gutter) - var(--space-3)); /* 4px inside the nav bar's left edge */
+.how-rail {
+  --p: 0;
+  position: fixed;
+  z-index: 9; /* under the nav (10) */
+  top: calc(var(--nav-foot) + var(--space-2));
+  left: 50%;
+  translate: -50% 0;
+  transition:
+    opacity var(--duration-fast) var(--ease),
+    visibility var(--duration-fast);
 }
 
-/* Below 60rem: the parts of the nav under the strip fade but stay in the tab order; Menu keeps its icon. */
-@media (max-width: 59.99rem) {
-  .site:has(.how-strip.is-stuck) :is(.site-nav-home, .site-nav-actions > a):not(:focus-visible) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .site:has(.site-nav :is(.site-nav-home, .site-nav-actions > a):focus-visible) .how-strip.is-stuck {
-    visibility: hidden;
-  }
-
-  .site:has(.how-strip.is-stuck) .site-menu-button {
-    width: 2.75rem;
-    padding-inline: 0;
-  }
-
-  .site:has(.how-strip.is-stuck) .site-menu-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
+.how-rail[data-state="hidden"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
-@media (min-width: 60rem) {
-  .how-strip {
-    margin-inline: auto;
-  }
-
-  /* The links fade out but stay in the tab order; focusing one brings them back and hides the strip. */
-  .site:has(.how-strip.is-stuck) .site-links:not(:focus-within) {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .site:has(.site-links :focus-visible) .how-strip.is-stuck {
-    visibility: hidden;
-  }
+/* While it flies in, the hero's names under it still take the clicks. */
+.how-rail[data-state="morphing"] {
+  pointer-events: none;
+  transition: none;
 }
 
-.how-strip ul {
+.how-rail ul {
+  position: relative;
   display: flex;
   gap: 2px;
-  height: 100%;
   margin: 0;
   padding: var(--space-1);
-  border: 1px solid var(--border-on-dark);
-  border-radius: var(--radius-pill);
-  background: var(--night-blue);
   list-style: none;
 }
 
-.how-strip button {
-  height: 100%;
+/* The night blue panel behind the rail; it fades in as the rail lands. */
+.how-rail ul::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-pill);
+  background: var(--night-blue);
+  opacity: calc((var(--p) - 0.85) * 6.7); /* only as the dots and names arrive */
+}
+
+.how-rail-item {
+  position: relative;
+}
+
+.how-rail button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  height: 2.5rem;
   padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-pill);
@@ -283,31 +270,131 @@
     color var(--duration-fast) var(--ease);
 }
 
-.how-strip button:hover {
+.how-rail-dot {
+  display: none;
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--mist);
+  border-radius: 50%;
+  background: var(--night-blue);
+}
+
+.how-rail-dot,
+.how-rail-name {
+  transform-origin: center;
+  will-change: transform;
+}
+
+.how-rail-name {
+  transform-origin: left top;
+}
+
+.how-rail[data-state="docked"] button:hover {
   background: var(--wash-on-dark);
   color: var(--white);
 }
 
 /* The phase being read: a mist pill with night blue text, not colour alone (aria-current says it too). */
-.how-strip button.is-current {
+.how-rail button.is-current {
   background: var(--mist);
   color: var(--ink);
 }
 
+/* No pill until the rail has landed. */
+.how-rail[data-state="morphing"] button.is-current {
+  background: transparent;
+}
+
 @media (max-width: 26rem) {
-  .how-strip button {
+  .how-rail button {
     padding-inline: var(--space-3);
   }
 }
 
-/* The narrowest phones: tighter still, so the strip and Menu share the bar. */
 @media (max-width: 23.5rem) {
-  .how-strip button {
+  .how-rail button {
     padding-inline: var(--space-2);
   }
 }
 
-/* A phase's title clears the nav and the strip when it is jumped to. */
+/* From 60rem: a vertical rail at the left, vertically centred, its dots on a line, as in the hero. */
+@media (min-width: 60rem) {
+  .how-phases {
+    --rail-room: 9.5rem;
+    --strip-clear: calc(var(--nav-foot) + var(--space-5));
+  }
+
+  .how-phases .band {
+    padding-inline-start: calc(var(--site-gutter) + var(--rail-room));
+  }
+
+  .how-rail {
+    top: 50%;
+    left: calc(var(--site-gutter) - var(--space-3));
+    translate: 0 -50%;
+  }
+
+  .how-rail ul {
+    flex-direction: column;
+    padding: var(--space-2);
+  }
+
+  .how-rail ul::before {
+    border-radius: 1.5rem;
+  }
+
+  .how-rail button {
+    width: 100%;
+    padding: 0 var(--space-4) 0 var(--space-3);
+  }
+
+  .how-rail-dot {
+    display: block;
+  }
+
+  /* The line from each dot down to the next, shown as the rail lands. */
+  .how-rail-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(var(--space-3) + 0.4375rem - 1px);
+    width: 2px;
+    height: calc(100% + 2px);
+    background: var(--border-on-dark);
+    opacity: calc((var(--p) - 0.85) * 6.7);
+  }
+
+  /* The phase being read: its dot filled, its name white on a soft wash (the mist pill would hide the line). */
+  .how-rail button.is-current {
+    background: var(--wash-on-dark);
+    color: var(--white);
+  }
+
+  .how-rail[data-state="morphing"] button.is-current {
+    background: transparent;
+  }
+
+  .how-rail button.is-current .how-rail-dot {
+    background: var(--mist);
+  }
+
+  /* The hero's rail while it turns into the side rail: its dots and names are flying, its steps and lines fade. */
+  .how-steps.is-morphing .how-steps-name {
+    opacity: 0;
+  }
+
+  .how-steps.is-morphing .how-steps-phase::before {
+    opacity: 0;
+  }
+
+  .how-steps.is-morphing .how-steps-steps,
+  .how-steps.is-morphing .how-steps-phase::after {
+    opacity: calc(1 - var(--p) * 2);
+  }
+}
+
+/* A phase's title clears the nav (and the pill, below 60rem) when it is jumped to. */
 .band-phase .band-title {
   scroll-margin-top: var(--strip-clear);
 }
@@ -506,7 +593,7 @@
 }
 
 /*
- * From 60rem: the words on five columns, the visual on six, sticky under the strip while the words scroll.
+ * From 60rem: the words on five columns, the visual on six, sticky under the nav while the words scroll.
  * A last 1fr row takes the visual's extra height, so the words never spread apart.
  */
 @media (min-width: 60rem) {
@@ -553,7 +640,7 @@
 }
 
 /* --- Suppliers: the page's one red band; white text and white hairlines --- */
-/* Outside the phases there is no strip: the calendar sticks just under the nav bar, beside the words. */
+/* Outside the phases there is no rail: the calendar sticks just under the nav bar, beside the words. */
 .band-suppliers {
   --strip-clear: calc(var(--nav-foot) + var(--space-5));
 }

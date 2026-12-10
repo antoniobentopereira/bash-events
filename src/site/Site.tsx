@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowLeft, Menu, X } from "lucide-react";
 import { Wordmark } from "../brand/Wordmark";
@@ -15,6 +15,12 @@ export const SITE_PAGES = [
 
 /** Site shell: the floating pill nav, the page and the footer. Styles in src/styles/site.css. */
 export function SiteLayout() {
+  const { pathname } = useLocation();
+  // A new page opens at its top (the browser keeps the old scroll position on a client-side route change).
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
     <div className="site">
       <SiteNav />
