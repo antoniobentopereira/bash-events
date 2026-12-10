@@ -127,6 +127,12 @@ const CARD_CLEARANCE = 80;
 /** Between scenes: the camera pulls back while the scene clears; after the last scene, a soft fade to the first. */
 const CAMERA = { pull: 1.1, fadeOut: 0.5, fadeIn: 0.6 };
 
+/**
+ * The whole world plays this much faster than the times above (Antonio: scenes took too long). Everything on the
+ * canvas reads the timeline's time, so it all speeds up together: a 17 s scene plays in about 14.8 s.
+ */
+const PLAYBACK_SPEED = 1.15;
+
 export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
@@ -202,7 +208,7 @@ export default function HeroWorld({ scenes = SCENES }: { scenes?: Scene[] }) {
       fade = gsap.timeline().to(whole ? captionText : beat, { opacity: 0, duration: 0.4, ease: "power1.in" });
     };
 
-    const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "power2.inOut" } });
+    const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "power2.inOut" } }).timeScale(PLAYBACK_SPEED);
     // Each loop starts on the first scene's floor with the grid showing.
     tl.set(camera, { floor: scenes[0].floor }, 0).set(grid, { opacity: 1 }, 0);
 
