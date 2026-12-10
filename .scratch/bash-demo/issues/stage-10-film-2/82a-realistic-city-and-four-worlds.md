@@ -10,13 +10,13 @@
 
 **Runs beside 82b** (Clip C3, the convention crowd) in a second session (see "Parallel sessions" in `CLAUDE.md`). This is the **main session**: it owns `docs/status.md` and adds 82b's outcome from 82b's comment. **Do not edit:** ticket 82b's file; the real-clips parts of `docs/film-2.md` ("Real clips" in Decisions, "Real-clip payoffs" in the storyboard, "Clips made"); `film/public/clips/`. Commit only your own files, by explicit path.
 
-**Status:** built, waiting for Antonio's review
+**Status:** done (2026-12-09: Antonio approved as built, no notes)
 
 - [x] The city: streets, buildings and venues at night, lit windows and traffic light trails, the camera pulling back from the tennis open; Ana's festa findable in the middle
 - [x] The four worlds reused from 82 to 85 at miniature scale, lit on one stage (a tilt-shift look), and the push into the festa as it turns real
 - [x] Every material from a CC0 source, listed with its licence in `docs/film-2.md`
 - [x] A middle frame of each of its shots checked against a real photo of such a place (craft rule 13); a short test render
-- [ ] Antonio reviews the world; his notes recorded here
+- [x] Antonio reviews the world; his notes recorded here (2026-12-09: approved as built, no notes)
 
 ## Comment (2026-12-09)
 
