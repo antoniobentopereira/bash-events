@@ -10,7 +10,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Antonio's notes fixed; final render 1280x720, 30 fps, 76.7 s, MP4 under 25 MiB
+- [ ] Antonio's notes fixed; final render 1280x720, 30 fps, 94.9 s (the longer track, V2; ticket 84 round 1), MP4 under 25 MiB
 - [ ] English captions (WebVTT) made from the final voice timings
 - [ ] The film band plays the new film (loaded only on play, captions on), with a poster frame from it, its title stating the new length, and "Voice: ElevenLabs" credited
 - [ ] DESIGN.md's film band entry and `docs/site-copy.md` updated
