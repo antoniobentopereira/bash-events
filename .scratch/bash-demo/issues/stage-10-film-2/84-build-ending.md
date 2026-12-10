@@ -16,4 +16,5 @@
 - [ ] The wordmark is the real one (its font and neon colours), not redrawn
 - [ ] Real clips or their coded replacements placed
 - [ ] The full 76.7 s rendered at 1280x720, 30 fps; a middle frame of every shot checked
+- [ ] Antonio's note from 83: the beeps are too high pitched and annoying. Replace or retune `tick`, `tick-high` and `coin` (source to be chosen with Antonio; CC0 only), re-render 0 to 46 s with them
 - [ ] Antonio reviews the whole film; his notes recorded in this ticket

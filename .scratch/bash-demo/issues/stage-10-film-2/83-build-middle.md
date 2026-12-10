@@ -8,7 +8,7 @@
 
 **Blocked by:** 77a (Film tracer, the opening), 78 (Realistic look test, Ana's festa), 79a (Realistic world, the tennis open), 80a (Realistic world, the garden wedding), 80c and 81c (clips C1 and C2)
 
-**Status:** ready-for-human (built 2026-12-09; waiting for Antonio's review)
+**Status:** done (2026-12-09: Antonio approved, one note on the sounds, carried to 84)
 
 - [x] Every shot from 14.8 to 46 s animated to the storyboard, cuts on the grid, the biggest reveal on the 30.4 s drop
 - [x] Every hand-over seamless (no hard break between the opening and this part either)
@@ -16,7 +16,7 @@
 - [x] Real clips placed with their matched transitions, or their coded replacements
 - [x] The tennis open turns solid without rushing (Antonio, 79a review: the test's reveal was too fast): shot 7 stays wireframe, the club is first solid in shot 10, and C1 (`c1-stand-take2.mp4`, matched to shot 10's framing) cuts in there
 - [x] A middle frame of every shot checked for clipped text, overlaps and wrong facts; 0 to 46 s rendered
-- [ ] Antonio reviews; his notes recorded in this ticket
+- [x] Antonio reviews; his notes recorded in this ticket (2026-12-09: approved, "it's turning out great"; note: some sound effects, the beeps, are too high pitched and annoying. The high ones in the kit are `tick` (2.3 kHz), `tick-high` (2.75 kHz) and `coin` (about 4 to 5 kHz). Carried to 84.)
 
 ## Comment (2026-12-09)
 
